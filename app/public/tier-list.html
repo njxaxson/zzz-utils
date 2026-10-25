@@ -67,36 +67,47 @@
         <main>
             <div class="tier-list-intro">
                 <p>
-                    This tier list reflects general agent strength across endgame content, as well as how much value that they provide your account. 
-                    Placements consider team flexibility, damage ceiling, and utility. Individual performance may vary based on player skill, account
-                    investment and team composition, and endgame viability also depends heavily on specific buffs and shills; so take that into 
-                    consideration. 
+                    This list ranks how much value an agent brings to your account over time: across Deadly Assault, Shiyu Defense,
+                    Operation Bagel and other endgame modes like Threshold Simulation, not just the bosses of the current season. Placements weigh team flexibility,
+                    damage ceiling, utility and longevity. Your results will still vary with skill, investment, team composition and the
+                    season's buffs and shills.
                 </p>
-                <br/>
-                <p>
-                    Also, at the end of the day, you could also just think of it as my hot take. ;)
-                </p>
+                <details class="tier-list-more">
+                    <summary>What the tiers mean</summary>
+                    <dl class="tier-band-list" id="tier-band-list"></dl>
+                </details>
+                <details class="tier-list-more">
+                    <summary>Where this list differs from consensus</summary>
+                    <ul>
+                        <li>
+                            <b>Longevity over the current season.</b> An agent who keeps winning season after season, and is still a go-to answer
+                            when you lack a shill, are what earn their place at the top of the list. That is why Miyabi and Yixuan still remain at 
+                            T0 - even if they aren't the best answer in every situation, their versatility serves players well against a broad
+                            range of content. 
+                        </li>
+                        <li>
+                            <b>New agents debut at T0.5.</b> T0 is earned by staying dominant over time, so even very strong newcomers like
+                            Sigrid, Claret and Phoenix start one step below.
+                        </li>
+                        <li>
+                            <b>A stricter scale with more bands.</b> Only T0 and T0.5 are the generally optimal endgame picks, and T1.5 is the
+                            last tier that is comfortably endgame-viable. Many agents therefore sit half a tier or more below where other lists put them.
+                        </li>
+                    </ul>
+                </details>
+                <p class="tier-list-hint">Click or tap any agent, or a tier label, to see why they're placed there.</p>
             </div>
 
             <div class="tier-list-grid" id="tier-list-grid">
                 <div class="loading-msg">Loading tier list...</div>
             </div>
 
-            <section class="recent-changes">
+            <section class="recent-changes" id="recent-changes">
                 <h2>Recent Changes</h2>
-                <ul>
-                    <li>
-                        3.3, first banner: <b>Phoenix debuts at T0.5.</b> Phoenix appears to have the highest damage ceiling of any unit so far, even more than the void hunters and grandmasters - 
-                        but only when she is on a team with Velina and Remielle. Without them, her overall potential falls dramatically, and that kind of limitation in team
-                        construction prevents her from achieving a T0 rank. 
-                    </li>
-                    <li>
-                        3.2: <b>Claret and Roxy debut at T0.5.</b> Claret is a very capable electric DPS and has great low-cost team options. Time will tell if she can ascend to be
-                        a dominant carry like the other T0 DPS options, but for now, she sits comfortably in T0.5.  Roxy enters as a good stunner and subdps for all crit-DPS teams: 
-                        she has no unique or dominating features, but does her job well and serves a wide array of team compositions. 
-                    </li>
-                </ul>
             </section>
+
+            <div class="tier-note-backdrop" id="tier-note-backdrop" hidden></div>
+            <div class="tier-note" id="tier-note" role="dialog" aria-modal="false" aria-labelledby="tier-note-title" tabindex="-1" hidden></div>
         </main>
 
         <div id="footer-container"></div>

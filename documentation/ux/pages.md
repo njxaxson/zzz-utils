@@ -96,6 +96,24 @@ the strength label on Deadly Assault (over the boss banner on mobile), and the m
 Teams. On phones every results page puts the star over the **third agent tile's** top-right corner (no star where a tile has its own control there, and none on the Deadly Assault plan input). A star also appears beside the Agent Teams focus slots once three agents are chosen, and at the end of a Deadly Assault plan row once a boss has a full team (over the boss banner on mobile). A team is its
 three ids sorted [FAV-01], so the same trio is filled everywhere. The cards themselves stay non-interactive.
 
+## Tier List
+
+A grid: one row per tier, columns Crit DPS / Anomaly DPS / Stun / Support, 56px agent tiles.
+Content comes from `units.json` (tiers) and `tier-notes.json` (the reasoning). Spec:
+[tier notes](../features/tier-notes.md).
+
+* **Agent tiles are buttons.** A click, or Enter / Space, opens the note panel. The native
+  tooltip shows the one-line summary, so hovering hints that there is more.
+* **Tier labels** (T0, T0.5…) are buttons too, dotted-underlined. They open the band's definition.
+* **Note panel:** above 768px it is a popover beside the tile, kept inside the viewport. At 768px
+  and below it is a bottom sheet over a dim backdrop. It holds the tier chip, the latest move,
+  the summary, the detail, and the **Teams with X →** link to Agent Teams.
+* **Badges:** ↑, ↓ or NEW in a tile's corner for agents moved in the newest version.
+* **Shareable links:** the open note is mirrored in the URL hash (`tier-list.html#remielle`,
+  `#T1.5`), so the address bar can be copied as-is.
+* **Intro and Recent Changes:** "What the tiers mean" and "Where this list differs from
+  consensus" are collapsible. Recent Changes shows the two newest versions, with older ones folded.
+
 ## Pull Recommendations
 
 Three parts: the Roster Health card, the banner strip, and the recommendation cards.

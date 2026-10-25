@@ -213,8 +213,7 @@ async function main() {
     });
 
     // TEST 7: Evelyn stunner ordering — Pompey (fire-weak) ladder Norma > Dialyn > Lighter >
-    // Koleda > Ju Fufu, rest unordered but below Ju Fufu. Koleda's buff rework put her above Ju
-    // Fufu here, but not on Neutral, where Trigger still beats both.
+    // Koleda > Ju Fufu, rest unordered but below Ju Fufu. On Neutral: Koleda > Trigger > Ju Fufu.
     run('TEST 7: Evelyn stunner ordering (Pompey, Neutral)', () => {
         for (const b of withBosses(bosses, 'Pompey')) {
             const spec =
@@ -248,8 +247,8 @@ async function main() {
             const trigger = m.get('Trigger / Evelyn / Astra');
             const koleda = m.get('Koleda / Evelyn / Astra');
             const juFufu = m.get('Ju Fufu / Evelyn / Astra');
-            assert(trigger > koleda && trigger > juFufu,
-                `${b.name}: Trigger (${trigger}) must beat Koleda (${koleda}) and Ju Fufu (${juFufu})`);
+            assert(koleda > trigger && trigger > juFufu,
+                `${b.name}: want Koleda (${koleda}) > Trigger (${trigger}) > Ju Fufu (${juFufu})`);
         }
     });
 
@@ -1284,9 +1283,8 @@ async function main() {
         }
     });
 
-    // TEST 71: the Claret/Rina stunner ranking depends on electric weakness, since Trigger's kit
-    // leans harder on it than Roxy's: electric-weak UCC gives Trigger > Roxy > Koleda > Lycaon >
-    // Anby, electric-neutral Marionettes gives Roxy > Trigger > Koleda > Lycaon > Anby. Typhon
+    // TEST 71: Claret/Rina stunner ranking, Roxy > Trigger > Koleda > Lycaon > Anby on
+    // electric-weak UCC and electric-neutral Marionettes alike. Typhon
     // (electric + wind weak) is checked separately on a Claret/Nicole base, since Rina (evasive
     // assist) can't join Typhon's 3-defensive-assist requirement and Lycaon can't join either:
     // Roxy > Trigger > Koleda > Anby.
@@ -1306,7 +1304,7 @@ async function main() {
 
         for (const b of withBosses(bosses, 'ucc')) {
             const m = scoreMapForBoss(scoreForTeamString(stunnerTeams, allUnits, { preview: true }), b);
-            assertOrder(b, m, ['Trigger', 'Roxy', 'Koleda', 'Lycaon', 'Anby'], 'Rina', 'electric-weak order');
+            assertOrder(b, m, ['Roxy', 'Trigger', 'Koleda', 'Lycaon', 'Anby'], 'Rina', 'electric-weak order');
         }
 
         for (const b of withBosses(bosses, 'Marionettes,Neutral')) {

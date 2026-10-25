@@ -28,6 +28,7 @@ thing that will make the rest make sense, and [GLOSSARY.md](GLOSSARY.md) defines
 | Working on Deadly Assault allocation | [deadly assault](bucketing/deadly-assault.md) |
 | Working on the Deadly Assault **plan** (pins, fixed teams, share link) | [custom plans](bucketing/deadly-assault.md#custom-plans-pins), then [ux/pages](ux/pages.md#deadly-assault-matchups) |
 | Working on **favorite teams** (star, Favorites page, share link) | [ux/favorites](ux/favorites.md), then [ux/pages](ux/pages.md#favorites) |
+| Changing an agent's **tier**, or its tier-list justification | [tier notes](features/tier-notes.md), then the [verification loop](tooling/verification-loop.md) (a tier is an engine input) |
 | Changing the **agent picker** (focus tiles and popup) | [ux/pages](ux/pages.md#agent-picker-shared) |
 | Changing **lenient mode** or what a lenient result may be labelled | [lenient mode](engine/element-resistance.md#lenient-mode) ([LEN-01..04](reference/TAGS.md)) |
 | Changing how results **look** (cards, tiles, spacing, mobile) | [ux/README](ux/README.md), then the page in [ux/pages](ux/pages.md) |
@@ -149,7 +150,8 @@ One spec per feature. An idea with no spec here has been considered and rejected
 [boss mechanics on Deadly Assault](features/da-show-weakness-resistance-shill.md) ·
 [first-visit roster setup](features/first-visit-roster-setup.md) ·
 [Infernal Revenant mechanics](features/infernal-revenant-mechanics.md) ·
-[native share on mobile](features/mobile-native-share.md)
+[native share on mobile](features/mobile-native-share.md) ·
+[tier notes](features/tier-notes.md)
 
 ### `reference/`
 

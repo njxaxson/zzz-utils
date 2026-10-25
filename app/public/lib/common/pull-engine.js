@@ -1922,16 +1922,17 @@ function isBannerT0(unit, opportunitySet) {
     return unit.tier === 0 && opportunitySet.has(unit.id);
 }
 
+// One entry per unit: two banner T0s are separate pulls, not alternatives. [PULL-06]
 function detectBannerT0s(gaps, unownedLimitedS, opportunitySet) {
-    const candidates = unownedLimitedS.filter(u => isBannerT0(u, opportunitySet));
-    if (candidates.length === 0) return;
-    gaps.push({
-        id: BANNER_T0_GAP_ID,
-        title: 'Top-Tier Banner Agent',
-        reason: 'A T0 agent on a current or upcoming banner — a strong pull for almost any roster that can field them',
-        score: 70,
-        units: candidates
-    });
+    for (const unit of unownedLimitedS.filter(u => isBannerT0(u, opportunitySet))) {
+        gaps.push({
+            id: `${BANNER_T0_GAP_ID}:${unit.id}`,
+            title: 'Top-Tier Banner Agent',
+            reason: 'A T0 agent on a current or upcoming banner — a strong pull for almost any roster that can field them',
+            score: 70,
+            units: [unit]
+        });
+    }
 }
 
 function detectDepthGap(gaps, ownedDPS, dpsQuality, unownedLimitedS, sortCandidatesFn) {

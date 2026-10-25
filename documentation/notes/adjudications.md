@@ -767,3 +767,34 @@ the engine has a concrete reason against it (codependency, the partner ladder, o
 stunner no owned carry can field). Making every T0 High was rejected: it would bury the roster's
 mechanical needs under "pull the best units" for any new player. See
 [PULL-06](../recommendations/cards-and-priority.md#pull-06-the-banner-t0-floor).
+
+### 3.3 second-banner tier moves: Norma T0, Trigger T1, Nicole T0.5, Seed and Cissia T1
+
+Owner ruling, 2026-10-25. Five `tier` changes; everything else on the list stays put.
+
+| Agent | Move | Why |
+|----|----|----|
+| Norma | 0.5 → 0 | Her faction join reaches every Roscaelifer agent, Claret included, so she serves all three crit archetypes and hits hard for a stunner |
+| Trigger | 0.5 → 1 | Roxy and Norma outclass her as sub-DPS stunners and carry more buffs. Her power level now matches Lighter's |
+| Nicole | 1 → 0.5 | Season 3 bosses demand defensive assists. Of the two armorer-compatible supports she is the one with a defensive assist, which makes her hard to replace beside Claret |
+| Seed, Cissia | 0.5 → 1 | Electric is anchored on Claret at T0.5. On UCC, Typhon, Defiler and Kusarikku she is likely the better carry, and from a boss's side an attacker and an armorer compete for the same electric slot. Below her: Seed and Cissia (T1), SAnby (T1.5), Harumasa (T2.5) |
+
+Settled at the same time, so they are not re-opened:
+
+* **Yixuan stays T0.** She is the best generalist rupture agent. Starlight Billy is her only rival,
+  and Wandering Hunter (the boss that requires rupture) resists physical. A tier measures value to
+  the account, including Operation Bagel and Threshold Simulation, not only the DA/Shiyu engine.
+* **Harumasa stays T2.5.** He can no longer fully clear UCC, a boss older than he is.
+* **TEST 7:** on the neutral boss Koleda now beats Trigger beside Evelyn.
+* **TEST 71:** Roxy beats Trigger for Claret everywhere, electric-weak UCC included.
+* **TEST 51:** on the narrow anomaly roster the two Highs are now Velina and Norma, and Roxy's card
+  drops to Medium. This replaces the 2026-10-11 read in
+  [PULL-08](../recommendations/cards-and-priority.md#pull-08-the-priority-budget-and-the-roster-it-was-built-from),
+  which rested on Norma not fitting Claret. To get there, each banner T0 now gets its own entry
+  [PULL-06]. Before, Norma and Velina shared one card as if they were alternatives, and Velina
+  read Medium as the second unit in it.
+
+Measured impact on rankings is small. Nicole joins three more boss top-10s and takes #1 on Kusa (a
+near-tie). The Dialyn / Cissia / Seed team drops about seven places on the five electric bosses.
+Trigger's teams drop zero to five places. Norma at T0 changes almost nothing in rankings; her real
+effect is in the pull engine, where the banner-T0 floor makes her High on most rosters without her.

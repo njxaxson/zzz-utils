@@ -3,6 +3,13 @@
 What shipped, newest first. This file is history — nothing here is a statement about the
 current state of the engine. For that, see [STATUS.md](STATUS.md).
 
+**Tier moves and tier notes**, 2026-10-25. Five owner tier changes: Norma 0.5 → 0, Trigger 0.5 → 1, Nicole 1 → 0.5, Seed and Cissia 0.5 → 1 (see the adjudication of the same date).
+
+* **Rankings:** the raw score dump moved 22,250 rows against the prediction "every mover contains Norma, Trigger, Nicole, Seed or Cissia", with 0 exceptions. Calibration regenerated; only the rupture anchor moved (557.2 → 558.0). Certification passes.
+* **Pull engine:** each banner T0 now gets its own *Top-Tier Banner Agent* entry instead of sharing one, so two banner T0s are no longer treated as alternatives [PULL-06]. On the TEST 51 roster, Velina and Norma are now the two Highs.
+* **Tests updated in place:** rankings TEST 7 (Koleda > Trigger > Ju Fufu on Neutral) and TEST 71 (Roxy leads on UCC too), recommendations TEST 51 (Highs are Velina and Norma).
+* **Tier list page:** new `data/tier-notes.json` holds band definitions and a summary, detail and tier history per agent. Cards open a note panel (a popover on desktop, a bottom sheet on phones), tier labels open the band definition, recently moved agents get ↑ / ↓ / NEW badges, and Recent Changes is built from the histories. See [tier notes](features/tier-notes.md).
+
 **Hugo stops outranking Sigrid**, 2026-10-22. Hugo's best team beat Sigrid's on 8 bosses,
 Yidhari's on 3 and Miyabi's on Horizon. Owner ruling: among ice DPS he beats only Ellen, and his
 best team still rates Good on Marionettes, Thrall and Revenant. His data was right; three credits

@@ -1006,7 +1006,7 @@ await runTest(50, 'Two anomaly carries of different elements are each other\'s r
 });
 
 // TEST 51: the priority budget ranks pulls the way the owner reads this roster. [PULL-08]
-await runTest(51, 'Priority budget: Velina and Roxy are the two Highs on a narrow anomaly roster', () => {
+await runTest(51, 'Priority budget: Velina and Norma are the two Highs on a narrow anomaly roster', () => {
     const roster = [
         'Aria', 'Claret', 'Jane Doe', 'Nangong', 'Remielle', 'Yanagi', 'Yuzuha',
         'Grace', 'Soldier 11', 'Pyrois',
@@ -1018,16 +1018,16 @@ await runTest(51, 'Priority budget: Velina and Roxy are the two Highs on a narro
     const result = analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 50, opportunityIds: banners });
     const recs = result.recommendations;
 
-    // (a) Two Highs: Velina (banner T0) and the card Roxy leads (activates Pyrois and Claret).
+    // (a) Two Highs: the banner T0s Velina and Norma, each its own entry.
     const high = recs.filter(r => r.priority === 'High');
     assert(high.length === 2, `expected exactly 2 High entries, got ${high.length}: ${high.map(r => r.title).join(', ')}`);
     assert(high.some(r => r.units[0].id === 'velina'), 'Velina should lead a High entry');
-    assert(high.some(r => r.units[0].id === 'roxy'), 'Roxy should lead a High entry');
+    assert(high.some(r => r.units[0].id === 'norma'), 'Norma should lead a High entry');
 
-    // (b) Norma covers attack but not Claret's armorer team, so she sits below Roxy.
+    // (b) Norma serves Claret and Pyrois too, so Roxy sits below her.
     const RANK = { High: 2, Medium: 1, Low: 0 };
-    assert(RANK[result.unitVerdicts.get('norma')] < RANK[result.unitVerdicts.get('roxy')],
-        `Norma (${result.unitVerdicts.get('norma')}) should be below Roxy (${result.unitVerdicts.get('roxy')})`);
+    assert(RANK[result.unitVerdicts.get('roxy')] < RANK[result.unitVerdicts.get('norma')],
+        `Roxy (${result.unitVerdicts.get('roxy')}) should be below Norma (${result.unitVerdicts.get('norma')})`);
 
     // (c) At most four Mediums; deepening the narrow anomaly core is not a priority.
     assert(recs.filter(r => r.priority === 'Medium').length <= 4, 'at most 4 Medium entries');

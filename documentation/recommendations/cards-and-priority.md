@@ -35,7 +35,8 @@ remove a unit from every list.
 ## Banner T0s
 
 A limited T0 you don't own, on the current or upcoming banners, is a **High** pull. It gets its
-own *Top-Tier Banner Agent* entry so it has a card even when no other gap lists it. Off-banner
+own *Top-Tier Banner Agent* entry so it has a card even when no other gap lists it. Each banner
+T0 gets a separate entry: two of them are two pulls, not alternatives to each other. Off-banner
 T0s get nothing extra — recommending a unit you can't pull is noise that crowds out the roster
 analysis.
 
@@ -101,11 +102,14 @@ reason; a T0 you can't is just noise.
 ### [PULL-08] The priority budget, and the roster it was built from
 
 The owner's read of a narrow anomaly roster (Aria, Jane Doe, Yanagi, Grace, Remielle, Nangong,
-Yuzuha, plus Claret and Pyrois): the two High pulls are **Velina** — a must-have T0 on a banner,
-completing Aria/Velina/Remielle — and **Roxy**, who activates both Claret (fit 19) and Pyrois
-(fit 23) and gives the account viable attack and armorer teams. Norma fits Pyrois but not Claret
-(9.7), so she is a step below Roxy. Anomaly Depth (Phoenix, Promeia) is the wrong direction: it
-deepens the one thing the account already has, and Velina already covers it.
+Yuzuha, plus Claret and Pyrois): the two High pulls are **Velina**, a must-have T0 on a banner
+who completes Aria/Velina/Remielle, and **Norma**, a T0 on a banner who joins both Claret's and
+Pyrois's teams. Roxy covers the same stunner need, so her card is Medium. Anomaly Depth (Phoenix,
+Promeia) is the wrong direction: it deepens the one thing the account already has, and Velina
+already covers it.
+
+Revised 2026-10-25. The original read had Roxy as the second High, because Norma did not fit
+Claret before her faction join was corrected and she was T0.5 at the time.
 
 Owner decisions: the budget counts needs (cards), not units; High 2, Medium 4; pullable-now ranks
 ahead within the rules above.

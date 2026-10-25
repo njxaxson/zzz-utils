@@ -1,0 +1,457 @@
+{
+    "recentSince": "3.0",
+    "bands": {
+        "0": {
+            "label": "Meta-defining",
+            "text": "Exceptional agents that warped the meta: irreplaceable supports, or carries with real longevity. Outside of void hunters, new agents almost never debut here; they have to prove themselves over time."
+        },
+        "0.5": {
+            "label": "Top tier",
+            "text": "The heavy-hitters and the conventional endgame choices. Together with T0, this is where the generally optimal picks live. Most new limited agents debut here."
+        },
+        "1": {
+            "label": "Strong",
+            "text": "Good, but not optimal. These agents still bring real value, but an alternative usually does the same job better."
+        },
+        "1.5": {
+            "label": "Viable",
+            "text": "The last tier that is comfortably good enough for modern endgame. In the right team and the right matchup, they get the job done."
+        },
+        "2": {
+            "label": "Serviceable",
+            "text": "Suboptimal. They have a role and they will do it, but you would rather have someone else. Partial clears are dependable; full clears take skill."
+        },
+        "2.5": {
+            "label": "Stopgap",
+            "text": "Where the desperation starts. Good enough for the partial clears that earn the rewards that matter, but full clears are unlikely."
+        },
+        "3": {
+            "label": "Weak",
+            "text": "A very skilled player might squeeze out a clear after a lot of practice. We don't recommend it."
+        },
+        "3.5": {
+            "label": "Poor",
+            "text": "Better than bottom-of-the-barrel: the best players out there can somehow make them work - but most shouldn't even try."
+        },
+        "4": {
+            "label": "Bottom",
+            "text": "Starter and early-game agents with no real endgame role left."
+        }
+    },
+    "agents": {
+        "Alice": {
+            "summary": "A strong physical anomaly agent who isn't the optimal choice in most anomaly teams.",
+            "detail": [
+                "Alice is good, but not quite as strong as newer anomaly agents."
+            ]
+        },
+        "Anby": {
+            "summary": "Your first agent and a basic electric stunner.",
+            "detail": [
+                "Anby has no remaining endgame role once you have any other stunner. Her only possible use is for new players to use her alongside Claret until they get a better stunner."
+            ]
+        },
+        "Anton": {
+            "summary": "A basic electric attacker if you have no one else.",
+            "detail": [
+                "Anton has some quirky synergy with Astra, but every other electric option outclasses him."
+            ]
+        },
+        "Aria": {
+            "summary": "A top-tier primary ether anomaly carry.",
+            "detail": [
+                "Aria is one of the strongest primary anomaly carries available and a natural partner for Velina and the Angels of Delusion supports. She sits just below the meta-defining tier because other anomaly agents have bent the meta further."
+            ]
+        },
+        "Astra": {
+            "summary": "Still an excellent backfill support for most teams, but she's on the cusp.",
+            "detail": [
+                "Astra fills a support slot on nearly any team outside of armorers, and her buffs are among the strongest in the game.",
+                "She's held back by her evasive assist, which hurts on modern bosses that demand defensive assists, and by her lack of value on armorer teams. She is rarely the optimal choice anymore, but she's broad enough to stay in T0.5 for now."
+            ]
+        },
+        "Banyue": {
+            "summary": "A combo-heavy fire rupture agent with a high skill ceiling.",
+            "detail": [
+                "Banyue rewards technical play, and in skilled hands he performs well. Below that skill level, rupture has stronger options elsewhere."
+            ]
+        },
+        "Ben": {
+            "summary": "A defense agent best built as a crit DPS, oddly.",
+            "detail": [
+                "Ben has no real endgame role in either build."
+            ]
+        },
+        "Billy": {
+            "summary": "A starter agent with a surprisingly high skill ceiling.",
+            "detail": [
+                "Billy rewards practice, but his evasive assist and low output keep him out of modern endgame."
+            ]
+        },
+        "Burnice": {
+            "summary": "An off-field fire anomaly sub-DPS who pairs well with Velina at P6.",
+            "detail": [
+                "Burnice is still a strong anomaly teammate, especially beside Velina once her potential is unlocked. She's no longer central to the best anomaly teams."
+            ]
+        },
+        "Caesar": {
+            "summary": "Shields and interrupts that make fights easier to survive.",
+            "detail": [
+                "Caesar helps players who struggle with combat push through, but her team contribution is low by modern endgame standards."
+            ]
+        },
+        "Cissia": {
+            "summary": "A versatile electric DPS, ranked below Claret.",
+            "detail": [
+                "Cissia can hypercarry or work alongside Seed, and she is great against electric-weak bosses. On those bosses, though (UCC, Typhon, Defiler, Kusarikku), Claret is likely the better carry. From a boss's point of view, attack and armorer compete for the same electric slot."
+            ],
+            "history": [
+                { "version": "3.3", "phase": 2, "order": 5, "tier": 1, "note": "Claret emerges as the clear front-runner for electric teams, overshadowing the teams that Cissia would best run on." },
+                { "tier": 0.5 }
+            ]
+        },
+        "Claret": {
+            "summary": "The top electric DPS, still proving whether she has T0 longevity.",
+            "detail": [
+                "Claret is the first armorer, and from a boss's point of view she competes directly with the electric attackers. On most electric-weak bosses she is likely the best electric carry, which is why the other electric agents are generally ranked below her.",
+                "She has great low-cost team options, but without her signature her weapon choices are clunky, and a highly anticipated fire armorer is on the way. New agents debut at T0.5 and earn T0 over time. She hasn't yet."
+            ],
+            "history": [
+                { "version": "3.2", "tier": 0.5, "note": "A very capable electric DPS with great low-cost team options. Time will tell whether she becomes a dominant carry like the T0 DPS agents." }
+            ]
+        },
+        "Corin": {
+            "summary": "A basic physical attacker.",
+            "detail": [
+                "Corin may be the only option for newer players against Primordial Nightmare, but has no realistic chance in modern endgame."
+            ]
+        },
+        "Dialyn": {
+            "summary": "The best stun agent in the game, and she hands out free ultimates.",
+            "detail": [
+                "Dialyn's ultimate provisioning changes how often every teammate gets to burst. No other stunner gives a team that much extra damage on top of a full stun kit.",
+                "She serves attack and rupture teams alike, and she's been the default stunner for top crit teams since her release."
+            ]
+        },
+        "Ellen": {
+            "summary": "A stylish fan-favorite ice attacker who's outdated for endgame.",
+            "detail": [
+                "Ellen is fun and iconic, but modern ice carries have left her far behind in endgame content."
+            ]
+        },
+        "Evelyn": {
+            "summary": "A fire attacker who specializes in chain attacks.",
+            "detail": [
+                "Evelyn still performs well, especially with Astra or a strong fire stunner like Norma or Koleda, but newer attackers have raised the bar."
+            ]
+        },
+        "Grace": {
+            "summary": "Quite good at P6 when paired with a wind anomaly agent like Velina.",
+            "detail": [
+                "Grace is a standard-banner anomaly agent who becomes genuinely useful with her potential unlocked and Velina beside her. Outside that team she falls off."
+            ]
+        },
+        "Harumasa": {
+            "summary": "Very hard to master, and struggling even against older content.",
+            "detail": [
+                "Harumasa is one of the most difficult agents to play and needs high investment to keep up. Every other electric DPS agent outclasses him."
+            ]
+        },
+        "Hugo": {
+            "summary": "An ice attacker who lives for stuns and wants two stunners.",
+            "detail": [
+                "Hugo bursts very hard inside a stun window, but needing two stunners limits his teams, and modern ice carries outclass him."
+            ]
+        },
+        "Jane Doe": {
+            "summary": "A fan-favorite physical anomaly agent who's showing her age.",
+            "detail": [
+                "Jane still works, especially with Alice or Velina - but she is far below most modern anomaly agents."
+            ]
+        },
+        "Ju Fufu": {
+            "summary": "An off-field stunner who refunds decibels and boosts crit damage.",
+            "detail": [
+                "Ju Fufu does her job for attack and rupture teams. Stronger stunners usually fill her slot."
+            ]
+        },
+        "Koleda": {
+            "summary": "The fastest stun rate in the game, and one of the few stunners fit for armorers.",
+            "detail": [
+                "Koleda stuns quickly and has a couple of good buffs, but is unlikely to ever outshine most limited stunners."
+            ]
+        },
+        "Komano": {
+            "summary": "One of the best A-rank DPS agents.",
+            "detail": [
+                "Komano deals big damage from repeated counterattacks after defensive assists. He's good for an A-rank, but rupture has far stronger carries."
+            ]
+        },
+        "Lighter": {
+            "summary": "A good stunner that buffs fire and ice damage.",
+            "detail": [
+                "Lighter is a dependable stunner for fire and ice attackers. He's a level below the generalist sub-DPS stunners like Norma and Roxy."
+            ]
+        },
+        "Lucia": {
+            "summary": "Essential on rupture teams.",
+            "detail": [
+                "Rupture teams are built around Lucia. Nobody else supplies what she gives a rupture carry, which makes her one of the few supports who are genuinely irreplaceable in their archetype.",
+                "She is narrow (she does little for other archetypes), but rupture is a core archetype, and that is why she sits in T0."
+            ]
+        },
+        "Lucy": {
+            "summary": "A basic generalist support.",
+            "detail": [
+                "Lucy fills a slot when you have nothing better. Her W-engine is worth more than she is for many S-rank supports."
+            ]
+        },
+        "Lycaon": {
+            "summary": "A standard ice stunner whose potential opens him up to anomaly teams.",
+            "detail": [
+                "Lycaon's potential lets him work with anomaly teams, which keeps him relevant. He's a solid, standard S-rank stunner rather than an optimal one."
+            ]
+        },
+        "Miyabi": {
+            "summary": "Still unstoppable: new bosses are designed around her, and she still wins.",
+            "detail": [
+                "Other lists have downgraded Miyabi for one reason or another. Nonetheless, she still dominates new anti-anomaly bosses like Infernal Revenant. The game had to add a new element and a new kind of anomaly reaction (wind and vortex) to build anomaly matchups she couldn't crush.",
+                "Despite the hate, she still packs a punch, and she is one of the best speedsters in Operation Bagel, able to cover more ground than anyone else.",
+                "This list measures an agent's value to your account over time. On that measure, Miyabi is still T0."
+            ]
+        },
+        "Nangong": {
+            "summary": "Changed the face of anomaly, practically an anomaly agent as well as a stunner.",
+            "detail": [
+                "Nangong rewrote how anomaly teams are built. She stuns, contributes to anomaly output in a way no earlier stunner did, and provides a litany of buffs. Despite the shift to triple-anomaly teams with Velina and Remielle, Nangong is still a powerhouse."
+            ]
+        },
+        "Nekomata": {
+            "summary": "Mediocre without her potential, great with it.",
+            "detail": [
+                "Unlocking Nekomata's potential turns her from mediocre into great, which makes her one of the best standard-banner attackers. At higher mindscapes she can even rival Ye Shunguong on favorable bosses."
+            ]
+        },
+        "Nicole": {
+            "summary": "Season 3's defensive-assist demands make her an essential armorer partner.",
+            "detail": [
+                "Nicole is one of only two armorer-compatible supports, the other being Rina, and the only one of the two with a defensive assist. That makes her a hard-to-replace partner for Claret. Additionally, her defensive assist can help her play in spaces where Astra can't.", 
+                "A dedicated S-rank armorer support is due in 3.4, but for now Nicole is a top-tier pick, even as an A-rank."
+            ],
+            "history": [
+                { "version": "3.3", "phase": 2, "order": 2, "tier": 0.5, "note": "Season 3's defensive-assist requirements and her role as one of the few supports with armorer compatibility make her hard to replace on Claret teams. Her increasing relevance to the endgame elevates her to T0.5." },
+                { "tier": 1 }
+            ]
+        },
+        "Norma": {
+            "summary": "A generalist stunner that serves every crit archetype and hits hard.",
+            "detail": [
+                "Norma is often called a Dialyn sidegrade, and that undersells how broad she is. She joins attack, rupture and all available armorers. She has sheer conversion in rupture teams so that Lucia can buff her damage, too.",
+                "She deals a lot of damage for a stunner, and gifts chain attacks to teammates. The evidence is in, and it's clear that she sets the new bar for an elite stun agent."
+            ],
+            "history": [
+                { "version": "3.3", "phase": 2, "order": 1, "tier": 0, "note": "Evidence shows that in many cases, Norma is even better for Claret than Roxy, the dedicated armorer stunner. Having long been considered eligible for T0, Norma finally earns her place." },
+                { "version": "3.0", "phase": 2, "tier": 0.5, "note": "Uniquely compatible with Lucia and Pan Yinhu, she's the alternative to the heavily contested Dialyn on rupture teams. Her focus on chain attacks makes her the new best stunner for Evelyn and Starlight Billy." }
+            ]
+        },
+        "Orphie": {
+            "summary": "An off-field aftershock attacker who buffs teammates.",
+            "detail": [
+                "Orphie works best supporting an aftershock carry like SAnby rather than carrying herself. Her niche usage means that she is rarely the best unit to take with you into a matchup."
+            ]
+        },
+        "Pan Yinhu": {
+            "summary": "The standard rupture support if you don't have Lucia.",
+            "detail": [
+                "Pan Yinhu does the rupture-support job well enough to keep rupture teams viable, but he isn't useful outside rupture."
+            ]
+        },
+        "Phoenix": {
+            "summary": "Perhaps the highest damage ceiling in the game, but only beside Velina and Remielle.",
+            "detail": [
+                "With Velina and Remielle, Phoenix appears to out-damage even the void hunters and grandmasters.",
+                "Without them her potential falls dramatically. That much dependence on specific teammates keeps her out of T0."
+            ],
+            "history": [
+                { "version": "3.3", "phase": 1, "tier": 0.5, "note": "The highest damage ceiling of any unit so far, but only on a team with Velina and Remielle. That limit on team construction keeps her from T0." }
+            ]
+        },
+        "Piper": {
+            "summary": "A spin-to-win physical anomaly agent, one of the best A-rank DPS agents.",
+            "detail": [
+                "Piper applies physical anomaly quickly and fills out anomaly teams on a budget. She's a good fit when you lack S-rank anomaly agents who do it better."
+            ]
+        },
+        "Promeia": {
+            "summary": "A very strong ice anomaly agent that takes a different route from Miyabi.",
+            "detail": [
+                "Promeia is a top-tier ice anomaly carry - unlike Miyabi, she is compatible with the Velina/Remielle base. She sits comfortably in T0.5 as the ice carry in triple-anomaly constructions."
+            ]
+        },
+        "Pulchra": {
+            "summary": "An off-field aftershock stunner.",
+            "detail": [
+                "Pulchra specializes in off-field daze and damage. Her evasive assist and limited output make her a stopgap."
+            ]
+        },
+        "Pyrois": {
+            "summary": "The story's own attacker, strong but never quite the best possible choice.",
+            "detail": [
+                "Pyrois comes free with the story and holds up well. They're a strong option, but the top attackers outperform them."
+            ]
+        },
+        "Qingyi": {
+            "summary": "An older on-field electric stunner.",
+            "detail": [
+                "Qingyi still has a niche beside Yixuan, but most teams have a better stunner available."
+            ]
+        },
+        "Remielle": {
+            "summary": "A hybrid support/DPS void hunter who radically altered the anomaly landscape.",
+            "detail": [
+                "Remielle is not an on-field hypercarry; she is an off-field powerhouse that reshaped anomaly a second time, after Nangong.",
+                "She needs a triple-anomaly team to work. That's a real constraint, but the teams she enables are among the strongest anomaly teams in the game."
+            ]
+        },
+        "Rina": {
+            "summary": "An electric PEN support, and one of only two armorer-compatible supports.",
+            "detail": [
+                "Rina is much better with her potential unlocked, and she's one of the few supports armorers can use. Her evasive assist hurts on bosses that demand defensive assists, which is where Nicole pulls ahead of her."
+            ]
+        },
+        "Roxy": {
+            "summary": "A generalist stunner and sub-DPS for every crit team.",
+            "detail": [
+                "Roxy has no single dominating feature, but she does her job well across attack, rupture and armorer teams. Along with Norma, she set a new standard for stunners who double as sub-DPS, and she is now a stunner of choice for armorers and certain units like Sigrid and Pyrois that benefit from her wind mechanics."
+            ],
+            "history": [
+                { "version": "3.2", "tier": 0.5, "note": "A good stunner and sub-DPS for all crit-DPS teams. Nothing unique or dominating, but she does her job well for a wide range of teams." }
+            ]
+        },
+        "SAnby": {
+            "summary": "An aftershock electric attacker, ranked below Seed and Cissia.",
+            "detail": [
+                "Silver Soldier Anby wants aftershock teammates like Trigger and Orphie. Sadly, she is outclassed by more recent electric DPS agents."
+            ]
+        },
+        "Seed": {
+            "summary": "A strong electric attacker, ranked below Claret.",
+            "detail": [
+                "Seed needs a second attack agent beside her and works well on low-investment teams. She's great against electric-weak bosses, but Claret is likely the better carry on each of them."
+            ],
+            "history": [
+                { "version": "3.3", "phase": 2, "order": 4, "tier": 1, "note": "Claret sets the new bar for electric DPS agents, and while Seed is still strong, she is no longer the top choice. Combined with her uniquely restrictive team composition requirements, she falls to T1." },
+                { "tier": 0.5 }
+            ]
+        },
+        "Seth": {
+            "summary": "A defense agent that boosts anomaly teams, but is underpowered for modern endgame.",
+            "detail": [
+                "Seth has largely been replaced by stronger anomaly supports."
+            ]
+        },
+        "Sigrid": {
+            "summary": "One of the strongest attackers in the game. Time will tell whether she earns T0.",
+            "detail": [
+                "Sigrid's damage output is exceptional, and some argue she's T0 already. New agents debut at T0.5 and earn T0 by staying on top across matchups - even bad ones - and showing longevity.",
+                "She hasn't had that time yet, and she isn't yet the agent people take into subpar matchups and still expect to pull a win out of thin air. If she keeps breaking ice damage records, she'll move up."
+            ]
+        },
+        "Soldier 11": {
+            "summary": "A fire attacker that works when you don't have alternatives.",
+            "detail": [
+                "Soldier 11's ceiling depends heavily on attack timing, and practice pays off. Norma is her favorite stunner. Her capability improves significantly with higher mindscapes."
+            ]
+        },
+        "Soukaku": {
+            "summary": "An ice support best built like an anomaly agent.",
+            "detail": [
+                "Once a fixture of mono-ice Miyabi teams, Soukaku has become less integral as Miyabi's teams shifted towards premium partners like Vivian, Yuzuha and Nangong."
+            ]
+        },
+        "Starlight Billy": {
+            "summary": "The only real rival to Yixuan for best rupture agent.",
+            "detail": [
+                "Starlight Billy is a top-tier rupture carry. His one limitation is that the boss that most requires rupture, Wandering Hunter, resists physical. Yixuan is therefore the safer generalist, and he's the specialist."
+            ]
+        },
+        "Sunna": {
+            "summary": "Best-in-slot on almost every attack team, in most matchups.",
+            "detail": [
+                "Sunna is the support that attack teams want by default. Astra has stronger raw buffs, but Sunna critically has a defensive assist, provides more daze, and raises the stun damage multiplier. For Ye Shunguong, Sunna's ether veil spamming is particularly important.",
+                "Few supports are this close to automatic in their archetype."
+            ]
+        },
+        "Trigger": {
+            "summary": "A good general stunner, now clearly outmatched by Roxy and Norma.",
+            "detail": [
+                "Before Roxy arrived, Trigger was still a top stun option for Claret. Roxy and Norma have since set a new standard for stunners who double as sub-DPS, and both carry more buffs than she does. Her aftershock-centric kit makes her a particular favorite for SAnby."
+            ],
+            "history": [
+                { "version": "3.3", "phase": 2, "order": 3, "tier": 1, "note": "Season 3 has set a new standard for stunners, and even in niche cases Trigger can no longer match them. She drops to T1 and sits comfortably on par with Lighter." },
+                { "tier": 0.5 }
+            ]
+        },
+        "Velina": {
+            "summary": "An essential teammate on nearly every modern anomaly team.",
+            "detail": [
+                "Nearly every modern anomaly team wants Velina. She breathed life into nearly every older anomaly unit and is a key component of the top triple-anomaly teams alongside Remielle.",
+                "An agent that most of an archetype's best teams depend on is exactly what T0 means."
+            ],
+            "history": [
+                { "version": "3.1", "phase": 2, "tier": 0, "note": "Remielle took over Yuzuha's place on anomaly teams, and the Velina/Remielle duo emerged as the de facto dominant anomaly team composition, cementing Velina's role at T0." },
+                { "version": "3.0", "phase": 1, "tier": 0.5, "note": "The first wind agent, and instantly dominant. Aria/Velina/Yuzuha and Promeia/Velina/Yuzuha became top anomaly teams. Grace, Jane and Burnice got a big boost beside her. It already seems clear that she could become a meta-defining T0 unit." }
+            ]
+        },
+        "Vivian": {
+            "summary": "A great ether anomaly sub-DPS from the pre-Nangong era.",
+            "detail": [
+                "Vivian was a staple of anomaly teams until Nangong and Velina moved modern teams away from her. She's still good, just rarely optimal."
+            ]
+        },
+        "Yanagi": {
+            "summary": "A disorder-generation specialist and a great teammate for Miyabi.",
+            "detail": [
+                "Yanagi works as a primary or secondary anomaly agent. Modern anomaly teams lean on Velina and Remielle more than on disorder, which caps her value."
+            ]
+        },
+        "Ye Shunguong": {
+            "summary": "Steamrolls most bosses and Shiyu Defense.",
+            "detail": [
+                "Ye Shunguong is among the strongest carries in the game. She wants plenty of ether veils, so Sunna or Zhao is close to required, but with them she clears most of endgame comfortably."
+            ]
+        },
+        "Yidhari": {
+            "summary": "An ice rupture agent that's effective against a wide range of endgame content.",
+            "detail": [
+                "Yidhari gives rupture an ice option that holds up in most matchups. While she clearly doesn't hold the same damage potential as her fellow ice DPS Sigrid, she is still a conventional top-tier pick for ice-weak content."
+            ]
+        },
+        "Yixuan": {
+            "summary": "If you can only have one rupture agent, you want grandmaster Yixuan.",
+            "detail": [
+                "The only agent to officially hold a title other than void hunters, Yixuan dominated nearly every season 1 and season 2 boss and is still excellent against some season 3 bosses. Even the ether-weak, anti-rupture bosses like Vesper and Sweeper are within her reach for full clears.",
+                "She is also one of the best agents in Operation Bagel: high mobility, very frequent parries and generous invulnerability frames make her survivability exceptional. Other lists have moved her down, but on reliability and account value she remains T0."
+            ]
+        },
+        "Yuzuha": {
+            "summary": "The best support agent for anomaly teams.",
+            "detail": [
+                "Yuzuha was the reigning queen of anomaly teams, and could also replace Astra on attack teams when anomaly buildup or a third defensive assist was needed.",
+                "Remielle has recently superseded her as the premier support option on anomaly teams, but Yuzuha is still a staple of top-tier anomaly team compositions."
+            ]
+        },
+        "Zhao": {
+            "summary": "Most commonly leveraged on YSG teams.",
+            "detail": [
+                "Zhao is one of the two ways to reliably feed Ye Shunguong the ether veils she wants. Outside of YSG teams, she can provide decent buffs but is otherwise overshadowed by more robust support agents."
+            ]
+        },
+        "Zhu Yuan": {
+            "summary": "The best cop out there, but outdated for endgame.",
+            "detail": [
+                "Zhu Yuan is one of the few DPS agents without a defensive assist, which hurts more and more each season as bosses demand them. Pyrois overshadows her in nearly every aspect."
+            ]
+        }
+    }
+}
