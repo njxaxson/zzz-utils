@@ -56,6 +56,7 @@ isn't something else**, it becomes a tag.
 | `DISO` | `../concepts/disorder-supply.md` |
 | `LUM` | `../concepts/lumen.md` |
 | `ARM` | `../concepts/armorer-laceration-gash-maim.md` |
+| `CTR` | `../concepts/counter-assist.md` |
 | `ARCH` | `../archetypes/README.md` |
 | `DATA` | `../data-model/mechanics-overview.md` |
 | `CLS` | `../data-model/mechanics-overview.md` |
@@ -91,7 +92,9 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[LUM-02]` | `../concepts/lumen.md` | No proc-damage buff reaches lumen, by any route (anomaly crit is the one exception, `[BUFF-10]`) |
 | `[DISO-01]` | `../concepts/disorder-supply.md` | Do not net polarity provision against element-cycling supply |
 | `[ARM-01]` | `../concepts/armorer-laceration-gash-maim.md` | Defense shred is a full-value armorer lever, not a `pen`-tier one |
-| `[ARM-02]` | `../concepts/armorer-laceration-gash-maim.md` | `CONTROL_QUICKTIME` is 17, just above the rest of its family |
+| `[ARM-03]` | `../concepts/armorer-laceration-gash-maim.md` | A DEF buff is a primary lever in the damage-lever dependency |
+| `[CTR-01]` | `../concepts/counter-assist.md` | `CONTROL_QUICKTIME` is 17, just above the rest of its family (formerly `[ARM-02]`, retired) |
+| `[CTR-02]` | `../concepts/counter-assist.md` | Counter Assist is a role default plus an explicit `mechanics.counterAssist` override |
 | `[ARCH-01]` | `../archetypes/README.md` | Stunless shill credit sizing |
 | `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS |
 | `[ARCH-03]` | `../archetypes/README.md` | The monoshock calibration override |
@@ -123,6 +126,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[SCAL-02]` | `../data-model/scaling.md` | `needSeverity` is convex, and reads the coerced weight |
 | `[SCAL-03]` | `../data-model/scaling.md` | Exploiting a longer stun window needs two gates |
 | `[SCAL-04]` | `../data-model/scaling.md` | A need of 1 is an appetite, not a dependency, and is never charged |
+| `[SCAL-05]` | `../data-model/scaling.md` | `scaling.maim` is paid per teammate armorer, never by the consumer |
 | `[CODEP-01]` | `../recommendations/codependency-gating.md` | The scorer reads `scaling.codependent` as a discount, not a gate |
 | `[CLS-01]` | `../data-model/mechanics-overview.md` | `:` is a classifier, and `ultimate` is exempt because its keys are orthogonal axes |
 | `[FIELD-01]` | `../data-model/pseudorole.md` | Conditional `onfield` needs a raw resolver, and `isSharedField` reads it too |

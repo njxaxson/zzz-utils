@@ -42,7 +42,7 @@ analysis.
 
 The floor is applied to the unit's priority, not its score, and **before** gating, so
 [codependency](codependency-gating.md) and the [partner ladder](partner-ladder.md) still discount
-Ye Shunguong and Remielle. A support or stunner that no owned carry can legally field with floors
+Ye Shunguang and Remielle. A support or stunner that no owned carry can legally field with floors
 at Medium instead.
 
 ## One verdict per unit

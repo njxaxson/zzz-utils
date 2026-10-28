@@ -108,7 +108,7 @@ The engine work is in
 ### Same element is not interaction
 
 Two attack carries were keeping a favourable structure tier purely for sharing an element —
-`Norma/Ellen/Sigrid` (both ice), `Nekomata/Ye Shunguong/Sunna` (both physical),
+`Norma/Ellen/Sigrid` (both ice), `Nekomata/Ye Shunguang/Sunna` (both physical),
 `Norma/Evelyn/Soldier 11` (both fire).
 
 **Ruling: same element is not interaction.** Two carries of one element cannot disorder with
@@ -168,8 +168,8 @@ converts stun time, not field time. Pyrois (weight 1) does not qualify. Engine d
 
 ### A stunner's daze is not charged on a stunless carry
 
-Ye Shunguong inherits the stun damage multiplier without ever opening a window, so Qingyi's
-daze finds no consumer on a team built around her. That is Ye Shunguong's property, not
+Ye Shunguang inherits the stun damage multiplier without ever opening a window, so Qingyi's
+daze finds no consumer on a team built around her. That is Ye Shunguang's property, not
 Qingyi's mismatch, and the freed slot is already priced by the credit a stunless team earns
 elsewhere. Charging it read the game's premier stun unit at 63% on a team she suits, 70 points
 behind a unit offering the same package who escaped only through an explicit exemption.
@@ -376,7 +376,7 @@ Rejected alternatives, and why:
   broken part. Claret topped Typhon at 390.0 on a lower raw score than the attack teams beneath her.
 * *Change the anchor rule so no single carry can set a scale* (trimmed mean, minimum distinct
   carries in the top-K). This would also lower attack's anchor, whose top-10 is entirely Ye
-  Shunguong, and lift every non-YSG attack team. But YSG genuinely **is** attack's ceiling, and
+  Shunguang, and lift every non-YSG attack team. But YSG genuinely **is** attack's ceiling, and
   mapping an archetype's ceiling to the target is the transform's whole job. Out of scope, and the
   owner confirmed the 300-340 band for non-YSG attackers reads correctly.
 * *Auto-pool below a `distinctCarries` threshold.* The threshold is emitted and warns in both
@@ -451,7 +451,7 @@ An issue was once filed on the grounds that a supplier earned more from the carr
 ultimates *least*. **The owner rejected the framing, not the ordering.** The intended semantics
 are fraction of the need met:
 
-> Ju Fufu fully covers Miyabi's need of 1, half of Yixuan's 2 and a third of Ye Shunguong's 3,
+> Ju Fufu fully covers Miyabi's need of 1, half of Yixuan's 2 and a third of Ye Shunguang's 3,
 > and should earn credit in roughly a 6 / 3 / 2 shape. Every case is a bonus; the bonus is
 > smaller when the need is under-met. Unmet ultimate scaling is never penalised — ultimates
 > occur naturally, and only two units in the roster provision them at all.
@@ -485,7 +485,7 @@ shared by every need key.
 
 If you do ever fix it, the change is one line and the predicted delta is that one pair type and
 nothing else. Filed as
-`../issues/deferred/low-ye-shunguong-underpaid-four-points-on-veils.md`.
+`../issues/deferred/low-ye-shunguang-underpaid-four-points-on-veils.md`.
 **Do not re-derive the "seventeen pairs" objection** — it was true of a different roster.
 
 ### Stunners and supports already differ; do not add a second penalty constant

@@ -97,5 +97,7 @@ compositions.
   * This leaves anomaly with three distinctly strong team compositions: Velina/Remielle variants, AoD, and NMY.
 * 3.3
   * Phoenix is released as an on-field fire anomaly agent with an extraordinarily high damage ceiling. Phoenix/Velina/Remielle becomes the strongest damage output team in the game by a fairly large margin; considerably stronger than other anomaly teams and even more than the strongest rupture and attack teams, exceeding outputs of Starlight Billy, Sigrid, and even Yixuan, YSG, and Miyabi. However, Phoenix is highly dependent on Velina and Remielle (particularly Velina), and without them, her damage output falls considerably lower than comparable upper tier DPS agents. 
+* 3.4
+  * Kafka is to be added via the Honkai Star Rail collaboration event as an electric anomaly agent.   
 
 

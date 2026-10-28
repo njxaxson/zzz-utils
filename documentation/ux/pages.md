@@ -106,9 +106,12 @@ Content comes from `units.json` (tiers) and `tier-notes.json` (the reasoning). S
   tooltip shows the one-line summary, so hovering hints that there is more.
 * **Tier labels** (T0, T0.5…) are buttons too, dotted-underlined. They open the band's definition.
 * **Note panel:** above 768px it is a popover beside the tile, kept inside the viewport. At 768px
-  and below it is a bottom sheet over a dim backdrop. It holds the tier chip, the latest move,
-  the summary, the detail, and the **Teams with X →** link to Agent Teams.
-* **Badges:** ↑, ↓ or NEW in a tile's corner for agents moved in the newest version.
+  and below it is a bottom sheet over a dim backdrop. It holds the tier chip, the summary, the
+  detail, and the **Teams with X →** link to Agent Teams. Tier moves live in Recent Changes, not here.
+* **Badges:** ↑, ↓ or NEW in a tile's corner for agents moved in the newest version. NEW is gold
+  (`--warning`), not the accent orange, so it never reads as chrome or blends into a fire border.
+* **Preview:** `tier-list.html?preview=true` also shows `available: false` units and their notes, for
+  debugging. Without it, a preview unit's history stays out of Recent Changes and the badges too.
 * **Shareable links:** the open note is mirrored in the URL hash (`tier-list.html#remielle`,
   `#T1.5`), so the address bar can be copied as-is.
 * **Intro and Recent Changes:** "What the tiers mean" and "Where this list differs from

@@ -34,7 +34,7 @@ const options = parseArgs({
         '  node compositions.js -R S                Only S-rank agents get a section',
         '  node compositions.js -e fire             Only fire agents get a section',
         '  node compositions.js -m                  Personal roster only',
-        '  node compositions.js -i "Ye Shunguong"   Teams must include Ye Shunguong',
+        '  node compositions.js -i "Ye Shunguang"   Teams must include Ye Shunguang',
         '  node compositions.js -b thrall,defiler   Score against Thrall and Defiler only',
         '  node compositions.js :Alice :Miyabi      Only show sections for Alice and Miyabi',
         '  node compositions.js -v 1.0              Only agents/bosses released by version 1.0'

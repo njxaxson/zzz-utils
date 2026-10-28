@@ -74,11 +74,10 @@ buff at all**, which matters exactly because so little else can reach them.
 * 3.2
   * The armorer class is introduced with Claret, an electric limited S-rank. She arrives as a
     hypercarry with no sub-DPS counterpart and a very light kit of her own — a Laceration buff
-    for fellow armorers, plus a token crit-damage conversion that overrides the class default of
-    no CD scaling.
+    for fellow armorers.
   * Roxy releases in the same patch, intended as an armorer-centric stunner.
   * Koleda receives a potential vision unlock that cements her as the best stun alternative to Roxy.
 * 3.4
-  * There is speculation that Sunbringer will be a fire armorer in this future release, although there is little 
-  concrete evidence to indicate that this is certain. 
+  * Sunbringer will be a fire-variant armorer in this future release, and looks to be incredibly powerful.
+  * Robin, an ether defense unit introduced from the Honkai Star Rail collaboration event, is clearly intended as a premier armorer support. 
 

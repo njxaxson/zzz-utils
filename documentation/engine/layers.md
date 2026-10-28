@@ -97,7 +97,7 @@ because nothing stops a rupture or armorer carry being stunless and such a team 
 charged for a window it never wanted. Anomaly is deliberately excluded — it has no no-stun tier
 to be exempted from, and a stunless anomaly agent would affect reaction cadence too.
 
-Ye Shunguong is the only stunless unit in the data today and she is `attack`, so the rupture
+Ye Shunguang is the only stunless unit in the data today and she is `attack`, so the rupture
 and armorer halves are currently latent. Mechanics TEST 26 synthesises the rupture case rather than
 waiting for the unit that would expose it.
 

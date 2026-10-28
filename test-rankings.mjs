@@ -163,18 +163,18 @@ async function main() {
     // TEST 4: YSG + support ordering on Nightmare
     run('TEST 4: YSG support ordering (Nightmare)', () => {
         const t =
-            'Dialyn/Ye Shunguong/Sunna,Dialyn/Ye Shunguong/Zhao,Dialyn/Ye Shunguong/Astra,Ju Fufu/Ye Shunguong/Sunna,Ye Shunguong/Zhao/Sunna,Ye Shunguong/Astra/Sunna,Trigger/Ye Shunguong/Sunna,Qingyi/Ye Shunguong/Sunna,Ju Fufu/Ye Shunguong/Zhao,Ye Shunguong/Zhao/Astra,Trigger/Ye Shunguong/Zhao';
+            'Dialyn/Ye Shunguang/Sunna,Dialyn/Ye Shunguang/Zhao,Dialyn/Ye Shunguang/Astra,Ju Fufu/Ye Shunguang/Sunna,Ye Shunguang/Zhao/Sunna,Ye Shunguang/Astra/Sunna,Trigger/Ye Shunguang/Sunna,Qingyi/Ye Shunguang/Sunna,Ju Fufu/Ye Shunguang/Zhao,Ye Shunguang/Zhao/Astra,Trigger/Ye Shunguang/Zhao';
         const teamList = scoreForTeamString(t, allUnits);
         const b = withBosses(bosses, 'Nightmare').find(Boolean);
         const map = scoreMapForBoss(teamList, b);
-        const bestLabel = 'Dialyn / Ye Shunguong / Sunna';
+        const bestLabel = 'Dialyn / Ye Shunguang / Sunna';
         assert(map.get(bestLabel) === Math.max(...map.values()), 'Dialyn/YSG/Sunna should be best on Nightmare among listed teams');
         assert(
-            map.get('Ye Shunguong / Zhao / Sunna') > map.get('Ju Fufu / Ye Shunguong / Sunna'),
+            map.get('Ye Shunguang / Zhao / Sunna') > map.get('Ju Fufu / Ye Shunguang / Sunna'),
             'YSG/Zhao/Sunna should beat JF/YSG/Sunna on Nightmare'
         );
         assert(
-            map.get('Ye Shunguong / Astra / Sunna') > map.get('Ju Fufu / Ye Shunguong / Sunna'),
+            map.get('Ye Shunguang / Astra / Sunna') > map.get('Ju Fufu / Ye Shunguang / Sunna'),
             'YSG/Astra/Sunna should beat JF/YSG/Sunna on Nightmare'
         );
     });
@@ -182,9 +182,9 @@ async function main() {
     // TEST 5: Lucia on YSG (rupture-irrelevant 3rd) — every Lucia line must score strictly less
     // than every reference support line on the same boss.
     run('TEST 5: Lucia on YSG below Sunna/Zhao/Astra-style lines (Nightmare, Sweeper)', () => {
-        const luciaT = 'Dialyn/Ye Shunguong/Lucia,Ju Fufu/Ye Shunguong/Lucia';
+        const luciaT = 'Dialyn/Ye Shunguang/Lucia,Ju Fufu/Ye Shunguang/Lucia';
         const refT =
-            'Dialyn/Ye Shunguong/Sunna,Dialyn/Ye Shunguong/Zhao,Ye Shunguong/Zhao/Sunna,Ye Shunguong/Astra/Sunna';
+            'Dialyn/Ye Shunguang/Sunna,Dialyn/Ye Shunguang/Zhao,Ye Shunguang/Zhao/Sunna,Ye Shunguang/Astra/Sunna';
         const luciaTeams = scoreForTeamString(luciaT, allUnits);
         const refTeams = scoreForTeamString(refT, allUnits);
         for (const b of withBosses(bosses, 'Nightmare,Sweeper')) {
@@ -352,7 +352,7 @@ async function main() {
         // Ceiling is 290, not the original 280: YSG's unmet `scaling.veils: 2` is now charged at
         // severity 0.44 rather than 1.0 (see needSeverity), unrelated to the diametric synergy
         // this test guards. Still reads as "mid" — about 54% of Slugger's best team.
-        const tyc = scoreForTeamString('Trigger/Ye Shunguong/Caesar', allUnits)[0];
+        const tyc = scoreForTeamString('Trigger/Ye Shunguang/Caesar', allUnits)[0];
         const tycScore = scoreTeamForBoss(tyc.team, slugger, {});
         assert(tycScore <= 290, `Slugger Trigger/YSG/Caesar: got ${tycScore}, expected <= 290`);
     });
@@ -490,7 +490,7 @@ async function main() {
                 `${b.name} Lycaon/Yixuan/Soukaku should be bad (<= 180), got ${scoreTeamForBoss(low.team, b, {})}`
             );
         }
-        const mid = scoreForTeamString('Ye Shunguong/Zhao/Soukaku', allUnits)[0];
+        const mid = scoreForTeamString('Ye Shunguang/Zhao/Soukaku', allUnits)[0];
         for (const b of withBosses(bosses, 'Nightmare')) {
             const ms = scoreTeamForBoss(mid.team, b, {});
             assert(ms >= 300, `${b.name} YSG/Zhao/Soukaku: got ${ms}, expected higher viability for a YSG shill boss`);
@@ -554,14 +554,14 @@ async function main() {
     run('TEST 22: Dialyn/YSG beats JF/YSG (Sunna and Zhao) on Thrall, Defiler, Neutral', () => {
         for (const b of withBosses(bosses, 'Thrall,Defiler,Neutral')) {
             const t =
-                'Dialyn/Ye Shunguong/Sunna,Dialyn/Ye Shunguong/Zhao,Ju Fufu/Ye Shunguong/Sunna';
+                'Dialyn/Ye Shunguang/Sunna,Dialyn/Ye Shunguang/Zhao,Ju Fufu/Ye Shunguang/Sunna';
             const m = scoreMapForBoss(scoreForTeamString(t, allUnits), b);
             assert(
-                m.get('Dialyn / Ye Shunguong / Sunna') > m.get('Ju Fufu / Ye Shunguong / Sunna'),
+                m.get('Dialyn / Ye Shunguang / Sunna') > m.get('Ju Fufu / Ye Shunguang / Sunna'),
                 `${b.name}: Dialyn/YSG/Sunna > JF/YSG/Sunna`
             );
             assert(
-                m.get('Dialyn / Ye Shunguong / Zhao') > m.get('Ju Fufu / Ye Shunguong / Sunna'),
+                m.get('Dialyn / Ye Shunguang / Zhao') > m.get('Ju Fufu / Ye Shunguang / Sunna'),
                 `${b.name}: Dialyn/YSG/Zhao > JF/YSG/Sunna (proxy vs JF line)`
             );
         }
@@ -610,7 +610,7 @@ async function main() {
     run('TEST 26: YSG lines strong on Slugger (Typhon) — near 300+ titled brute', () => {
         const b = withBosses(bosses, 'Slugger').find(Boolean);
         for (const { team, label } of scoreForTeamString(
-            'Trigger/Ye Shunguong/Zhao,Trigger/Ye Shunguong/Sunna,Qingyi/Ye Shunguong/Sunna',
+            'Trigger/Ye Shunguang/Zhao,Trigger/Ye Shunguang/Sunna,Qingyi/Ye Shunguang/Sunna',
             allUnits
         )) {
             const s = scoreTeamForBoss(team, b, {});
@@ -1940,7 +1940,7 @@ async function main() {
     run('TEST 89: a second same-element attack carry loses to a support', () => {
         const pairs = [
             ['Norma/Ellen/Astra', 'Norma/Ellen/Sigrid'],                  // both ice
-            ['Ye Shunguong/Sunna/Astra', 'Nekomata/Ye Shunguong/Sunna'],  // both physical
+            ['Ye Shunguang/Sunna/Astra', 'Nekomata/Ye Shunguang/Sunna'],  // both physical
             ['Norma/Evelyn/Astra', 'Norma/Evelyn/Soldier 11'],            // both fire
         ];
         let checked = 0;
@@ -2558,6 +2558,55 @@ async function main() {
             assert(roxy && koleda, `${boss.name}: expected viable Hugo teams with Roxy and with Koleda`);
             assert(roxy.cal > koleda.cal, `${boss.name}: ${roxy.label} (${roxy.cal.toFixed(1)}) must beat ${koleda.label} (${koleda.cal.toFixed(1)})`);
         }
+    });
+
+    // Shared by TESTs 103-104: raw scores for every viable team on one boss, best first.
+    const rankedOn = id => {
+        const boss = bosses.find(b => b.id === id);
+        assert(boss, `${id} not found`);
+        return allTeamEntries
+            .map(({ label, team }) => ({ label, team, raw: scoreTeamForBoss(team, boss) }))
+            .filter(r => r.raw > 0)
+            .sort((a, b) => b.raw - a.raw);
+    };
+    const has = (row, name) => row.team.some(u => u.name === name);
+    const teamOf = (rows, names) => rows.find(r => r.team.length === names.length && names.every(n => has(r, n)));
+
+    // TEST 103: Sunbringer (3.4, fire armorer void hunter). Closed to fire-resistant and
+    // anti-armorer bosses; tops Kusarikku and contends on Truvia; Norma's Roscaelifer join reaches her.
+    run('TEST 103: Sunbringer — DQ where fire is resisted or armorers are anti, #1 on Kusarikku, top 3 on Truvia', () => {
+        for (const id of ['typhon', 'fiend', 'vesper', 'sweeper', 'hunter', 'girta', 'aberrant']) {
+            const row = rankedOn(id).find(r => has(r, 'Sunbringer'));
+            assert(!row, `${id}: no Sunbringer team should be viable, got ${row?.label}`);
+        }
+        const kusa = rankedOn('kusa');
+        assert(has(kusa[0], 'Sunbringer'), `kusa: the #1 team must contain Sunbringer, got ${kusa[0].label}`);
+        assert(teamOf(kusa, ['Norma', 'Sunbringer', 'Robin']), 'kusa: Norma/Sunbringer/Robin must be viable (Roscaelifer join)');
+        const truvia = rankedOn('truvia');
+        const rank = truvia.findIndex(r => has(r, 'Sunbringer')) + 1;
+        assert(rank >= 1 && rank <= 3, `truvia: a Sunbringer team must rank in the top 3, got #${rank}`);
+    });
+
+    // TEST 104: Robin (3.4, ether defense, the armorer support). Her best team contains an armorer
+    // wherever an armorer is on element, and she out-supports Nicole beside Claret on Kusarikku.
+    run('TEST 104: Robin — best team has an armorer wherever one is on element; beats Nicole beside Roxy/Claret', () => {
+        const armorerElements = new Set(allUnits.filter(u => u.tags.includes('armorer'))
+            .flatMap(u => u.tags.filter(t => ['fire', 'ice', 'electric', 'physical', 'ether', 'wind', 'lumen'].includes(t))));
+        for (const boss of bosses) {
+            if (!boss.id) continue;
+            const weak = (boss.mechanics?.weaknesses || []).map(w => w.split(':')[0]);
+            if (!weak.some(e => armorerElements.has(e))) continue;
+            const rows = rankedOn(boss.id);
+            if (!rows.some(r => r.team.some(u => u.tags.includes('armorer')))) continue;
+            const best = rows.find(r => has(r, 'Robin'));
+            if (!best) continue;
+            assert(best.team.some(u => u.tags.includes('armorer')), `${boss.id}: Robin's best team ${best.label} must contain an armorer`);
+        }
+        const kusa = rankedOn('kusa');
+        const robin = teamOf(kusa, ['Roxy', 'Claret', 'Robin']);
+        const nicole = teamOf(kusa, ['Roxy', 'Claret', 'Nicole']);
+        assert(robin && nicole, 'kusa: expected viable Roxy/Claret/Robin and Roxy/Claret/Nicole');
+        assert(robin.raw > nicole.raw, `kusa: Roxy/Claret/Robin (${robin.raw.toFixed(1)}) must beat Roxy/Claret/Nicole (${nicole.raw.toFixed(1)})`);
     });
     // Summary
     console.log('');

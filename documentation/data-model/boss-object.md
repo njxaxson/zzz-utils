@@ -91,12 +91,13 @@ A control skill locks the player out of everything except dodging, parrying and 
 lands without the telegraph players normally react to. Timing it correctly is a large part of a
 good clear.
 
-[Armorers](../concepts/armorer-laceration-gash-maim.md) intercept a control skill and reduce it
-to a simple quicktime event, so an armorer's value rises with this count. The bonus scales with
-`control` per armorer, with a steep falloff — the second armorer gets 25%, the third nothing —
-since one interceptor already covers the fight.
+A [Counter Assist](../concepts/counter-assist.md) intercepts a control skill and reduces it to
+a simple quicktime event, so a counter-assister's value rises with this count. Every armorer has
+one by default, and other units declare `mechanics.counterAssist`. The bonus scales with `control`
+per counter-assister, with a steep falloff — the second gets 25%, the third nothing — since one
+interceptor already covers the fight.
 
-**Bonus only.** A team without an armorer is never penalised for it.
+**Bonus only.** A team without a counter-assister is never penalised for it.
 
 ### Element weaknesses understand variants
 
@@ -164,7 +165,7 @@ the scoring code.
 | **Typhon Slugger** | `assists: 3` — every unit must have `assist:defensive` |
 | **Girtablullu** | `chainParry: true` — the assist requirement cannot be reduced by limited-rotation units |
 | **Sacrifice Bringer** | `freezable`, so ice anomaly agents get a large bonus. Weak to `ice:frost` specifically, which favours Miyabi over Promeia |
-| **Discordant Solo** | `weak: veils`, built around Sunna's ether veil stacking. Also `control: 2`, the highest in the roster, so it is the best showcase for the armorer quicktime bonus |
+| **Discordant Solo** | `weak: veils`, built around Sunna's ether veil stacking. Also `control: 2`, the highest in the roster, so it is the best showcase for the Counter Assist quicktime bonus |
 | **Primordial Nightmare / Wandering Hunter / Stagnant Aberrant** | Multiple `anti` entries narrow the field to a single viable archetype |
 
 Full weakness and resistance lists and current `anti` sets belong in `bosses.json`, not here.
@@ -214,7 +215,7 @@ should get the regular ice-on-ice match." L3's half credit for that case is unch
 
 | Unit | Exposure |
 |----|----|
-| armorer | 0 — armorer crit damage is fixed. Claret's declared `cd: 1` is a known separate mismodel, ignored here |
+| armorer | 0 — armorer crit damage is fixed; only initial CD converts, never a runtime buff |
 | declares `scaling.cd` | `cd / 2` |
 | attack / rupture | 1.0 |
 | anomaly | `ANOMALY_CRIT_DMG_EFFICIENCY` (0.3) [BUFF-02] |

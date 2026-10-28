@@ -4650,13 +4650,14 @@ button.tier-label {
     top: 2px;
     right: 2px;
     padding: 0 3px;
-    border-radius: 3px;
-    background: var(--accent-primary);
-    color: var(--bg-primary);
+    border-radius: 2px;
+    background: var(--warning);
+    color: #3a2600;
     font-family: 'Orbitron', sans-serif;
     font-size: 0.55rem;
     font-weight: 700;
     line-height: 1.4;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
     pointer-events: none;
 }
 
@@ -4801,11 +4802,6 @@ button.tier-label {
 
 .tier-note-close:hover {
     color: var(--accent-secondary);
-}
-
-.tier-note-move {
-    color: var(--accent-primary);
-    font-weight: 600;
 }
 
 .tier-note-summary {
@@ -5372,6 +5368,17 @@ button.tier-label {
         object-fit: cover;
         border: 2px solid var(--border-color);
         flex-shrink: 0;
+    }
+
+    .char-avatar-initials {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--text-primary);
+        background: rgba(255, 255, 255, 0.05);
     }
 
     .char-card.element-fire .char-avatar { border-color: var(--element-fire); }

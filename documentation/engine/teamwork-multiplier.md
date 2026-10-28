@@ -84,7 +84,7 @@ compositions.
 
 **Exempting L3 for everyone** was also measured: 44,784 rows, symmetric (mean +0.55, because L3
 goes negative on hostile matchups), and it breaks a TEST 82 rung by 1.7. The weight-2 version
-moves **2,355 rows with zero exceptions** — every mover contains Alice, Ye Shunguong, Banyue or
+moves **2,355 rows with zero exceptions** — every mover contains Alice, Ye Shunguang, Banyue or
 Yixuan — and leaves the Miyabi ladder untouched, because `disorders: 3` is severe in both views.
 
 Structural charges (no reaction, wasted vortex) count as **severe**: they are failures, not

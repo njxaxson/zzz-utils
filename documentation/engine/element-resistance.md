@@ -91,10 +91,10 @@ applied. Strict mode is unchanged. Pinned by test-mechanics TEST 37.
 ### [LEN-03] Why lenient mode prices a resisted or anti-typed DPS instead of disqualifying it
 
 Strict mode drops a team whose DPS is anti-typed for the boss (an anomaly DPS on Wandering Hunter)
-or whose element the boss resists (Ye Shunguong against a physical-resistant boss). That is the
+or whose element the boss resists (Ye Shunguang against a physical-resistant boss). That is the
 right default for ranking a roster, but neither is a guaranteed fail in the real game: Miyabi
 clears Hunter on weakness and her damage ceiling, Yanagi and Rina clear it by stacking up to 75%
-penetration past Hunter's defense (as rupture teams do), and Ye Shunguong clears physical-resistant
+penetration past Hunter's defense (as rupture teams do), and Ye Shunguang clears physical-resistant
 bosses outright.
 
 Lenient mode therefore charges `LENIENT_BLOCKED_DPS_PENALTY` (-40) per offending DPS and keeps the

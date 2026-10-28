@@ -1,6 +1,6 @@
 # Stunless
 
-**Shape:** carry + **double support**, with no stunner at all. Ye Shunguong is the current
+**Shape:** carry + **double support**, with no stunner at all. Ye Shunguang is the current
 example.
 
 ## Why the stunner slot disappears

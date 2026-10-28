@@ -38,7 +38,7 @@ The day a unit ships with a genuinely different ultimate frequency, grade it ins
 
 Deliberately **not** the vehicle for Remielle's second-ultimate cadence. That idea is recorded
 as a fallback lever in the anomaly overhaul plan, and it must be gated on a declared
-anomaly-driven ultimate rather than on this key — otherwise Pyrois, Yixuan and Ye Shunguong,
+anomaly-driven ultimate rather than on this key — otherwise Pyrois, Yixuan and Ye Shunguang,
 who do not care about anomaly buildup at all, would collect a bonus from it.
 
 Found while scoping the anomaly overhaul.

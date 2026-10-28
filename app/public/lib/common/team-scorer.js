@@ -155,6 +155,8 @@ const ANOMALY_CRIT_DMG_EFFICIENCY = 0.3;
 // documentation/concepts/armorer-laceration-gash-maim.md ("Gash into Maim").
 const MAIM_BASE = 8;
 const MAIM_ENABLER_BONUS = 6;
+// `scaling.maim`: bonus per teammate armorer (the only Maim triggerers), per point of need. [SCAL-05]
+const MAIM_FED_MULT = 4;
 // Element-scoped anomaly scaling (e.g. Roxy/Pyrois `scaling["anomaly:wind"]`): bonus per
 // same-element anomaly source on the team. Linear — oversupply always helps. A wind
 // pseudo-anomaly (Roxy) counts herself; a non-anomaly consumer (Pyrois) needs teammates.
@@ -197,12 +199,10 @@ const BOSS_WEAK = {
     CD_WEAK_PER_UNIT: 30,
     // Buildup debuff, per point of unmitigated debuff on each proccing anomaly DPS. [WEAK-03]
     BUILDUP_DEBUFF_PER_UNIT: 16,
-    // Armorer quicktime bonus, per control skill the boss uses. A control skill locks the
-    // player out of everything but dodge/parry/assist and arrives without the usual telegraph,
-    // so timing it is a large part of a good clear. Armorers intercept it and reduce it to a
-    // simple quicktime event. Bonus only — a team with no armorer is never penalized for it.
-    // Sits deliberately just above the rest of this family (STUN/FREEZE 15, CD_DEBUFF 16): at 10
-    // it was ~2% of a ~450 raw score, too thin for "a large part of a good clear". [ARM-02]
+    // Counter Assist quicktime bonus, per control skill the boss uses. A Counter Assist
+    // intercepts a control skill and reduces it to a simple quicktime event. Bonus only — a team
+    // with no counter-assister is never penalized for it. Sits deliberately just above the rest
+    // of this family (STUN/FREEZE 15, CD_DEBUFF 16). [CTR-01]
     CONTROL_QUICKTIME: 17,
 };
 
@@ -213,8 +213,8 @@ const CD_WEAK_SUBDPS_SHARE = 0.6;     // same ratio as the L3 on-element sub-DPS
 // A second stunner shares the field time the first already covers. [WEAK-02]
 const CD_WEAK_STUN_FALLOFF = [1, 0.15, 0];
 
-// Second armorer adds much less (one interceptor already covers the fight); third adds nothing.
-const ARMORER_CONTROL_FALLOFF = [1, 0.25, 0];
+// Second counter-assister adds much less (one interceptor already covers the fight); third adds nothing.
+const COUNTER_ASSIST_FALLOFF = [1, 0.25, 0];
 
 // Boss shill credit: the boss's mechanics reward a specific role or archetype.
 const SHILL_MATCH_BONUS = 8;
@@ -235,7 +235,7 @@ const STUNLESS_SHILL_CREDIT = 64;
 const LENIENT_MISSING_SHILL_PENALTY = -8;
 
 // Lenient mode only: each DPS the boss resists, or is anti-typed against. Strict mode disqualifies.
-// A Miyabi team clears Wandering Hunter on weakness alone, and Ye Shunguong clears a
+// A Miyabi team clears Wandering Hunter on weakness alone, and Ye Shunguang clears a
 // physical-resistant boss. [LEN-03]
 const LENIENT_BLOCKED_DPS_PENALTY = -40;
 
@@ -305,7 +305,8 @@ const VORTEX_TIERS = {
     //Proficiency and hers is low. 0.8 must stay strictly below VORTEX_PRIMARY_MIN — see there.
     "ice:frost" : 0.8, 
     "ether:auricInk" : 0.8, 
-    "physical:honedEdge" : 0.8
+    "physical:honedEdge" : 0.8,
+    "fire:genesisFlare" : 0.8
 };
 const VORTEX_DEFAULT_TIER = 0.001;
 const VORTEX_BASE = 12;
@@ -493,6 +494,15 @@ export function getElement(unit) {
 
 export function hasDefensiveAssist(unit) {
     return unit.tags.includes("assist:defensive");
+}
+
+// Roles that have Counter Assist without declaring it. An explicit mechanics.counterAssist wins. [CTR-02]
+const COUNTER_ASSIST_ROLES = ['armorer'];
+
+export function hasCounterAssist(unit) {
+    const explicit = unit.mechanics?.counterAssist;
+    if (explicit !== undefined) return explicit === true;
+    return getEffectiveRoles(unit).some(r => COUNTER_ASSIST_ROLES.includes(r));
 }
 
 export function isOnField(unit) {
@@ -835,7 +845,7 @@ function resolveMapForUtil(map, supplier, team) {
 // How much of a CODEPENDENT unit's kit this team actually switches on. Fulfilment is read off
 // the unit's own team-scoped conditionals, so it needs no new annotation and no per-unit
 // special case — the condition the designer already wrote down IS the composition need.
-// A codependent unit with no conditional buff (Ye Shunguong) reads 1 and is untouched. [CODEP-01]
+// A codependent unit with no conditional buff (Ye Shunguang) reads 1 and is untouched. [CODEP-01]
 //
 // Returns 0-1. Scaling, not gating — she is a fraction of the unit she should be, not absent.
 function codependencyFulfilment(unit, team) {
@@ -1659,7 +1669,7 @@ const ANOMALY_SUPPLY_PRESENCE = 0.65;
 // is a constant now rather than a number read off the consumer's Mastery appetite. Kept OUT of
 // MULT.BUILDUP_BUFF on purpose: that constant is shared with BUFF_IMPACT, which is cohesion's
 // view of how big the buff is, and doubling it there made a buff that lands on nobody twice as
-// expensive to whiff — it cost Nangong/Ye Shunguong/Sunna 99 points. [BUFF-04] [BUFF-07]
+// expensive to whiff — it cost Nangong/Ye Shunguang/Sunna 99 points. [BUFF-04] [BUFF-07]
 const ANOMALY_BUFF_CONSUMER_WEIGHT = 2;
 
 const MASTERY_STEP = 1.2;           // one point of Mastery = 20% more procs
@@ -2108,8 +2118,7 @@ const WHIFF_PENALTY_BUFFS = ['sheer', 'cd'];
 // Softer than WHIFF_COHESION_PENALTY: Dialyn handing free ultimates to a weak-ultimate carry
 // has wasted her headline perk, but she is still a fully functional stunner underneath.
 const PROVISION_WHIFF_PENALTY = 0.963;
-// Armorer damage-lever dependency: CR and Laceration primary, PEN and defense shred secondary.
-// See documentation/concepts/armorer-laceration-gash-maim.md ("Damage-lever dependency").
+// Armorer damage-lever dependency: CR, Laceration and DEF primary, PEN and defense shred secondary. [ARM-03]
 const ARMORER_LEVER_MISS_UTIL = 0.55;
 const ARMORER_LEVER_WEIGHT = 0.6;
 const ARMORER_SECONDARY_LEVER_FACTOR = 0.75;
@@ -2126,7 +2135,8 @@ function getArmorerLeverSupply(armorer, team) {
         const buffs = s.mechanics?.buffs;
         primary += Math.max(
             resolveConditionalValue(buffs?.cr, ctx),
-            resolveConditionalValue(buffs?.laceration, ctx));
+            resolveConditionalValue(buffs?.laceration, ctx),
+            resolveConditionalValue(buffs?.def, ctx));
         secondary += resolveConditionalValue(buffs?.pen, ctx)
             + resolveConditionalValue(s.mechanics?.debuffs?.defense, ctx);
     }
@@ -3620,15 +3630,15 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         }
     }
 
-    // Control skills (e.g. Discordant Solo): armorers intercept a control skill and turn it
-    // into a simple quicktime event, so their value rises with how many the boss uses. Scales
-    // per armorer with a steep falloff — a second interceptor helps a little, a third not at
-    // all. Pure bonus: teams without an armorer are unaffected.
+    // Control skills (e.g. Discordant Solo): a Counter Assist intercepts a control skill and turns
+    // it into a simple quicktime event, so its value rises with how many the boss uses. Scales
+    // per counter-assister with a steep falloff — a second interceptor helps a little, a third
+    // not at all. Pure bonus: teams without one are unaffected. [CTR-01]
     const controlCount = getBossControl(boss);
     if (controlCount > 0) {
-        const armorers = team.filter(u => getEffectiveRoles(u).includes('armorer'));
-        armorers.forEach((unit, i) => {
-            const falloff = ARMORER_CONTROL_FALLOFF[i] ?? 0;
+        const counterAssisters = team.filter(hasCounterAssist);
+        counterAssisters.forEach((unit, i) => {
+            const falloff = COUNTER_ASSIST_FALLOFF[i] ?? 0;
             if (falloff === 0) return;
             const bonus = Math.round(controlCount * BOSS_WEAK.CONTROL_QUICKTIME * falloff);
             score += bonus;
@@ -4640,6 +4650,17 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
             consumerScores.set(unit.name, (consumerScores.get(unit.name) || 0) + maimBonus);
             if (debug) console.log(`    Maim: ${unit.name} +${maimBonus} (base ${MAIM_BASE}, ${builderCount} gash-builder(s))`);
         }
+    }
+
+    // Maim-fed need: paid per TEAMMATE armorer, never by the consumer's own Maim. [SCAL-05]
+    for (const consumer of team) {
+        const need = w(getEffectiveScaling(consumer).maim);
+        if (need <= 0) continue;
+        const supply = team.filter(u => u !== consumer && getEffectiveRoles(u).includes('armorer')).length;
+        if (supply <= 0) continue;
+        const bonus = MAIM_FED_MULT * need * supply;
+        consumerScores.set(consumer.name, (consumerScores.get(consumer.name) || 0) + bonus);
+        if (debug) console.log(`    Maim-fed: ${consumer.name} +${bonus} (${supply} teammate armorer(s), need ${need})`);
     }
 
     // Anomaly-quantity scaling: a unit that deals extra damage the more anomaly is on the enemy.

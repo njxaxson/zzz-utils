@@ -124,8 +124,8 @@ On Thrall & Sobek:
 
 | Team | Calibrated | Note |
 |----|----|----|
-| `Dialyn / Ye Shunguong / Sunna` | 409.4 | The #1 allocation |
-| `Ye Shunguong / Zhao / Sunna` | 405.2 | Best line that frees Dialyn for another boss |
+| `Dialyn / Ye Shunguang / Sunna` | 409.4 | The #1 allocation |
+| `Ye Shunguang / Zhao / Sunna` | 405.2 | Best line that frees Dialyn for another boss |
 
 The 4.2-point gap **has to fall inside one band**. If it does not, the solver refuses to give
 Dialyn up even when the total allocation across all three bosses would be better — and Dialyn is

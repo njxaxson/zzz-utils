@@ -29,6 +29,27 @@ That is correct output arrived at *without* the mechanic.
 The mechanic is **not going to be added at this time** — owner ruling. Do not reach for `scaling.greedy` to
 express it; they are different questions.
 
+## HP Debt and Fixed DMG
+
+Sunbringer (3.4) banks 75% of the final damage from her enhanced skills and ultimates as "HP
+Debt" (Ember Scar), then releases it as Fixed DMG that no buff or debuff can change. It is
+modelled as `damage.enhanced`, because none of its distinctive properties is visible to this
+engine:
+
+* The banked amount already reflects the buffs active when the tracked hit landed, so a buff is
+  worth the same proportion either way.
+* The execute only works on normal enemies, and the engine only scores boss fights.
+* Her version does not ignore shields, and bosses have no shield model.
+* The burst model does not know where a burst lands relative to the stun window.
+
+Give it a dedicated key only when one of these happens:
+
+* A boss shield model exists **and** a unit's debt ignores shields.
+* Non-boss content is scored, which is where the execute applies.
+* A supplier or debuff interacts with HP Debt specifically.
+* Sunbringer's ladders show she over-demands stun, because the release lands outside the window.
+
+
 ## Mindscape and Potential synergies
 
 The engine assumes one fixed investment level for every unit, so anything that only exists

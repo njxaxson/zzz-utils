@@ -454,7 +454,7 @@ await runTest(25, 'Loaded roster: subdps-anomaly and mech-synergy-sanby bugs fix
         // Limited S (18)
         'Astra', 'Banyue', 'Burnice', 'Caesar', 'Cissia', 'Ellen', 'Jane Doe',
         'Lighter', 'Lucia', 'Miyabi', 'Orphie', 'SAnby', 'Seed', 'Trigger',
-        'Ye Shunguong', 'Yidhari', 'Yuzuha', 'Zhao',
+        'Ye Shunguang', 'Yidhari', 'Yuzuha', 'Zhao',
         // Standard S (6)
         'Grace', 'Koleda', 'Lycaon', 'Nekomata', 'Rina', 'Soldier 11',
         // A-rank (13)
@@ -1057,7 +1057,7 @@ await runTest(52, 'Roxy/Norma back the archetypes they join; Grace does not hold
 
     // (a) An owned Roxy or Norma is an attack sub-DPS: the gap closes, and unowned they are candidates.
     for (const stunner of ['Roxy', 'Norma']) {
-        const r = buildSyntheticRoster(allUnits, ['Ye Shunguong', stunner, 'Nicole', 'Anby', 'Billy']);
+        const r = buildSyntheticRoster(allUnits, ['Ye Shunguang', stunner, 'Nicole', 'Anby', 'Billy']);
         const res = analyze(allUnits, r.unitStates, r.ownedUnits, { maxRecommendations: 20 });
         assert(!hasGap(res, 'subdps-attack'), `${stunner} owned should close subdps-attack`);
     }

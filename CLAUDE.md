@@ -124,6 +124,12 @@ Never add a `KNOWN_RED` entry to silence a regression. The suite exits 1 both wh
 unexpected fails **and** when a listed test starts passing — a stale list stops meaning
 anything.
 
+## Git
+
+Mutating git commands (`commit`, `add`, `mv`, `push`, `rebase`, `reset`, …) are blocked by
+permissions. Do not attempt them; tell the owner what is ready and let them commit. Read-only
+commands (`status`, `diff`, `log`, `show`) are fine.
+
 ## Writing about the engine
 
 Rules for plans, issues, commit messages and PR descriptions:

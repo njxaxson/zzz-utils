@@ -21,7 +21,7 @@
  */
 
 import { loadAllData, deepFreeze } from './lib/data.js';
-import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole } from './app/public/lib/common/team-scorer.js';
+import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist } from './app/public/lib/common/team-scorer.js';
 import { filterBosses } from './lib/boss-filter.js';
 import { getStrengthRating } from './app/public/lib/common/strength-rating.js';
 import { buildRosterTeams, canFormTeam } from './app/public/lib/common/team-pool.js';
@@ -783,7 +783,7 @@ async function main() {
         const sLands = chargeableElementArms(soukakuMenu, ['Miyabi', 'Vivian'].map(unit));
         assert(sLands.length === 1 && sLands[0].rel > 0,
             'Soukaku ice into an ice carry: one arm, charged, landing');
-        const sMisses = chargeableElementArms(soukakuMenu, ['Ye Shunguong', 'Zhao'].map(unit));
+        const sMisses = chargeableElementArms(soukakuMenu, ['Ye Shunguang', 'Zhao'].map(unit));
         assert(sMisses.length === 1 && sMisses[0].rel === 0,
             'Soukaku ice into a team that cannot use it: still charged, at zero — a real ' +
             'mismatch that must keep costing her');
@@ -1037,7 +1037,7 @@ async function main() {
     // Pins that `classifyTeamStructure`'s stunless exemption applies regardless of role — it
     // used to live inside the attacker branch only, so a stunless rupture/armorer carry would
     // have been charged a no-stunner tier for a window it never wanted. Latent when found (Ye
-    // Shunguong is the only stunless unit and she is attack), so this synthesises the case. See
+    // Shunguang is the only stunless unit and she is attack), so this synthesises the case. See
     // ../notes/lessons-learned.md#reviewing-the-code-found-a-bug-the-corpus-could-not.
     //
     // Anomaly is excluded from the carve-out: it has no no-stun tier to be exempt from.
@@ -1762,8 +1762,8 @@ async function main() {
         assert(lenientAnti < score(miyabi, bossWith({}), true),
             `the anti-type must still cost something in lenient mode: ${lenientAnti} vs ${score(miyabi, bossWith({}), true)}`);
 
-        // Resistance: Ye Shunguong (physical) against a physical-resistant boss.
-        const ysg = ['Ye Shunguong', 'Zhao', 'Sunna'];
+        // Resistance: Ye Shunguang (physical) against a physical-resistant boss.
+        const ysg = ['Ye Shunguang', 'Zhao', 'Sunna'];
         const resistsPhysical = bossWith({ resistances: ['physical'] });
         assert(score(ysg, resistsPhysical, false) <= 0, 'strict must disqualify a DPS whose element is resisted');
         const lenientResist = score(ysg, resistsPhysical, true);
@@ -1793,7 +1793,7 @@ async function main() {
 
     // TEST 40: the picker's direct team check agrees with the team builder it stands in for.
     run('TEST 40: canFormTeam matches buildRosterTeams for one, two and three required agents, FLEX included', () => {
-        const names = ['Promeia', 'Remielle', 'Velina', 'Dialyn', 'Ye Shunguong', 'Sunna', 'Zhao', 'Yixuan', 'Pan Yinhu', 'Lucia', 'Nicole', 'Anby'];
+        const names = ['Promeia', 'Remielle', 'Velina', 'Dialyn', 'Ye Shunguang', 'Sunna', 'Zhao', 'Yixuan', 'Pan Yinhu', 'Lucia', 'Nicole', 'Anby'];
         const pool = names.map(n => allUnits.find(u => u.name === n));
         // Candidates the pool does not contain, so the check runs for "an agent I don't own".
         const outsiders = ['Burnice', 'Soldier 11', 'Miyabi', 'Ellen'].map(n => allUnits.find(u => u.name === n));
@@ -2249,6 +2249,75 @@ async function main() {
         const sub = chainBuff([koleda, norma, find('Hugo')], 'Norma');
         assert(full > 0, `a carry with Norma's chains must take Koleda's chain buff, got ${full}`);
         assert(Math.abs(sub - full * 0.6) < 0.06, `Norma as a sub-DPS stunner must take 0.6 of ${full}, got ${sub}`);
+    });
+
+    // Shared by TESTs 49-50: debug lines from one scored team, and synthetic clones.
+    const traceLines = (team, boss) => {
+        const real = console.log;
+        const lines = [];
+        console.log = (...a) => lines.push(a.join(' '));
+        try { scoreTeamForBoss(team, boss, { debug: true }); }
+        finally { console.log = real; }
+        return lines;
+    };
+    const unitNamed = n => { const u = allUnits.find(x => x.name === n); assert(u, `fixture unit ${n} not found`); return u; };
+    const cloneAs = (name, suffix, mechanics) => {
+        const c = structuredClone(unitNamed(name));
+        c.id = `${c.id}-${suffix}`;
+        c.name = `${c.name}${suffix}`;
+        c.mechanics = { ...c.mechanics, ...mechanics };
+        return c;
+    };
+
+    // TEST 49: Counter Assist is an armorer default plus an explicit override, and the control
+    // bonus falls off per counter-assister regardless of team order. [CTR-01] [CTR-02]
+    run('TEST 49: counter assist — armorer default, explicit opt-in/out, order-independent falloff', () => {
+        const controlBoss = { ...NEUTRAL_BOSS, mechanics: { ...(NEUTRAL_BOSS.mechanics || {}), control: 1 } };
+        const intercept = team => traceLines(team, controlBoss)
+            .filter(l => l.includes('quicktime intercept'))
+            .reduce((sum, l) => sum + Number(/→ \+(\d+)/.exec(l)[1]), 0);
+        const [claret, roxy, nicole] = ['Claret', 'Roxy', 'Nicole'].map(unitNamed);
+        const nicoleCA = cloneAs('Nicole', 'CA', { counterAssist: true });
+        const claretNoCA = cloneAs('Claret', 'NoCA', { counterAssist: false });
+
+        assert(hasCounterAssist(claret) && !hasCounterAssist(nicole), 'armorers have it by default; a support does not');
+        assert(hasCounterAssist(nicoleCA) && !hasCounterAssist(claretNoCA), 'an explicit flag overrides the role default both ways');
+        assert(intercept([claret, roxy, nicole]) === 17, 'one counter-assister earns the full 17');
+        assert(intercept([claretNoCA, roxy, nicole]) === 0, 'an opted-out armorer earns nothing');
+        const both = intercept([claret, roxy, nicoleCA]);
+        assert(both === 17 + 4, `a second counter-assister earns 25%, got ${both - 17}`);
+        assert(intercept([nicoleCA, roxy, claret]) === both, 'the total does not depend on team order');
+    });
+
+    // TEST 50: `scaling.maim` is paid per TEAMMATE armorer, never by the consumer's own Maim. [SCAL-05]
+    run('TEST 50: scaling.maim — fed by teammate armorers only', () => {
+        const fed = (team, name) => {
+            const line = traceLines(team, NEUTRAL_BOSS).find(l => l.includes(`Maim-fed: ${name} `));
+            return line ? Number(/\+(\d+)/.exec(line)[1]) : 0;
+        };
+        const [claret, roxy, hugo, norma] = ['Claret', 'Roxy', 'Hugo', 'Norma'].map(unitNamed);
+        const nicoleFed = cloneAs('Nicole', 'Fed', { scaling: { maim: 1 } });
+        const claretFed = cloneAs('Claret', 'Fed', { scaling: { maim: 1 } });
+        const claretTwin = cloneAs('Claret', 'Twin', {});
+
+        assert(fed([claret, roxy, nicoleFed], 'NicoleFed') === 4, 'one teammate armorer pays 4 per point of need');
+        assert(fed([hugo, norma, nicoleFed], 'NicoleFed') === 0, 'no armorer teammate, nothing to feed on');
+        assert(fed([claretFed, roxy, nicoleFed], 'ClaretFed') === 0, "an armorer's own Maim does not feed her");
+        assert(fed([claretFed, claretTwin, roxy], 'ClaretFed') === 4, 'a second armorer feeds her');
+    });
+
+    // TEST 51: a DEF buff is a primary armorer lever, max'd per supplier with CR and Laceration. [ARM-03]
+    run('TEST 51: armorer lever supply counts DEF buffs', () => {
+        const supply = team => {
+            const line = traceLines(team, NEUTRAL_BOSS).find(l => l.includes('Claret armorer levers'));
+            return Number(/supply ([\d.]+)/.exec(line)[1]);
+        };
+        const [claret, norma] = ['Claret', 'Norma'].map(unitNamed);
+        const asSupport = (suffix, buffs) => cloneAs('Rina', suffix, { buffs, debuffs: {} });
+
+        assert(supply([norma, claret, asSupport('None', {})]) === 0, 'baseline: neither Norma nor a bare support supplies a lever');
+        assert(supply([norma, claret, asSupport('Def', { def: 2 })]) === 2, 'DEF 2 supplies 2 at full (primary) value');
+        assert(supply([norma, claret, asSupport('Both', { def: 3, cr: 2 })]) === 3, "one supplier's DEF and CR are max'd, not summed");
     });
 
     // Summary

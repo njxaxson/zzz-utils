@@ -66,7 +66,7 @@ data's own way of saying "I need N teammates of a kind". The count it needs come
 highest `minCount` in that buff.
 
 **Remielle is the only unit that matches today.** SAnby declares no conditional buff, and Ye
-Shunguong declares no buffs at all, so neither grows one.
+Shunguang declares no buffs at all, so neither grows one.
 
 ## What stays broken
 

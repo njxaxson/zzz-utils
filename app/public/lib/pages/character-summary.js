@@ -269,11 +269,16 @@ function buildCard(unit) {
     const titledBadge = isTitled ? '<span class="titled-badge">VH/GM</span>' : '';
     const isPreview = unit.available === false;
 
-    const img = unit.image || './assets/placeholder.png';
+    // Initials stand in for a missing or broken image, as on every other page.
+    const initials = unit.name.split(' ').filter(w => w).map(w => w[0].toUpperCase()).slice(0, 2).join('');
+    const initialsHtml = `<span class="char-avatar char-avatar-initials"${unit.image ? ' style="display:none"' : ''}>${initials}</span>`;
+    const imgHtml = unit.image
+        ? `<img class="char-avatar" src="${unit.image}" alt="${unit.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+        : '';
 
     const avatarHtml = isPreview
-        ? `<div class="char-avatar-wrap"><img class="char-avatar" src="${img}" alt="${unit.name}" onerror="this.src='./assets/placeholder.png'"><span class="avatar-preview-badge">Preview</span></div>`
-        : `<img class="char-avatar" src="${img}" alt="${unit.name}" onerror="this.src='./assets/placeholder.png'">`;
+        ? `<div class="char-avatar-wrap">${imgHtml}${initialsHtml}<span class="avatar-preview-badge">Preview</span></div>`
+        : `${imgHtml}${initialsHtml}`;
 
     return `<div class="char-card element-${element}${isTitled ? ' titled' : ''}">
     <div class="char-card-header">

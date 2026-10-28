@@ -17,14 +17,15 @@ have [its own page](lumen.md).
 
 ## Element variants
 
-Three units fill a *separate* anomaly gauge that still counts as their base element when a
+Four units fill a *separate* anomaly gauge that still counts as their base element when a
 boss checks weakness or resistance.
 
 | Unit | Base element | Variant | Why it matters |
 |----|----|----|----|
 | Miyabi | ice | `frost` | Frost and ice are different gauges, so Miyabi disorders with Soukaku |
 | Yixuan | ether | `auricInk` | Rarely relevant |
-| Ye Shunguong | physical | `honedEdge` | Rarely relevant |
+| Ye Shunguang | physical | `honedEdge` | Rarely relevant |
+| Sunbringer | fire | `genesisFlare` | Rarely relevant: an armorer, so she never procs a vortex |
 
 The flag is `mechanics.elementalVariant`. Variants matter in two places: deciding whether
 two units [react](anomaly-reactions.md), and picking a vortex tier.

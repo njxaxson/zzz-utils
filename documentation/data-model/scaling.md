@@ -60,7 +60,7 @@ all and never enters the need channel. See
 | Attack | `cr`, `cd` |
 | Anomaly | `am`, `ap` |
 | Rupture | `sheer`, `hp`, `cr`, `cd` |
-| Armorer | `def`, `cr` — **no** `cd`, because armorer crit damage is fixed. Claret overrides with `cd: 1`, a token conversion into Laceration |
+| Armorer | `def`, `cr` — **no** `cd`. Armorers convert only *initial* crit damage (discs and W-Engine) into crit rate, so a teammate's runtime CD buff never lands |
 | Stun | `daze` |
 
 Plus, for any carry: a small implicit `quick-assists`, and implicit `recovery` scaled off
@@ -110,6 +110,15 @@ cannot both hold the field are a **role** collision, and nothing charges for tha
 The value-scaling is also unverifiable on today's roster: every contender is annotated 3, so
 every clash is 3+3 and no fixture can tell scaling from a flat charge. See
 [the deferred issue](../issues/deferred/low-greed-value-scaling-cannot-be-tested-on-todays-roster.md).
+
+## `scaling.maim` — fed by a teammate's Maim
+
+Some units profit whenever a **teammate** Maims: Sunbringer's Willpower and Robin's Energy (both
+3.4). Only armorers detonate Maim (see [armorer](../concepts/armorer-laceration-gash-maim.md)), so
+the supply is the number of armorer teammates. The bonus is `MAIM_FED_MULT` × need × that count.
+
+The consumer's own Maim never counts, so Sunbringer needs a second armorer. Maim is not
+universally usable, so the key needs no [utility](utility.md) carve-out. See `[SCAL-05]`.
 
 ## Two `scaling` keys are meta-flags, not game mechanics
 
@@ -182,7 +191,7 @@ silently ignored.
 
 `scaling.<key>: N` says how much a unit depends on that key. The cohesion charge used to
 ignore N entirely — any weight >= 1 counted as one whole unmet need — which flattened two very
-different statements. Ye Shunguong's `veils: 2` is a design gate (without Sunna or Zhao she is
+different statements. Ye Shunguang's `veils: 2` is a design gate (without Sunna or Zhao she is
 severely hamstrung, and the full charge is right); Aria's ether-veil scaling is a bonus for
 pairing her with Nangong or Sunna, better with both, and charging her the same as YSG cost
 `Aria/Remielle/Velina` 13% of its cohesion for a missing bonus.
@@ -232,3 +241,14 @@ team's average, dropping it pulls the mean down. Removing a penalty is not stric
 here, which is exactly the kind of thing that looks like a defect later.
 
 See `[TWM-02]` for what weight 2 does, which is the next rung of the same ladder.
+
+### [SCAL-05] `scaling.maim` is paid per teammate armorer, never by the consumer
+
+A supplier is never its own consumer, the same universal rule as `chain:extra` and `[ULT-01]`.
+Sunbringer's own fourth hit does trigger Maim and feed her Willpower, but that is her kit working
+on its own and is folded into her baseline. What the team changes is whether a second armorer is
+there to feed her more.
+
+The supply is linear and uncapped. A three-armorer team is not a shape the roster builds, so a
+cap was not worth the extra constant. `MAIM_FED_MULT` is 4, matching `ANOMALY_ELEMENT_MULT`, the
+other per-teammate head-count bonus.

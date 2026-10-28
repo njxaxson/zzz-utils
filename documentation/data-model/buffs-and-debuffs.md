@@ -296,7 +296,7 @@ against Aria's 1.0.
 `ANOMALY_BUFF_CONSUMER_WEIGHT` replaces it as a constant. **It is deliberately kept out of**
 `MULT.BUILDUP_BUFF`: that constant is shared with `BUFF_IMPACT`, cohesion's view of how big a
 buff is, and folding it in made a buff that lands on nobody twice as expensive to whiff — it cost
-`Nangong/Ye Shunguong/Sunna` **99 points**. See `[BUFF-04]`.
+`Nangong/Ye Shunguang/Sunna` **99 points**. See `[BUFF-04]`.
 
 **Lumen never receives a buildup buff.** It buffs how fast procs land, and Remielle fills no
 gauge and procs nothing at all — there is no rate to raise. She is anomaly-*tagged*, which is

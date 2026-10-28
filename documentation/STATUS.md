@@ -33,26 +33,28 @@ why an empty map still matters, and why a green suite is not evidence on its own
 
 ## Open
 
-Two. Nothing is release-blocking.
+Three. Nothing is release-blocking.
 
 | Issue | Priority | Note |
 |----|----|----|
+| [Remielle and Robin count as defensive while sitting out](issues/open/high-remielle-and-robin-count-as-defensive-while-sitting-out.md) | high | `rotations: "limited"` is only modelled correctly for evasive units; Robin (3.4) is the second defensive case |
 | [The partner ladder is a fitted stopgap](issues/open/high-the-partner-ladder-is-a-fitted-stopgap.md) | high | The pull engine never asks the scorer. [CODEP-03] is a partial mechanics-level route; four gaps remain before it can replace Remielle's ladder |
 | [Zhao avoids every rupture carry](issues/open/low-zhao-avoids-every-rupture-carry.md) | low | Probably should not; follows the Soukaku `rupture:!ice` change |
 
 ## Deferred
 
-Nine. Known, understood, and deliberately not being chased.
+Ten. Known, understood, and deliberately not being chased.
 
 | Issue | Priority | Why it is parked |
 |----|----|----|
 | [Sub-DPS tier halved beside a same-type carry](issues/deferred/high-sub-dps-tier-is-halved-beside-a-same-type-carry.md) | high | Wide blast radius; post-release |
 | [Neutral and avoided verdicts use different mechanisms](issues/deferred/medium-intended-neutral-avoided-use-different-mechanisms.md) | medium | A cohesion ceiling for one, a flat −40 for the other; explained in [TWM-03] but not yet justified |
+| [Claret/Sunbringer outranks stunner/Sunbringer teams](issues/deferred/medium-claret-sunbringer-outranks-stunner-sunbringer-teams.md) | medium | 3.4 is in beta; four candidate levers written up, waiting for compositions to settle |
 | [Vortex teams are not a pull-engine team shape](issues/deferred/medium-vortex-teams-are-not-a-shape-the-pull-engine-knows.md) | medium | A model addition; the banner-T0 rule covers today's case |
 | [Alice's polarity surplus is cut by buildup debuffs](issues/deferred/low-alice-polarity-surplus-is-cut-by-buildup-debuffs.md) | low | Revenant resists physical, so strict mode never reaches it |
 | [Velina listed only as a Wind fallback](issues/deferred/low-velina-listed-only-as-a-wind-fallback.md) | low | No verdict depends on it now |
 | [Greed value-scaling cannot be tested](issues/deferred/low-greed-value-scaling-cannot-be-tested-on-todays-roster.md) | low | No fixture can distinguish it until a `greedy: 2` unit exists |
-| [Ye Shunguong under-paid on veils](issues/deferred/low-ye-shunguong-underpaid-four-points-on-veils.md) | low | One pair type, about four points, in the safe direction |
+| [Ye Shunguang under-paid on veils](issues/deferred/low-ye-shunguang-underpaid-four-points-on-veils.md) | low | One pair type, about four points, in the safe direction |
 | [`utility.kaleidoscope` is read only by the UI](issues/deferred/low-kaleidoscope-is-read-only-by-the-ui.md) | low | Only a support declares it, so no fixture could tell a fix from a no-op |
 | [The `ultimate:double` weight is discarded](issues/deferred/low-ultimate-double-weight-is-discarded.md) | low | Every declarer means the same thing, so grading it would move nothing |
 

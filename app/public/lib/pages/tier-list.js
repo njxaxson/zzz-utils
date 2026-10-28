@@ -151,9 +151,9 @@ function renderBands() {
     `).join('');
 }
 
-function renderRecentChanges() {
+function renderRecentChanges(shownNames) {
     const section = document.getElementById('recent-changes');
-    const moves = Object.keys(notes.agents).flatMap(datedMoves);
+    const moves = shownNames.flatMap(datedMoves);
 
     const groups = [];
     // Within a version: `order` first (entries without one go last), then by name.
@@ -190,7 +190,6 @@ let opener = null;
 function unitNoteHtml(unit) {
     const note = notes.agents[unit.name] ?? {};
     const band = notes.bands[String(unit.tier)];
-    const latest = datedMoves(unit.name)[0];
     const detail = note.detail?.length ? note.detail : (band ? [band.text] : []);
     return `
         <div class="tier-note-head">
@@ -198,7 +197,6 @@ function unitNoteHtml(unit) {
             <h3 id="tier-note-title">${escapeHtml(unit.name)}</h3>
             <button type="button" class="tier-note-close" aria-label="Close">×</button>
         </div>
-        ${latest ? `<p class="tier-note-move tier-move ${moveDirection(latest)}">${escapeHtml(moveText(latest))}</p>` : ''}
         ${note.summary ? `<p class="tier-note-summary">${escapeHtml(note.summary)}</p>` : ''}
         ${detail.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
         <a class="tier-note-link" href="agent-detail.html?agents=${unit.id}">Teams with ${escapeHtml(unit.name)} →</a>
@@ -234,7 +232,7 @@ function positionPanel(anchor) {
     panel.style.top = `${top + window.scrollY}px`;
 }
 
-// --- Deep links: #miyabi, #ye-shunguong, #t0.5 ---
+// --- Deep links: #miyabi, #ye-shunguang, #t0.5 ---
 
 // Built from the display name, since some ids are cryptic (Remielle is `ramiel`).
 function unitSlug(unit) {
@@ -344,13 +342,17 @@ async function init() {
         notes = { recentSince: loadedNotes.recentSince ?? null, bands: loadedNotes.bands ?? {}, agents: loadedNotes.agents ?? {} };
     }
 
-    const available = units.filter(u => u.available !== false);
+    // `?preview=true` also shows unreleased units and their notes, for debugging.
+    const preview = new URLSearchParams(location.search).get('preview') === 'true';
+    const available = units.filter(u => preview || u.available !== false);
     checkNotes(units);
 
-    const newestVersion = newestEntry(Object.keys(notes.agents).flatMap(datedMoves))?.entry ?? null;
+    // Only notes for units on the page count, so a preview's history stays hidden with it.
+    const shownNames = Object.keys(notes.agents).filter(name => available.some(u => u.name === name));
+    const newestVersion = newestEntry(shownNames.flatMap(datedMoves))?.entry ?? null;
     renderTierList(available, newestVersion);
     renderBands();
-    renderRecentChanges();
+    renderRecentChanges(shownNames);
     wirePanel(new Map(available.map(u => [u.id, u])));
 }
 

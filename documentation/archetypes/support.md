@@ -70,7 +70,7 @@ buffs route through a dedicated higher-multiplier path.
   * Lucia releases and becomes the premier rupture support, a position she still holds.
 * 2.6
   * Sunna releases with Angels of Delusion. She is primarily an attack support but switches to
-    anomaly support alongside another AoD member, and she is best-in-slot for Ye Shunguong's
+    anomaly support alongside another AoD member, and she is best-in-slot for Ye Shunguang's
     ether-veil gimmick.
   * Later playtesting shows she is generally better than Astra for attack teams outright, on higher personal damage and daze output.
 * 3.1

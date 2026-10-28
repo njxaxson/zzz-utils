@@ -55,7 +55,7 @@ still keeps CR, PEN and shred while a rupture carry has fewer alternatives.
 A team supplying **none** of an armorer's levers takes a dedicated cohesion hit. It is
 **graded, not binary**. Total supply is summed as:
 
-> Σ max(CR, Laceration) + a secondary factor × Σ (PEN + defense shred)
+> Σ max(CR, Laceration, DEF) + a secondary factor × Σ (PEN + defense shred)
 
 and compared against a "fully supplied" threshold.
 
@@ -63,7 +63,8 @@ and compared against a "fully supplied" threshold.
 |----|----|
 | Laceration | Koleda, Roxy |
 | Crit rate | Nicole, Cissia |
-| PEN, Defense | Rina |
+| DEF | Rina, Robin |
+| PEN | Rina |
 | Defense shred | Nicole, Trigger |
 
 A plain stunner like Lighter supplies nothing on that list.
@@ -82,16 +83,18 @@ and there is no electric element **buff** to pair it with. See
 
 ## Control skills
 
-Armorers intercept a boss control skill and reduce it to a simple quicktime event, so their
-value rises with the boss's `mechanics.control`. See the
-[boss object](../data-model/boss-object.md).
+Every armorer has a Counter Assist by default, which intercepts a boss control skill. See
+[Counter Assist](counter-assist.md).
 
 ## Laceration and Maim are role-inherent
 
 A vanilla armorer needs no `scaling` and no `damage` entry at all — the role carries both.
-Claret declares only a Laceration buff for fellow armorers and `scaling.cd: 1`, a token
-conversion of crit damage into Laceration that overrides the class's default of no CD
-scaling.
+Claret declares only a Laceration buff for fellow armorers.
+
+Armorers convert *initial* crit damage (from discs and W-Engine) into crit rate. Crit damage
+from a teammate's buff during the fight converts to nothing, so a CD buff such as Astra's never
+lands on an armorer. This is expected to hold for every armorer, and it is why the class
+declares no `scaling.cd`.
 
 ## Gash into Maim
 
@@ -125,27 +128,17 @@ The immediate cause for revisiting it was TEST 71, where Trigger's lead over Rox
 electric-weak UCC turned out to rest on the solo-carry bonus rather than on any part of her kit.
 See [PIPE-01](../engine/layers.md#pipe-01-the-solo-carry-bonus-is-sized-against-the-mechanics-it-sits-beside).
 
-### [ARM-02] `CONTROL_QUICKTIME` is 17, just above the rest of its family
+### [ARM-03] A DEF buff is a primary lever in the damage-lever dependency
 
-A control skill locks the player out of everything but dodge/parry/assist and arrives without the
-usual telegraph. An armorer intercepts it and reduces it to a quicktime event, which is a real part
-of a good clear — and at `10` it was worth about 2% of a ~450 raw score, which did not match that
-claim. The rest of `BOSS_WEAK` sits at 4-16 (`STUN_BONUS` 15, `FREEZE_BONUS` 15, `CD_DEBUFF` 16).
+DEF is the armorer's ATK. The baseline-affinity path always priced it that way (the
+higher-multiplier DEF path that makes Rina best-in-slot), but `getArmorerLeverSupply` read only
+CR and Laceration as primary levers and never looked at `buffs.def`.
 
-Six bosses declare `control`, and `vesper` declares **2**, so the bonus is paid twice there:
+Nobody noticed because the only DEF supplier, Rina, also brings PEN 3, which kept her teams
+off the floor. Robin (3.4) was the first unit whose sole armorer lever is DEF: Norma/Sunbringer/Robin
+read supply 0 and took the full miss.
 
-| boss | control | shill |
-|----|----|----|
-| vesper | 2 | anomaly |
-| nightmare, sweeper, horizon, aberrant, kusa | 1 | attack / anomaly / anomaly / anomaly / armorer |
-
-Measured: 685 team-boss rows moved, all upward, every one containing Claret, confined to
-`sweeper`, `kusa`, `vesper` and `nightmare`. Horizon and Aberrant have no viable Claret team at all
-(Aberrant is `anti: [armorer]`). Claret takes #1 on none of them except Kusarikku, which shills her
-archetype and names her in `favored`.
-
-**Do not ratchet this constant again** if a later change drops Claret back under a label boundary.
-The value was chosen against a real claim about control skills, not to clear a threshold, and the
-underlying reason armorer ceilings are low is the support-feeding gap: Rina into Claret contributes
-28.8 where Lucia into Yixuan contributes 81.0, on a unit whose own data says she wants crit rate and
-defense and that Rina is her best partner. That gap is the fix when it next matters.
+DEF sits in the per-supplier `max` with CR and Laceration, not summed with them, because a
+single support's buff package is one lever's worth of field time. Measured on the preview corpus
+at the time of the change: 518 rows moved, every one containing Rina or Robin, all upward
+(median +10, max +85 for Norma/Sunbringer/Robin on Truvia). Mechanics TEST 51 pins it.

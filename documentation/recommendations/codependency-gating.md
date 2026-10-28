@@ -4,7 +4,7 @@ Some units are non-functional without specific partners. Recommending one to a r
 cannot support it is actively bad advice — worse than saying nothing.
 
 Units flagged `scaling.codependent` run a dependency check before they are allowed to surface.
-Currently that is **Remielle, SAnby, Ye Shunguong and Phoenix**.
+Currently that is **Remielle, SAnby, Ye Shunguang and Phoenix**.
 
 **Both engines read `scaling.codependent`, and they use it differently.** The pull engine uses it
 as a *gate* — the checks on this page decide whether a unit may be recommended at all. The scorer
@@ -81,7 +81,7 @@ CRASHES when she isn't on triple-anomaly."
 team-scoped conditionals (no new annotation, no per-unit special case), and `codependencyFactor`
 scales the unit's whole contribution toward a floor rather than gating it to zero — Remielle off
 triple-anomaly still keeps her double ultimate, aftershock and luminize. A codependent unit with
-no conditional buff (Ye Shunguong) reads 1 and is untouched.
+no conditional buff (Ye Shunguang) reads 1 and is untouched.
 
 ### [CODEP-02] `anomalyProcSupply` mirrors team-scorer's anomaly-quantity rule, not `buffs.buildup`
 

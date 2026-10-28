@@ -1,6 +1,6 @@
 ---
 id: SCORE-142
-title: Ye Shunguong is under-paid about four points beside a weight-1 veil supplier
+title: Ye Shunguang is under-paid about four points beside a weight-1 veil supplier
 priority: low
 area: scoring
 status: deferred
@@ -12,7 +12,7 @@ deferred-reason: One pair type in the whole roster, about four points, and it ma
 
 An undersupplied consumer collects a flat amount regardless of how large its appetite was,
 because the appetite factor cancels out of the arithmetic. The one case that still reaches this
-today: Ye Shunguong's weight-2 veil need beside a weight-1 veil supplier, measured at 4.2 where
+today: Ye Shunguang's weight-2 veil need beside a weight-1 veil supplier, measured at 4.2 where
 appetite-respecting arithmetic would give 8.4.
 
 ## Reproduction
@@ -35,7 +35,7 @@ the data moved underneath it. Enumerating who declares an affected need key toda
 
 | key | reachable undersupplied? |
 |----|----|
-| `veils` | Ye Shunguong **yes**; Aria no — every supplier is at or above her weight |
+| `veils` | Ye Shunguang **yes**; Aria no — every supplier is at or above her weight |
 | `quick-assists` | no |
 | `interrupt-resistance` | no |
 | `ablooms`, `vortex` | nobody declares them |

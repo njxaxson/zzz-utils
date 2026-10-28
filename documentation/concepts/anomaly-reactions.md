@@ -45,7 +45,7 @@ Highest to lowest:
 
 > ice ≫ fire ≈ physical ≈ ether > electric > element variants
 
-Frost, auricInk and honedEdge are all low and equal. The exact numbers live in
+Frost, auricInk, honedEdge and genesisFlare are all low and equal. The exact numbers live in
 `VORTEX_TIERS` in the scorer — read them there rather than trusting a number written down
 here. This tiering is a large part of why a plain ice anomaly agent beats frost-variant Miyabi
 on a wind boss — though not all of it, and the difference matters.
@@ -123,7 +123,7 @@ damage is not linear in its pair coefficient. See `[COH-03]`.
 | ice | 4.0 | 2.83 |
 | fire, physical, ether | 2.0 | 2.00 |
 | electric | 1.0 | 1.41 |
-| frost, auricInk, honedEdge | 0.8 | 1.26 |
+| frost, auricInk, honedEdge, genesisFlare | 0.8 | 1.26 |
 
 Anchored at 2 so the majority of the roster does not move at all; only the outliers compress. The
 ice-to-ether ratio falls from 2.00 to 1.41.

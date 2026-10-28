@@ -54,10 +54,14 @@ carry.
   * A-rank Pan Yinhu arrives with the rupture class as its initial support, and remains one of
     the two units the [rupture](rupture.md) shape is written around.
 * 2.5
-  * Zhao is given away free alongside Ye Shunguong, and is one of the two units that can satisfy
+  * Zhao is given away free alongside Ye Shunguang, and is one of the two units that can satisfy
     her ether-veil requirement. **YSG/Zhao/Sunna** becomes a premier attack team — an unusually
     high-profile home for a defense unit.
 * 3.1
   * Caesar is added to the 50/50 loss pool, cementing her as no longer likely to receive any buffs.
+* 3.4
+  * Robin from Honkai Star Rail is added as an ether defense unit, clearly intended as an armorer support. She has a counter-assist skill like Claret and Sunbringer. 
+  * As was indicated by the developers, they start to add counter-assists to the defense class. Surprisingly, Caesar and Seth are the first to have their kits retrofitted. 
+  
 
 

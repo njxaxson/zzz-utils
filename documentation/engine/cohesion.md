@@ -41,7 +41,7 @@ specialist buff.
 ### Armorer damage-lever dependency
 
 Graded by total supply of the levers an [armorer](../concepts/armorer-laceration-gash-maim.md)
-can actually use — crit rate and Laceration primary, PEN and defense shred secondary, with
+can actually use — crit rate, Laceration and DEF primary, PEN and defense shred secondary, with
 shred stacking across suppliers. A team supplying none of them takes a dedicated hit.
 
 This applies to **every** armorer, whether or not they carry buffs of their own.

@@ -72,7 +72,7 @@
             "scaling": { "veils": 1, "greedy": 1 }
         },
         "faction": "Angels of Delusion",
-        "displayText": "Intelligent construct masquerading as a human, Aria is top-tier primary ether anomaly DPS.",
+        "displayText": "Intelligent construct masquerading as a human, Aria is a top-tier primary ether anomaly DPS.",
         "gender": "female",
         "species": "robot"
     },
@@ -134,7 +134,7 @@
             "onfield": true
         },
         "faction": "Belobog Heavy Industries",
-        "displayText": "Oddly enough, Ben is best used when built as a crit DPS rather than defense agent.",
+        "displayText": "Oddly enough, Ben is best used when built as a crit DPS rather than as a defense agent.",
         "gender": "male",
         "species": "thiren:bear:full"
     },
@@ -215,7 +215,7 @@
             "scaling": { "buffs": 2 }
         },
         "faction": "Sons of Calydon",
-        "displayText": "For those who struggle with the combat, Caesar's shielding and attack interrupts can make it easier to power through fights.",
+        "displayText": "For those who struggle with combat, Caesar's shielding and attack interrupts can make it easier to power through fights.",
         "gender": "female",
         "species": "human"
     },
@@ -693,7 +693,7 @@
             "scaling": { "sheer": 1, "atk": 3 }
         },
         "faction": "External Strategy Department",
-        "displayText": "Whacky bangboo engineer fires missiles at enemies. She can convert some quick assists into chain attacks and converts sheer damage buffs back into attack damage.",
+        "displayText": "Wacky bangboo engineer fires missiles at enemies. She can convert some quick assists into chain attacks and sheer damage buffs back into attack damage.",
         "gender": "female",
         "species": "human"
     },
@@ -941,6 +941,31 @@
         "species": "human"
     },
     {
+        "id": "robin",
+        "name": "Robin",
+        "image": "./assets/characters/robin.webp",
+        "rank": "S",
+        "limited": true,
+        "released": "3.4",
+        "tier": 0.5,
+        "available": false,
+        "tags": ["defense", "ether", "assist:defensive"],
+        "join": ["armorer", "stun"],
+        "synergy": { "units": [], "tags": [], "avoid": [] },
+        "mechanics": {
+            "counterAssist": true,
+            "archetypes" : { "intended" : ["armorer"], "avoid": ["attack", "anomaly", "rupture"] },
+            "damage": { "aftershock": 2 },
+            "buffs": { "dmg": 2, "def": 3 },
+            "utility": { "shields": 3, "heal:team": 1, "rotations": "limited" },
+            "scaling": { "maim": 1 }
+        },
+        "faction": "Unknown Realm",
+        "displayText": "Honkai Star Rail bleeds into New Eridu and this singer shows up. The 'Astra for Armorers'.",
+        "gender": "female",
+        "species": "human"
+    },
+    {
         "id": "roxy",
         "name": "Roxy",
         "image": "./assets/characters/roxy.webp",
@@ -1027,7 +1052,7 @@
             "onfield": true
         },
         "faction": "PubSec",
-        "displayText": "A defense agent that boosts anomaly teams; although underpowered for modern endgame.",
+        "displayText": "A defense agent that boosts anomaly teams, although underpowered for modern endgame.",
         "gender": "male",
         "species": "thiren:dog:half"
     },
@@ -1117,6 +1142,29 @@
         "species": "oni"
     },
     {
+        "id": "sunbringer",
+        "name": "Sunbringer",
+        "image": "./assets/characters/sunbringer.webp",
+        "rank": "S",
+        "limited": true,
+        "released": "3.4",
+        "tier": 0,
+        "available": false,
+        "tags": ["armorer", "fire", "title", "assist:defensive", "Roscaelifer"],
+        "join": ["stun", "defense", "armorer"],
+        "synergy": { "units": [], "tags": [], "avoid": [] },
+        "mechanics": {
+            "elementalVariant": "genesisFlare",
+            "damage": { "enhanced": 3, "ultimate:double": 3, "chain:extra": 1 },
+            "buffs": { "laceration": 2 },
+            "scaling": { "maim": 1 }
+        },
+        "faction": "Roscaelifer",
+        "displayText": "Eldreda, Lindverne and Dracaene Sunbringer ride together as one slot in your team. Sword, spear and shield wrapped in mysterious powers, this void-hunter-class team serves as a single premier DPS role you take into battle.",
+        "gender": "female",
+        "species": "enchainer"
+    },
+    {
         "id": "sunna",
         "name": "Sunna",
         "image": "./assets/characters/sunna.webp",
@@ -1144,7 +1192,7 @@
             "utility": { "veils": 3, "daze": 2, "quick-assists" : true, "heal:team": true }
         },
         "faction": "Angels of Delusion",
-        "displayText": "Ether veil spammer that is a best-in-slot teammate for both Angels of Delusion faction mates Nangong and Aria, as well as Ye Shunguang. Although Astra has stronger buffs, Sunna provides more personal damage and significant daze buildup for a support agent, letting her edge out Astra in modern endgame for attack teams.",
+        "displayText": "Ether veil spammer that is a best-in-slot teammate for Angels of Delusion faction mates Nangong and Aria, as well as Ye Shunguang. Although Astra has stronger buffs, Sunna provides more personal damage and significant daze buildup for a support agent, letting her edge out Astra in modern endgame for attack teams.",
         "gender": "female",
         "species": "human"
     },
@@ -1219,7 +1267,7 @@
             "scaling": { "am": 2 }
         },
         "faction": "Mockingbird",
-        "displayText": "Great ether anomaly sub-DPS that can help generate disorders in dual-anomaly teams. Simps for Phaethon. Although previously a staple of anomaly teams, Nangong and Velina have shifted modern teams away from her; but she is still excellent.",
+        "displayText": "Great ether anomaly sub-DPS that can help generate disorders in dual-anomaly teams. Simps for Phaethon. She was previously a staple of anomaly teams, and although Nangong and Velina have shifted modern teams away from her, she is still excellent.",
         "gender": "female",
         "species": "elf"
     },
@@ -1244,13 +1292,13 @@
             "scaling": { "pen": true }
         },
         "faction": "Section 6",
-        "displayText": "Although an electric anomaly agent, this disorder-generation queen is still good and is a great teammate for Miyabi. Suitable both as a primary or secondary DPS.",
+        "displayText": "Although an electric anomaly agent, this disorder-generation queen is still good and is a great teammate for Miyabi. Suitable both as a primary and secondary DPS.",
         "gender": "female",
         "species": "human"
     },
     {
         "id": "ysg",
-        "name": "Ye Shunguong",
+        "name": "Ye Shunguang",
         "aliases": ["YSG", "Shungus"],
         "image": "./assets/characters/ysg.webp",
         "rank": "S",
@@ -1332,7 +1380,7 @@
             "scaling": { "ap": 2 }
         },
         "faction": "Spook Shack",
-        "displayText": "Hands-down the best support agent for anomaly teams. Her smug face can even change her element to match a teammate. Remielle has supplanted her in some cases but she is still top-tier.",
+        "displayText": "Hands-down the best support agent for anomaly teams. Her smug face can even change her element to match a teammate. Remielle has supplanted her in some cases, but she is still top-tier.",
         "gender": "female",
         "species": "human"
     },

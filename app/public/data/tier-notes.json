@@ -103,7 +103,7 @@
         "Cissia": {
             "summary": "A versatile electric DPS, ranked below Claret.",
             "detail": [
-                "Cissia can hypercarry or work alongside Seed, and she is great against electric-weak bosses. On those bosses, though (UCC, Typhon, Defiler, Kusarikku), Claret is likely the better carry. From a boss's point of view, attack and armorer compete for the same electric slot."
+                "Cissia can hypercarry or work alongside Seed, and she is great against electric-weak bosses (UCC, Typhon, Defiler, Kusarikku). On those bosses, though, Claret is likely the better carry. From a boss's point of view, attack and armorer compete for the same electric slot."
             ],
             "history": [
                 { "version": "3.3", "phase": 2, "order": 5, "tier": 1, "note": "Claret emerges as the clear front-runner for electric teams, overshadowing the teams that Cissia would best run on." },
@@ -229,7 +229,7 @@
         "Nekomata": {
             "summary": "Mediocre without her potential, great with it.",
             "detail": [
-                "Unlocking Nekomata's potential turns her from mediocre into great, which makes her one of the best standard-banner attackers. At higher mindscapes she can even rival Ye Shunguong on favorable bosses."
+                "Unlocking Nekomata's potential turns her from mediocre into great, which makes her one of the best standard-banner attackers. At higher mindscapes she can even rival Ye Shunguang on favorable bosses."
             ]
         },
         "Nicole": {
@@ -251,7 +251,7 @@
             ],
             "history": [
                 { "version": "3.3", "phase": 2, "order": 1, "tier": 0, "note": "Evidence shows that in many cases, Norma is even better for Claret than Roxy, the dedicated armorer stunner. Having long been considered eligible for T0, Norma finally earns her place." },
-                { "version": "3.0", "phase": 2, "tier": 0.5, "note": "Uniquely compatible with Lucia and Pan Yinhu, she's the alternative to the heavily contested Dialyn on rupture teams. Her focus on chain attacks makes her the new best stunner for Evelyn and Starlight Billy." }
+                { "version": "3.0", "tier": 0.5, "note": "Uniquely compatible with Lucia and Pan Yinhu, she's the alternative to the heavily contested Dialyn on rupture teams. Her focus on chain attacks makes her the new best stunner for Evelyn and Starlight Billy." }
             ]
         },
         "Orphie": {
@@ -311,12 +311,29 @@
             "detail": [
                 "Remielle is not an on-field hypercarry; she is an off-field powerhouse that reshaped anomaly a second time, after Nangong.",
                 "She needs a triple-anomaly team to work. That's a real constraint, but the teams she enables are among the strongest anomaly teams in the game."
+            ],
+            "history": [
+                {
+                    "version": "3.1",
+                    "tier": 0,
+                    "order": 1, 
+                    "note": "With the Remielle/Velina duo replacing the Nangong/Yuzuha pair in modern anomaly teams, it is clear that Remielle's large buffs and powerhouse damage easily start her in T0."
+                }
             ]
         },
         "Rina": {
             "summary": "An electric PEN support, and one of only two armorer-compatible supports.",
             "detail": [
                 "Rina is much better with her potential unlocked, and she's one of the few supports armorers can use. Her evasive assist hurts on bosses that demand defensive assists, which is where Nicole pulls ahead of her."
+            ]
+        },
+        "Robin": {
+            "summary": "The dedicated armorer support.",
+            "detail": [
+                "Much like Lucia, Robin only supports one archetype - armorers - but currently does that one job the best. She will see no play outside armorer compositions."
+            ],
+            "history": [
+                { "version": "3.4", "tier": 0.5, "order": 2, "note": "Time will tell whether she is irreplaceable enough on armorer teams to earn a T0 slot." }
             ]
         },
         "Roxy": {
@@ -350,11 +367,23 @@
                 "Seth has largely been replaced by stronger anomaly supports."
             ]
         },
+        "Severian": {
+            "summary": "Very strong attack agent.",
+            "detail": [
+                "Severian has shown to be a conventional-but-field-hungry attack agent with a high damage ceiling."
+            ],
+            "history": [
+                { "version": "3.3", "phase": 2, "order": 0, "tier": 0.5, "note": "Like Sigrid, there is a possibility that Severian could earn a T0 slot - although season 3 is raising the bar and he may be overshadowed by other, even more powerful DPS agents." }
+            ]
+        },
         "Sigrid": {
             "summary": "One of the strongest attackers in the game. Time will tell whether she earns T0.",
             "detail": [
                 "Sigrid's damage output is exceptional, and some argue she's T0 already. New agents debut at T0.5 and earn T0 by staying on top across matchups - even bad ones - and showing longevity.",
                 "She hasn't had that time yet, and she isn't yet the agent people take into subpar matchups and still expect to pull a win out of thin air. If she keeps breaking ice damage records, she'll move up."
+            ],
+            "history": [
+                { "version": "3.1", "tier": 0.5, "order": 2, "note": "Slotting into a wide range of conventional attack team compositions, Sigrid starts in T0.5 with exceptional ice damage and an eye for potential promotion to T0." }
             ]
         },
         "Soldier 11": {
@@ -375,10 +404,19 @@
                 "Starlight Billy is a top-tier rupture carry. His one limitation is that the boss that most requires rupture, Wandering Hunter, resists physical. Yixuan is therefore the safer generalist, and he's the specialist."
             ]
         },
+        "Sunbringer": {
+            "summary": "A fire armorer void hunter, and the new bar for the class.",
+            "detail": [
+                "With an explosively high damage ceiling and a full package of capabilities, she will likely be the highest bar for armorers for the foreseeable future."
+            ],
+            "history": [
+                { "version": "3.4", "tier": 0, "order": 1, "note": "It should surprise no one that Sunbringer debuts at T0, like most void hunters." }
+            ]
+        },
         "Sunna": {
             "summary": "Best-in-slot on almost every attack team, in most matchups.",
             "detail": [
-                "Sunna is the support that attack teams want by default. Astra has stronger raw buffs, but Sunna critically has a defensive assist, provides more daze, and raises the stun damage multiplier. For Ye Shunguong, Sunna's ether veil spamming is particularly important.",
+                "Sunna is the support that attack teams want by default. Astra has stronger raw buffs, but Sunna critically has a defensive assist, provides more daze, and raises the stun damage multiplier. For Ye Shunguang, Sunna's ether veil spamming is particularly important.",
                 "Few supports are this close to automatic in their archetype."
             ]
         },
@@ -395,12 +433,12 @@
         "Velina": {
             "summary": "An essential teammate on nearly every modern anomaly team.",
             "detail": [
-                "Nearly every modern anomaly team wants Velina. She breathed life into nearly every older anomaly unit and is a key component of the top triple-anomaly teams alongside Remielle.",
+                "Nearly every modern anomaly team wants Velina. She breathed life into almost every older anomaly unit and is a key component of the top triple-anomaly teams alongside Remielle.",
                 "An agent that most of an archetype's best teams depend on is exactly what T0 means."
             ],
             "history": [
-                { "version": "3.1", "phase": 2, "tier": 0, "note": "Remielle took over Yuzuha's place on anomaly teams, and the Velina/Remielle duo emerged as the de facto dominant anomaly team composition, cementing Velina's role at T0." },
-                { "version": "3.0", "phase": 1, "tier": 0.5, "note": "The first wind agent, and instantly dominant. Aria/Velina/Yuzuha and Promeia/Velina/Yuzuha became top anomaly teams. Grace, Jane and Burnice got a big boost beside her. It already seems clear that she could become a meta-defining T0 unit." }
+                { "version": "3.1", "tier": 0, "order": 3, "note": "Remielle took over Yuzuha's place on anomaly teams, and the Velina/Remielle duo emerged as the de facto dominant anomaly team composition, cementing Velina's role at T0." },
+                { "version": "3.0", "tier": 0.5, "note": "The first wind agent, and instantly dominant. Aria/Velina/Yuzuha and Promeia/Velina/Yuzuha became top anomaly teams. Grace, Jane and Burnice got a big boost beside her. It already seems clear that she could become a meta-defining T0 unit." }
             ]
         },
         "Vivian": {
@@ -415,10 +453,10 @@
                 "Yanagi works as a primary or secondary anomaly agent. Modern anomaly teams lean on Velina and Remielle more than on disorder, which caps her value."
             ]
         },
-        "Ye Shunguong": {
+        "Ye Shunguang": {
             "summary": "Steamrolls most bosses and Shiyu Defense.",
             "detail": [
-                "Ye Shunguong is among the strongest carries in the game. She wants plenty of ether veils, so Sunna or Zhao is close to required, but with them she clears most of endgame comfortably."
+                "Ye Shunguang is among the strongest carries in the game. She wants plenty of ether veils, so Sunna or Zhao is close to required, but with them she clears most of endgame comfortably."
             ]
         },
         "Yidhari": {
@@ -444,7 +482,7 @@
         "Zhao": {
             "summary": "Most commonly leveraged on YSG teams.",
             "detail": [
-                "Zhao is one of the two ways to reliably feed Ye Shunguong the ether veils she wants. Outside of YSG teams, she can provide decent buffs but is otherwise overshadowed by more robust support agents."
+                "Zhao is one of the two ways to reliably feed Ye Shunguang the ether veils she wants. Outside of YSG teams, she can provide decent buffs but is otherwise overshadowed by more robust support agents."
             ]
         },
         "Zhu Yuan": {

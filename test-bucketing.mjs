@@ -203,7 +203,7 @@ console.log('Deadly Assault Bucketing / Allocation Tests\n');
 // The roster from the original bug report.
 const DIALYN_ROSTER = [
     'Promeia', 'Remielle', 'Velina',
-    'Dialyn', 'Ye Shunguong', 'Sunna', 'Zhao',
+    'Dialyn', 'Ye Shunguang', 'Sunna', 'Zhao',
     'Yixuan', 'Pan Yinhu', 'Lucia'
 ];
 
@@ -220,8 +220,8 @@ await runTest(1, 'Dialyn is allocated to Priest, not Thrall (stunless carry cove
         `Dialyn should go to Miasma Priest (her marginal value there exceeds Thrall's), got ${dialynBoss} — ${describe(best)}`);
 
     const thrall = assignmentFor(best, 'Thrall');
-    assert(thrall && /ye shunguong/i.test(thrall.label),
-        `Thrall should be covered by a Ye Shunguong stunless line, got ${thrall && thrall.label}`);
+    assert(thrall && /ye shunguang/i.test(thrall.label),
+        `Thrall should be covered by a Ye Shunguang stunless line, got ${thrall && thrall.label}`);
     assert(!/dialyn/i.test(thrall.label),
         `Thrall must not consume Dialyn — got ${thrall.label}`);
 
@@ -328,8 +328,8 @@ await runTest(4, 'A sub-epsilon rank step cannot evict the higher-total allocati
 // A stunless carry clears a stun shill without spending a slot on a stunner, and the engine
 // prices that freed slot — but the credit must not leak to teams that simply lack a stunner.
 await runTest(5, 'Stunless stun-shill credit is gated on a stunless carry, not on lacking a stunner', () => {
-    const stunless = scoreTeam(allUnits, allBosses, ['Ye Shunguong', 'Zhao', 'Sunna'], 'Thrall');
-    const withStunner = scoreTeam(allUnits, allBosses, ['Dialyn', 'Ye Shunguong', 'Sunna'], 'Thrall');
+    const stunless = scoreTeam(allUnits, allBosses, ['Ye Shunguang', 'Zhao', 'Sunna'], 'Thrall');
+    const withStunner = scoreTeam(allUnits, allBosses, ['Dialyn', 'Ye Shunguang', 'Sunna'], 'Thrall');
 
     // Gated: no stun role AND no stunless carry -> still disqualified (strict only). [LEN-01]
     const noStunNoStunless = scoreTeam(allUnits, allBosses, ['Yixuan', 'Pan Yinhu', 'Lucia'], 'Thrall');
@@ -416,7 +416,7 @@ await runTest(9, 'A fixed team is used exactly as given: legal, illegal, and uns
     const sameTeam = (a, names) => names.every(n => a.team.some(u => u.name === n)) && a.team.length === names.length;
 
     // Legal.
-    const legalNames = ['Dialyn', 'Ye Shunguong', 'Sunna'];
+    const legalNames = ['Dialyn', 'Ye Shunguang', 'Sunna'];
     const legal = run(legalNames);
     assert(legal.combinations.length > 0 && sameTeam(thrallOf(legal.combinations[0], legal), legalNames), 'Legal fixed team not honoured');
     assert(legal.scoredCount[legal.bossNames.find(n => /thrall/i.test(n))] === 1, 'A fixed boss must score exactly one team');
