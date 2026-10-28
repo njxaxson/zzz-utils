@@ -4,7 +4,7 @@
  */
 
 import { writeStorage, isShown } from '../common/preview.js';
-import { getBossWeaknesses, getTopShilledKey, resolveBossVariation } from '../common/team-scorer.js';
+import { getBossWeaknesses, getBossResistances, getTopShilledKey, resolveBossVariation } from '../common/team-scorer.js';
 import { createStrengthLabelHtml, getStrengthRating } from '../common/strength-rating.js';
 import { getRosterUnits, buildRosterTeams, scoreCalibrated, scoreTeamsForBoss, requireCalibration } from '../common/team-pool.js';
 import { createAgentPicker } from '../common/agent-picker.js';
@@ -283,6 +283,24 @@ function isPlannedElsewhere(unitId, bossId) {
     return selectedBosses.some(id => id !== bossId && (plan.picks[id] ?? []).includes(unitId));
 }
 
+// Icon-only boss facts (weak to / resists / favors); the alts carry the words. Variant weaknesses
+// show as their base element, as the game does. Empty groups are omitted.
+function bossTagsHtml(boss) {
+    const name = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const elements = list => [...new Set(list.map(e => e.split(':')[0]))];
+    const group = (cls, label, kind, ids) => {
+        const icons = ids.map(id => `<img src="assets/${kind}/${id}.webp" alt="${name(id)}" title="${name(id)}">`).join('');
+        return `<span class="boss-tag-group boss-tag-${cls}" role="group" aria-label="${label} ${joinList(ids.map(name))}">${icons}</span>`;
+    };
+    const shill = getTopShilledKey(boss);
+    const groups = [
+        elements(getBossWeaknesses(boss)).length ? group('weak', 'Weak to', 'elements', elements(getBossWeaknesses(boss))) : '',
+        elements(getBossResistances(boss)).length ? group('resist', 'Resists', 'elements', elements(getBossResistances(boss))) : '',
+        shill ? group('favors', 'Favors', 'roles', [shill]) : ''
+    ].filter(Boolean);
+    return groups.length ? `<div class="boss-tags">${groups.join('')}</div>` : '';
+}
+
 function createResultBossTileHtml(boss) {
     const weaknessClass = getWeaknessGradientClass(getBossWeaknesses(boss));
     const imageUrl = boss.image || null;
@@ -296,6 +314,7 @@ function createResultBossTileHtml(boss) {
                 ${avatarHtml}
             </div>
             <div class="boss-name">${boss.shortName}</div>
+            ${bossTagsHtml(boss)}
         </div>`;
 }
 

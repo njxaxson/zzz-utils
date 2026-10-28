@@ -1,6 +1,6 @@
 # FEATURE: Boss mechanics on Deadly Assault
 
-**Status:** proposed for 3.4. Display only: no engine, data or calibration change.
+**Status:** implemented (3.4). Display only: no engine, data or calibration change.
 
 ## The problem
 
@@ -59,7 +59,13 @@ right with no special cases:
 
 ## Look
 
-TBD. Will most likely reuse icons from the game like the Disc Calculator page does. 
+An icon-only strip directly under the boss name (`bossTagsHtml` in `deadly-assault.js`), on the name
+bar's dark background so it never touches the art. Three groups, each omitted when empty: weak-to
+element icons (green underline), resist element icons (red), favored role icon (gold). Words live in
+`alt`/`title` and a `role="group"` `aria-label` ("Weak to Ice and Ether", "Favors Anomaly"). Icons
+come from `assets/elements` and `assets/roles`. An overlay on the art was tried and rejected: crowded,
+and clashed with some boss images. On phones the strip shows on plan rows only, sharing the banner's bottom edge with the name
+(name left, icons right); results rows keep the one-screen budget.
 
 ## What it does not do
 

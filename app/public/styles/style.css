@@ -2582,6 +2582,41 @@ a.unit-card {
     object-fit: cover;
 }
 
+/* Weak to / resists / favors: an icon-only strip under the boss name, groups told apart by the
+   colour of the line under their icons. Not shown on phone results (see the DA media block). */
+.boss-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 0.55rem;
+    padding: 0.2rem 0.3rem 0.3rem;
+    background: rgba(0, 0, 0, 0.7);
+}
+
+/* Shorter art leaves room for the strip and trims the tile below its old height; the boss tile sets the row height. */
+@media (min-width: 601px) {
+    .da-row > .result-boss-tile .result-boss-avatar {
+        aspect-ratio: auto;
+        height: calc(var(--da-boss) - 2.9rem);
+    }
+    /* Start where the boss grid's square crop starts (about 14% down the portrait), so the top edge
+       matches it and only the bottom is cropped further. */
+    .da-row > .result-boss-tile .boss-avatar-img { object-position: 50% 27%; }
+}
+
+.boss-tag-group { display: inline-flex; gap: 0.2rem; white-space: nowrap; }
+
+.boss-tag-group img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    padding-bottom: 2px;
+    border-bottom: 2px solid;
+}
+.boss-tag-weak img { border-color: #4ade80; }
+.boss-tag-resist img { border-color: #f87171; }
+.boss-tag-favors img { border-color: #fbbf24; }
+
 .result-boss-tile .boss-initials {
     font-weight: 700;
     font-size: 1.3rem;
@@ -2850,6 +2885,19 @@ a.unit-card {
     .da-row-meta { grid-area: 1 / 1; }
 
     .da-row > .result-boss-tile { position: relative; }
+    /* Plan rows: the strip shares the banner's bottom edge with the name, icons on the right. */
+    .da-plan-row > .result-boss-tile .boss-tags {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        flex-wrap: nowrap;
+        gap: 0.2rem 0.5rem;
+        padding: 0.25rem 0.6rem;
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0));
+    }
+    .da-plan-row > .result-boss-tile .boss-tag-group img { filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9)); }
+    /* Results keep the one-screen budget; the plan rows, which scroll anyway, carry the tags. */
+    .da-row:not(.da-plan-row) .boss-tags { display: none; }
     .da-row > .result-boss-tile .result-boss-avatar { aspect-ratio: auto; height: 76px; }
     .da-row > .result-boss-tile .boss-avatar-img { object-position: 50% 22%; }
     .da-row > .result-boss-tile .boss-name {

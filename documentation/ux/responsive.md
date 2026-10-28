@@ -34,4 +34,5 @@ were tried (see [decisions](decisions.md)). Narrow the body.
 * **Deadly Assault must fit on one phone screen.** An option is three boss rows and the user
   needs to compare all three at once. The design budget is about 210px per row, which is why the
   boss is a banner and the unit names overlay the portraits. Measure with a 375×700 window; if you
-  add height to a row, you are spending that budget.
+  add height to a row, you are spending that budget. The boss's weak/resist/favors icon strip
+  is therefore hidden on phone results rows (it shows on the plan rows).
