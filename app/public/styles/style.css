@@ -2582,36 +2582,32 @@ a.unit-card {
     object-fit: cover;
 }
 
-/* Weak to / resists / favors: an icon-only strip under the boss name, groups told apart by the
-   colour of the line under their icons. Not shown on phone results (see the DA media block). */
-.boss-tags {
+/* Weak to / resists / favors: icon-only, in a narrow column beside the boss tile (never on the art),
+   groups told apart by the colour of the bar by their icons. Phones overlay it on the banner instead
+   (see the DA phone block). */
+.da-boss-cell {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.2rem 0.55rem;
-    padding: 0.2rem 0.3rem 0.3rem;
-    background: rgba(0, 0, 0, 0.7);
+    align-items: center;
+    gap: 0.4rem;
+}
+.da-boss-cell > .result-boss-tile { flex: 0 0 var(--da-boss); }
+
+.boss-tags {
+    flex: 0 0 var(--da-tags);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.95rem;
 }
 
-/* Shorter art leaves room for the strip and trims the tile below its old height; the boss tile sets the row height. */
-@media (min-width: 601px) {
-    .da-row > .result-boss-tile .result-boss-avatar {
-        aspect-ratio: auto;
-        height: calc(var(--da-boss) - 2.9rem);
-    }
-    /* Start where the boss grid's square crop starts (about 14% down the portrait), so the top edge
-       matches it and only the bottom is cropped further. */
-    .da-row > .result-boss-tile .boss-avatar-img { object-position: 50% 27%; }
-}
-
-.boss-tag-group { display: inline-flex; gap: 0.2rem; white-space: nowrap; }
+.boss-tag-group { display: flex; flex-direction: column; gap: 0.3rem; }
 
 .boss-tag-group img {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     object-fit: contain;
-    padding-bottom: 2px;
-    border-bottom: 2px solid;
+    padding-left: 3px;
+    border-left: 3px solid;
 }
 .boss-tag-weak img { border-color: #4ade80; }
 .boss-tag-resist img { border-color: #f87171; }
@@ -2800,8 +2796,9 @@ a.unit-card {
 .da-row {
     --da-tile: 120px;
     --da-boss: 150px;
+    --da-tags: 34px;
     display: grid;
-    grid-template-columns: var(--da-boss) auto repeat(3, var(--da-tile));
+    grid-template-columns: calc(var(--da-boss) + var(--da-tags) + 0.4rem) auto repeat(3, var(--da-tile));
     column-gap: 0.5rem;
     align-items: center;
     justify-content: center;
@@ -2822,7 +2819,7 @@ a.unit-card {
 
 .da-row .strength-label { font-size: 0.8rem; padding: 0.25rem 0.7rem; }
 
-.da-row > .result-boss-tile .boss-name { font-size: 0.8rem; padding: 0.4rem 0.3rem; }
+.da-row .result-boss-tile .boss-name { font-size: 0.8rem; padding: 0.4rem 0.3rem; }
 
 /* The team wrapper disappears so the unit tiles share the row's grid. */
 .da-row-team { display: contents; }
@@ -2855,7 +2852,8 @@ a.unit-card {
 }
 
 @media (max-width: 768px) {
-    .da-row { --da-tile: 100px; --da-boss: 124px; }
+    .da-row { --da-tile: 100px; --da-boss: 124px; --da-tags: 30px; }
+    .boss-tag-group img { width: 22px; height: 22px; }
     .da-row-meta { min-width: 4.5rem; padding: 0 0.4rem; }
 }
 
@@ -2881,26 +2879,40 @@ a.unit-card {
     .da-rows { gap: 1.75rem; }
     .da-row { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding: 0.6rem; }
 
-    .da-row > .result-boss-tile,
+    .da-boss-cell { display: contents; }
+    .da-row .result-boss-tile,
     .da-row-meta { grid-area: 1 / 1; }
 
-    .da-row > .result-boss-tile { position: relative; }
-    /* Plan rows: the strip shares the banner's bottom edge with the name, icons on the right. */
-    .da-plan-row > .result-boss-tile .boss-tags {
-        position: absolute;
-        right: 0;
-        bottom: 0;
-        flex-wrap: nowrap;
-        gap: 0.2rem 0.5rem;
-        padding: 0.25rem 0.6rem;
-        background: linear-gradient(0deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0));
+    .da-row .result-boss-tile { position: relative; }
+    /* Plan rows: the icons sit on the banner's bottom right, on their own dark underlay so they stay
+       legible over any art; the name keeps the left. */
+    .da-plan-row .boss-tags {
+        grid-area: 1 / 1;
+        align-self: end;
+        justify-self: end;
+        z-index: 1;
+        flex-direction: row;
+        gap: 0.5rem;
+        margin: 0 0.35rem 0.35rem 0;
+        padding: 0.2rem 0.4rem;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(2px);
     }
-    .da-plan-row > .result-boss-tile .boss-tag-group img { filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9)); }
+    .da-plan-row .boss-tag-group { flex-direction: row; gap: 0.2rem; }
+    .da-plan-row .boss-tag-group img {
+        width: 20px;
+        height: 20px;
+        padding: 0 0 2px;
+        border-left-width: 0;
+        border-bottom-style: solid;
+        border-bottom-width: 2px;
+    }
     /* Results keep the one-screen budget; the plan rows, which scroll anyway, carry the tags. */
     .da-row:not(.da-plan-row) .boss-tags { display: none; }
-    .da-row > .result-boss-tile .result-boss-avatar { aspect-ratio: auto; height: 76px; }
-    .da-row > .result-boss-tile .boss-avatar-img { object-position: 50% 22%; }
-    .da-row > .result-boss-tile .boss-name {
+    .da-row .result-boss-tile .result-boss-avatar { aspect-ratio: auto; height: 76px; }
+    .da-row .result-boss-tile .boss-avatar-img { object-position: 50% 22%; }
+    .da-row .result-boss-tile .boss-name {
         position: absolute;
         left: 0;
         right: 0;
@@ -5769,7 +5781,7 @@ button.tier-label {
 .da-row-meta .fav-star { margin-top: 0.2rem; }
 
 /* Deadly Assault plan: a trailing column holds the save star once a boss has a full team. */
-.da-plan-row { grid-template-columns: var(--da-boss) auto repeat(3, var(--da-tile)) 2.25rem; }
+.da-plan-row { grid-template-columns: calc(var(--da-boss) + var(--da-tags) + 0.4rem) auto repeat(3, var(--da-tile)) 2.25rem; }
 .da-plan-save { display: flex; align-items: center; justify-content: center; margin-left: 0.4rem; }
 
 /* Agent Teams: beside the team, before the hairline, centred on the row. */

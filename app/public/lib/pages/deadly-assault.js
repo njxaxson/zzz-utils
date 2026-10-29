@@ -309,11 +309,13 @@ function createResultBossTileHtml(boss) {
         ? `<img class="boss-avatar-img" src="${imageUrl}" alt="${boss.shortName}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="boss-initials" style="display:none">${initials}</span>`
         : `<span class="boss-initials">${initials}</span>`;
     return `
-        <div class="result-boss-tile ${weaknessClass}">
-            <div class="result-boss-avatar">
-                ${avatarHtml}
+        <div class="da-boss-cell">
+            <div class="result-boss-tile ${weaknessClass}">
+                <div class="result-boss-avatar">
+                    ${avatarHtml}
+                </div>
+                <div class="boss-name">${boss.shortName}</div>
             </div>
-            <div class="boss-name">${boss.shortName}</div>
             ${bossTagsHtml(boss)}
         </div>`;
 }
@@ -375,7 +377,7 @@ function renderPlan() {
         } else {
             row.classList.add('da-plan-row--empty');
             row.innerHTML = `
-                <div class="result-boss-tile da-plan-boss-empty"><div class="result-boss-avatar"><span>?</span></div><div class="boss-name">Select a boss</div></div>
+                <div class="da-boss-cell"><div class="result-boss-tile da-plan-boss-empty"><div class="result-boss-avatar"><span>?</span></div><div class="boss-name">Select a boss</div></div></div>
                 <div class="da-plan-divider"></div>
                 <div class="da-row-team"></div>
                 <div class="da-plan-save"></div>`;

@@ -59,13 +59,18 @@ right with no special cases:
 
 ## Look
 
-An icon-only strip directly under the boss name (`bossTagsHtml` in `deadly-assault.js`), on the name
-bar's dark background so it never touches the art. Three groups, each omitted when empty: weak-to
-element icons (green underline), resist element icons (red), favored role icon (gold). Words live in
-`alt`/`title` and a `role="group"` `aria-label` ("Weak to Ice and Ether", "Favors Anomaly"). Icons
-come from `assets/elements` and `assets/roles`. An overlay on the art was tried and rejected: crowded,
-and clashed with some boss images. On phones the strip shows on plan rows only, sharing the banner's bottom edge with the name
-(name left, icons right); results rows keep the one-screen budget.
+Icon-only, from `bossTagsHtml` in `deadly-assault.js`. Three groups, each omitted when empty: weak-to
+element icons (green), resist element icons (red), favored role icon (gold). Words live in `alt`/`title`
+and a `role="group"` `aria-label` ("Weak to Ice and Ether", "Favors Anomaly"). Icons come from
+`assets/elements` and `assets/roles`.
+
+* **Desktop:** a narrow vertical column of 24px icons beside the boss tile, a coloured bar by each icon.
+  The tile itself is untouched, so the row keeps its height and the art stays uncluttered.
+* **Phones:** plan rows only, on the banner's bottom right on a dark translucent underlay (name on the
+  left), colour shown as an underline. Results rows keep the one-screen budget and show nothing.
+
+Rejected: a pill over the art (crowded, clashed with some images); a strip under the boss name (the
+height it cost forced shorter, re-cropped art on desktop).
 
 ## What it does not do
 
