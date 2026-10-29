@@ -33,11 +33,10 @@ why an empty map still matters, and why a green suite is not evidence on its own
 
 ## Open
 
-Three. Nothing is release-blocking.
+Two. Nothing is release-blocking.
 
 | Issue | Priority | Note |
 |----|----|----|
-| [Remielle and Robin count as defensive while sitting out](issues/open/high-remielle-and-robin-count-as-defensive-while-sitting-out.md) | high | `rotations: "limited"` is only modelled correctly for evasive units; Robin (3.4) is the second defensive case |
 | [The partner ladder is a fitted stopgap](issues/open/high-the-partner-ladder-is-a-fitted-stopgap.md) | high | The pull engine never asks the scorer. [CODEP-03] is a partial mechanics-level route; four gaps remain before it can replace Remielle's ladder |
 | [Zhao avoids every rupture carry](issues/open/low-zhao-avoids-every-rupture-carry.md) | low | Probably should not; follows the Soukaku `rupture:!ice` change |
 
@@ -68,6 +67,11 @@ you are holding — see [reading scores](engine/reading-scores.md) for the scale
 labels, and [calibration](engine/calibration.md) for the anchors.
 
 ## What shipped last
+
+**SCORE-147: limited units sit out the defensive-assist rotation**, 2026-10-29 [DEFA-01]. The
+requirement is now `min(R, rotation)` and only defensive units in the rotation count.
+Grace/Remielle teams no longer pass Typhon, and Astra teams on 2-assist bosses need both partners
+defensive. 482 rows became non-viable, with 0 exceptions to the prediction.
 
 **Infernal Revenant mechanics**, 2026-10-22: `weak: ["cd"]` [WEAK-02] and `debuffs.buildup: 6`
 [WEAK-03]. `Nangong/Miyabi/Yuzuha` 370.3 → 404.2 (#1); `Promeia/Remielle/Velina` 394.6 → 335.4

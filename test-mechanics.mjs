@@ -1732,7 +1732,7 @@ async function main() {
         assert(strict(2) > 0, `${label}: meeting the requirement must score`);
         assert(strict(3) <= 0, `${label}: strict must reject one assist short`);
         assert(lenient(3) > 0, `${label}: lenient must score a team one assist short (2 of 3), got ${lenient(3)}`);
-        assert(lenient(4) <= 0, `${label}: lenient must still reject two assists short (2 of 4), got ${lenient(4)}`);
+        // Two short can't be posed here: a demand caps at the rotation size (3). The bare team below pins it. [DEFA-01]
 
         // Requirement 1 -> 0 holds the same way: a team with no assist at all is one short.
         const bare = pool.filter(u => !u.tags.includes('assist:defensive'));
@@ -2318,6 +2318,40 @@ async function main() {
         assert(supply([norma, claret, asSupport('None', {})]) === 0, 'baseline: neither Norma nor a bare support supplies a lever');
         assert(supply([norma, claret, asSupport('Def', { def: 2 })]) === 2, 'DEF 2 supplies 2 at full (primary) value');
         assert(supply([norma, claret, asSupport('Both', { def: 3, cr: 2 })]) === 3, "one supplier's DEF and CR are max'd, not summed");
+    });
+
+    // TEST 52: limited units sit out the assist rotation; it needs min(R, rotation) defensive assists. [DEFA-01]
+    run('TEST 52: defensive-assist rotation excludes limited units from requirement and count', () => {
+        const bossWith = (assists, chainParry = false) =>
+            ({ ...NEUTRAL_BOSS, mechanics: chainParry ? { assists, chainParry } : { assists } });
+        const passes = (names, assists, chainParry) => {
+            const team = names.map(unitNamed);
+            assert(scoreTeamForBoss(team, bossWith(0), {}) > 0, `precondition: ${names.join('/')} must score with no assist demand`);
+            return scoreTeamForBoss(team, bossWith(assists, chainParry), {}) > 0;
+        };
+        const limited = u => u.mechanics?.utility?.rotations === 'limited';
+        const def = u => u.tags.includes('assist:defensive');
+        const [grace, velina, remielle, robin, astra, koleda, evelyn, alice] =
+            ['Grace', 'Velina', 'Remielle', 'Robin', 'Astra', 'Koleda', 'Evelyn', 'Alice'].map(unitNamed);
+        assert(limited(remielle) && def(remielle) && limited(robin) && def(robin), 'precondition: Remielle and Robin are defensive and limited');
+        assert(limited(astra) && !def(astra), 'precondition: Astra is evasive and limited');
+        assert(!def(grace) && !limited(grace) && def(velina) && def(koleda) && def(evelyn) && def(alice), 'precondition: Grace evasive; Velina, Koleda, Evelyn, Alice defensive');
+
+        // (a) A defensive limited unit sitting out is not counted: Grace + Velina cannot chain three.
+        assert(!passes(['Grace', 'Velina', 'Remielle'], 3), 'Grace/Velina/Remielle must fail 3 assists');
+        assert(!passes(['Grace', 'Velina', 'Robin'], 3), 'Grace/Velina/Robin must fail 3 assists');
+        // (b) Astra's two-unit rotation of defensive assists covers three.
+        assert(passes(['Koleda', 'Evelyn', 'Astra'], 3), 'Koleda/Evelyn/Astra must pass 3 assists');
+        // (c) Two defensive units cover three beside Remielle; under chain parry she is back in and counts.
+        assert(passes(['Alice', 'Velina', 'Remielle'], 3), 'Alice/Velina/Remielle must pass 3 assists');
+        assert(passes(['Alice', 'Velina', 'Remielle'], 3, true), 'Alice/Velina/Remielle must pass 3 assists with chain parry');
+        assert(!passes(['Grace', 'Velina', 'Remielle'], 3, true), 'Grace/Velina/Remielle must fail 3 chain-parry assists (2 of 3)');
+        // (d) The two-unit rotation alternates, so even two assists need both units defensive.
+        assert(!passes(['Grace', 'Velina', 'Astra'], 2), 'Grace/Velina/Astra must fail 2 assists');
+        assert(passes(['Koleda', 'Evelyn', 'Astra'], 2), 'Koleda/Evelyn/Astra must pass 2 assists');
+        // (e) A rotation of one needs that one unit defensive, whatever the boss asks.
+        assert(passes(['Remielle', 'Robin', 'Velina'], 3), 'Remielle/Robin/Velina must pass 3 assists');
+        assert(!passes(['Remielle', 'Robin', 'Grace'], 2), 'Remielle/Robin/Grace must fail 2 assists');
     });
 
     // Summary

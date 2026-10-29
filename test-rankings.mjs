@@ -1990,23 +1990,23 @@ async function main() {
             'Miyabi/Remielle/Velina',
             'Vivian/Remielle/Velina',
         ];
-        // GRACE IS DELIBERATELY NOT IN `LADDER`. Her team is non-viable on Girtablullu — she
-        // brings `assist:evasive`, so Grace/Remielle/Velina supplies 2 of the 3 reliable
-        // defensive assists that boss demands — and the guard below skips the WHOLE boss when
-        // any chain member scores <= 0. Putting her in the chain would silently stop testing
-        // every other rung on Girtablullu. She gets a boss-conditional rung of her own instead.
+        // GRACE IS DELIBERATELY NOT IN `LADDER`: Grace/Remielle/Velina is disqualified on both
+        // bosses. Grace is evasive and Remielle sits out the assist rotation, so the team can't
+        // chain the defensive assists either boss demands. Her ordering rung is retired (owner
+        // ruling); only the disqualification is pinned. [DEFA-01]
         const GRACE = 'Grace/Remielle/Velina';
         // The top three of that ladder. Used by the Miyabi/Vivian comparison below.
         const TOP_THREE = LADDER.slice(0, 3);
         const NEUTRAL_TO_THESE = ['Girtablullu', 'Aberrant'];
 
         let checked = 0;
-        let graceChecked = 0;
+        let graceDisqualified = 0;
         const violations = [];
         for (const bossName of NEUTRAL_TO_THESE) {
             const bs = withBosses(bosses, bossName);
             assert(bs.length === 1, `expected exactly one ${bossName}, got ${bs.length}`);
             const boss = bs[0];
+            if (scoreSpec(GRACE, boss).score <= 0) graceDisqualified++;
             const scored = LADDER.map(spec => scoreSpec(spec, boss));
             if (scored.some(x => x.score <= 0)) continue;
             checked++;
@@ -2032,31 +2032,6 @@ async function main() {
                 if (hi.score <= lo.score) {
                     violations.push(`${boss.name}: ${hi.label} (${hi.score.toFixed(1)}) must ` +
                         `outrank ${lo.label} (${lo.score.toFixed(1)})`);
-                }
-            }
-
-            // Grace, boss-conditional — see the note on `GRACE` above for why she is not a chain
-            // member. Owner: "she shouldn't beat Burnice and I think she's close with Jane."
-            // Both halves are asserted. She must also stay clear of Yanagi, which is what stops
-            // "below Burnice" being satisfiable by dropping her through the floor.
-            const grace = scoreSpec(GRACE, boss);
-            if (grace.score > 0) {
-                graceChecked++;
-                const at = name => scored[LADDER.findIndex(s => s.startsWith(`${name}/`))];
-                const burnice = at('Burnice'), jane = at('Jane Doe'), yanagi = at('Yanagi');
-                if (grace.score >= burnice.score) {
-                    violations.push(`${boss.name}: ${grace.label} (${grace.score.toFixed(1)}) must ` +
-                        `sit below ${burnice.label} (${burnice.score.toFixed(1)})`);
-                }
-                if (grace.score <= yanagi.score) {
-                    violations.push(`${boss.name}: ${grace.label} (${grace.score.toFixed(1)}) must ` +
-                        `still beat ${yanagi.label} (${yanagi.score.toFixed(1)})`);
-                }
-                const band = rankBandEpsilon(jane.score);
-                if (Math.abs(grace.score - jane.score) >= band) {
-                    violations.push(`${boss.name}: ${grace.label} (${grace.score.toFixed(1)}) must ` +
-                        `stay within one rank band (${band.toFixed(1)}) of ${jane.label} ` +
-                        `(${jane.score.toFixed(1)}) — owner calls them close`);
                 }
             }
 
@@ -2099,11 +2074,8 @@ async function main() {
         }
         assert(checked === 2,
             `only ${checked} of the 2 element-neutral bosses were live - this test has gone vacuous.`);
-        // Grace is expected on exactly one of the two: viable on Aberrant, disqualified on
-        // Girtablullu for the assist reason above. Zero means her rung stopped being exercised;
-        // two means Girtablullu's assist requirement changed and this comment is now wrong.
-        assert(graceChecked === 1,
-            `Grace's rung ran on ${graceChecked} of the 2 bosses, expected exactly 1 (Aberrant).`);
+        assert(graceDisqualified === 2,
+            `${GRACE} must be disqualified on both bosses (sat-out Remielle), got ${graceDisqualified} of 2.`);
         assert(violations.length === 0,
             `${violations.length} ladder violation(s):\n      - ` + violations.join('\n      - '));
     });
@@ -2191,10 +2163,10 @@ async function main() {
     // order is asserted, the magnitude is not. Read the failure message before fixing anything.
     //
     // ABSENT ON PURPOSE: Grace and Burnice both demote to sub-DPS here (their `subdps` pseudo-role
-    // fires on `notPresent: velina`), so neither is the carry the ladder is ordering. Their teams
-    // are still legal and still score — Burnice 345.3/421.2, Grace 461.6 on Aberrant and
-    // disqualified on Girtablullu for the same defensive-assist reason as in TEST 90 — they are
-    // simply not rungs. Do not add them without a fresh ruling on where they belong.
+    // fires on `notPresent: velina`), so neither is the carry the ladder is ordering. Burnice's
+    // teams still score; Grace's is disqualified on both bosses for the same defensive-assist
+    // reason as in TEST 90. Neither is a rung. Do not add them without a fresh ruling on where
+    // they belong.
     //
     // Violations are COLLECTED, not thrown on sight, so a break at the top cannot hide the rest.
     run('TEST 93: Remielle/Vivian third-slot ladder on element-neutral bosses', () => {

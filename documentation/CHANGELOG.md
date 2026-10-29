@@ -3,6 +3,11 @@
 What shipped, newest first. This file is history — nothing here is a statement about the
 current state of the engine. For that, see [STATUS.md](STATUS.md).
 
+**Limited units sit out the defensive-assist rotation (SCORE-147)**, 2026-10-29. `getEffectiveAssists` lowered the requirement by one per `rotations: "limited"` unit, while L1 still counted those units. A sat-out defensive unit (Remielle, Robin) was therefore subtracted *and* counted. The new team-level `getDefensiveAssistRotation` builds the rotation once. The requirement is `min(R, rotation)`, because the chain cycles through every rotation member (owner ruling). The count is the defensive units in that rotation. [DEFA-01]
+
+* **Rankings:** prediction "every mover contains Remielle, Robin or Astra" held with 0 exceptions. 482 rows became non-viable: Remielle teams on Typhon and 2-assist bosses, and Astra teams on 2-assist bosses with an evasive partner. 113 more Remielle rows on Typhon lost some or all of the extra-assist bonus (−0.5 to −3.0, `l3` only). Nothing moved up. Calibration regenerated: counts only, no anchor moved. Certification passes.
+* **Tests:** new mechanics TEST 52. Mechanics TEST 37's 2-of-4 lenient line dropped, because a demand caps at the rotation size. Rankings TEST 90's Grace rung retired (owner ruling) and her disqualification pinned instead.
+
 **Tier moves and tier notes**, 2026-10-25. Five owner tier changes: Norma 0.5 → 0, Trigger 0.5 → 1, Nicole 1 → 0.5, Seed and Cissia 0.5 → 1 (see the adjudication of the same date).
 
 * **Rankings:** the raw score dump moved 22,250 rows against the prediction "every mover contains Norma, Trigger, Nicole, Seed or Cissia", with 0 exceptions. Calibration regenerated; only the rupture anchor moved (557.2 → 558.0). Certification passes.

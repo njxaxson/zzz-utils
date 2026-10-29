@@ -57,6 +57,7 @@ isn't something else**, it becomes a tag.
 | `LUM` | `../concepts/lumen.md` |
 | `ARM` | `../concepts/armorer-laceration-gash-maim.md` |
 | `CTR` | `../concepts/counter-assist.md` |
+| `DEFA` | `../concepts/defensive-assists.md` |
 | `ARCH` | `../archetypes/README.md` |
 | `DATA` | `../data-model/mechanics-overview.md` |
 | `CLS` | `../data-model/mechanics-overview.md` |
@@ -95,6 +96,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[ARM-03]` | `../concepts/armorer-laceration-gash-maim.md` | A DEF buff is a primary lever in the damage-lever dependency |
 | `[CTR-01]` | `../concepts/counter-assist.md` | `CONTROL_QUICKTIME` is 17, just above the rest of its family (formerly `[ARM-02]`, retired) |
 | `[CTR-02]` | `../concepts/counter-assist.md` | Counter Assist is a role default plus an explicit `mechanics.counterAssist` override |
+| `[DEFA-01]` | `../concepts/defensive-assists.md` | Limited units sit out one rotation; requirement is min(R, rotation), count is defensive units in it |
 | `[ARCH-01]` | `../archetypes/README.md` | Stunless shill credit sizing |
 | `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS |
 | `[ARCH-03]` | `../archetypes/README.md` | The monoshock calibration override |

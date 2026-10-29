@@ -527,12 +527,18 @@ function hasLimitedRotations(unit) {
     return unit.mechanics?.utility?.rotations === 'limited';
 }
 
-function getEffectiveAssists(boss, team) {
+// The defensive-assist rotation: how many must be defensive, and how many are. [DEFA-01]
+function getDefensiveAssistRotation(boss, team) {
     const bossAssists = getBossAssists(boss);
-    if (bossAssists === 0) return 0;
-    if (getBossChainParry(boss)) return bossAssists;
-    const limitedCount = team.filter(hasLimitedRotations).length;
-    return Math.max(0, bossAssists - limitedCount);
+    // Limited units sit out; chain parry needs everyone, so nobody does.
+    const rotation = getBossChainParry(boss) ? team : team.filter(u => !hasLimitedRotations(u));
+    const defensive = rotation.filter(hasDefensiveAssist);
+    return {
+        // The chain cycles through the whole rotation, so it can't demand more than the rotation holds.
+        required: Math.min(bossAssists, rotation.length),
+        defensive: defensive.length,
+        reliable: defensive.filter(u => !isSharedField(u) || bossAssists >= team.length).length,
+    };
 }
 
 // Natively lumen. Reads `tags`, so it stays TRUE inside a morph pass. Every rule about what lumen
@@ -2869,19 +2875,11 @@ function checkDisqualifications(team, boss, debug, lenient = false) {
         }
     }
 
-    const bossAssists = getBossAssists(boss);
-    const effectiveAssists = getEffectiveAssists(boss, team);
-    const reliableDefAssists = team.filter(u => {
-        if (!hasDefensiveAssist(u)) return false;
-        if (isSharedField(u)) {
-            return bossAssists >= team.length;
-        }
-        return true;
-    }).length;
+    const { required, reliable } = getDefensiveAssistRotation(boss, team);
     // Lenient mode forgives exactly one missing assist (2 of 3, 1 of 2, 0 of 1). [LEN-02]
-    const requiredAssists = lenient ? Math.max(0, effectiveAssists - 1) : effectiveAssists;
-    if (reliableDefAssists < requiredAssists) {
-        if (debug) console.log(`  DISQUALIFIED: ${reliableDefAssists}/${effectiveAssists} reliable defensive assists${lenient ? ' (lenient allows one fewer)' : ''}`);
+    const requiredAssists = lenient ? Math.max(0, required - 1) : required;
+    if (reliable < requiredAssists) {
+        if (debug) console.log(`  DISQUALIFIED: ${reliable}/${required} reliable defensive assists${lenient ? ' (lenient allows one fewer)' : ''}`);
         return DQ;
     }
 
@@ -3757,9 +3755,9 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
     }
 
     // --- Defensive assist bonus ---
-    const effectiveAssists = getEffectiveAssists(boss, team);
-    if (effectiveAssists >= 2) {
-        const extra = team.filter(hasDefensiveAssist).length - effectiveAssists;
+    const { required, defensive } = getDefensiveAssistRotation(boss, team);
+    if (required >= 2) {
+        const extra = defensive - required;
         if (extra > 0) {
             score += extra * 3;
             if (debug) console.log(`    Extra defensive assists: +${extra * 3}`);
