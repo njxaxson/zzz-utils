@@ -29,8 +29,8 @@ broad usefulness beats a single narrow fit.
 
 ## Then gating
 
-[Codependency gating](codependency-gating.md) is applied last, and can drop a card a rank or
-remove a unit from every list.
+[Codependency gating](codependency-gating.md) is applied last. It can drop a card a rank, cap a
+unit at its `codependent` ceiling, or remove a unit from every list.
 
 ## Banner T0s
 
@@ -89,7 +89,7 @@ strong it was. Velina, a T0 on the 3.3 banner, read "No" on an anomaly roster th
 
 Verdicts are now computed once, in the engine, for every profile in every card. Units in a
 card's first five take the card's priority; the rest take their own composite priority. Then the
-banner floor, the ladder floor, and the codependency/ladder penalty apply. A unit in no gap, or
+banner floor, the team-card floor, and the codependency penalty and ceiling apply. A unit in no gap, or
 removed by gating, has no entry and reads "No".
 
 ### [PULL-06] The banner-T0 floor

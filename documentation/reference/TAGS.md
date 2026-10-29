@@ -147,10 +147,13 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[ANOM-01]` | `../concepts/anomaly-reactions.md` | Abloom is damage AND a reaction; `ABLOOM_BONUS` is capped by the Miyabi ladder, not by principle |
 | `[CODEP-02]` | `../recommendations/codependency-gating.md` | `anomalyProcSupply` mirrors team-scorer's anomaly-quantity rule, not `buffs.buildup` |
 | `[CODEP-03]` | `../recommendations/codependency-gating.md` | A declared partner requirement is read by the pull engine only |
-| `[PULL-01]` | `../recommendations/partner-ladder.md` | The partner ladder block in `pull-engine.js` is this whole page in code |
+| `[CODEP-04]` | `../recommendations/codependency-gating.md` | A codependent value is a priority ceiling |
+| `[CODEP-05]` | `../recommendations/codependency-gating.md` | A damage-class buff needs a consumer |
+| `[PULL-01]` | `../recommendations/partner-ladder.md` | The team card in `pull-engine.js`, and the hand-coded ladder it replaced |
 | `[PRED-01]` | `../data-model/predicates.md` | `optional` — a conditional buff allowed not to fire, and why waiving the penalty alone is not enough |
 | `[PRED-02]` | `../data-model/predicates.md` | `allOf`, `othersDisorder`, and two-pass role activation — the Soukaku backfill |
 | `[PRED-03]` | `../data-model/predicates.md` | `hasRole`, the shared evaluator, and the no-team defaults |
+| `[PRED-04]` | `../data-model/predicates.md` | `minRank` and `othersReact` |
 | `[PULL-02]` | `../recommendations/pull-engine.md` | The codependency/ladder penalty is per unit, not per card |
 | `[BUCK-01]` | `../bucketing/deadly-assault.md` | The rank band 0.011/4.5 is derived from one Thrall & Sobek allocation case |
 | `[BUCK-02]` | `../bucketing/deadly-assault.md` | A pinned solve widens the top-20 cut only when the normal cut finds nothing |
@@ -171,6 +174,9 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[GAP-04]` | `../recommendations/coverage-and-gaps.md` | The rating judges team types, not single best units; one premium team type is narrow |
 | `[GAP-05]` | `../recommendations/coverage-and-gaps.md` | A sub-DPS backs the archetypes it joins; an untagged stunner (Roxy, Norma) is bucketed by `join` |
 | `[GAP-06]` | `../recommendations/coverage-and-gaps.md` | A filled slot is still a gap when the best candidate is 1.5 tiers ahead (Grace T1.5 vs Velina) |
+| `[GAP-07]` | `../recommendations/coverage-and-gaps.md` | An owned carry is judged against the teams the roster can field |
+| `[GAP-08]` | `../recommendations/coverage-and-gaps.md` | The titled-T0 Depth bypass belongs to the titled unit |
+| `[GAP-09]` | `../recommendations/coverage-and-gaps.md` | A promoted carry only stands in for a candidate it could replace (assist type) |
 | `[PULL-05]` | `../recommendations/cards-and-priority.md` | `unitVerdicts` is the only verdict source, for every candidate |
 | `[PULL-06]` | `../recommendations/cards-and-priority.md` | Banner T0s floor at High; off-banner T0s get nothing extra |
 | `[PULL-07]` | `../recommendations/pull-engine.md` | Who can play together is decided by legal teams, honouring `archetypes.avoid` |

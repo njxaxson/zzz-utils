@@ -764,7 +764,8 @@
                 "am": 3,
                 "buffs": 3,
                 "codependent": { "cases": [
-                    { "when": { "hasUnit": "anomaly:wind" }, "value": 1 },
+                    { "when": { "allOf": [ { "hasUnit": "anomaly:wind" }, { "hasUnit": "anomaly:lumen" } ] }, "value": 3 },
+                    { "when": { "hasUnit": "anomaly:wind" }, "value": 2 },
                     { "when": { "hasUnit": "anomaly:lumen" }, "value": 1 },
                     { "value": 0 }
                 ] }
@@ -908,7 +909,16 @@
                     { "value": 0 }
                 ] }
             },
-            "scaling": { "ap": 3, "atk": 3, "anomaly": 3, "codependent" : true, "buffs": 3, "greedy": 3 },
+            "scaling": { "ap": 3, "atk": 3, "anomaly": 3, "buffs": 3, "greedy": 3,
+                "codependent": { "cases": [
+                    { "when": { "allOf": [ { "countTag": "anomaly", "minCount": 3, "minRank": "S" },
+                                           { "hasUnit": "anomaly:wind" }, { "othersReact": true } ] }, "value": 3 },
+                    { "when": { "allOf": [ { "countTag": "anomaly", "minCount": 3, "minRank": "S" },
+                                           { "othersReact": true } ] }, "value": 2 },
+                    { "when": { "countTag": "anomaly", "minCount": 3 }, "value": 1 },
+                    { "value": 0 }
+                ] }
+            },
             "utility": { "daze": 2,  "rotations": "limited" },
             "onfield": false
         },
@@ -1007,7 +1017,7 @@
         "mechanics": {
             "damage": { "aftershock": 2 },
             "buffs": { "aftershock": 3 },
-            "scaling": { "codependent": true, "buffs": 3 }
+            "scaling": { "codependent": 3, "buffs": 3 }
         },
         "faction": "Silver Squad",
         "displayText": "The iconic ZZZ character, Silver Soldier Anby wants aftershock teammates like Trigger and Orphie to maximize her damage potential.",
@@ -1312,7 +1322,7 @@
             "elementalVariant": "honedEdge",
             "damage": { "ultimate:strong": 3, "ultimate:double": 3 },
             "utility": { "stunless": true },
-            "scaling": { "ultimates": 3, "veils": 2, "codependent": true }
+            "scaling": { "ultimates": 3, "veils": 2, "codependent": 3 }
         },
         "faction": "Yunkui Summit",
         "displayText": "Void Hunter Ye Shunguang is currently the strongest DPS agent in the game. Wants lots of ether veils to help push her into her enlightened state, though - you will need either Sunna or Zhao to fully leverage her damage output.",

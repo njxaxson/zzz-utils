@@ -139,19 +139,23 @@ Support and defense default to 3, stun to 2, the carry roles to 0. At 0 the pena
 entirely. Only weight-2-and-above buffs are evaluated — weight-1 entries are assumed always to
 land.
 
-### `scaling.codependent` (`true` or a `{ cases }` spec)
+### `scaling.codependent` (0–3, or a `{ cases }` spec)
 
-Originally consumed only by the [pull engine](../recommendations/codependency-gating.md), but now the scorer uses it as well. It is used to make the baseline value of tier dependent on whether or not their key teammates are present. For example, the core value of YSG and Remielle drops dramatically if their teammates do not provide their scaling needs.
-
-Two forms:
+Says the unit is not itself without the right teammates. Both engines read it. The scorer
+deduces a discount from the unit's own team-scoped conditional buffs, so the core value of
+Remielle drops dramatically off triple-anomaly. The pull engine reads the **number** as a
+priority ceiling.
 
 | Value | Means |
 |----|----|
-| `true` | Codependent; the need is read off the unit's scaling keys and team-scoped conditional buffs |
-| `{ "cases": [...] }` | Also a **declared partner requirement**: the pull engine resolves it against the best legal team the roster can field, and anything below the maximum drops the unit one rank. Phoenix: `hasUnit` `anomaly:wind` or `anomaly:lumen` |
+| absent / `null` / `false` | Not codependent |
+| `0` | Codependent; the pull engine never recommends the unit |
+| `1` / `2` / `3` | Codependent; pull ceiling Low / Medium / High. `3` = no cap (SAnby, Ye Shunguang) |
+| `{ "cases": [...] }` | Codependent; the pull ceiling is the level of the best legal team (Remielle, Phoenix) |
 
-The scorer reads both forms as plain `true`. See
-[CODEP-03](../recommendations/codependency-gating.md#codep-03-a-declared-partner-requirement-is-read-by-the-pull-engine-only).
+Do not write `true`: it reads as `1`, a Low ceiling. The scorer never resolves the number or the
+cases. When to use a scalar and when a spec, and what each level does, is in
+[codependency gating](../recommendations/codependency-gating.md#deduced-or-declared).
 
 ## `replaces` — supplier side
 

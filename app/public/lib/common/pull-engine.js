@@ -14,6 +14,7 @@ import {
     resolveConditionalValue,
     isConditionalSpec,
     isTeamScopedConditional,
+    isCodependent,
     maxConditionalValue,
     getMaxBurstWeight,
     getTeammateBuffs,
@@ -137,7 +138,8 @@ function getDisorderElement(unit) {
 // declare the carry's archetype in `archetypes.avoid`. [PULL-07]
 function makeTeamLegality(ownedUnits) {
     const cache = new Map();
-    const carryArchetype = (u) => (isSubdps(u) ? null : getPrimaryDPSArchetype(u));
+    const isCarry = makeRosterCarry(ownedUnits);
+    const carryArchetype = (u) => (isCarry(u) ? getPrimaryDPSArchetype(u) : null);
     // Qualified declarations (`rupture:!ice`) are read against the carry itself. [ARCH-06]
     const avoids = (u, arch, carry) => !!arch
         && (u.mechanics?.archetypes?.avoid ?? []).some(spec => archetypeSpecMatches(spec, [arch], carry));
@@ -170,7 +172,42 @@ function makeTeamLegality(ownedUnits) {
         return carriesByArch[arch].some(c => canShareTeam(unit, c));
     }
 
-    return { canShareTeam, canFieldWith, carriesByArch };
+    return { canShareTeam, canFieldWith, carriesByArch, isCarry };
+}
+
+// Defensive is the better assist: a defensive carry can stand in for an evasive one, not the
+// reverse. [GAP-09]
+const ASSIST_RANK = { 'assist:evasive': 1, 'assist:defensive': 2 };
+function assistRank(unit) {
+    return Math.max(0, ...unit.tags.map(t => ASSIST_RANK[t] ?? 0));
+}
+
+// Can this unit lead a team? An owned unit with a conditional sub-DPS role is read against the
+// legal teams this roster can field, not in a vacuum: Burnice carries beside an owned Velina.
+// Anyone else takes the no-team default. [GAP-07]
+//
+// `forAssist` asks on behalf of a candidate: a promotion only stands in for a candidate whose
+// assist is no better than the promoted unit's. [GAP-09]
+function makeRosterCarry(ownedUnits) {
+    const owned = new Set(ownedUnits.map(u => u.id));
+    const conditional = u => (u.mechanics?.pseudoRole ?? [])
+        .some(e => typeof e === 'object' && e?.role === 'subdps' && e.when);
+    let teams = null;
+    const cache = new Map(); // unitId → { base, promoted }
+    return (u, forAssist = 0) => {
+        if (!cache.has(u.id)) {
+            const base = !isSubdps(u);
+            let promoted = false;
+            if (owned.has(u.id) && conditional(u)) {
+                teams ??= Object.values(getTeams(ownedUnits)).filter(t => t.length === 3);
+                const own = teams.filter(t => t.some(m => m.id === u.id));
+                if (own.length > 0) promoted = !base && own.some(t => !isSubdps(u, t));
+            }
+            cache.set(u.id, { base, promoted });
+        }
+        const { base, promoted } = cache.get(u.id);
+        return base || (promoted && assistRank(u) >= forAssist);
+    };
 }
 
 function isLumenElement(unit) {
@@ -188,6 +225,16 @@ function w(value) {
     if (typeof value === 'number') return value;
     return 0;
 }
+
+// Damage types one unit can produce for another — excludes kit descriptors like ultimate:strong.
+// Damage classes, matched by classifier base so a subclass such as `abloom:free` is included.
+// See [CLS-01] in team-scorer.js.
+const MECHANIC_DAMAGE_TYPES = new Set(['aftershock', 'abloom', 'chain', 'chains', 'polarity', 'totalize']);
+const mechanicDamageClass = (key) => {
+    const i = key.indexOf(':');
+    const base = i < 0 || key.slice(0, i) === 'ultimate' ? key : key.slice(0, i);
+    return MECHANIC_DAMAGE_TYPES.has(base) ? base : null;
+};
 
 // Lightweight L4-style pairwise fit: how well supplier's buffs/debuffs/utility serve consumer.
 // Exported for test-recommendations.mjs; not part of the page-facing API.
@@ -286,15 +333,6 @@ export function mechanicsFitScore(supplier, consumer) {
         }
     }
 
-    // Damage types one unit can produce for another — excludes kit descriptors like ultimate:strong.
-    // Damage classes, matched by classifier base so a subclass such as `abloom:free` is included.
-// See [CLS-01] in team-scorer.js.
-const MECHANIC_DAMAGE_TYPES = new Set(['aftershock', 'abloom', 'chain', 'chains', 'polarity', 'totalize']);
-const mechanicDamageClass = (key) => {
-    const i = key.indexOf(':');
-    const base = i < 0 || key.slice(0, i) === 'ultimate' ? key : key.slice(0, i);
-    return MECHANIC_DAMAGE_TYPES.has(base) ? base : null;
-};
     const sDamage = supplier.mechanics?.damage || {};
     for (const [dmgType, dmgVal] of Object.entries(cDamage)) {
         const dw = w(dmgVal);
@@ -367,7 +405,7 @@ function anomalyProcSupply(unit) {
 export function checkTeamDependencies(candidate, ownedUnits, allUnits) {
     const empty = { hasUnmetDependency: false, cannotFormTeam: false, notes: [] };
 
-    if (!candidate.mechanics?.scaling?.codependent) return empty;
+    if (!isCodependent(candidate)) return empty;
 
     if (!hasDPSRole(candidate) && !isSubdps(candidate)) return empty;
 
@@ -501,11 +539,7 @@ export function checkTeamDependencies(candidate, ownedUnits, allUnits) {
 
     // Step 3: team formation feasibility via getTeams()
     let cannotFormTeam = false;
-    const teamPool = [candidate, ...ownedUnits.filter(u => u.id !== candidate.id)];
-    const allTeams = getTeams(teamPool);
-    const validTeams = Object.values(allTeams).filter(
-        team => team.length === 3 && team.some(u => u.id === candidate.id)
-    );
+    const validTeams = legalTeamsWith(candidate, ownedUnits);
 
     if (validTeams.length === 0) {
         cannotFormTeam = true;
@@ -538,22 +572,22 @@ export function checkTeamDependencies(candidate, ownedUnits, allUnits) {
         }
     }
 
-    // Step 4: a declared partner requirement, `scaling.codependent: { cases }`, read off the
-    // best legal team. Partial only — it drops a rank, never removes. [CODEP-03]
-    const declared = candidate.mechanics.scaling.codependent;
-    if (validTeams.length > 0 && isConditionalSpec(declared)) {
-        const maxLevel = maxConditionalValue(declared);
-        const levelWith = team => resolveConditionalValue(declared, { team, self: candidate, consumer: null });
-        const best = Math.max(...validTeams.map(levelWith));
-        if (best < maxLevel) {
+    // Step 4: a damage-class buff the unit gives teammates needs a teammate who deals that
+    // damage, on some legal team. Partial only. [CODEP-05]
+    if (validTeams.length > 0) {
+        for (const [buffKey, spec] of Object.entries(candBuffs)) {
+            const dmgClass = mechanicDamageClass(buffKey);
+            if (!dmgClass || maxConditionalValue(spec) <= 0) continue;
+            const deals = u => Object.entries(u.mechanics?.damage || {})
+                .some(([k, v]) => w(v) > 0 && mechanicDamageClass(k) === dmgClass);
+            if (validTeams.some(team => team.some(u => u.id !== candidate.id && deals(u)))) continue;
             hasUnmetDependency = true;
             const providers = allUnits
-                .filter(u => u.id !== candidate.id && u.limited && u.rank === 'S'
-                    && levelWith([candidate, u]) >= maxLevel)
+                .filter(u => u.id !== candidate.id && u.limited && u.rank === 'S' && deals(u))
                 .sort((a, b) => a.tier - b.tier)
                 .map(u => ({ id: u.id, name: u.name }));
             notes.push({
-                text: `Reaches full potential with ${providers.slice(0, 3).map(p => p.name).join(' or ')}`,
+                text: `Needs ${providers.slice(0, 3).map(p => p.name).join(' or ')} for its ${buffKey} buff to land`,
                 providers
             });
         }
@@ -562,103 +596,77 @@ export function checkTeamDependencies(candidate, ownedUnits, allUnits) {
     return { hasUnmetDependency, cannotFormTeam, cannotActivateBuffs, notes };
 }
 
-// Rates whether the roster can assemble the full team a count-tag codependent needs, from the
-// owner's stated table rather than fitted cutoffs. [PULL-01]
-
-const LADDER_RUNGS = ['High', 'Medium', 'Low'];
-// A ceiling partner: a T0 unconditional sub-DPS of the needed kind (today, Velina).
-const LADDER_TOP_PARTNER = 100;
-const LADDER_MUTUAL_SYNERGY = 25;         // both units name each other in synergy.units
-const LADDER_UNCONDITIONAL_SUBDPS = 10;   // partner's subdps pseudoRole is unconditional
-
-// `synergy.units` entries can be conjunctive groups ("Remielle+Velina"), so split before matching.
-function synergyNames(unit) {
-    return (unit.synergy?.units || []).flatMap(e => String(e).split('+').map(s => s.trim()));
+// Every legal three-person team the roster can field with this candidate.
+function legalTeamsWith(candidate, ownedUnits) {
+    const teamPool = [candidate, ...ownedUnits.filter(u => u.id !== candidate.id)];
+    return Object.values(getTeams(teamPool)).filter(
+        team => team.length === 3 && team.some(u => u.id === candidate.id)
+    );
 }
 
-function isMutualSynergyPair(a, b) {
-    return synergyNames(a).includes(b.name) && synergyNames(b).includes(a.name);
-}
+// A `codependent` level is a priority ceiling. [CODEP-04]
+const CEILING_PRIORITY = [null, 'Low', 'Medium', 'High'];
+const CEILING_MAX = 3;
 
-function hasUnconditionalSubdps(unit) {
-    return unconditionalPseudo(unit).includes('subdps');
-}
-
-function declaresSubdps(unit) {
-    const pr = unit.mechanics?.pseudoRole;
-    if (!Array.isArray(pr)) return false;
-    return pr.some(e => (typeof e === 'string' ? e : e?.role) === 'subdps');
-}
-
-// The tag this candidate needs N of, and N (self included), or null if it declares no such
-// conditional buff.
-function ladderCountTag(candidate) {
-    if (!candidate.mechanics?.scaling?.codependent) return null;
-    for (const spec of Object.values(getTeammateBuffs(candidate))) {
-        if (!isTeamScopedConditional(spec)) continue;
-        if (maxConditionalValue(spec) <= 0) continue;
-        const counted = spec.cases.filter(c => c.when?.countTag);
-        if (counted.length === 0) continue;
-        const minCount = Math.max(...counted.map(c => c.when.minCount ?? 1));
-        return { tag: counted[0].when.countTag, minCount };
-    }
-    return null;
+// Every predicate clause in a `when`, `allOf` flattened.
+function predicateClauses(when) {
+    if (!when) return [];
+    return when.allOf ? when.allOf.flatMap(predicateClauses) : [when];
 }
 
 /**
- * Can the owned roster fill this candidate's team? (Remielle: two other anomaly agents.)
- *   fewer than the needed bodies          → null (don't recommend)
- *   ceiling partner + another S-rank      → High
- *   enough S-rank bodies                  → Medium
- *   only reachable through an A-rank      → Low
- * The team's other bodies must bring two different elements, or nothing reacts; a roster
- * whose bodies all share one element is demoted to Low.
- * @returns {{ rung, partner, second, better, blocked }} or null if the unit has no ladder.
+ * The priority ceiling `scaling.codependent` puts on this candidate. A scalar is its own level; a
+ * `{ cases }` spec is resolved over every legal team and the best team counts. A spec with a
+ * `countTag` clause describes a team the pull completes, so it also carries what the team card
+ * needs. [CODEP-04] [PULL-01]
+ * @returns {{ level, declared, tag, minCount, have, need, partner, second, better, blocked }}
+ *          or null if the unit is not codependent.
  */
-export function getPartnerLadder(candidate, ownedUnits, allUnits = []) {
-    const need = ladderCountTag(candidate);
-    if (!need) return null;
-    const { tag, minCount } = need;
-    const othersNeeded = Math.max(1, minCount - 1);
-
-    const partnerScore = (partner) =>
-        tierToQuality(partner.tier)
-        + (isMutualSynergyPair(candidate, partner) ? LADDER_MUTUAL_SYNERGY : 0)
-        + (hasUnconditionalSubdps(partner) ? LADDER_UNCONDITIONAL_SUBDPS : 0);
-    const isTopPartner = (u) => declaresSubdps(u) && partnerScore(u) >= LADDER_TOP_PARTNER;
-    const byTier = (a, b) => a.tier - b.tier;
-    const differ = (a, b) => getDisorderElement(a) !== getDisorderElement(b);
-
-    const others = ownedUnits.filter(u => u.id !== candidate.id && u.tags.includes(tag)).sort(byTier);
-    const sRank = others.filter(u => u.rank === 'S');
-    const tops = sRank.filter(isTopPartner);
-
-    // Ceiling partners the roster lacks, for the "reaches full potential with" note.
-    const better = allUnits
-        .filter(u => u.id !== candidate.id && u.tags.includes(tag) && isTopPartner(u) &&
-            !ownedUnits.some(o => o.id === u.id))
-        .map(u => ({ id: u.id, name: u.name }));
-
-    if (others.length < othersNeeded) {
-        return { rung: null, partner: null, second: null, better, blocked: false, have: others.length, need: othersNeeded };
+export function codependenceCeiling(candidate, ownedUnits, allUnits = []) {
+    if (!isCodependent(candidate)) return null;
+    const spec = candidate.mechanics.scaling.codependent;
+    if (!isConditionalSpec(spec)) {
+        return { level: Math.min(CEILING_MAX, w(spec)), declared: false, tag: null, better: [], blocked: false };
     }
 
-    // The best pair at each rung, requiring two different elements.
-    const pairFrom = (firsts, seconds) => {
-        for (const a of firsts) {
-            const b = seconds.find(x => x.id !== a.id && differ(a, x));
-            if (b) return [a, b];
-        }
-        return null;
-    };
-    const high = pairFrom(tops, sRank);
-    const medium = pairFrom(sRank, sRank);
-    const low = pairFrom(others, others);
+    const levelOf = team => resolveConditionalValue(spec, { team, self: candidate, consumer: null });
+    const reacts = team => evaluatePredicate({ othersReact: true }, { team, self: candidate });
+    const max = Math.min(CEILING_MAX, maxConditionalValue(spec));
 
-    if (high) return { rung: 'High', partner: high[0], second: high[1], better: [], blocked: false };
-    if (medium) return { rung: 'Medium', partner: medium[0], second: medium[1], better, blocked: false };
-    if (low) return { rung: 'Low', partner: low[0], second: low[1], better, blocked: false };
-    return { rung: 'Low', partner: others[0], second: others[1], better, blocked: true };
+    // The team the card describes: the lowest non-zero case's `countTag` clause.
+    const counted = [...spec.cases].reverse().filter(c => w(c.value) > 0)
+        .flatMap(c => predicateClauses(c.when)).find(c => c.countTag !== undefined);
+    const tag = counted?.countTag ?? null;
+    const minCount = counted?.minCount ?? 1;
+    const have = tag ? ownedUnits.filter(u => u.id !== candidate.id && u.tags.includes(tag)).length : 0;
+    const need = Math.max(1, minCount - 1);
+
+    const teams = legalTeamsWith(candidate, ownedUnits);
+    const level = teams.length > 0 ? Math.min(CEILING_MAX, Math.max(...teams.map(levelOf))) : 0;
+    const result = { level, declared: true, tag, minCount, have, need, partner: null, second: null, better: [], blocked: false };
+    if (level === 0) return result;
+
+    // Among the best teams, one that reacts, then the lowest tier sum; ties keep roster order.
+    const order = new Map([...ownedUnits].sort((a, b) => a.tier - b.tier).map((u, i) => [u.id, i]));
+    const othersOf = team => team.filter(u => u.id !== candidate.id).sort((a, b) => order.get(a.id) - order.get(b.id));
+    const best = teams.filter(t => levelOf(t) === level);
+    const key = t => { const [a, b] = othersOf(t); return [reacts(t) ? 0 : 1, a.tier + b.tier, order.get(a.id), order.get(b.id)]; };
+    const byKey = (x, y) => { const kx = key(x), ky = key(y); for (let i = 0; i < kx.length; i++) if (kx[i] !== ky[i]) return kx[i] - ky[i]; return 0; };
+    [result.partner, result.second] = othersOf([...best].sort(byKey)[0]);
+
+    result.blocked = spec.cases.some(c => predicateClauses(c.when).some(p => p.othersReact !== undefined))
+        && !best.some(reacts);
+
+    // Units one swap away from the top case, for the "reaches full potential with" note.
+    if (level < max) {
+        const owned = new Set(ownedUnits.map(u => u.id));
+        result.better = allUnits
+            .filter(u => u.id !== candidate.id && !owned.has(u.id) && best.some(t =>
+                t.some((m, i) => m.id !== candidate.id && levelOf(t.map((x, j) => j === i ? u : x)) >= max)))
+            .sort((a, b) => a.tier - b.tier)
+            .map(u => ({ id: u.id, name: u.name }));
+    }
+    return result;
 }
 
 function sortCandidates(units, ownedDPSUnits = []) {
@@ -718,9 +726,10 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         ...new Set([...ownedDPS.attack, ...ownedDPS.anomaly, ...ownedDPS.rupture, ...ownedDPS.armorer])
     ];
 
+    const legality = makeTeamLegality(ownedUnits);
     const dpsQuality = {};
     for (const arch of DPS_ARCHETYPES) {
-        const primaryUnits = ownedDPS[arch].filter(u => !isSubdps(u));
+        const primaryUnits = ownedDPS[arch].filter(legality.isCarry);
         const best = getBestTier(primaryUnits);
         dpsQuality[arch] = best !== null ? tierToQuality(best) : 0;
     }
@@ -730,7 +739,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     const stunnerQuality = stunnerBest !== null ? tierToQuality(stunnerBest) : 0;
     const elementQuality = {};
     for (const el of ELEMENTS) {
-        const primaryElUnits = ownedByElement[el].filter(u => !isSubdps(u));
+        const primaryElUnits = ownedByElement[el].filter(legality.isCarry);
         const best = getBestTier(primaryElUnits);
         elementQuality[el] = best !== null ? tierToQuality(best) : 0;
     }
@@ -755,37 +764,78 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     for (const u of ownedUnits) ownedByName[u.name] = u;
 
     const sortWithDPS = (units) => sortCandidates(units, allOwnedDPS);
-    const legality = makeTeamLegality(ownedUnits);
     const opportunitySet = new Set(opportunityIds);
+    const unitGapScoreOverrides = new Map(); // individual unit scores for mech-synergy and depth gaps
 
-    detectDPSGaps(gaps, dpsQuality, ownedDPS, unownedLimitedS, sortWithDPS);
+    // Coverage gaps judge each candidate against the carries that could stand in for it: a
+    // promoted carry counts only for candidates whose assist is no better than its own. The
+    // defensive view keeps the plain gap ids; an evasive candidate judged differently gets
+    // `<id>:evasive`. [GAP-09]
+    const coverageView = (forAssist) => {
+        const isCarry = u => legality.isCarry(u, forAssist);
+        const best = units => { const t = getBestTier(units.filter(isCarry)); return t !== null ? tierToQuality(t) : 0; };
+        return {
+            isCarry,
+            dpsQuality: Object.fromEntries(DPS_ARCHETYPES.map(a => [a, best(ownedDPS[a])])),
+            elementQuality: Object.fromEntries(ELEMENTS.map(el => [el, best(ownedByElement[el])])),
+            key: ownedUnits.filter(isCarry).map(u => u.id).join()
+        };
+    };
+    const coverageViews = [
+        { view: coverageView(2), takes: u => assistRank(u) >= 2 },
+        { view: coverageView(1), takes: u => assistRank(u) < 2 },
+    ];
+    const viewsDiffer = coverageViews[0].view.key !== coverageViews[1].view.key;
+    function detectCoverage(detect) {
+        if (!viewsDiffer) return detect(gaps, coverageViews[1].view, unitGapScoreOverrides);
+        const byId = new Map();
+        for (const { view, takes } of coverageViews) {
+            const out = [], overrides = new Map();
+            detect(out, view, overrides);
+            for (const gap of out) {
+                gap.units = gap.units.filter(takes);
+                if (gap.units.length === 0) continue;
+                const twin = byId.get(gap.id);
+                let id = gap.id;
+                if (twin && twin.score === gap.score && twin.reason === gap.reason) twin.units.push(...gap.units);
+                else {
+                    if (twin) id = gap.id = `${gap.id}:evasive`;
+                    byId.set(id, gap);
+                    gaps.push(gap);
+                }
+                for (const u of gap.units) {
+                    const o = overrides.get(`${u.id}:${gap.id.replace(/:evasive$/, '')}`);
+                    if (o !== undefined) unitGapScoreOverrides.set(`${u.id}:${id}`, o);
+                }
+            }
+        }
+    }
+
+    detectCoverage((out, v, ov) => detectDPSGaps(out, v.dpsQuality, ownedDPS, unownedLimitedS, sortWithDPS, v));
     detectSupportGaps(gaps, ownedSupports, ownedDPS, dpsQuality, unownedLimitedS, legality);
     detectStunnerGap(gaps, stunnerQuality, ownedStunners, dpsQuality, unownedLimitedS, sortWithDPS, legality);
     detectStunnerElementGap(gaps, ownedStunners, ownedByElement, elementQuality, unownedLimitedS, sortWithDPS, legality);
     detectSubdpsGap(gaps, dpsQuality, ownedSubdps, unownedLimitedS, sortWithDPS, ownedUnits);
-    detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unownedLimitedS, dpsQuality);
-    detectElementGaps(gaps, elementQuality, ownedByElement, unownedLimitedS, sortWithDPS);
+    detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unownedLimitedS, dpsQuality, legality);
+    detectCoverage((out, v, ov) => detectElementGaps(out, v.elementQuality, ownedByElement, unownedLimitedS, sortWithDPS, v));
     detectSynergies(gaps, ownedUnits, unownedLimitedS, unitByName, ownedByName, dpsQuality, elementQuality);
-    const unitGapScoreOverrides = new Map(); // individual unit scores for mech-synergy gaps
     detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality, elementQuality, unitGapScoreOverrides, legality);
-    detectDepthGap(gaps, ownedDPS, dpsQuality, unownedLimitedS, sortWithDPS);
+    detectCoverage((out, v, ov) => detectDepthGap(out, ownedDPS, v.dpsQuality, unownedLimitedS, sortWithDPS, v, ov));
     detectBannerT0s(gaps, unownedLimitedS, opportunitySet);
 
     // Remove (not just deprioritize) codependent units that can't form a team or activate
-    // their buffs, and laddered units with no rung — see codependency-gating.md and
-    // partner-ladder.md. Only the affected unit is dropped; the rest of its gap card survives.
+    // their buffs, or whose ceiling is 0 — see codependency-gating.md. Only the affected unit
+    // is dropped; the rest of its gap card survives.
     const excludedIds = new Set();
-    const ladders = new Map(); // unitId → partner-ladder verdict, for units that have one
+    const ceilings = new Map(); // unitId → codependenceCeiling(), for codependent units
     for (const candidate of unownedLimitedS) {
-        if (!candidate.mechanics?.scaling?.codependent) continue;
+        if (!isCodependent(candidate)) continue;
         const dep = checkTeamDependencies(candidate, ownedUnits, allUnits);
         if (dep.cannotFormTeam || dep.cannotActivateBuffs) excludedIds.add(candidate.id);
-        const ladder = getPartnerLadder(candidate, ownedUnits, allUnits);
-        if (ladder) {
-            ladders.set(candidate.id, ladder);
-            if (ladder.rung === null) excludedIds.add(candidate.id);
-            else detectLadderTeam(gaps, candidate, ladder);
-        }
+        const ceiling = codependenceCeiling(candidate, ownedUnits, allUnits);
+        ceilings.set(candidate.id, ceiling);
+        if (ceiling.level === 0) excludedIds.add(candidate.id);
+        else if (ceiling.tag) detectLadderTeam(gaps, candidate, ceiling);
     }
     if (excludedIds.size > 0) {
         for (const gap of gaps) {
@@ -899,27 +949,30 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         return PRIORITY_ORDER.indexOf(ceiling) > PRIORITY_ORDER.indexOf(current) ? ceiling : current;
     }
 
-    function ladderNotes(ladder) {
+    function ceilingNotes(c) {
         const notes = [];
-        if (ladder.rung === null) {
-            notes.push({
-                text: `Needs ${ladder.need} other agents of her kind on your roster — you have ${ladder.have}`,
+        if (c.level === 0) {
+            if (c.tag) notes.push({
+                text: `Needs ${c.need} other agents of her kind on your roster — you have ${c.have}`,
                 providers: []
             });
         } else {
-            if (ladder.blocked) {
+            if (c.blocked) {
                 // No providers, deliberately: formatDependencyReason substitutes a "more
                 // valuable pull with X" sentence whenever providers are present, which
                 // cannot express an element clash.
                 notes.push({
-                    text: `Your ${ladder.partner.name} and ${ladder.second.name} share an element — nothing for them to react with`,
+                    text: `Your ${c.partner.name} and ${c.second.name} share an element — nothing for them to react with`,
                     providers: []
                 });
             }
-            if (ladder.better.length > 0) {
+            if (c.better.length > 0) {
+                const names = c.better.slice(0, 2).map(p => p.name).join(' or ');
                 notes.push({
-                    text: `Works with your ${ladder.partner.name}, but reaches full potential with ${ladder.better.slice(0, 2).map(p => p.name).join(' or ')}`,
-                    providers: ladder.better
+                    text: c.tag
+                        ? `Works with your ${c.partner.name}, but reaches full potential with ${names}`
+                        : `Reaches full potential with ${names}`,
+                    providers: c.better
                 });
             }
         }
@@ -932,17 +985,17 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         if (penaltyCache.has(key)) return penaltyCache.get(key);
 
         let result = { priority: basePriority, notes: null };
-        const ladder = ladders.get(unit.id) ?? getPartnerLadder(unit, ownedUnits, allUnits);
-        if (ladder) {
-            // Ladder replaces the generic codependency drop rather than stacking with it —
-            // see partner-ladder.md#it-replaces-codependency-gating-it-does-not-stack.
-            result = { priority: capPriority(basePriority, ladder.rung), notes: ladderNotes(ladder) };
+        const ceiling = ceilings.get(unit.id) ?? codependenceCeiling(unit, ownedUnits, allUnits);
+        if (ceiling?.declared) {
+            // A declared spec replaces the deduced drop rather than stacking with it. [CODEP-04]
+            result = { priority: capPriority(basePriority, CEILING_PRIORITY[ceiling.level]), notes: ceilingNotes(ceiling) };
         } else {
             const dep = checkTeamDependencies(unit, ownedUnits, allUnits);
             if (dep.hasUnmetDependency || dep.cannotFormTeam) {
                 const severe = dep.cannotFormTeam || dep.cannotActivateBuffs;
                 result = { priority: dropPriority(basePriority, severe ? 2 : 1), notes: dep.notes };
             }
+            if (ceiling) result = { ...result, priority: capPriority(result.priority, CEILING_PRIORITY[ceiling.level]) };
         }
         penaltyCache.set(key, result);
         return result;
@@ -958,9 +1011,10 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     function raiseTo(current, floor) {
         return floor && PRIORITY_VALS[floor] > PRIORITY_VALS[current] ? floor : current;
     }
-    // A laddered unit's rung is its verdict: raised to it here, capped at it by the penalty. [PULL-01]
+    // A unit with a team card is raised to its ceiling here, and capped at it by the penalty. [PULL-01]
     function unitVerdict(unit, basePriority) {
-        const floored = raiseTo(raiseTo(basePriority, bannerFloor(unit)), ladders.get(unit.id)?.rung ?? null);
+        const c = ceilings.get(unit.id);
+        const floored = raiseTo(raiseTo(basePriority, bannerFloor(unit)), c?.tag ? CEILING_PRIORITY[c.level] : null);
         return unitPenalty(unit, floored);
     }
 
@@ -997,17 +1051,17 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
             legality.canShareTeam(unit, c) && mechanicsFitScore(unit, c) >= SUPPORT_GOOD_FIT));
     }
     function gapServes(gap, unit) {
-        const m = gap.id.match(/^(?:dps|depth|support)-(\w+)$/);
+        const m = gap.id.match(/^(?:dps|depth|support)-(\w+)(?::evasive)?$/);
         if (m && DPS_ARCHETYPES.includes(m[1])) return [m[1]];
         if (gap.id === 'stunner' || gap.id === 'stunner-depth' || gap.id.startsWith('stunner-element-')) {
             const own = roleServes(unit);
             return gap.serves ? own.filter(a => gap.serves.includes(a)) : own;
         }
         if (gap.id === 'subdps-anomaly' || gap.id === 'anomaly-partner') return ['anomaly'];
-        if (gap.id.startsWith('ladder-')) return [ladderCountTag(unit)?.tag].filter(a => DPS_ARCHETYPES.includes(a));
+        if (gap.id.startsWith('ladder-')) return [ceilings.get(unit.id)?.tag].filter(a => DPS_ARCHETYPES.includes(a));
         if (gap.id.startsWith('mech-synergy-')) {
             const partner = ownedById.get(gap.id.slice('mech-synergy-'.length));
-            const partnerArch = partner && !isSubdps(partner) ? getPrimaryDPSArchetype(partner) : null;
+            const partnerArch = partner && legality.isCarry(partner) ? getPrimaryDPSArchetype(partner) : null;
             if (partnerArch) return [partnerArch];
         }
         return roleServes(unit);
@@ -1220,7 +1274,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     };
 }
 
-function detectDPSGaps(gaps, dpsQuality, ownedDPS, unownedLimitedS, sortCandidatesFn) {
+function detectDPSGaps(gaps, dpsQuality, ownedDPS, unownedLimitedS, sortCandidatesFn, legality) {
     for (const arch of DPS_ARCHETYPES) {
         const quality = dpsQuality[arch];
         if (quality >= 75) continue;
@@ -1232,8 +1286,8 @@ function detectDPSGaps(gaps, dpsQuality, ownedDPS, unownedLimitedS, sortCandidat
         const hasAnySRank = ownedDPS[arch].some(u => u.rank === 'S');
         if (!hasAnySRank && score < 50) score = 50;
 
-        const hasSubdpsOnly = quality === 0 && ownedDPS[arch].some(u => isSubdps(u));
-        const primaryCount = ownedDPS[arch].filter(u => !isSubdps(u)).length;
+        const hasSubdpsOnly = quality === 0 && ownedDPS[arch].some(u => !legality.isCarry(u));
+        const primaryCount = ownedDPS[arch].filter(legality.isCarry).length;
         const reason = hasSubdpsOnly
             ? `You have ${arch} sub-DPS agents but no primary ${arch} DPS to lead your teams`
             : quality === 0
@@ -1283,7 +1337,7 @@ function detectSupportGaps(gaps, ownedSupports, ownedDPS, dpsQuality, unownedLim
     for (const arch of DPS_ARCHETYPES) {
         if (dpsQuality[arch] <= 0) continue;
 
-        const primaryUnits = ownedDPS[arch].filter(u => !isSubdps(u));
+        const primaryUnits = ownedDPS[arch].filter(legality.isCarry);
         if (primaryUnits.length === 0) continue;
         const bestDPS = primaryUnits.reduce((best, u) => u.tier < best.tier ? u : best);
         // Legal teams with this carry, not join tags alone — Sunna reaches anomaly through Nangong. [PULL-07]
@@ -1444,15 +1498,15 @@ function detectSubdpsGap(gaps, dpsQuality, ownedSubdps, unownedLimitedS, sortCan
     }
 }
 
-function detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unownedLimitedS, dpsQuality) {
-    const primaryAnomalyOwned = ownedDPS.anomaly.filter(u => !isSubdps(u));
+function detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unownedLimitedS, dpsQuality, legality) {
+    const primaryAnomalyOwned = ownedDPS.anomaly.filter(legality.isCarry);
     if (primaryAnomalyOwned.length === 0) return;
 
     // Lumen units have no anomaly gauge — they neither need nor supply reactions. [GAP-02]
     const nonLumenPrimary = primaryAnomalyOwned.filter(u => !isLumenElement(u));
 
     const ownedPseudoAnomaly = ownedUnits.filter(u => {
-        if (isSubdps(u)) return false;
+        if (!legality.isCarry(u)) return false;
         const pr = u.mechanics?.pseudoRole;
         return Array.isArray(pr) && pr.some(entry => (typeof entry === 'string' ? entry : entry?.role) === 'anomaly');
     });
@@ -1535,7 +1589,7 @@ function detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unowne
     // Refringe benefits are emergent from scoring. No lumen-specific gap needed.
 }
 
-function detectElementGaps(gaps, elementQuality, ownedByElement, unownedLimitedS, sortCandidatesFn) {
+function detectElementGaps(gaps, elementQuality, ownedByElement, unownedLimitedS, sortCandidatesFn, legality) {
     for (const el of ELEMENTS) {
         // Lumen agents deal a teammate's element via Attribute Mutation — there is no
         // "lumen elemental damage" and no boss has lumen weakness, so the gap is meaningless.
@@ -1564,7 +1618,7 @@ function detectElementGaps(gaps, elementQuality, ownedByElement, unownedLimitedS
         }
 
         // Element quality counts primary carries only, so say which kind of zero this is. [GAP-01]
-        const hasSubdpsOnly = quality === 0 && (ownedByElement[el] || []).some(u => isSubdps(u));
+        const hasSubdpsOnly = quality === 0 && (ownedByElement[el] || []).some(u => !legality.isCarry(u));
         const reason = hasSubdpsOnly
             ? `You have ${capitalize(el)} sub-DPS agents but no primary ${capitalize(el)} DPS to lead your teams`
             : quality === 0
@@ -1591,7 +1645,7 @@ function detectStunnerElementGap(gaps, ownedStunners, ownedByElement, elementQua
         if (elementQuality[el] < 55) continue;
 
         // Only a stunner who can join one of your carries of this element counts. [PULL-07]
-        const elCarries = ownedByElement[el].filter(u => !isSubdps(u));
+        const elCarries = ownedByElement[el].filter(legality.isCarry);
         const joinsElCarry = (s) => elCarries.some(c => legality.canShareTeam(s, c));
         if (ownedLimitedStunners.some(s => getUnitElement(s) === el && joinsElCarry(s))) continue;
 
@@ -1898,18 +1952,18 @@ function detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality
 // At most this many entries keep each priority once every entry is ranked. [PULL-08]
 const PRIORITY_BUDGET = { High: 2, Medium: 4 };
 
-// The team a laddered codependent completes, so the unit has a card whether or not it is on a
-// banner. Its rung sets the priority. [PULL-01]
-const LADDER_GAP_SCORE = { High: 70, Medium: 50, Low: 30 };
+// The team a codependent's `countTag` spec describes, so the unit has a card whether or not it is
+// on a banner. Its ceiling sets the priority. [PULL-01]
+const LADDER_GAP_SCORE = [0, 30, 50, 70];
 
-function detectLadderTeam(gaps, candidate, ladder) {
-    const { tag, minCount } = ladderCountTag(candidate);
+function detectLadderTeam(gaps, candidate, ceiling) {
+    const { tag, minCount } = ceiling;
     const size = { 2: 'double', 3: 'triple' }[minCount] ?? `${minCount}-unit`;
     gaps.push({
         id: `ladder-${candidate.id}`,
         title: `${candidate.name}: ${capitalize(size)}-${capitalize(tag)} Team`,
-        reason: `${candidate.name} completes a ${size}-${tag} team with your ${ladder.partner.name} and ${ladder.second.name}`,
-        score: LADDER_GAP_SCORE[ladder.rung],
+        reason: `${candidate.name} completes a ${size}-${tag} team with your ${ceiling.partner.name} and ${ceiling.second.name}`,
+        score: LADDER_GAP_SCORE[ceiling.level],
         units: [candidate]
     });
 }
@@ -1935,9 +1989,9 @@ function detectBannerT0s(gaps, unownedLimitedS, opportunitySet) {
     }
 }
 
-function detectDepthGap(gaps, ownedDPS, dpsQuality, unownedLimitedS, sortCandidatesFn) {
+function detectDepthGap(gaps, ownedDPS, dpsQuality, unownedLimitedS, sortCandidatesFn, legality, scoreOverrides) {
     for (const arch of DPS_ARCHETYPES) {
-        const primaryOwned = ownedDPS[arch].filter(u => u.rank === 'S' && u.limited && !isSubdps(u));
+        const primaryOwned = ownedDPS[arch].filter(u => u.rank === 'S' && u.limited && legality.isCarry(u));
 
         // Carries only — a titled sub-DPS (Remielle) does not add carry depth. [GAP-03]
         const candidates = sortCandidatesFn(
@@ -1945,25 +1999,27 @@ function detectDepthGap(gaps, ownedDPS, dpsQuality, unownedLimitedS, sortCandida
         );
         if (candidates.length === 0) continue;
 
-        // Titled T0s bypass the quality/count gates — see coverage-and-gaps.md#gap-detectors.
-        const hasTitledT0 = candidates.some(u => isTitled(u) && u.tier === 0);
+        // Titled T0s bypass the quality/count gates — see coverage-and-gaps.md#gap-detectors. The
+        // bypass is theirs alone; everyone else must pass the gates. [GAP-08]
+        const titled = candidates.filter(u => isTitled(u) && u.tier === 0);
+        const gated = dpsQuality[arch] >= 75 && primaryOwned.length === 1;
+        if (titled.length === 0 && !gated) continue;
 
-        if (!hasTitledT0) {
-            if (dpsQuality[arch] < 75) continue;
-            if (primaryOwned.length !== 1) continue;
+        const id = `depth-${arch}`;
+        const hasTitledT0 = titled.length > 0;
+        if (hasTitledT0) {
+            for (const u of candidates) if (!titled.includes(u)) scoreOverrides.set(`${u.id}:${id}`, 30);
         }
-
-        const score = hasTitledT0 ? 70 : 30;
         const reason = hasTitledT0
             ? `A titled ${arch} unit would unlock entirely new team compositions and fundamentally expand your ${arch} options`
             : `You only have one premium ${arch} DPS — a second option would give flexibility across different team compositions`;
 
         gaps.push({
-            id: `depth-${arch}`,
+            id,
             title: `${capitalize(arch)} Depth`,
             reason,
-            score,
-            units: candidates
+            score: hasTitledT0 ? 70 : 30,
+            units: gated ? candidates : titled
         });
     }
 }

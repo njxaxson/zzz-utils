@@ -3,7 +3,7 @@ id: SCORE-145
 title: Zhao avoids every rupture carry, though she is a usable backfill
 priority: low
 area: data
-status: open
+status: deferred
 opened: 2026-10-15
 tags: [ARCH-04, ARCH-06]
 related: [medium-nangong-pyrois-sunna-underscored-on-vesper.md]

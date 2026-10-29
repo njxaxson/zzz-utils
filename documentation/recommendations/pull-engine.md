@@ -23,9 +23,10 @@ no notion of a raw or calibrated score.
 4. Rank candidates per gap, using [`mechanicsFitScore`](mechanics-fit-score.md)
 5. Regroup gaps into [per-unit cards](cards-and-priority.md)
 6. Assign [priority](cards-and-priority.md#priority)
-7. Apply [codependency gating](codependency-gating.md)
-8. For units that grow one, apply the [partner ladder](partner-ladder.md), which replaces
-   step 7 for those units rather than stacking on top of it
+7. Apply [codependency gating](codependency-gating.md): the deduced checks, then the unit's
+   priority ceiling. A declared `{ cases }` spec replaces the deduced drop rather than stacking
+   with it, and one with a `countTag` clause gives the unit a team card — the
+   [partner ladder](partner-ladder.md)
 
 ## Running it
 

@@ -11,6 +11,7 @@ import {
     qualityLabel,
     capitalize,
     checkTeamDependencies,
+    codependenceCeiling,
     DPS_ARCHETYPES,
     hasDPSRole,
     getPrimaryDPSArchetype,
@@ -906,7 +907,7 @@ await runTest(47, 'A self-targeted buff credits only the teammate who switches i
 
     // The dependency check only runs for codependent units, so ask it about a codependent clone —
     // otherwise this half passes whatever the accessor does.
-    const codep = u => ({ ...u, mechanics: { ...u.mechanics, scaling: { ...u.mechanics.scaling, codependent: true } } });
+    const codep = u => ({ ...u, mechanics: { ...u.mechanics, scaling: { ...u.mechanics.scaling, codependent: 3 } } });
     const { ownedUnits } = buildSyntheticRoster(allUnits, ['Dialyn', 'Astra', 'Nicole']);
     const deps = JSON.stringify(checkTeamDependencies(codep(severian), ownedUnits, allUnits));
     const depsBare = JSON.stringify(checkTeamDependencies(codep(stripped), ownedUnits, allUnits));
@@ -1080,63 +1081,179 @@ await runTest(52, 'Roxy/Norma back the archetypes they join; Grace does not hold
         'Burnice (T1) must still close subdps-anomaly');
 });
 
-// TEST 53: Phoenix's declared partner requirement. Owner: owning EITHER Velina or Remielle is no
-// penalty; owning neither drops her one rank, with a note — never removal. Her `scaling.codependent`
-// is a `{ cases }` spec over `anomaly:wind` / `anomaly:lumen`, read off her best legal team. [CODEP-03]
+// TEST 53: Phoenix's declared partner requirement, a priority ceiling. Owner: Velina + Remielle is 3
+// (no cap), Velina alone 2 (Medium), Remielle alone 1 (Low), neither 0 (never recommended). Her
+// `scaling.codependent` is a `{ cases }` spec read off her best legal team. [CODEP-03] [CODEP-04]
 //
-// Every priority is compared against the same roster run with a clone of Phoenix whose declaration
-// is stripped, so the assertion is "this check moved her by exactly N ranks" and not a hard-coded
-// rank that the priority budget [PULL-08] could shift on its own. That budget is why the fixture is
-// a starter roster: on an attack-heavy roster it already demotes her anomaly card to Medium, and a
-// drop from a High she never keeps is invisible.
-await runTest(53, 'Phoenix codependent — needs Velina or Remielle, else drops one rank', () => {
+// Every verdict is compared against the same roster run with a clone of Phoenix whose declaration
+// is stripped, so the assertion is "this ceiling capped her" and not a hard-coded rank. It reads
+// her absolute verdict, before the priority budget [PULL-08] ranks her against the roster.
+await runTest(53, 'Phoenix codependent — a ceiling set by Velina and Remielle', () => {
     const BASE = ['Anby', 'Billy', 'Nicole', 'Corin', 'Piper', 'Lucy', 'Soukaku', 'Seth', 'Ben', 'Koleda', 'Yuzuha'];
     const RANK = ['High', 'Medium', 'Low'];
+    const capAt = (p, ceiling) => RANK[Math.max(RANK.indexOf(p), RANK.indexOf(ceiling))];
     const phoenix = unitByName(allUnits, 'Phoenix');
     assert(typeof phoenix.mechanics.scaling.codependent === 'object',
         'fixture: Phoenix must declare her partner requirement as a { cases } spec');
     const undeclared = allUnits.map(u => u.id !== 'phoenix' ? u
         : { ...u, mechanics: { ...u.mechanics, scaling: { ...u.mechanics.scaling, codependent: undefined } } });
 
-    const phoenixRec = (units, names) => {
+    const phoenixRun = (units, names) => {
         const { unitStates, ownedUnits } = buildSyntheticRoster(units, names);
         const result = analyze(units, unitStates, ownedUnits, { maxRecommendations: 20 });
-        return result.recommendations.find(r => r.units.some(u => u.id === 'phoenix'));
+        return {
+            verdict: result.absoluteVerdicts.get('phoenix') ?? null,
+            notes: result.recommendations.find(r => r.units.some(u => u.id === 'phoenix'))?.teamDependencyNotes ?? []
+        };
     };
-    const dependency = names => {
-        const { ownedUnits } = buildSyntheticRoster(allUnits, names);
-        return checkTeamDependencies(phoenix, ownedUnits, allUnits);
-    };
+    const levelOn = names => codependenceCeiling(phoenix, buildSyntheticRoster(allUnits, names).ownedUnits, allUnits).level;
 
-    // (A) Neither partner: an unmet, PARTIAL dependency naming both providers.
-    const dep = dependency(BASE);
-    assert(dep.hasUnmetDependency, '(A) neither Velina nor Remielle owned — dependency must be unmet');
-    assert(!dep.cannotActivateBuffs && !dep.cannotFormTeam,
-        '(A) the declared requirement is partial — it must never remove Phoenix');
-    const providerIds = dep.notes.flatMap(n => n.providers.map(p => p.id));
-    assert(providerIds.includes('velina') && providerIds.includes('ramiel'),
-        `(A) note must name Velina and Remielle as providers, got [${providerIds.join(', ')}]`);
+    // (A) Neither partner: level 0, never recommended.
+    assert(levelOn(BASE) === 0, `(A) neither partner must be level 0, got ${levelOn(BASE)}`);
+    assert(phoenixRun(undeclared, BASE).verdict, '(A) fixture: the stripped clone must be recommended, or removal is untestable');
+    assert(!phoenixRun(allUnits, BASE).verdict, '(A) Phoenix must not be recommended without Velina or Remielle');
 
-    const without = phoenixRec(undeclared, BASE);
-    assert(without, '(A) fixture: Phoenix must be recommended on this roster at all, or the drop is untestable');
-    const withDecl = phoenixRec(allUnits, BASE);
-    assert(withDecl, '(A) Phoenix must still be recommended — a one-rank drop is not removal');
-    assert(withDecl.teamDependencyNotes?.length > 0, '(A) her card must carry the dependency note');
-    assert(RANK.indexOf(withDecl.priority) === RANK.indexOf(without.priority) + 1,
-        `(A) expected exactly one rank below ${without.priority}, got ${withDecl.priority}`);
-
-    // (B-D) Velina, Remielle, or both: fully met — no note, no drop.
-    for (const extra of [['Velina'], ['Remielle'], ['Velina', 'Remielle']]) {
+    // (B-D) Each partner set caps her at its level, and names the partner that would lift it.
+    const cases = [
+        [['Velina', 'Remielle'], 3, 'High', null],
+        [['Velina'], 2, 'Medium', 'ramiel'],
+        [['Remielle'], 1, 'Low', 'velina'],
+    ];
+    let bites = false;
+    for (const [extra, level, ceiling, missing] of cases) {
         const names = [...BASE, ...extra];
         const label = extra.join(' + ');
-        assert(!dependency(names).hasUnmetDependency, `(${label}) dependency must be met`);
-        const rec = phoenixRec(allUnits, names);
-        const ref = phoenixRec(undeclared, names);
-        assert(rec && ref, `(${label}) fixture: Phoenix must be recommended in both runs`);
-        assert(!rec.teamDependencyNotes?.length, `(${label}) her card must carry no dependency note`);
-        assert(rec.priority === ref.priority,
-            `(${label}) expected no penalty (${ref.priority}), got ${rec.priority}`);
+        assert(levelOn(names) === level, `(${label}) expected level ${level}, got ${levelOn(names)}`);
+        const got = phoenixRun(allUnits, names);
+        const ref = phoenixRun(undeclared, names);
+        assert(got.verdict && ref.verdict, `(${label}) fixture: Phoenix must be recommended in both runs`);
+        assert(got.verdict === capAt(ref.verdict, ceiling),
+            `(${label}) expected ${ref.verdict} capped at ${ceiling}, got ${got.verdict}`);
+        if (got.verdict !== ref.verdict) bites = true;
+        const named = got.notes.flatMap(n => n.providers.map(p => p.id));
+        if (missing) assert(named.includes(missing), `(${label}) the note must name ${missing}, got [${named.join(', ')}]`);
+        else assert(got.notes.length === 0, `(${label}) her card must carry no dependency note`);
     }
+    assert(bites, 'fixture: at least one ceiling must lower her below the stripped clone, or this proves nothing');
+});
+
+// TEST 54: the codependent ceiling is generic. [CODEP-04] [CODEP-05] [PULL-01]
+await runTest(54, 'Codependent ceiling: element clash, SAnby buff consumer, level 0, generic team card', () => {
+    const filler = ['Nicole', 'Anby', 'Billy', 'Astra', 'Trigger'];
+    const run = (units, names, opts = {}) => {
+        const { unitStates, ownedUnits } = buildSyntheticRoster(units, names);
+        return analyze(units, unitStates, ownedUnits, { maxRecommendations: 50, ...opts });
+    };
+    const recOf = (result, id) => result.recommendations.find(r => r.units.some(u => u.id === id));
+    const withScaling = (id, codependent) => allUnits.map(u => u.id !== id ? u
+        : { ...u, mechanics: { ...u.mechanics, scaling: { ...u.mechanics.scaling, codependent } } });
+
+    // (a) Alice and Jane Doe are both physical: a triple-anomaly team, but nothing reacts — Low, with a note.
+    const clash = run(allUnits, ['Alice', 'Jane Doe', ...filler]);
+    assert(clash.absoluteVerdicts.get('ramiel') === 'Low',
+        `(a) Remielle with Alice + Jane Doe should be Low, got ${clash.absoluteVerdicts.get('ramiel')}`);
+    const clashNotes = (recOf(clash, 'ramiel')?.teamDependencyNotes ?? []).map(n => n.text).join(' | ');
+    assert(/share an element/.test(clashNotes), `(a) Remielle's card must say they share an element: ${clashNotes}`);
+
+    // (b) SAnby's aftershock buff needs an aftershock dealer; without one she drops a rank.
+    const sanby = unitByName(allUnits, 'SAnby');
+    const noDealer = ['Nicole', 'Anby', 'Billy', 'Corin', 'Lucy', 'Soukaku', 'Seth', 'Ben', 'Koleda'];
+    const dep = checkTeamDependencies(sanby, buildSyntheticRoster(allUnits, noDealer).ownedUnits, allUnits);
+    assert(dep.hasUnmetDependency && !dep.cannotFormTeam && !dep.cannotActivateBuffs,
+        '(b) no aftershock dealer must be a partial, unmet dependency');
+    assert(dep.notes.some(n => n.providers.some(p => p.id === 'trigger')), '(b) the note must name Trigger');
+    const withDealer = checkTeamDependencies(sanby, buildSyntheticRoster(allUnits, [...noDealer, 'Trigger']).ownedUnits, allUnits);
+    assert(!withDealer.hasUnmetDependency, '(b) Trigger owned must meet the dependency');
+    const RANK = ['High', 'Medium', 'Low'];
+    const got = run(allUnits, noDealer).absoluteVerdicts.get('sanby');
+    const ref = run(withScaling('sanby', undefined), noDealer).absoluteVerdicts.get('sanby');
+    assert(ref && ref !== 'Low', `(b) fixture: SAnby must read above Low without her flag, got ${ref}`);
+    const want = RANK[RANK.indexOf(ref) + 1];
+    assert(got === want, `(b) SAnby should drop one rank from ${ref} to ${want}, got ${got}`);
+
+    // (c) codependent: 0 is never recommended, even as a T0 on a banner.
+    const banned = run(withScaling('velina', 0), ['Miyabi', 'Nicole', 'Anby', 'Billy'], { opportunityIds: ['velina'] });
+    assert(!recOf(banned, 'velina') && !banned.absoluteVerdicts.has('velina'),
+        '(c) a unit at codependent: 0 must never be recommended');
+
+    // (d) Any unit declaring a `countTag` spec gets a team card, not just Remielle.
+    const declared = withScaling('sanby', { cases: [
+        { when: { countTag: 'electric', minCount: 2 }, value: 2 },
+        { value: 0 }
+    ] });
+    const card = run(declared, ['Trigger', 'Nicole', 'Billy', 'Anby']);
+    const gap = card.allGaps.find(g => g.id === 'ladder-sanby');
+    assert(gap && gap.title === 'SAnby: Double-Electric Team', `(d) expected a Double-Electric team card, got ${gap?.title}`);
+    assert(card.absoluteVerdicts.get('sanby') === 'Medium',
+        `(d) the card's level 2 is her verdict, got ${card.absoluteVerdicts.get('sanby')}`);
+});
+
+// TEST 55: Phoenix beside Burnice/Velina/Remielle. Owner: that roster already has fire-anomaly
+// coverage, so Phoenix is not a High pull; without Burnice she can be. Two defects made her High:
+// Burnice's conditional sub-DPS role was read in a vacuum, so the roster had "no anomaly carry"
+// [GAP-07], and Miyabi's titled-T0 Depth bypass lifted every anomaly carry with her [GAP-08].
+// Part (d): that promotion only stands in for candidates with an assist no better than its own [GAP-09].
+await runTest(55, 'Phoenix is Low beside Burnice/Velina/Remielle, High without Burnice', () => {
+    const filler = ['Nicole', 'Anby', 'Billy', 'Astra', 'Trigger'];
+    const run = names => {
+        const { unitStates, ownedUnits } = buildSyntheticRoster(allUnits, [...names, ...filler]);
+        return analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 20 });
+    };
+    const full = run(['Burnice', 'Velina', 'Remielle']);
+    const noBurnice = run(['Velina', 'Remielle']);
+
+    // (a) The owner's two verdicts.
+    assert(full.absoluteVerdicts.get('phoenix') === 'Low',
+        `(a) Phoenix beside Burnice/Velina/Remielle should be Low, got ${full.absoluteVerdicts.get('phoenix') ?? 'No'}`);
+    assert(noBurnice.absoluteVerdicts.get('phoenix') === 'High',
+        `(a) Phoenix beside Velina/Remielle alone should be High, got ${noBurnice.absoluteVerdicts.get('phoenix') ?? 'No'}`);
+
+    // (b) Burnice leads a team beside an owned Velina, so the roster has an anomaly carry and a fire one.
+    const dpsGap = findGap(full, 'dps-anomaly');
+    assert(!dpsGap || !/no primary anomaly DPS/.test(dpsGap.reason),
+        `(b) Burnice beside Velina is a primary anomaly DPS: ${dpsGap?.reason}`);
+    assert(!hasGap(full, 'element-fire'), '(b) Burnice beside Velina covers fire');
+    // ...and without Velina she is a sub-DPS again.
+    const noVelina = findGap(run(['Burnice', 'Remielle']), 'dps-anomaly');
+    assert(noVelina && /no primary anomaly DPS/.test(noVelina.reason),
+        `(b) Burnice without Velina is a sub-DPS: ${noVelina?.reason}`);
+
+    // (c) Miyabi's titled bypass is hers alone: the Depth card does not carry Phoenix at 70.
+    const depth = findGap(full, 'depth-anomaly');
+    assert(depth && depth.units.some(u => u.id === 'miyabi'), '(c) fixture: Miyabi should hold the anomaly Depth card');
+    assert(!depth.units.some(u => u.id === 'phoenix'), '(c) Phoenix must not ride Miyabi\'s titled-T0 bypass');
+    // (d) A promoted carry stands in only for candidates whose assist is no better than its own;
+    // defensive beats evasive. Clones of Yanagi with no sub-DPS condition play the candidates. [GAP-09]
+    const yanagi = unitByName(allUnits, 'Yanagi');
+    const carryClone = (id, name, element, assist) => ({ ...yanagi, id, name, tier: 0.5, limited: true,
+        tags: yanagi.tags.filter(t => !t.startsWith('assist:') && t !== 'title' && t !== 'electric').concat(element, assist),
+        mechanics: { ...yanagi.mechanics, pseudoRole: undefined } });
+    const pool = [...allUnits,
+        carryClone('kafka', 'Kafka', 'electric', 'assist:defensive'),
+        carryClone('temelo', 'Temelo', 'electric', 'assist:evasive'),
+        carryClone('ember', 'Ember', 'fire', 'assist:evasive')];
+    assert(unitByName(allUnits, 'Grace').tags.includes('assist:evasive'), '(d) fixture: Grace is evasive');
+    assert(unitByName(allUnits, 'Burnice').tags.includes('assist:defensive'), '(d) fixture: Burnice is defensive');
+    const runPool = names => {
+        const { unitStates, ownedUnits } = buildSyntheticRoster(pool, [...names, ...filler]);
+        return analyze(pool, unitStates, ownedUnits, { maxRecommendations: 30 });
+    };
+    const anomalyGapFor = (result, id) =>
+        result.allGaps.find(g => /^dps-anomaly(:evasive)?$/.test(g.id) && g.units.some(u => u.id === id));
+    const noPrimary = g => /no primary anomaly DPS/.test(g?.reason ?? '');
+
+    const grace = runPool(['Grace', 'Velina']);
+    // Grace (evasive) does not stand in for Kafka (defensive): Kafka reads as on a roster without her.
+    assert(noPrimary(anomalyGapFor(grace, 'kafka')),
+        `(d) Grace must not cover defensive Kafka: ${anomalyGapFor(grace, 'kafka')?.reason}`);
+    assert(grace.absoluteVerdicts.get('kafka') === runPool(['Velina']).absoluteVerdicts.get('kafka'),
+        '(d) Kafka\'s verdict must not depend on owning an evasive Grace');
+    // Grace does stand in for Temelo (evasive).
+    const temeloGap = anomalyGapFor(grace, 'temelo');
+    assert(temeloGap && !noPrimary(temeloGap), `(d) Grace must cover evasive Temelo: ${temeloGap?.reason}`);
+    // Burnice (defensive) stands in for an evasive candidate too.
+    const emberGap = anomalyGapFor(runPool(['Burnice', 'Velina']), 'ember');
+    assert(!emberGap || !noPrimary(emberGap), `(d) defensive Burnice must cover evasive Ember: ${emberGap?.reason}`);
 });
 
 // Tests that are red ON PURPOSE. Same contract as test-mechanics.mjs's and test-rankings.mjs's

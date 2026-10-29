@@ -3,20 +3,54 @@
 Some units are non-functional without specific partners. Recommending one to a roster that
 cannot support it is actively bad advice — worse than saying nothing.
 
-Units flagged `scaling.codependent` run a dependency check before they are allowed to surface.
-Currently that is **Remielle, SAnby, Ye Shunguang and Phoenix**.
+Units with a `scaling.codependent` value run a dependency check before they are allowed to
+surface. Currently that is **Remielle, SAnby, Ye Shunguang and Phoenix**.
 
-**Both engines read `scaling.codependent`, and they use it differently.** The pull engine uses it
-as a *gate* — the checks on this page decide whether a unit may be recommended at all. The scorer
-uses it as a *discount*: `codependencyFulfilment` and `codependencyFactor` in `team-scorer.js`
-scale down what a codependent unit is worth, and what the team pours into it, when its
-composition need is unmet. See [CODEP-01](#codep-01-the-scorer-reads-scalingcodependent-as-a-discount-not-a-gate).
+## What a `codependent` value means
 
-One codependent unit is handled differently. Remielle grows a
-[partner ladder](partner-ladder.md), which supersedes everything on this page for her — the two
-answer the same question and charging both would double-count.
+The value is a normal 0–3 weight. In the pull engine it is a **ceiling**: the highest priority
+the unit may ever get. It never raises a unit. The unit's actual priority still comes from what
+the roster needs, and the ceiling only caps it. See [CODEP-04](#codep-04-a-codependent-value-is-a-priority-ceiling).
 
-## The five checks
+| Value | Pull engine | Scoring engine |
+|----|----|----|
+| absent / `null` / `false` | Not codependent. No checks, no ceiling | Not codependent |
+| `0` | Codependent, ceiling **none**: never recommended, even as a banner T0 | Codependent |
+| `1` / `2` / `3` | Codependent, constant ceiling **Low / Medium / High**. `3` means no cap, so only the deduced checks apply | Codependent |
+| `{ cases }` | Codependent. The ceiling is the level the **best legal team** resolves to | Codependent, exactly as a scalar |
+
+**The scorer never reads the number.** It uses the value only to know whether the unit is
+codependent, and deduces the discount from the unit's own team-scoped conditional buffs
+(`codependencyFulfilment` / `codependencyFactor`, [CODEP-01](#codep-01-the-scorer-reads-scalingcodependent-as-a-discount-not-a-gate)).
+A unit with no such buff (SAnby, Ye Shunguang) reads 1 and is untouched.
+
+**Do not write `true`.** It reads as 1 under the shared weight convention, which is a Low
+ceiling. Mechanics TEST 53 fails if any unit declares it.
+
+## Deduced or declared?
+
+**Deduce (scalar `3`) when the need is a supply.** You can name the key a partner provides, and
+both engines already reason about who supplies it.
+
+* **Ye Shunguang** — `scaling.veils: 2`. Check 1 below looks for Sunna or Zhao.
+* **SAnby** — her `buffs.aftershock` needs a teammate who deals aftershock. Check 5 below.
+* **Remielle, in the scorer** — her ATK buff's `countTag: anomaly` conditional is her composition need.
+
+**Declare (`{ cases }`) when the need is a composition.** It depends on how the teammates relate
+to each other or how they rank — element reactions, rank, graded partner quality — and no single
+supplied key captures that. The scorer gets these right because it scores whole teams. The pull
+engine has no reaction model, so it needs the declaration.
+
+* **Phoenix** — her scaling is `am`, which no teammate supplies. Her dependence is vortex with
+  Velina and Refringe with Remielle.
+* **Remielle, in the pull engine** — rank (Piper), whether the other two react, and Velina.
+
+Rule of thumb: if you can name the key a partner supplies, put it in `scaling` or `buffs` and use
+`3`. If you have to describe the team, declare a spec.
+
+## The deduced checks
+
+These run for every codependent value.
 
 **1. Specialist provider check.** Does the roster contain a provider for each specialist
 [`scaling`](../data-model/scaling.md) key?
@@ -26,7 +60,7 @@ Skipped, so they never trigger a false dependency:
 * Naturally available keys — `chains`, `ultimates` (see
   [the two-channel model](../engine/ultimates-two-channel.md))
 * Foundational stats
-* The `buffs` meta-flag
+* The `buffs` and `codependent` meta-flags, and `greedy`
 
 **2. Conditional buff feasibility.** For team-scoped conditional buffs, compute the best level
 achievable given the roster. At or below half the maximum, the unit cannot function as designed.
@@ -38,23 +72,46 @@ non-wind anomaly or pseudo-anomaly partner. See
 **4. Team formation.** Can at least one legal three-person team be built at all? See
 [join](../concepts/additional-abilities-join.md).
 
-**5. Declared partner requirement.** When `scaling.codependent` is a `{ cases }` spec rather than
-`true`, it is resolved against every legal team the roster can field with the unit, and the best
-team counts. Below the spec's maximum is a **partial** finding — one rank down, with a note naming
-the units that would complete it — never removal. Phoenix is the first user: she wants a wind or
-lumen anomaly teammate (Velina or Remielle today). See
-[CODEP-03](#codep-03-a-declared-partner-requirement-is-read-by-the-pull-engine-only).
-
-## Severity determines the consequence
+**5. Buff consumer.** A damage-class buff the unit gives teammates (aftershock, abloom, chain,
+polarity, totalize) needs a teammate who deals that damage, on some legal team. See
+[CODEP-05](#codep-05-a-damage-class-buff-needs-a-consumer).
 
 | Finding | Consequence |
 |----|----|
 | Cannot form a team, or cannot activate buffs | The unit is **removed from every gap candidate list entirely** |
-| Partial activation, or a declared partner requirement unmet | The recommendation drops one priority rank, with a note naming the missing providers |
+| Partial activation, or any other unmet need | The recommendation drops one priority rank, with a note naming the missing providers |
 
 Removal rather than deprioritisation is the right answer for the hard cases, because the gap's
 *reasoning* would not apply. Telling a player that Remielle fills their anomaly gap is wrong if
 they own nobody who can proc anomalies for her — she would not fill it.
+
+## The declared ceiling
+
+A `{ cases }` spec is resolved against every legal team the roster can field with the unit, and
+the best team's level is the ceiling. It **replaces** the deduced drop above rather than stacking
+with it: both answer whether the roster can run the unit, and the spec is the better-informed
+answer. The deduced removals still apply.
+
+* **Level 0** removes the unit.
+* **Below the spec's maximum**, a note names every unowned unit that, swapped into the best team,
+  reaches the maximum.
+* **A `countTag` clause** gives the unit a team card, so the level is also its verdict. That is
+  the [partner ladder](partner-ladder.md), and Remielle is the only unit with one.
+
+Phoenix's spec, by the owner's ruling (see [adjudications](../notes/adjudications.md#phoenixs-pull-ceiling-is-set-by-velina-and-remielle)):
+
+```json
+"codependent": { "cases": [
+    { "when": { "allOf": [ { "hasUnit": "anomaly:wind" }, { "hasUnit": "anomaly:lumen" } ] }, "value": 3 },
+    { "when": { "hasUnit": "anomaly:wind" }, "value": 2 },
+    { "when": { "hasUnit": "anomaly:lumen" }, "value": 1 },
+    { "value": 0 }
+] }
+```
+
+Velina and Remielle: no cap. Velina only: Medium. Remielle only: Low. Neither: not recommended.
+Recommendations TEST 53 compares each roster against a clone of Phoenix with the declaration
+stripped, so it measures the ceiling, not a rank the priority budget `[PULL-08]` could move.
 
 ## Code notes
 
@@ -102,28 +159,16 @@ three anomaly slots.
 
 Phoenix's damage collapses without Velina or Remielle, but nothing in her kit told the pull
 engine. Her only scaling key is `am` (a foundational stat, skipped by check 1) and she has no
-conditional buff (so check 2 and the [partner ladder](partner-ladder.md) pass her by). Her flag
-was inert: the same priority whether or not you owned either partner.
-
-So `scaling.codependent` may be a conditional spec. The cases list gives OR for free, and the
-partners are written as kinds rather than ids (`[PRED-03]`):
-
-```json
-"codependent": { "cases": [
-    { "when": { "hasUnit": "anomaly:wind" }, "value": 1 },
-    { "when": { "hasUnit": "anomaly:lumen" }, "value": 1 },
-    { "value": 0 }
-] }
-```
+conditional buff (so check 2 passes her by). Her flag was inert: the same priority whether or not
+you owned either partner. So `scaling.codependent` may be a conditional spec, with partners
+written as kinds rather than ids (`[PRED-03]`).
 
 **Pull engine only, deliberately.** The scorer already derives Phoenix's dependence mechanically —
 vortex with Velina, Refringe with Remielle: `Phoenix/Remielle/Velina` 570.0,
 `Phoenix/Velina/Yuzuha` 497.3, `Phoenix/Remielle/Burnice` 346.0 on Girtablullu. Discounting her
-again through `[CODEP-01]` would charge the same shortfall twice. The pull engine needs the
-declaration because it never asks the scorer
-([PULL-009](../issues/open/high-the-partner-ladder-is-a-fitted-stopgap.md)). Every scorer
-reader of `codependent` tests truthiness only, so the spec reads as `true` there, and
-`codependencyFulfilment` still takes its answer from her buffs. Measured: 0 corpus rows moved.
+again through `[CODEP-01]` would charge the same shortfall twice. The scorer never resolves the
+spec's values (`isCodependent` only asks whether one is set), so the declaration cannot reach a
+score. Measured each time it changed: 0 corpus rows moved.
 
 **Read off legal teams, not the roster.** The question is whether you can *field* her with a
 partner, so the spec resolves against the teams check 4 already builds.
@@ -133,6 +178,32 @@ returns the morph target inside a scorer pass. The pull engine evaluates raw uni
 is morphed, so it is correct here; a scorer reading this spec would see a morphed Remielle stop
 matching.
 
-Owner's ruling: either partner is no penalty; neither is one rank down, never removal.
-Recommendations TEST 53 compares all four rosters against a clone of Phoenix with the declaration
-stripped, so it measures this check rather than a rank the priority budget `[PULL-08]` could move.
+The first version was 1/1/0 — either partner was no penalty, and neither was one rank down,
+never removal. The owner revised it to the 3/2/1/0 table above when the value became a ceiling.
+
+### [CODEP-04] A codependent value is a priority ceiling
+
+`codependent` used to carry three meanings: `true` for the deduced checks, a numeric spec whose
+shortfall dropped one rank (Phoenix), and Remielle's ladder, which was inferred from a buff and
+was not in the value at all. They are now one 0–3 scale with one meaning in the pull engine — the
+highest priority the unit may get — so a new codependent unit is designed by choosing a number or
+a spec, not by finding the code path that happens to fit.
+
+A ceiling never raises. Phoenix's level 3 on a Velina/Remielle roster only removes the cap; her
+priority still comes from the gaps she fills there. The one way a level becomes a verdict is the
+team card that a `countTag` clause gives ([PULL-01](partner-ladder.md#pull-01-the-team-card-in-pull-enginejs)).
+
+`0` is a legal value, not an accident of falsiness: it is how to tell the pull engine never to
+recommend a unit. `isCodependent` (team-scorer.js, shared) treats anything except absent, `null`
+and `false` as codependent, so both engines agree on which units the word applies to.
+
+### [CODEP-05] A damage-class buff needs a consumer
+
+SAnby's flag was nearly inert in the pull engine. Check 1 skips both of her scaling keys
+(`codependent`, `buffs`) and she has no conditional buff, so only team formation ever ran. Her
+need — aftershock teammates for her aftershock buff — is a supply, so it is deduced rather than
+declared: some legal team must hold a teammate whose `damage` has the buff's class (matched by
+classifier base, `[CLS-01]`). A miss drops her one rank and names the S-rank limited dealers.
+
+It fires only for damage-class buffs, because a stat buff such as ATK lands on anyone. Today
+SAnby is the only codependent unit that gives one. Recommendations TEST 54 (b) pins it.

@@ -21,7 +21,7 @@
  */
 
 import { loadAllData, deepFreeze } from './lib/data.js';
-import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist } from './app/public/lib/common/team-scorer.js';
+import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist, evaluatePredicate, isCodependent } from './app/public/lib/common/team-scorer.js';
 import { filterBosses } from './lib/boss-filter.js';
 import { getStrengthRating } from './app/public/lib/common/strength-rating.js';
 import { buildRosterTeams, canFormTeam } from './app/public/lib/common/team-pool.js';
@@ -2352,6 +2352,34 @@ async function main() {
         // (e) A rotation of one needs that one unit defensive, whatever the boss asks.
         assert(passes(['Remielle', 'Robin', 'Velina'], 3), 'Remielle/Robin/Velina must pass 3 assists');
         assert(!passes(['Remielle', 'Robin', 'Grace'], 2), 'Remielle/Robin/Grace must fail 2 assists');
+    });
+
+    // TEST 53: `minRank`, `othersReact`, and what a `codependent` value means. [PRED-04] [CODEP-04]
+    run('TEST 53: minRank and othersReact predicates; codependent value forms', () => {
+        const [rem, piper, aria, velina, alice, jane] =
+            ['Remielle', 'Piper', 'Aria', 'Velina', 'Alice', 'Jane Doe'].map(unitNamed);
+        const at = (when, team) => evaluatePredicate(when, { team, self: rem });
+
+        // (a) minRank: Piper (A) counts toward three anomaly bodies under `A`, not under `S`.
+        const withPiper = [rem, aria, piper];
+        assert(at({ countTag: 'anomaly', minCount: 3 }, withPiper), 'plain countTag counts Piper');
+        assert(at({ countTag: 'anomaly', minCount: 3, minRank: 'A' }, withPiper), 'minRank A counts Piper');
+        assert(!at({ countTag: 'anomaly', minCount: 3, minRank: 'S' }, withPiper), 'minRank S does not count Piper');
+        assert(at({ countTag: 'anomaly', minCount: 3, minRank: 'S' }, [rem, aria, jane]), 'minRank S counts three S-ranks');
+
+        // (b) othersReact counts wind; othersDisorder does not. Same element never reacts.
+        assert(at({ othersReact: true }, [rem, velina, aria]), 'Velina (wind) + Aria react');
+        assert(!at({ othersDisorder: true }, [rem, velina, aria]), 'Velina + Aria do not disorder');
+        assert(!at({ othersReact: true }, [rem, alice, jane]), 'Alice + Jane (both physical) do not react');
+
+        // (c) Value forms: absent/null/false are not codependent; 0 is.
+        const withValue = v => ({ mechanics: { scaling: v === undefined ? {} : { codependent: v } } });
+        for (const v of [undefined, null, false]) assert(!isCodependent(withValue(v)), `${v} is not codependent`);
+        for (const v of [0, 3, { cases: [{ value: 3 }] }]) assert(isCodependent(withValue(v)), `${JSON.stringify(v)} is codependent`);
+
+        // (d) `true` would read as level 1 (Low), so the data never uses it.
+        const literalTrue = allUnits.filter(u => u.mechanics?.scaling?.codependent === true).map(u => u.name);
+        assert(literalTrue.length === 0, `codependent: true reads as a Low ceiling — use 3: ${literalTrue.join(', ')}`);
     });
 
     // Summary

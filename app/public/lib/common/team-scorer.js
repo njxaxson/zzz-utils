@@ -692,6 +692,17 @@ function procSurplus(unit, key) {
     return w(unit.mechanics?.utility?.[key]) * (unit._procSurplusScale ?? 1);
 }
 
+// Do the members of this team OTHER than `self` bring two different proc elements? Wind counts:
+// it vortexes with any other element. [PRED-04]
+function othersReact(self, team) {
+    const elements = new Set();
+    for (const unit of team) {
+        if (unit === self) continue;
+        for (const el of getProcElements(unit)) elements.add(el);
+    }
+    return elements.size >= 2;
+}
+
 // Do the members of this team OTHER than `self` already disorder with each other?
 //
 // This is the backfill question. Soukaku is Miyabi's ice partner only when nobody else is doing
@@ -702,17 +713,16 @@ function procSurplus(unit, key) {
 // Element-level, not role-level, so the two units a role count gets wrong come out right:
 // Remielle is anomaly-tagged but is lumen and procs nothing, and Velina's wind makes a VORTEX
 // with Miyabi rather than a disorder. Neither is a disorder partner, so Soukaku still backfills
-// beside them. Variant-aware, because frost and plain ice genuinely disorder. [PRED-02]
+// beside them. Variant-aware, because frost and plain ice genuinely disorder. A disorder is a
+// reaction without the wind units, whose reaction is vortex. [PRED-02]
 function othersFormDisorder(self, team) {
-    const elements = new Set();
-    for (const unit of team) {
-        if (unit === self) continue;
-        for (const el of getProcElements(unit)) {
-            if (el.split(':')[0] === 'wind') continue;
-            elements.add(el);
-        }
-    }
-    return elements.size >= 2;
+    return othersReact(self, team.filter(u => !u.tags.includes('wind')));
+}
+
+// `minRank` narrows a count to units of at least that rank. [PRED-04]
+const RANK_ORDER = { A: 0, S: 1 };
+function meetsRank(unit, minRank) {
+    return minRank === undefined || (RANK_ORDER[unit.rank] ?? -1) >= RANK_ORDER[minRank];
 }
 
 /**
@@ -737,6 +747,10 @@ export function evaluatePredicate(when, ctx) {
         if (ctx.deferResolved) return false;
         return othersFormDisorder(ctx.self, ctx.team || []) === when.othersDisorder;
     }
+    if (when.othersReact !== undefined) {
+        if (ctx.deferResolved) return false;
+        return othersReact(ctx.self, ctx.team || []) === when.othersReact;
+    }
     if (when.hasUnit !== undefined) return (ctx.team || []).some(u => unitMatchesIdentifier(u, when.hasUnit));
     if (when.notPresent !== undefined) return !(ctx.team || []).some(u => unitMatchesIdentifier(u, when.notPresent));
     if (when.provisions !== undefined) return (ctx.team || []).some(u => unitProvidesIdentifier(u, when.provisions));
@@ -751,11 +765,12 @@ export function evaluatePredicate(when, ctx) {
         const [role, element] = String(when.hasRole).split(':');
         const count = (ctx.team || []).filter(u =>
             getEffectiveRoles(u).includes(role) && (element === undefined || getElement(u) === element)
+            && meetsRank(u, when.minRank)
         ).length;
         return count >= (when.minCount ?? 1);
     }
     if (when.countTag !== undefined) {
-        const count = (ctx.team || []).filter(u => u.tags.includes(when.countTag)).length;
+        const count = (ctx.team || []).filter(u => u.tags.includes(when.countTag) && meetsRank(u, when.minRank)).length;
         return count >= (when.minCount ?? 1);
     }
     return true;
@@ -848,6 +863,13 @@ function resolveMapForUtil(map, supplier, team) {
 
 // Under-activation penalty for team-scoped conditional buffs (e.g. Remielle's ATK curve).
 // Recipient-scoped conditionals are exempt.
+// Any declared `scaling.codependent` except absent/null/false, so `0` counts. The scorer never
+// reads the value itself. [CODEP-04]
+export function isCodependent(unit) {
+    const v = unit.mechanics?.scaling?.codependent;
+    return v !== undefined && v !== null && v !== false;
+}
+
 // How much of a CODEPENDENT unit's kit this team actually switches on. Fulfilment is read off
 // the unit's own team-scoped conditionals, so it needs no new annotation and no per-unit
 // special case — the condition the designer already wrote down IS the composition need.
@@ -855,7 +877,7 @@ function resolveMapForUtil(map, supplier, team) {
 //
 // Returns 0-1. Scaling, not gating — she is a fraction of the unit she should be, not absent.
 function codependencyFulfilment(unit, team) {
-    if (!unit.mechanics?.scaling?.codependent) return 1;
+    if (!isCodependent(unit)) return 1;
     const buffs = unit.mechanics?.buffs;
     if (!buffs) return 1;
     let worst = 1;

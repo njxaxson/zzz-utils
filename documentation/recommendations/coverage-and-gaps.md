@@ -40,7 +40,7 @@ unowned limited S-ranks.
 | Element coverage | An element with no carry |
 | Named synergies | `synergy.units` relationships the roster can nearly complete |
 | Mechanical synergies | Fit found through [`mechanicsFitScore`](mechanics-fit-score.md) |
-| Depth | Fires for **titled T0 carries regardless of archetype quality** |
+| Depth | Fires for **titled T0 carries regardless of archetype quality**; other carries only through the quality gate ([GAP-08](#gap-08-the-titled-t0-depth-bypass-belongs-to-the-titled-unit)) |
 | Banner T0 | A T0 on the current or upcoming banners ([PULL-06](cards-and-priority.md#pull-06-the-banner-t0-floor)) |
 | Ladder team | The team a laddered codependent completes ([partner ladder](partner-ladder.md)) |
 
@@ -146,3 +146,59 @@ Elite, and a roster with nothing for anomaly-hostile bosses rated Well-Rounded. 
 The composite and the calibration factor are untouched, so gap scores did not move. A first
 version averaged each team type's carry, stunner and support instead; it dropped every sparse
 roster a tier, narrow or not, and was rejected for that.
+
+### [GAP-07] An owned carry is judged against the teams the roster can field
+
+Burnice and Grace are sub-DPS `notPresent: velina` — beside Velina, they lead. Coverage asked
+`isSubdps(u)` with no team, and the no-team default ([PRED-03](../data-model/predicates.md#pred-03-hasrole-one-shared-evaluator-and-the-no-team-defaults))
+answers `notPresent` permissively, so a Burnice/Velina/Remielle roster read as having **no anomaly
+carry and no fire carry**. Phoenix filled both "gaps" and came out High on a roster the owner
+reads as already covered.
+
+An owned unit with a conditional sub-DPS role now counts as a carry when it leads at least one
+legal team this roster can field (`makeRosterCarry`, exposed as `legality.isCarry`). Everyone
+else, and every unowned candidate, keeps the no-team default. Yanagi and Cissia read as carries
+either way, so in practice only Burnice and Grace beside an owned Velina change, and for the
+coverage gaps a promotion is further limited by assist type ([GAP-09](#gap-09-a-promoted-carry-only-stands-in-for-a-candidate-it-could-replace)).
+
+### [GAP-08] The titled-T0 Depth bypass belongs to the titled unit
+
+The Depth gap skips its quality and count gates when a titled T0 carry is available, because that
+unit changes what teams are possible. The card listed **every** carry candidate of the archetype
+at the bypass score of 70, so Phoenix, Aria and the rest rode Miyabi's bypass, and on attack
+rosters Harumasa, Zhu Yuan, Sigrid and the others rode Ye Shunguang's. The bypass even fired when
+the titled unit itself had been removed by codependency gating.
+
+Now the bypass lists titled T0s only. Other candidates join the card only if the normal gate
+passes (quality ≥ 75 and a single premium carry), at that gate's score of 30, through
+`unitGapScoreOverrides`.
+
+Measured on 600 seeded random rosters, before vs after both fixes (GAP-07 and GAP-08): 3,545 unit
+verdicts moved, 3,513 down and 32 up. **0 exceptions** to the prediction: every mover was on a
+roster owning Velina with Burnice or Grace, or one where the old bypass fired. The ups are
+card-position effects. When the riders left the Depth card, units further down other cards moved
+into a card's first five and took that card's priority ([PULL-05](cards-and-priority.md)).
+Recommendations TEST 55 pins Phoenix's two verdicts and both rules.
+
+### [GAP-09] A promoted carry only stands in for a candidate it could replace
+
+A [GAP-07] promotion says the roster can field the unit as a carry, but a carry is not a
+substitute for every candidate. The **assist** matters too, and defensive beats evasive. Burnice
+(defensive) stands in for Phoenix (defensive). Grace (evasive) does not stand in for a defensive
+electric anomaly carry like Yanagi, but would for an evasive one. Owner ruling, 2026-10-29.
+
+So the three **coverage** gaps — DPS, element and Depth — are detected per assist view:
+`legality.isCarry(u, forAssist)` counts a promoted carry only when its assist rank is at least the
+candidate's. When the defensive and evasive views count the same carries, which is the normal
+case, there is one pass and nothing changes. When they differ, defensive candidates take the
+plain gap ids. Evasive candidates take the same gap if it reads identically, and otherwise a
+`<id>:evasive` twin, so each card's reason is the coverage that candidate was judged against.
+
+Everything else keeps the unconditional promotion: support and stunner fit, legality, the
+anomaly-partner check and the roster rating. A Grace/Velina team is a real team whoever you pull.
+
+Measured on 300 seeded rosters that all own Grace and Velina: 81 verdicts moved, all up, all
+non-evasive candidates (Yanagi, Alice, Aria, Jane Doe, Promeia, Phoenix, plus card-mates), 0
+exceptions. On 600 unforced random rosters nothing moved: Burnice is defensive and still covers
+everyone. Recommendations TEST 55 (d) pins all four directions with synthetic Kafka/Temelo/Ember
+clones, since neither real unit is in the data yet.

@@ -18,6 +18,12 @@ the scorer: the pull engine carried a fork that understood three keys and silent
 | `{ "notPresent": "<ident>" }` | The inverse of `hasUnit`, same identifier forms |
 | `{ "role": "<role>" }` | The **consumer receiving the value** has that effective role |
 | `{ "provisions": "<something>" }` | A teammate provisions the designated thing |
+| `{ "othersDisorder": bool }` | The members other than self already disorder with each other (wind excluded) — [PRED-02] |
+| `{ "othersReact": bool }` | The members other than self bring two different proc elements, **wind included** — [PRED-04] |
+| `{ "allOf": [ ... ] }` | Every listed predicate passes — [PRED-02] |
+
+`countTag` and `hasRole` also take **`minRank`** (`"A"` or `"S"`): only units of at least that
+rank are counted. See [PRED-04].
 
 ### `countTag` on an element
 
@@ -143,6 +149,9 @@ every other key answers **restrictively**. That is what makes Burnice read as a 
 as a primary carry with no team context — the table in [pseudoRole](pseudorole.md). It is now one
 stated rule instead of two implementations that happened to agree.
 
+The defaults are for a unit judged **alone**. Coverage of an owned roster asks the roster's legal
+teams instead ([GAP-07](../recommendations/coverage-and-gaps.md#gap-07-an-owned-carry-is-judged-against-the-teams-the-roster-can-field)).
+
 **Self is counted exactly once.** The scorer counts the whole team including the asking unit; the
 fork filtered a self-excluding list and added a self-count back, which double-counted wherever the
 caller's roster already contained the unit. Callers normalise now.
@@ -200,3 +209,25 @@ break it. If that day comes: **refuse the data, do not add a third pass.**
 Measured: the machinery moved **0 rows** before Soukaku's data used it, and her data then moved
 **10 teams with zero exceptions** — exactly those where Miyabi already has a partner. Mechanics
 TEST 30 pins it on whether she actually appears in the team's disorders, not on a score.
+
+### [PRED-04] `minRank` and `othersReact`
+
+Both exist for Remielle's pull ceiling ([partner ladder](../recommendations/partner-ladder.md)),
+which had been a hand-coded table in the pull engine. The table's Low row is "two others, but only
+by counting an A-rank", so a count has to see rank. Its third-slot check is "the other two bring
+different elements, and wind always differs".
+
+`othersDisorder` answers nearly that, but it excludes wind on purpose: Velina vortexes rather than
+disorders, and Soukaku must still backfill beside her. So `othersReact` is the general question,
+and `othersFormDisorder` is now `othersReact` asked of the team without its wind units. A disorder
+is a reaction minus vortex, so the disorder function is the one that knows about wind. It reads
+resolved roles too, so it is deferred to the second activation pass in the same way.
+
+Dropping wind **units** is the same as the old drop of wind **proc elements** while every wind proc
+belongs to a wind-tagged unit. Today the only wind utility proc is Roxy's, and she is wind-tagged.
+Measured: 0 of 167,420 rows moved. A future non-wind unit with a `utility["anomaly:wind"]` proc
+would count toward a disorder under this rule. If that unit ships, revisit this.
+
+Measured: neither key moved a score. Only `scaling.codependent` uses them, and the scorer never
+resolves that ([CODEP-04](../recommendations/codependency-gating.md#codep-04-a-codependent-value-is-a-priority-ceiling)).
+Mechanics TEST 53 pins both.

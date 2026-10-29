@@ -798,3 +798,12 @@ Measured impact on rankings is small. Nicole joins three more boss top-10s and t
 near-tie). The Dialyn / Cissia / Seed team drops about seven places on the five electric bosses.
 Trigger's teams drop zero to five places. Norma at T0 changes almost nothing in rankings; her real
 effect is in the pull engine, where the banner-T0 floor makes her High on most rosters without her.
+
+### Phoenix's pull ceiling is set by Velina and Remielle
+
+Owner ruling, 2026-10-29, revising [CODEP-03](../recommendations/codependency-gating.md#codep-03-a-declared-partner-requirement-is-read-by-the-pull-engine-only)'s
+"either partner is no penalty, neither is one rank down, never removal". Velina is the partner
+that matters most: Velina and Remielle is no cap (3), Velina alone is Medium (2), Remielle alone
+is Low (1), and **neither is not recommended at all (0)**. The value is a ceiling, not a verdict;
+see [CODEP-04](../recommendations/codependency-gating.md#codep-04-a-codependent-value-is-a-priority-ceiling).
+Recommendations TEST 53.
