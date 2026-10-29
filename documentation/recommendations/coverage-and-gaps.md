@@ -97,7 +97,11 @@ sub-DPS and pseudo-anomaly units, so two reacting carries were told they had "no
 partner".
 
 The partner gap's wording names vortex alongside disorder, because Velina never makes a
-disorder. Vortex teams are not yet a team shape this engine can recommend toward.
+disorder. Disorder and vortex stay one need: no measured roster separates them. Where Velina goes
+unnamed, Vivian goes unnamed too, and that is a [GAP-06] threshold question. Roxy's `anomaly:wind`
+utility vortexes in the scorer, and she is legal beside Aria and Promeia, but she is **not** a
+reaction partner. At T0.5 she would close the gap on rosters whose best teams need a real anomaly
+partner (Roxy / Promeia / Orphie 389 against Promeia / Remielle / Velina 630).
 
 ### [GAP-05] A sub-DPS backs the archetypes it joins
 

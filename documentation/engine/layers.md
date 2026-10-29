@@ -87,6 +87,7 @@ Two tiers, not one:
 |----|----|
 | Attack | Badly off — an attacker's damage lives inside the stun window |
 | Rupture | Worse off than with one, but not as badly. Rupture-plus-double-support still ranks above a stunnerless attacker |
+| Armorer (two of them) | Between rupture and attack. Maim is stun-assisted, so two armorers + support is not a conventional team. See [ARM-06](../concepts/armorer-laceration-gash-maim.md#arm-06-two-armorers-with-no-stunner-are-a-no-stunner-team) |
 | Anomaly | **No such tier at all.** Anomaly teams lean on reactions rather than burst, so they need supports more than stunners |
 
 A `stunless` carry never reaches these, since such a unit receives its stun multiplier whether
@@ -96,6 +97,10 @@ or not the enemy is stunned.
 because nothing stops a rupture or armorer carry being stunless and such a team must not be
 charged for a window it never wanted. Anomaly is deliberately excluded — it has no no-stun tier
 to be exempted from, and a stunless anomaly agent would affect reaction cadence too.
+
+A lone armorer with two supports is the armorer wheelchair. It keeps its own classification
+(unconventional but viable), which happens to carry the same factor; the armorer row above
+applies only when there are two armorers.
 
 Ye Shunguang is the only stunless unit in the data today and she is `attack`, so the rupture
 and armorer halves are currently latent. Mechanics TEST 26 synthesises the rupture case rather than

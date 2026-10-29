@@ -2382,6 +2382,32 @@ async function main() {
         assert(literalTrue.length === 0, `codependent: true reads as a Low ceiling — use 3: ${literalTrue.join(', ')}`);
     });
 
+    // TEST 54: two armorers — no-stunner tier, one Maim pool, and the secondary paid as sub-DPS.
+    // Synthetic: a lower-tier Claret clone is the secondary armorer. [ARM-04] [ARM-05] [ARM-06]
+    run('TEST 54: double armorer — no-stunner tier, shared Maim, secondary at sub-DPS share', () => {
+        const structureOf = team => {
+            const trace = {};
+            scoreTeamForBoss(team, NEUTRAL_BOSS, { trace });
+            return trace.structure;
+        };
+        const [claret, roxy, nicole] = ['Claret', 'Roxy', 'Nicole'].map(unitNamed);
+        const low = { ...cloneAs('Claret', 'Low', {}), tier: 1 };
+        const stunless = cloneAs('Claret', 'Stunless', { utility: { ...(claret.mechanics?.utility || {}), stunless: true } });
+
+        const plain = structureOf([claret, low, nicole]);
+        assert(plain === -4, `two armorers + support with no stunner must classify NO_STUN_ARMORER (-4), got ${plain}`);
+        const exempt = structureOf([stunless, low, nicole]);
+        assert(exempt === 35, `a stunless armorer exempts the team, so it must classify CONVENTIONAL (35), got ${exempt}`);
+
+        const lines = traceLines([claret, low, roxy], NEUTRAL_BOSS);
+        const maim = name => Number(/\+([\d.]+)/.exec(lines.find(l => l.includes(`Maim: ${name} `)))[1]);
+        assert(maim('Claret') === 20, `the primary armorer detonates the full pool (8 + 6 x 2 builders), got ${maim('Claret')}`);
+        assert(maim('ClaretLow') === 0, `the secondary armorer adds no Maim from the shared pool, got ${maim('ClaretLow')}`);
+        assert(lines.some(l => l.includes('ClaretLow secondary armorer → ×0.6')),
+            'the secondary armorer takes teammate pay at the 0.6 sub-DPS share');
+        assert(!lines.some(l => l.includes('Claret secondary armorer')), 'the primary armorer is paid in full');
+    });
+
     // Summary
     console.log('');
 

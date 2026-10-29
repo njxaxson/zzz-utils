@@ -3,6 +3,21 @@
 What shipped, newest first. This file is history — nothing here is a statement about the
 current state of the engine. For that, see [STATUS.md](STATUS.md).
 
+**Roxy/Sunbringer/Robin is Sunbringer's best team (SCORE-148)**, 2026-10-29. Claret/Sunbringer/Robin
+topped every Sunbringer ladder. On Kusarikku it led 625.5 to 504.9, because the second armorer was
+paid as a full carry, collected a second Maim from the same pool, and the pair counted as a
+conventional team without a stunner. Owner ruling: Sunbringer's kit outclasses Claret as her
+partner, even with Kusarikku's favored bonus for Claret. Scoped to fire-weak bosses and the neutral
+boss.
+
+* **[ARM-04]** The secondary armorer (Claret beside Sunbringer) takes teammates' pay at the sub-DPS share.
+* **[ARM-05]** One Gash pool, one Maim: the secondary armorer adds none.
+* **[ARM-06]** Two armorers + support with no stunner is a no-stunner tier, factor 0.85.
+* **Rejected:** weighting stunners above armorers as Gash builders (owner: definitively incorrect).
+* **Rankings:** the preview dump moved 134 rows, all containing Claret and Sunbringer, all down, with 0 exceptions. The released dump moved nothing. On Kusarikku: Roxy/Sunbringer/Robin 504.9 > Claret/Sunbringer/Robin 493.9 > Roxy/Claret/Sunbringer 467.6.
+* **Calibration:** the released file changed only its fingerprint and timestamp. In the preview file, attack's anchor fell from 532.7 to 523.7, and armorer teams in its top 10 fell from 5 to 2. Certification passes.
+* **Tests:** new mechanics TEST 54. Rankings TEST 103 gained the best-team and Kusarikku-order parts, and its Truvia part now ranks by calibrated score.
+
 **Phoenix stops reading High beside Burnice/Velina/Remielle**, 2026-10-29. Owner: that roster already has fire-anomaly coverage. Two defects, both in coverage rather than in Phoenix:
 
 * **[GAP-07]** Burnice's sub-DPS role is `notPresent: velina`, but coverage judged owned units with no team, so Burnice beside an owned Velina read as a sub-DPS. The roster had "no anomaly carry" (`dps-anomaly` 100) and "no fire carry" (`element-fire` 60). Owned units with a conditional sub-DPS role are now judged against the roster's legal teams.

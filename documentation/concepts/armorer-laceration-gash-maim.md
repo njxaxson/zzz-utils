@@ -106,6 +106,10 @@ Only armorers **open** Gash meters, and all meters share **one pool of marks**.
 More builders fill the shared pool faster, which is why an armorer wants a stun-dense or
 armorer-dense team rather than double support. The engine models this as a builder-scaled
 bonus with the builder count capped, representing the shared ceiling.
+
+Because the pool is shared, a team gets **one detonation's worth** of Maim however many armorers
+it has. A second armorer still builds the pool for the first, but adds no Maim of her own. See
+[ARM-05](#arm-05-one-shared-pool-one-maim).
 ## Code notes
 
 ### [ARM-01] Defense shred is a full-value armorer lever
@@ -142,3 +146,59 @@ DEF sits in the per-supplier `max` with CR and Laceration, not summed with them,
 single support's buff package is one lever's worth of field time. Measured on the preview corpus
 at the time of the change: 518 rows moved, every one containing Rina or Robin, all upward
 (median +10, max +85 for Norma/Sunbringer/Robin on Truvia). Mechanics TEST 51 pins it.
+
+### [ARM-04] The second armorer is paid like a sub-DPS
+
+**The Claret/Sunbringer/Robin case.** With two armorers on a team, the lower-tier one (Claret
+beside Sunbringer) is already treated as the secondary carry for tier credit. In L4 she was
+still paid as a full carry, so Robin's buffs counted twice and Sunbringer's Laceration buff landed
+on Claret at full value. A second armorer is a second consumer, not a better supplier.
+
+What she receives from teammates is now paid at the sub-DPS share, the same share a sub-DPS
+stunner gets for chain buffs [BUFF-11]. What her own kit gives her is unchanged.
+
+| Kusarikku, into Claret | Before | After |
+|----|----|----|
+| from Sunbringer | 36.0 | 21.6 |
+| from Robin | 25.5 | 15.3 |
+
+Mechanics TEST 54 pins it.
+
+### [ARM-05] One shared pool, one Maim
+
+Every Gash meter draws on one pool of marks, but each armorer collected a full Maim reaction, and
+each counted the other as a Gash builder exactly as a stunner would. Two armorers therefore
+earned two Maims from one pool.
+
+The armorers are now ranked primary-first, by the same order that picks the forced-secondary
+carry (`rankSameTypeDPS`), and the secondary detonator's Maim is zero (`MAIM_DETONATOR_FALLOFF`).
+She still counts as a builder for the primary. `scaling.maim` feeding [SCAL-05] is unchanged.
+Mechanics TEST 54 pins it.
+
+### [ARM-06] Two armorers with no stunner are a no-stunner team
+
+Maim is stun-assisted, and the engine already treats armorers as wanting the stun window. Yet
+"two armorers + support" classified as CONVENTIONAL, so Claret/Sunbringer/Robin received the same
+structure credit as Roxy/Sunbringer/Robin. It now takes its own no-stunner tier, beside the rupture
+and attacker tiers (see [No stunner is its own tier too](../engine/layers.md#no-stunner-is-its-own-tier-too-graded-by-carry-role)).
+A stunless armorer is exempt, as in the other two tiers.
+
+The factor was sized on Kusarikku, where Claret is favored and both carries are on element:
+
+| Kusarikku | Before | After |
+|----|----|----|
+| Roxy / Sunbringer / Robin | 504.9 | 504.9 |
+| Claret / Sunbringer / Robin | 625.5 | 493.9 |
+| Roxy / Claret / Sunbringer | 516.2 | 467.6 |
+
+The owner's order is the three rows above, top to bottom. Together with ARM-04 and ARM-05, the
+factor has to sit inside a window: low enough that Roxy/Sunbringer/Robin wins (estimated 0.87
+and below), and high enough that Claret/Sunbringer/Robin stays above Roxy/Claret/Sunbringer,
+which this factor does not touch (estimated 0.81 and above). Both bounds are back-of-envelope
+from the table, not swept. 0.85 is the mildest round value inside it. It
+leaves 11 points of margin at the top and 26 at the bottom.
+
+**What stays as it was:** on electric-weak bosses (Defiler, UCC), where Claret is on element and
+Sunbringer is not, Claret/Sunbringer/Robin still leads Roxy/Sunbringer/Robin, by about 4 points.
+The owner scoped the ruling to fire-weak bosses and the neutral boss, so that lead is accepted.
+Rankings TEST 103 pins the scoped ruling.

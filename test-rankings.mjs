@@ -2532,12 +2532,16 @@ async function main() {
         }
     });
 
-    // Shared by TESTs 103-104: raw scores for every viable team on one boss, best first.
+    // Shared by TESTs 103-104: raw and calibrated scores for every viable team on one boss, best raw first.
     const rankedOn = id => {
-        const boss = bosses.find(b => b.id === id);
+        const boss = id === 'neutral' ? bosses.find(b => b.name === NEUTRAL_BOSS.name) : bosses.find(b => b.id === id);
         assert(boss, `${id} not found`);
         return allTeamEntries
-            .map(({ label, team }) => ({ label, team, raw: scoreTeamForBoss(team, boss) }))
+            .map(({ label, team }) => {
+                const trace = {};
+                const raw = scoreTeamForBoss(team, boss, { trace });
+                return { label, team, raw, cal: calibration ? calibrate(raw, trace.carryArchetype, calibration) : raw };
+            })
             .filter(r => r.raw > 0)
             .sort((a, b) => b.raw - a.raw);
     };
@@ -2546,7 +2550,9 @@ async function main() {
 
     // TEST 103: Sunbringer (3.4, fire armorer void hunter). Closed to fire-resistant and
     // anti-armorer bosses; tops Kusarikku and contends on Truvia; Norma's Roscaelifer join reaches her.
-    run('TEST 103: Sunbringer — DQ where fire is resisted or armorers are anti, #1 on Kusarikku, top 3 on Truvia', () => {
+    // Her best team is Roxy/Sunbringer/Robin wherever she is on element or nothing is, and Claret
+    // does not out-partner a stunner, even on Kusarikku where Claret is favored. [ARM-06]
+    run('TEST 103: Sunbringer — DQ where fire is resisted or armorers are anti, #1 on Kusarikku, top 3 on Truvia, best team Roxy/Robin', () => {
         for (const id of ['typhon', 'fiend', 'vesper', 'sweeper', 'hunter', 'girta', 'aberrant']) {
             const row = rankedOn(id).find(r => has(r, 'Sunbringer'));
             assert(!row, `${id}: no Sunbringer team should be viable, got ${row?.label}`);
@@ -2554,9 +2560,21 @@ async function main() {
         const kusa = rankedOn('kusa');
         assert(has(kusa[0], 'Sunbringer'), `kusa: the #1 team must contain Sunbringer, got ${kusa[0].label}`);
         assert(teamOf(kusa, ['Norma', 'Sunbringer', 'Robin']), 'kusa: Norma/Sunbringer/Robin must be viable (Roscaelifer join)');
-        const truvia = rankedOn('truvia');
+        // Across archetypes, so ranked as the product shows it: calibrated, not raw.
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const truvia = rankedOn('truvia').sort((a, b) => b.cal - a.cal);
         const rank = truvia.findIndex(r => has(r, 'Sunbringer')) + 1;
         assert(rank >= 1 && rank <= 3, `truvia: a Sunbringer team must rank in the top 3, got #${rank}`);
+        for (const id of ['kusa', 'truvia', 'pompey', 'neutral']) {
+            const best = rankedOn(id).find(r => has(r, 'Sunbringer'));
+            assert(best && ['Roxy', 'Sunbringer', 'Robin'].every(n => has(best, n)),
+                `${id}: Sunbringer's best team must be Roxy/Sunbringer/Robin, got ${best?.label}`);
+        }
+        const [rsr, csr, rcs] = [['Roxy', 'Sunbringer', 'Robin'], ['Claret', 'Sunbringer', 'Robin'], ['Roxy', 'Claret', 'Sunbringer']]
+            .map(names => teamOf(kusa, names));
+        assert(rsr && csr && rcs, 'kusa: expected viable Roxy/Sunbringer/Robin, Claret/Sunbringer/Robin and Roxy/Claret/Sunbringer');
+        assert(rsr.raw > csr.raw && csr.raw > rcs.raw,
+            `kusa: Roxy/Sunbringer/Robin (${rsr.raw.toFixed(1)}) > Claret/Sunbringer/Robin (${csr.raw.toFixed(1)}) > Roxy/Claret/Sunbringer (${rcs.raw.toFixed(1)})`);
     });
 
     // TEST 104: Robin (3.4, ether defense, the armorer support). Her best team contains an armorer

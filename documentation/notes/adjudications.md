@@ -807,3 +807,38 @@ that matters most: Velina and Remielle is no cap (3), Velina alone is Medium (2)
 is Low (1), and **neither is not recommended at all (0)**. The value is a ceiling, not a verdict;
 see [CODEP-04](../recommendations/codependency-gating.md#codep-04-a-codependent-value-is-a-priority-ceiling).
 Recommendations TEST 53.
+
+### Vortex is not its own gap, and Roxy is not a reaction partner
+
+Closed 2026-10-29 on measurement, approved by the owner (PULL-013). The pull engine keeps
+disorder and vortex as one partner need
+([GAP-02](../recommendations/coverage-and-gaps.md#gap-02-a-reaction-partner-must-be-able-to-react)).
+Velina is the only wind anomaly agent. When she is already a clear step up, the outclassed rule
+[GAP-06] names her. When neither rule names her, Vivian is missed the same way, so a vortex gap
+would add nothing.
+
+Roxy's `anomaly:wind` utility does make vortexes, and she is legal beside Aria and Promeia. Her
+anomaly teams still sit far below a real partner's: Roxy / Promeia / Orphie 389.1 against
+Promeia / Remielle / Velina 629.8, and Roxy / Aria / Orphie 382.9 against Nangong / Aria / Sunna
+713.1. At T0.5 she clears the partner quality threshold, so counting her would shut the gap on
+exactly the rosters that need it open. Do not re-propose either.
+
+### Sunbringer's best team is Roxy/Sunbringer/Robin, not a Claret pairing
+
+Owner ruling, 2026-10-29, closing SCORE-148. **Roxy/Sunbringer/Robin is Sunbringer's best team.**
+On Kusarikku it beats Claret/Sunbringer/Robin even with Kusarikku's favored bonus for Claret. In
+the owner's words: Sunbringer "is stacked with huge damage bonuses, like a double ultimate, extra
+chains, huge enhanced attacks. There is no way Claret can compete with that."
+
+The ordering pinned on Kusarikku is Roxy/Sunbringer/Robin > Claret/Sunbringer/Robin >
+Roxy/Claret/Sunbringer. The ruling covers fire-weak bosses and the neutral boss. On electric-weak
+bosses, where Claret is on element and Sunbringer is not, a Claret-led double-armorer team may
+still win. Rankings TEST 103.
+
+Of the four levers in the issue, the owner accepted three, which became
+[ARM-04](../concepts/armorer-laceration-gash-maim.md#arm-04-the-second-armorer-is-paid-like-a-sub-dps),
+[ARM-05](../concepts/armorer-laceration-gash-maim.md#arm-05-one-shared-pool-one-maim) and
+[ARM-06](../concepts/armorer-laceration-gash-maim.md#arm-06-two-armorers-with-no-stunner-are-a-no-stunner-team).
+**Rejected: weighting stunners above armorers as Gash builders.** The owner called it
+"definitively incorrect". An armorer counts the same as a stunner toward another armorer's Maim
+builder count. Do not re-propose it.

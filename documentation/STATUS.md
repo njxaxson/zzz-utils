@@ -13,7 +13,7 @@ in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
 | Suite | State |
 |----|----|
-| mechanics | **53 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
+| mechanics | **54 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | rankings | **103 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | bucketing | **14 pass, 0 fail** |
@@ -37,15 +37,14 @@ None.
 
 ## Deferred
 
-Eleven. Known, understood, and deliberately not being chased.
+Ten. Known, understood, and deliberately not being chased.
 
 | Issue | Priority | Why it is parked |
 |----|----|----|
 | [Sub-DPS tier halved beside a same-type carry](issues/deferred/high-sub-dps-tier-is-halved-beside-a-same-type-carry.md) | high | Wide blast radius; post-release |
 | [Neutral and avoided verdicts use different mechanisms](issues/deferred/medium-intended-neutral-avoided-use-different-mechanisms.md) | medium | A cohesion ceiling for one, a flat −40 for the other; explained in [TWM-03] but not yet justified |
-| [Claret/Sunbringer outranks stunner/Sunbringer teams](issues/deferred/medium-claret-sunbringer-outranks-stunner-sunbringer-teams.md) | medium | 3.4 is in beta; four candidate levers written up, waiting for compositions to settle |
-| [Vortex teams are not a pull-engine team shape](issues/deferred/medium-vortex-teams-are-not-a-shape-the-pull-engine-knows.md) | medium | A model addition; the banner-T0 rule covers today's case |
 | [Alice's polarity surplus is cut by buildup debuffs](issues/deferred/low-alice-polarity-surplus-is-cut-by-buildup-debuffs.md) | low | Revenant resists physical, so strict mode never reaches it |
+| [Velina and Vivian unnamed beside a T1 partner off banner](issues/deferred/low-velina-and-vivian-hidden-beside-a-t1-partner-off-banner.md) | low | Banner-T0 covers Velina today; the [GAP-06] threshold touches every anomaly roster |
 | [Velina listed only as a Wind fallback](issues/deferred/low-velina-listed-only-as-a-wind-fallback.md) | low | No verdict depends on it now |
 | [Greed value-scaling cannot be tested](issues/deferred/low-greed-value-scaling-cannot-be-tested-on-todays-roster.md) | low | No fixture can distinguish it until a `greedy: 2` unit exists |
 | [Ye Shunguang under-paid on veils](issues/deferred/low-ye-shunguang-underpaid-four-points-on-veils.md) | low | One pair type, about four points, in the safe direction |

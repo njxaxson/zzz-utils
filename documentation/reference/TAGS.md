@@ -94,6 +94,9 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[DISO-01]` | `../concepts/disorder-supply.md` | Do not net polarity provision against element-cycling supply |
 | `[ARM-01]` | `../concepts/armorer-laceration-gash-maim.md` | Defense shred is a full-value armorer lever, not a `pen`-tier one |
 | `[ARM-03]` | `../concepts/armorer-laceration-gash-maim.md` | A DEF buff is a primary lever in the damage-lever dependency |
+| `[ARM-04]` | `../concepts/armorer-laceration-gash-maim.md` | The second armorer is paid like a sub-DPS |
+| `[ARM-05]` | `../concepts/armorer-laceration-gash-maim.md` | One shared pool, one Maim |
+| `[ARM-06]` | `../concepts/armorer-laceration-gash-maim.md` | Two armorers with no stunner are a no-stunner team |
 | `[CTR-01]` | `../concepts/counter-assist.md` | `CONTROL_QUICKTIME` is 17, just above the rest of its family (formerly `[ARM-02]`, retired) |
 | `[CTR-02]` | `../concepts/counter-assist.md` | Counter Assist is a role default plus an explicit `mechanics.counterAssist` override |
 | `[DEFA-01]` | `../concepts/defensive-assists.md` | Limited units sit out one rotation; requirement is min(R, rotation), count is defensive units in it |

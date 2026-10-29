@@ -155,6 +155,8 @@ const ANOMALY_CRIT_DMG_EFFICIENCY = 0.3;
 // documentation/concepts/armorer-laceration-gash-maim.md ("Gash into Maim").
 const MAIM_BASE = 8;
 const MAIM_ENABLER_BONUS = 6;
+// One shared pool: the secondary armorer's detonation adds no Maim of its own. [ARM-05]
+const MAIM_DETONATOR_FALLOFF = [1, 0];
 // `scaling.maim`: bonus per teammate armorer (the only Maim triggerers), per point of need. [SCAL-05]
 const MAIM_FED_MULT = 4;
 // Element-scoped anomaly scaling (e.g. Roxy/Pyrois `scaling["anomaly:wind"]`): bonus per
@@ -1370,17 +1372,21 @@ export function hasSubDPSRole(unit) {
     return pr.some(entry => pseudoRoleName(entry) === 'subdps');
 }
 
-function isForcedSecondaryDPS(unit, sameTypeUnits) {
-    if (sameTypeUnits.length <= 1) return false;
-    if (sameTypeUnits.some(hasSubDPSRole)) return false;
-    const sorted = [...sameTypeUnits].sort((a, b) => {
+// Same-type carries, primary first: by tier, then titled, then S-rank.
+function rankSameTypeDPS(sameTypeUnits) {
+    return [...sameTypeUnits].sort((a, b) => {
         const ta = a.tier ?? 2.5, tb = b.tier ?? 2.5;
         if (ta !== tb) return ta - tb;
         if (isTitled(a) !== isTitled(b)) return isTitled(a) ? -1 : 1;
         if (isSRank(a) !== isSRank(b)) return isSRank(a) ? -1 : 1;
         return 0;
     });
-    return unit !== sorted[0];
+}
+
+function isForcedSecondaryDPS(unit, sameTypeUnits) {
+    if (sameTypeUnits.length <= 1) return false;
+    if (sameTypeUnits.some(hasSubDPSRole)) return false;
+    return unit !== rankSameTypeDPS(sameTypeUnits)[0];
 }
 
 export function getEffectiveScaling(unit) {
@@ -2922,6 +2928,7 @@ const STRUCTURE = {
     // documentation/engine/layers.md ("No stunner is its own tier too").
     NO_STUN_RUPTURE: -2,
     NO_STUN_ATTACK: -3,
+    NO_STUN_ARMORER: -4,
     UNCONVENTIONAL_NO_INTERACTION: -50,
     WILDLY_UNCONVENTIONAL: -150,
 };
@@ -3049,11 +3056,21 @@ function classifyTeamStructure(team, debug) {
         return STRUCTURE.CONVENTIONAL_BONUS;
     }
 
-    // 2x Armorer + Support/Defense or 2x Armorer + Stunner (dual gash meters, Maim-driven).
-    // Unlike double anomaly, no subdps is required — Maim is the shared-resource payoff.
-    if (nArm >= 2 && (nSup >= 1 || nStun >= 1)) {
-        if (debug) console.log('    Structure: CONVENTIONAL (double armorer + support/stunner)');
+    // 2x Armorer + Stunner (dual gash meters, Maim-driven). Unlike double anomaly, no subdps
+    // is required — Maim is the shared-resource payoff.
+    if (nArm >= 2 && nStun >= 1) {
+        if (debug) console.log('    Structure: CONVENTIONAL (double armorer + stunner)');
         return STRUCTURE.CONVENTIONAL_BONUS;
+    }
+
+    // 2x Armorer + Support/Defense, no stunner: Maim is stun-assisted. [ARM-06]
+    if (nArm >= 2 && nSup >= 1) {
+        if (stunlessCarry) {
+            if (debug) console.log('    Structure: CONVENTIONAL (stunless double armorer + support)');
+            return STRUCTURE.CONVENTIONAL_BONUS;
+        }
+        if (debug) console.log('    Structure: NO-STUN armorer (double armorer + support, no stunner)');
+        return STRUCTURE.NO_STUN_ARMORER;
     }
 
     // Lone armorer + 2x Support/Defense (wheelchair — no strong Maim enabler beyond self)
@@ -4464,10 +4481,14 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
     if (debug) console.log('\n  LAYER 4: MECHANICAL SYNERGY');
 
     const consumerScores = new Map();
+    const l4Armorers = team.filter(isArmorer);
 
     // Pairwise scoring
     for (const consumer of team) {
         let consumerTotal = 0;
+        // The secondary armorer takes teammates' pay at the sub-DPS share. [ARM-04]
+        const pairShare = isArmorer(consumer) && isForcedSecondaryDPS(consumer, l4Armorers)
+            ? CD_WEAK_SUBDPS_SHARE : 1;
 
         for (const supplier of team) {
             if (supplier === consumer) continue;
@@ -4491,6 +4512,12 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
                 const scaled = pairTotal * supplierCodep;
                 consumerTotal -= (pairTotal - scaled);
                 if (debug) console.log(`        ${supplier.name} codependency unmet → ×${supplierCodep.toFixed(2)}`);
+                pairTotal = scaled;
+            }
+            if (pairShare < 1 && pairTotal > 0) {
+                const scaled = pairTotal * pairShare;
+                consumerTotal -= (pairTotal - scaled);
+                if (debug) console.log(`        ${consumer.name} secondary armorer → ×${pairShare}`);
                 pairTotal = scaled;
             }
             if (debug) console.log(`        pair total: ${pairTotal.toFixed(1)}`);
@@ -4664,12 +4691,13 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
     const armorerUnits = team.filter(u => getEffectiveRoles(u).includes('armorer'));
     if (armorerUnits.length > 0) {
         const buildsGash = (u) => isStun(u) || isArmorer(u);
-        for (const unit of armorerUnits) {
+        rankSameTypeDPS(armorerUnits).forEach((unit, i) => {
             const builderCount = Math.min(2, team.filter(u => u !== unit && buildsGash(u)).length);
-            const maimBonus = MAIM_BASE + MAIM_ENABLER_BONUS * builderCount;
+            const falloff = MAIM_DETONATOR_FALLOFF[i] ?? 0;
+            const maimBonus = (MAIM_BASE + MAIM_ENABLER_BONUS * builderCount) * falloff;
             consumerScores.set(unit.name, (consumerScores.get(unit.name) || 0) + maimBonus);
-            if (debug) console.log(`    Maim: ${unit.name} +${maimBonus} (base ${MAIM_BASE}, ${builderCount} gash-builder(s))`);
-        }
+            if (debug) console.log(`    Maim: ${unit.name} +${maimBonus} (base ${MAIM_BASE}, ${builderCount} gash-builder(s)${falloff < 1 ? `, detonator #${i + 1} x${falloff}` : ''})`);
+        });
     }
 
     // Maim-fed need: paid per TEAMMATE armorer, never by the consumer's own Maim. [SCAL-05]
@@ -4868,6 +4896,8 @@ const STRUCTURE_FACTOR = new Map([
     // an attacker with no stun window has lost the thing it scales on.
     [STRUCTURE.NO_STUN_RUPTURE, 0.92],
     [STRUCTURE.NO_STUN_ATTACK, 0.75],
+    // Two armorers with no stunner. [ARM-06]
+    [STRUCTURE.NO_STUN_ARMORER, 0.85],
     [STRUCTURE.UNCONVENTIONAL_NO_INTERACTION, 0.6],
     [STRUCTURE.WILDLY_UNCONVENTIONAL, 0.35],
 ]);
