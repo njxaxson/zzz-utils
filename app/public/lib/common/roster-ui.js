@@ -11,6 +11,7 @@ import {
 } from './roster-share.js';
 import { addLongPressListener } from './touch-utils.js';
 import { ELEMENTS } from './constants.js';
+import { PREVIEW, isShown, writeStorage } from './preview.js';
 
 const ROSTER_STORAGE_KEY = 'zzz-roster';
 
@@ -54,16 +55,15 @@ export async function initRoster(opts = {}) {
     const [unitsResponse, templateResponse, calibrationResponse] = await Promise.all([
         fetch('./data/units.json'),
         fetch('components/roster.html'),
-        // Production pages never enable preview units, so this is always the released
-        // calibration set — never calibration.preview.json (that file is CLI/--preview only).
-        fetch('./data/calibration.json')
+        // A preview scores unreleased units, so it needs the anchors that include them.
+        fetch(PREVIEW ? './data/calibration.preview.json' : './data/calibration.json')
     ]);
 
     allUnits = await unitsResponse.json();
     calibration = calibrationResponse.ok ? await calibrationResponse.json() : null;
     if (!calibration) {
-        console.error('calibration.json failed to load — cross-archetype scores (Deadly Assault, ' +
-            'team recommendations) will be wrong until this is fixed. Run: node generate-calibration.mjs');
+        console.error('calibration file failed to load — cross-archetype scores (Deadly Assault, ' +
+            `team recommendations) will be wrong until this is fixed. Run: node generate-calibration.mjs${PREVIEW ? ' --preview' : ''}`);
     }
 
     const container = document.querySelector(_options.containerSelector);
@@ -192,7 +192,7 @@ function loadRosterFromLocalStorage() {
 function saveRosterToStorage() {
     if (sharedRosterMode) return;
     const data = { unitStates, rosterOpen };
-    localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify(data));
+    writeStorage(ROSTER_STORAGE_KEY, JSON.stringify(data));
 }
 
 function notifyStateChange() {
@@ -243,7 +243,7 @@ function createUnitCard(unit) {
     const initials = getInitials(unit.name);
     const element = getUnitElement(unit);
     const imageUrl = getCharacterImageUrl(unit.id);
-    const isAvailable = unit.available !== false;
+    const isAvailable = isShown(unit);
     const isLocked = _options.lockedUnits.includes(unit.id);
 
     const classes = ['unit-card'];
@@ -282,7 +282,7 @@ function updateCounts() {
 
 function updateCategoryCount(category, filterFn) {
     const units = allUnits.filter(filterFn);
-    const availableUnits = units.filter(u => u.available !== false);
+    const availableUnits = units.filter(isShown);
     const owned = availableUnits.filter(u => unitStates[u.id].owned).length;
     const total = availableUnits.length;
 
@@ -318,7 +318,9 @@ function setupEventListeners() {
     }
 
     const shareBtn = document.getElementById('share-roster-btn');
-    if (shareBtn) {
+    if (shareBtn && PREVIEW) {
+        shareBtn.style.display = 'none';
+    } else if (shareBtn) {
         shareBtn.addEventListener('click', handleShareClick);
     }
 
@@ -414,7 +416,7 @@ function handleCategoryAction(e) {
 
     const units = allUnits.filter(filterFn);
     for (const unit of units) {
-        if (unit.available === false) continue;
+        if (!isShown(unit)) continue;
         if (_options.lockedUnits.includes(unit.id)) continue;
 
         unitStates[unit.id].owned = isSelectAll;

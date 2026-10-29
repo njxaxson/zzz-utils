@@ -121,7 +121,7 @@ A stale file shows up only as a wrong-looking cross-archetype ladder. See
 | File | Corpus |
 |----|----|
 | `calibration.json` | Released units |
-| `calibration.preview.json` | Includes unreleased units — generated with `-p` |
+| `calibration.preview.json` | Includes unreleased units — generated with `-p`. The CLIs read it under `--preview`, and the web pages fetch it under `?preview=true` ([preview mode](../ux/pages.md#preview-mode)) |
 
 Both are generated. Regenerate them; never hand-edit.
 

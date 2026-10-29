@@ -47,6 +47,11 @@ Saved favorites are never edited: delete one and add a new one. There is no nami
 * The site is static, so a pasted link unfurls with the generic site card and cannot show the teams.
 * A `?roster=` link carries no favorites, so stars on a shared-roster page write to the viewer's own list.
 
+## Preview mode
+
+Under `?preview=true` favorites are read-only: stars are disabled, nothing is saved, and the Favorites
+page hides Add a team, Add all and Share. See [preview mode](pages.md#preview-mode).
+
 ## Code map
 
 | File | Role |

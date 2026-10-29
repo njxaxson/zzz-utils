@@ -5697,6 +5697,9 @@ button.tier-label {
 .fav-star:hover,
 .fav-star[aria-pressed="true"] { color: var(--accent-primary); }
 .fav-star svg { display: block; }
+.fav-star:disabled { cursor: default; }
+.fav-star:disabled[aria-pressed="true"] { color: var(--accent-primary); }
+.fav-star:disabled:not([aria-pressed="true"]) { color: var(--text-muted); }
 .fav-star:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 1px; }
 
 /* Team Recommendations: last item of the meta column (desktop) or header strip (mobile). */

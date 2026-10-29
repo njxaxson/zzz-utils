@@ -3,6 +3,8 @@
  * Loads header and footer HTML components and injects them into the page
  */
 
+import { PREVIEW } from './preview.js';
+
 const PAGE_TITLES = {
     'gacha': 'Gacha Odds Calculator',
     'team-builder': 'Team Builder',
@@ -128,8 +130,11 @@ function initHeader(pageId) {
         pageTitle.textContent = PAGE_TITLES[pageId];
     }
 
-    initNavGroups();
-    initMobileNav();
+    // A preview stays on while moving between pages.
+    if (PREVIEW) navLinks.forEach(link => link.setAttribute('href', `${link.getAttribute('href')}?preview=true`));
+
+    initNavGroups();
+    initMobileNav();
 }
 
 /**

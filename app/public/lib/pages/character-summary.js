@@ -1,3 +1,4 @@
+import { writeStorage } from '../common/preview.js';
 import { getElement, isSRank, isLimited, isARank, getTeammateBuffs } from '../common/team-scorer.js';
 import { ELEMENTS } from '../common/constants.js';
 
@@ -65,7 +66,7 @@ function loadRoster() {
 
 function saveFilters() {
     try {
-        localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
+        writeStorage(FILTERS_STORAGE_KEY, JSON.stringify(filters));
     } catch (e) {
         console.warn('Failed to save filters:', e);
     }

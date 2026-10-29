@@ -4,6 +4,7 @@
  * then find the top teams from the user's roster.
  */
 
+import { writeStorage } from '../common/preview.js';
 import { isSubdps } from '../common/pull-engine.js';
 import { createStrengthLabelHtml, getStrengthRating } from '../common/strength-rating.js';
 import { getRosterUnits, buildRosterTeams, scoreTeamsForBoss, requireCalibration } from '../common/team-pool.js';
@@ -71,7 +72,7 @@ function savePageToStorage() {
         resultLimit,
         showVariations
     };
-    localStorage.setItem(PAGE_STORAGE_KEY, JSON.stringify(data));
+    writeStorage(PAGE_STORAGE_KEY, JSON.stringify(data));
 }
 
 function loadPageFromStorage() {

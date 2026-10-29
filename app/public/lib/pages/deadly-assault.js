@@ -3,6 +3,7 @@
  * Finds optimal team allocations for 3 DA bosses
  */
 
+import { writeStorage, isShown } from '../common/preview.js';
 import { scoreTeamForBoss, getBossWeaknesses, getBossShill, resolveBossVariation } from '../common/team-scorer.js';
 import { createStrengthLabelHtml, getStrengthRating } from '../common/strength-rating.js';
 import { getRosterUnits, buildRosterTeams, scoreCalibrated, scoreTeamsForBoss, requireCalibration } from '../common/team-pool.js';
@@ -92,7 +93,7 @@ function loadBossState() {
         if (sharedBosses) {
             selectedBosses = sharedBosses.filter(id => {
                 const boss = allBosses.find(b => b.id === id);
-                return boss && boss.available !== false;
+                return boss && isShown(boss);
             });
         } else {
             selectedBosses = [];
@@ -123,7 +124,7 @@ function savePageToStorage() {
         showCreativeOptions,
         plan
     };
-    localStorage.setItem(PAGE_STORAGE_KEY, JSON.stringify(data));
+    writeStorage(PAGE_STORAGE_KEY, JSON.stringify(data));
 }
 
 function loadPageFromStorage() {
@@ -136,7 +137,7 @@ function loadPageFromStorage() {
             if (data.selectedBosses) {
                 selectedBosses = data.selectedBosses.filter(id => {
                     const boss = allBosses.find(b => b.id === id);
-                    return boss && boss.available !== false;
+                    return boss && isShown(boss);
                 });
             }
             if (data.selectedBossVariations && typeof data.selectedBossVariations === 'object') {
@@ -185,7 +186,7 @@ function renderBossSection() {
         modeBar.addEventListener('click', handleBossModeToggle);
     }
 
-    const availableBosses = allBosses.filter(boss => boss.available !== false);
+    const availableBosses = allBosses.filter(isShown);
     container.innerHTML = availableBosses.map(boss => createBossCard(boss)).join('');
 
     // Only show the mode toggle (and hints) when at least one boss has an enabled variation
@@ -436,7 +437,7 @@ function addLongPressToGrid(bossGrid) {
 }
 
 function randomizeBosses() {
-    const pool = allBosses.filter(boss => boss.available !== false).map(boss => boss.id);
+    const pool = allBosses.filter(isShown).map(boss => boss.id);
     // Fisher-Yates shuffle, then take the first BOSSES_REQUIRED.
     for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -643,7 +644,7 @@ function getSelectedBossObjects() {
     return selectedBosses
         .map(id => {
             const boss = allBosses.find(b => b.id === id);
-            if (!boss || boss.available === false) return null;
+            if (!boss || !isShown(boss)) return null;
             const variationId = selectedBossVariations[id] || null;
             return variationId ? resolveBossVariation(boss, variationId) : boss;
         })

@@ -3,6 +3,14 @@
 What shipped, newest first. This file is history — nothing here is a statement about the
 current state of the engine. For that, see [STATUS.md](STATUS.md).
 
+**`?preview=true` works on every roster page**, 2026-10-29. Only Tier List accepted it. Now Deadly Assault, Agent Teams, Pull Recommendations, Team Builder, Team Recommendations, Favorites and Character Summary do too, through one module, `lib/common/preview.js`. See [preview mode](ux/pages.md#preview-mode).
+
+* **Unreleased content:** `available: false` units and bosses are shown and selectable. The roster loads `calibration.preview.json`, so scores use the preview anchors. Before this, the web app never read that file.
+* **Share off:** the roster and Favorites Share buttons are hidden. Incoming share links still open.
+* **Storage read-only:** saved state loads, nothing is written back. Favorites stars are disabled, and the Favorites page hides Add a team, Add all and Share.
+* **Header links** keep `?preview=true` between pages.
+* **Not done:** no engine or data change, so no score moved and no suite was affected. `calibration.json` and `calibration.preview.json` were both already stale at HEAD and were not regenerated, so preview scores may look off until they are.
+
 **Roxy/Sunbringer/Robin is Sunbringer's best team (SCORE-148)**, 2026-10-29. Claret/Sunbringer/Robin
 topped every Sunbringer ladder. On Kusarikku it led 625.5 to 504.9, because the second armorer was
 paid as a full carry, collected a second Maim from the same pool, and the pair counted as a

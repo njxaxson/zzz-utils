@@ -30,7 +30,7 @@ contract a human edits by hand.
 | `released` | Patch version when the unit was released (e.g., "1.0", "2.4", "3.1") |
 | `tags` | Role, element, faction and assist type combined. `title` marks a titled unit |
 | `join` | Additional Ability prerequisite — see [additional abilities](../concepts/additional-abilities-join.md) |
-| `available: false` | Unreleased. Included for pre-release testing, surfaced by the CLI's `--preview` flag |
+| `available: false` | Unreleased. Included for pre-release testing, surfaced by the CLI's `--preview` flag and the web pages' `?preview=true` ([preview mode](../ux/pages.md#preview-mode)) |
 | `aliases` | Fuzzy CLI matching — "S11", "YSG" |
 | `mechanics` | The interesting part. See [mechanics overview](mechanics-overview.md) |
 

@@ -8,6 +8,7 @@
 import {
     resolveTeam, FAVORITES_CAP, FAVORITES_STORAGE_KEY, loadFavorites, saveFavorites, isFavorite, toggleFavorite
 } from './favorites.js';
+import { PREVIEW } from './preview.js';
 
 const CHANGE_EVENT = 'favorites-changed';
 const TOAST_MS = 4000;
@@ -43,7 +44,7 @@ function starState(ids) {
 export function favoriteStarHtml(team) {
     const ids = idsOf(team);
     const { on, icon, label } = starState(ids);
-    return `<button type="button" class="fav-star" data-team="${ids.join('|')}" aria-pressed="${on}" aria-label="${label}" title="${label}">${icon}</button>`;
+    return `<button type="button" class="fav-star" data-team="${ids.join('|')}" aria-pressed="${on}"${PREVIEW ? ' disabled' : ''} aria-label="${label}" title="${label}">${icon}</button>`;
 }
 
 /**
@@ -87,6 +88,7 @@ export function showToast(text, { actionLabel = null, onAction = null } = {}) {
 
 /** Toggles a team from a star click. Returns false when the list is full. */
 export function toggleTeam(ids) {
+    if (PREVIEW) return false;
     const result = toggleFavorite(favorites, ids);
     if (result.full) {
         showToast(`You can keep ${FAVORITES_CAP} favorites. Remove one on the Favorites page first.`);

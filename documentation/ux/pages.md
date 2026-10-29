@@ -2,6 +2,19 @@
 
 Structure only. For the shared pieces see [result-cards](result-cards.md) and [tiles](tiles.md).
 
+## Preview mode
+
+Every page with a roster (and Tier List and Character Summary) accepts `?preview=true`. All of it comes
+from `app/public/lib/common/preview.js`; pages never read the parameter themselves.
+
+* **Unreleased content on:** `available: false` units and bosses are shown and selectable, and the roster
+  loads `calibration.preview.json` instead of `calibration.json`, so scores match the preview corpus.
+* **Share off:** the roster and Favorites Share buttons are hidden. Incoming `?roster=`, `?bosses=` and
+  `?teams=` links still open.
+* **Storage read-only:** saved state still loads, nothing is written (`writeStorage`; `saveFavorites`).
+* **Favorites frozen:** stars render disabled, and the Favorites page drops its Add a team row, Add all and Share.
+* **Sticky:** header links carry `?preview=true` between pages.
+
 ## Team Recommendations
 
 One card per ranked team. Desktop: a left column (rank, strength label, score) then three 120px

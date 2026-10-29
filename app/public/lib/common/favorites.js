@@ -6,6 +6,8 @@
  * stay in storage and are reported by `resolveTeam` so a page can say what is missing.
  */
 
+import { PREVIEW } from './preview.js';
+
 export const FAVORITES_CAP = 12;
 export const FAVORITES_STORAGE_KEY = 'zzz-favorites';
 export const TEAM_SIZE = 3;
@@ -48,6 +50,7 @@ export function loadFavorites(storage = globalThis.localStorage) {
 }
 
 export function saveFavorites(teams, storage = globalThis.localStorage) {
+    if (PREVIEW) return true;
     try {
         storage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify({ v: 1, teams }));
         return true;

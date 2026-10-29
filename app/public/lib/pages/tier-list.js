@@ -6,6 +6,7 @@
  */
 
 import { ELEMENTS } from '../common/constants.js';
+import { isShown } from '../common/preview.js';
 
 const TIERS = ['0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4'];
 
@@ -343,8 +344,7 @@ async function init() {
     }
 
     // `?preview=true` also shows unreleased units and their notes, for debugging.
-    const preview = new URLSearchParams(location.search).get('preview') === 'true';
-    const available = units.filter(u => preview || u.available !== false);
+    const available = units.filter(isShown);
     checkNotes(units);
 
     // Only notes for units on the page count, so a preview's history stays hidden with it.

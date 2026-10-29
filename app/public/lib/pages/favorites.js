@@ -7,6 +7,7 @@ import { initRoster, getUnitStates, getAllUnits } from '../common/roster-ui.js';
 import { createUnitCard } from '../common/team-card.js';
 import { getTeamDpsBuckets, getPrimaryDpsNames } from '../common/dps-buckets.js';
 import { shareLink } from '../common/roster-share.js';
+import { PREVIEW } from '../common/preview.js';
 import { createAgentPicker } from '../common/agent-picker.js';
 import {
     FAVORITES_CAP, TEAM_SIZE, teamKey, isFavorite, addMany, encodeFavorites, decodeFavorites, resolveTeam
@@ -103,9 +104,9 @@ function render() {
         : '';
 
     document.getElementById('fav-count').textContent = `${teams.length} of ${FAVORITES_CAP}`;
-    document.getElementById('fav-actions').innerHTML = teams.length === 0 ? ''
+    document.getElementById('fav-actions').innerHTML = teams.length === 0 || (PREVIEW && !sharedTeams) ? ''
         : sharedTeams
-            ? '<button type="button" class="filter-btn" data-add-all>Add all</button>'
+            ? (PREVIEW ? '' : '<button type="button" class="filter-btn" data-add-all>Add all</button>')
             : `<button type="button" class="share-btn" data-share title="Copy a link to this list">${SHARE_ICON}<span class="share-text">Share</span></button>`;
 
     if (teams.length === 0) {
@@ -118,7 +119,7 @@ function render() {
     } else {
         body.innerHTML = `<div class="fav-legend">${legendHtml(teams)}</div><div class="fav-list">${teams.map(cardHtml).join('')}</div>`;
     }
-    document.getElementById('fav-note').innerHTML = sharedTeams ? '' : storageNote();
+    document.getElementById('fav-note').innerHTML = sharedTeams || PREVIEW ? '' : storageNote();
 }
 
 function storageNote() {
@@ -246,7 +247,7 @@ async function init() {
             collapseKnownRoster: true
         });
         bindActions();
-        if (!sharedTeams) setupAddRow();
+        if (!sharedTeams && !PREVIEW) setupAddRow();
         render();
     } catch (error) {
         console.error('Failed to load data:', error);

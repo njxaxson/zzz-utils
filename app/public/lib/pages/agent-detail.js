@@ -4,6 +4,7 @@
  * containing them, each with the bosses it matches up best against.
  */
 
+import { writeStorage, isShown } from '../common/preview.js';
 import { getBossShill, getBossWeaknesses, resolveBossVariation } from '../common/team-scorer.js';
 import { getStrengthRating } from '../common/strength-rating.js';
 import { generateShareUrl } from '../common/roster-share.js';
@@ -40,7 +41,7 @@ let picker = null;
 async function loadData() {
     try {
         const bossesResponse = await fetch('./data/bosses.json');
-        allBosses = (await bossesResponse.json()).filter(b => b.available !== false);
+        allBosses = (await bossesResponse.json()).filter(isShown);
 
         await initRoster({
             containerSelector: '#roster-container',
@@ -91,7 +92,7 @@ function saveFocus() {
     history.replaceState(null, '', withAgentsParam(window.location.href));
     if (isSharedMode()) return;
     try {
-        localStorage.setItem(PAGE_STORAGE_KEY, JSON.stringify({ focusIds }));
+        writeStorage(PAGE_STORAGE_KEY, JSON.stringify({ focusIds }));
     } catch (e) {
         console.warn('Failed to save agent detail settings:', e);
     }
@@ -269,7 +270,7 @@ function computeResults(activeFocus) {
 // Explains an empty result: can these agents share a team at all?
 function explainNoTeams(activeFocus) {
     const names = activeFocus.map(id => getUnit(id).name);
-    const released = getAllUnits().filter(u => u.available !== false).map(u => ({ ...u, numericId: undefined }));
+    const released = getAllUnits().filter(isShown).map(u => ({ ...u, numericId: undefined }));
     const anyTeam = Object.values(buildRosterTeams(released))
         .filter(team => teamHasAll(team, activeFocus));
 

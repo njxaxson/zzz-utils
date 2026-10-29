@@ -3,6 +3,7 @@
  * Generates and filters team combinations based on user roster and filters
  */
 
+import { writeStorage, isShown } from '../common/preview.js';
 import { sortTeamByRole, getTeamLabel } from '../common/team-builder.js';
 import { isDPS, isStun, isSupport, isDefense, getElement, hasSubDPSRole } from '../common/team-scorer.js';
 import { getRosterUnits, buildRosterTeams, scoreCalibrated, NEUTRAL_BOSS } from '../common/team-pool.js';
@@ -81,7 +82,7 @@ async function loadData() {
 // Local Storage
 
 function saveFiltersToStorage() {
-    localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify({ ...filters, filtersOpen }));
+    writeStorage(FILTERS_STORAGE_KEY, JSON.stringify({ ...filters, filtersOpen }));
 }
 
 function loadFiltersFromStorage() {
@@ -114,7 +115,7 @@ function renderMustIncludeDropdown() {
     const menu = document.getElementById('must-include-menu');
     const itemsContainer = menu.querySelector('.dropdown-items');
     // Only show available units in the dropdown
-    const availableUnits = getAllUnits().filter(u => u.available !== false);
+    const availableUnits = getAllUnits().filter(isShown);
     itemsContainer.innerHTML = availableUnits
         .sort((a, b) => a.name.localeCompare(b.name))
         .map(unit => {
@@ -133,7 +134,7 @@ function renderExcludeDropdown() {
     const menu = document.getElementById('exclude-menu');
     const itemsContainer = menu.querySelector('.dropdown-items');
     // Only show available units in the dropdown
-    const availableUnits = getAllUnits().filter(u => u.available !== false);
+    const availableUnits = getAllUnits().filter(isShown);
     itemsContainer.innerHTML = availableUnits
         .sort((a, b) => a.name.localeCompare(b.name))
         .map(unit => {

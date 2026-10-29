@@ -8,6 +8,7 @@ import {
     getInitials, getCharacterImageUrl
 } from '../common/roster-ui.js';
 
+import { writeStorage } from '../common/preview.js';
 import { analyze, getUnitElement } from '../common/pull-engine.js';
 import { normalizeBannerSchedule } from '../common/banners.js';
 
@@ -133,7 +134,7 @@ async function loadData() {
 }
 
 function savePageToStorage() {
-    localStorage.setItem(PAGE_STORAGE_KEY, JSON.stringify({ resultLimit }));
+    writeStorage(PAGE_STORAGE_KEY, JSON.stringify({ resultLimit }));
 }
 
 function loadPageFromStorage() {
