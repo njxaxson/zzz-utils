@@ -52,7 +52,7 @@ compositions.
 * 1.4
   * Miyabi is released, and although she is an anomaly agent, her high critical scaling means that she plays a lot like an attack agent. She will be played in both stun-based anomaly teams and disorder-based teams.
   * Mono-ice, **Lycaon/Miyabi/Soukaku**, instantly becomes the game’s strongest possible team with a truly absurd damage ceiling. The game will spend many, many patches trying to reign in Miyabi, but will be unsuccessful; as Miyabi unceasingly dominates.
-  * Unfortunately, that team requires extreme-of-the-extreme playskill to hit that absurd damage ceiling. Most players find that Miyabi/Yanagi teams are easier to play; typically **Miyabi/Yanagi/Soukaku.**
+  * Unfortunately, that team requires extreme-of-the-extreme playskill to hit that absurd damage ceiling. Most players find that Miyabi/Yanagi teams are easier to play; typically **Miyabi/Yanagi/Rina** or **Miyabi/Yanagi/Soukaku.**
   * Some play Miyabi/Burnice variants, such as Miyabi/Burnice/Soukaku or Miyabi/Burnice/Lucy, but they are not as capable.  Nicole is also considered in the support slot, although she can’t activate her additional ability.
   * Lighter/Miyabi/Lucy is also particularly strong but is less popular because many players saving for Miyabi did not pull on Lighter in the previous patch. 
 * 1.5
@@ -98,6 +98,7 @@ compositions.
 * 3.3
   * Phoenix is released as an on-field fire anomaly agent with an extraordinarily high damage ceiling. Phoenix/Velina/Remielle becomes the strongest damage output team in the game by a fairly large margin; considerably stronger than other anomaly teams and even more than the strongest rupture and attack teams, exceeding outputs of Starlight Billy, Sigrid, and even Yixuan, YSG, and Miyabi. However, Phoenix is highly dependent on Velina and Remielle (particularly Velina), and without them, her damage output falls considerably lower than comparable upper tier DPS agents. 
 * 3.4
-  * Kafka is to be added via the Honkai Star Rail collaboration event as an electric anomaly agent.   
+  * Kafka is to be added via the Honkai Star Rail collaboration event as an electric anomaly agent. Her beta kit indicates that she will be a disorder-centric unit; effectively a more powerful version of Yanagi. 
+  * Vivian is slated to receive a potential vision unlock. It seems clear that the intent is to rebalance the scales a bit and give Kafka and other disorder-based anomaly teams a chance to start to catch up to the power level of vortex-based teams. 
 
 

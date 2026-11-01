@@ -54,16 +54,15 @@ what penalises "duo plus deadweight" teams.
 **An unmet need costs in proportion to the weight the unit declared, on a convex curve.** Weight
 3 costs the full charge; weight 2 costs well under half of it; weight 1 costs almost nothing.
 
-The charge used to be a headcount — any weight at all counted as one whole unmet need — which
-flattened two very different statements:
+Reading the weight is what keeps two very different statements apart:
 
 | Declaration | What it means | Right charge |
 |----|----|----|
 | YSG's `veils: 2` | A **design gate**. Without Sunna or Zhao she is severely hamstrung | The full charge |
 | Aria's ether-veil scaling | A **bonus** for pairing her with Nangong or Sunna, better with both | Almost nothing |
 
-Charging Aria like YSG cost `Aria/Remielle/Velina` — a top-tier team — 13% of its cohesion for
-a missing bonus. The weight is what separates the two cases, so it has to be read.
+Charging Aria like YSG would cost `Aria/Remielle/Velina`, a top-tier team, about 13% of its
+cohesion for a missing bonus.
 
 ### Wasted vortex
 
@@ -102,8 +101,7 @@ applies depends on her declared archetypes. See
 
 `--debug` prints every term that feeds cohesion, per unit, with its reason and weight — buff
 utilisation, unmet needs, armorer levers, the cap, a unit that supplies nothing. A unit that
-contributes no term says so. The same terms are on `trace.cohesionTerms` for tests. Before this
-existed, Nangong/Pyrois/Sunna's 0.65 had to be found by patching the engine with log lines.
+contributes no term says so. The same terms are on `trace.cohesionTerms` for tests.
 
 ## Related
 
@@ -120,93 +118,77 @@ existed, Nangong/Pyrois/Sunna's 0.65 had to be found by patching the engine with
 
 ### [COH-01] A unit PLAYING support is judged as one, even with a DPS tag
 
-`computeBuffUtilization` routes a supplier through the support-side measure whenever
-`isDPS(supplier) && !isSupport(supplier)` is false — i.e. whenever it either isn't tagged DPS,
-or IS tagged DPS but is also playing support. Remielle is tagged anomaly but is the support slot
-on a triple-anomaly team; the DPS-side branch discards every "generic" buff (atk, cr, cd,
-dmg...) on the grounds that a carry should not be judged on stat buffs it incidentally carries.
-Both are right for a carry and wrong for her: her conditional ATK buff is not incidental, it is
-the whole unit. Measured on the DPS-side branch her cohesion was 100% whether or not the
-triple-anomaly condition was met, so the engine never asked whether her defining buff landed.
-Owner: "for damage-dealing calcs she is a subdps... for buff relevance she is support. But
-generally speaking, support wins."
+`computeBuffUtilization` routes a supplier through the support-side measure unless it is a DPS
+that is *not* playing support (`isDPS(supplier) && !isSupport(supplier)`). The DPS-side branch
+discards generic buffs (atk, cr, cd, dmg…), which is right for a carry's incidental stat buffs and
+wrong for Remielle: tagged anomaly, she is the support slot on a triple-anomaly team and her
+conditional ATK buff is the whole unit. On the DPS side her cohesion reads 100% whether or not
+that buff lands. Owner: "for damage-dealing calcs she is a subdps... for buff relevance she is
+support. But generally speaking, support wins."
 
-`isSupport()` reads ACTIVATED roles, so a conditional support pseudo-role only counts when its
-predicate holds — Cissia routes to the support-side measure only beside a **second electric
-attacker** (Anton, Harumasa, SAnby or Seed), not on a team with Seed specifically. Affects
-exactly three units: Remielle, Orphie, and Cissia-with-an-electric-partner.
+`isSupport()` reads ACTIVATED roles, so a conditional support pseudo-role counts only when its
+predicate holds — Cissia routes support-side only beside a **second electric attacker** (Anton,
+Harumasa, SAnby or Seed). Affects exactly three units: Remielle, Orphie, and
+Cissia-with-an-electric-partner.
 
-The same fix applies to how a team-scoped conditional buff is measured: `resolveMapForUtil`
-hands back the value the team actually unlocked, so measuring THAT value only ever asks "did
-the 2 land?" — trivially yes. Cohesion instead measures the buff at its FULL size and treats the
-shortfall as relevance that never arrived (Remielle's ATK buff is offered at 4 with half of it
-landing — owner: 1600 ATK down to 700 "is 45%, which we have rounded to 50%"). Team-scoped
-only: a recipient-scoped conditional is already routed to its best consumer and is a buff
-correctly aimed elsewhere, not a shortfall.
+Team-scoped conditional buffs are measured at their FULL size, with the unlocked shortfall
+treated as relevance that never arrived. `resolveMapForUtil` hands back only the unlocked value,
+and measuring that would always ask "did the 2 land?" — trivially yes. (Remielle's ATK buff is
+offered at 4 with half landing; owner: 1600 ATK down to 700 "is 45%, which we have rounded to
+50%".) Team-scoped only: a recipient-scoped conditional is already routed to its best consumer,
+a buff correctly aimed elsewhere, not a shortfall.
 
 ### [COH-02] The element-buff menu, and Lighter
 
-Element buffs are a MENU, not separate offerings: a unit carries fire AND ice so that one of
-them matches whatever the team runs. `chargeableElementArms` charges only the arms that LAND,
-crediting each in full; if NONE land, the largest is charged as dead weight — a menu where
-nothing matches is a real mismatch and still deserves the hit.
+Element buffs are a MENU, not separate offerings: a unit carries fire AND ice so one of them
+matches whatever the team runs. `chargeableElementArms` charges only the arms that LAND, crediting
+each in full; if NONE land, the largest is charged as dead weight — a menu where nothing matches
+is a real mismatch.
 
-For a unit with a single element buff this is arithmetically identical to charging it directly
-(a lone landing arm charges itself, a lone missing arm is also the largest), which is why
-Soukaku's unmatched ice buff keeps taking the hit it takes. Lighter is the only unit in the
-roster with more than one element buff, so he is the only one this rule can move — and the only
-reason it exists. `dpsRel` (no half-credit for a non-carry teammate) is what stops Soukaku's ice
-arm scoring 0.50 through ice-elemental Lycaon and falsely passing the flagship band: buffing the
-ice STUNNER's element is not the same as buffing the carry's.
+For a single element buff this is identical to charging it directly, which is why Soukaku's
+unmatched ice buff still takes its hit. Lighter is the only unit with more than one element buff,
+so he is the only one this rule moves — and the reason it exists. `dpsRel` (no half-credit for a
+non-carry teammate) stops Soukaku's ice arm scoring 0.50 through ice-elemental Lycaon and falsely
+passing the flagship band: buffing the ice STUNNER's element is not buffing the carry's.
 
 ### [COH-03] Delivery is priced at the square root of the L4 coefficient
 
-`MULT`'s values are L4 PAIR-TERM coefficients, not a damage scale — L4 multiplies them by a
+`MULT`'s values are L4 PAIR-TERM coefficients, not a damage scale. L4 multiplies them by a
 consumer weight and sums many of them, so a 116x spread between sheer (81.0 to Yixuan) and ATK
 (0.7) is survivable there. Cohesion is a single measure with no such summing: used raw, that
-spread made every ATK support read 26-83% utilization and every sheer/ultimate support saturate.
+spread made every ATK support read 26–83% utilisation and every sheer/ultimate support saturate.
 
-(The original wording said L4 "soft-caps the whole layer at 100", which was true when it was
-written. The cap is gone, and the argument does not depend on it — what makes L4 tolerant of the
-spread is that it adds many terms together, not that it compressed the total.)
-
-`scaleImpact` therefore uses the SQUARE ROOT of the L4 coefficient. A support's share of a
-team's damage is not linear in its pair coefficient, because L4 is one layer among several and
-one pair term among many within it. A buff worth `IMPACT_UNIT` still maps to exactly 1.0, so the anchor is unmoved and only
-the spread compresses — sheer to 2.1x and ATK to 0.6x rather than 4.5x and 0.35x.
-
-
+`scaleImpact` therefore uses the SQUARE ROOT of the L4 coefficient — a support's share of a team's
+damage is not linear in its pair coefficient, because L4 is one layer among several and one pair
+term among many within it. A buff worth `IMPACT_UNIT` still maps to exactly 1.0, so the anchor is
+unmoved and only the spread compresses: sheer to 2.1x and ATK to 0.6x rather than 4.5x and 0.35x.
 
 ### [COH-05] A DPS supplier's buff: weight 3 asks everyone, below 3 asks the damage dealers
 
-When the supplier is itself a DPS, `computeBuffUtilization` measures its own buffs on a separate
-path from a support's. That path used to **average** relevance over every teammate, so a buff
-that fully landed on the carry still read half-wasted whenever the third slot was a support.
-Yanagi's disorder buff landing on Miyabi beside Yuzuha read 0.5.
-
-The average was not an accident. SAnby (`scaling.buffs: 3`) really does want her support slot
-to be Orphie; a non-aftershock support should drag her down. So the rule follows the weight,
-which is what `scaling.buffs` was always meant to say (owner ruling, 2026-11-01):
+When the supplier is itself a DPS, `computeBuffUtilization` measures its buffs on a separate path
+from a support's, and how relevance is combined follows `scaling.buffs` (owner ruling):
 
 | `scaling.buffs` | relevance | meaning |
 |----|----|----|
 | 3 | average over **every** teammate, supports included | the kit is defined by the whole team using it |
 | 1-2 | **max** over DPS and sub-DPS teammates only | it only needs to reach another damage dealer |
 
-Supports are judged on their own path, which already used a max ("Relevance is combined across
-the team as a MAX, never an average" in [buffs and debuffs](../data-model/buffs-and-debuffs.md)).
+Why not one rule: averaging for everyone makes a buff that fully lands on the carry read
+half-wasted whenever the third slot is a support (Yanagi's disorder buff on Miyabi beside Yuzuha
+read 0.5). A max for everyone loses what SAnby (`scaling.buffs: 3`) genuinely says — she wants her
+support slot to be Orphie, and a non-aftershock support should drag her down. Supports are judged
+on their own path, which already uses a max ("Relevance is combined across the team as a MAX,
+never an average" in [buffs and debuffs](../data-model/buffs-and-debuffs.md)).
 
-Measured: 4,985 rows moved, all up, every one holding a sub-3 DPS supplier (Cissia, Jane Doe,
-Kafka, Orphie, Promeia) or Nangong (native stun, default 2). Weight-3 suppliers (SAnby, Phoenix,
-Remielle) did not move. It is what let Yanagi take `scaling.buffs: 1` without breaking
-`yanagi-over-burnice-yuzuha-third`. Mechanics TEST 56 pins it.
+This is what lets Yanagi carry `scaling.buffs: 1` while `yanagi-over-burnice-yuzuha-third` holds.
+Pinned by mechanics TEST 56.
 
-**It moved two owner ladders, and both are settled.** Every Nangong team rose about 13.5:
+**Two owner ladders it touches are settled.** It lifts every Nangong team (native stun, default
+weight 2):
 
-* `Nangong/Miyabi/Sunna` went 3 points above `Miyabi/Remielle/Vivian` for Miyabi's #2 on Butcher
-  and Marionettes (rankings TEST 82). Owner: a regression. The rise itself was correct; it exposed
-  that the L3 on-element bonus paid the pseudo-DPS Nangong as the carry on ether-weak bosses. That
-  is fixed under `[ARCH-02]` ([archetypes](../archetypes/README.md)), and TEST 82 holds again.
-* `Nangong/Promeia/Yuzuha` went 0.4 above `Promeia/Vivian/Yuzuha` (TEST 48). Owner: the old
-  ordering was never a claim; the two sit within one rank band, both above
-  `Nangong/Vivian/Yuzuha`. TEST 48 was rewritten to say exactly that.
+* `Nangong/Miyabi/Sunna` against `Miyabi/Remielle/Vivian` for Miyabi's #2 on Butcher and
+  Marionettes (rankings TEST 82): the rise is correct; the ordering holds because the L3 on-element
+  bonus no longer pays the pseudo-DPS Nangong as the carry — see `[ARCH-02]`
+  ([archetypes](../archetypes/README.md)).
+* `Nangong/Promeia/Yuzuha` against `Promeia/Vivian/Yuzuha` (TEST 48). Owner: their ordering is not a
+  claim; the two sit within one rank band, both above `Nangong/Vivian/Yuzuha`.

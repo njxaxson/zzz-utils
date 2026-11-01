@@ -13,6 +13,30 @@ good the team is — see [reading scores](reading-scores.md).
 
 Each archetype's factor is fitted so that its best teams land near the same target score.
 
+It sits outside the scorer on purpose. Inside it, regenerating anchors from a score dump would
+be a fixed-point problem (the anchors would change the scores they are fitted to), and the
+suites' absolute thresholds would stop meaning anything.
+
+## How the anchor is chosen
+
+An archetype's anchor is the mean of its global top-K teams, **excluding any team that contains
+one of that boss's `favored` units**. A shill-forced score like Miyabi on Sacrifice Bringer is
+not earned strength. Three other anchoring schemes looked obviously right and failed. They are
+recorded in [known pitfalls](../notes/known-pitfalls.md).
+
+**The objective is p85 on the synthetic neutral boss**, not the whole distribution. That depth
+is high enough that the teams are plausible single-archetype builds and low enough that it isn't
+the ceiling again, and the neutral boss has no shill to confound it. Comparable teams there land
+within a few percent of each other across archetypes, and the matchup signal survives on shill
+bosses.
+
+**The certification is trivially true, which is what makes it a good trap.** A positive
+constant can't reorder a group. So any within-archetype inversion means a clamp, a per-boss term
+leaking into a factor, rounding applied to the result rather than the factor, or a mislabelled
+archetype.
+
+**A per-agent ladder only moves where it mixes archetypes.** That's why `rankings.js` stays raw.
+
 ## What it deliberately is not
 
 **Not per-boss.** A per-boss factor would erase exactly the boss-matchup signal the engine
@@ -159,6 +183,12 @@ copy, so removing it from the generator affects nothing else.
 
 See "Pooling" above for the rule and "Two independent staleness axes" for why `poolsDiffer()` is
 not folded into `isStale()`.
+
+Rejected alternatives: an anchor rule that stops any single carry setting a scale (trimmed
+mean, a minimum of distinct carries in the top-K). That would also have lowered attack's anchor,
+whose top-K is all Ye Shunguang, but YSG really is attack's ceiling. Auto-pooling below a
+`distinctCarries` threshold was rejected too, because pooling is a ruling. Armorer's neutral p85
+sitting about a third below the others in `--alignment` is by design, and the report says so.
 
 ### [CAL-03] `MIN_SELF_ANCHOR_CARRIES` is 3
 

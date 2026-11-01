@@ -52,7 +52,7 @@ results that came from one): the player is being creative through the plan, and 
 over many pins gives confusing results, so planned results always use the ranked view. The saved
 preference is untouched and returns when the plan is cleared or the next unplanned run is shown.
 Picks are saved with the page settings and shared in a `plan=` link parameter; a link carrying a
-plan opens with the toggle on. Solver rules: [bucketing/deadly-assault](bucketing/deadly-assault.md#custom-plans-pins).
+plan opens with the toggle on. Solver rules: [bucketing/deadly-assault](../bucketing/deadly-assault.md#custom-plans-pins).
 
 ## Agent Teams
 
@@ -113,7 +113,7 @@ three ids sorted [FAV-01], so the same trio is filled everywhere. The cards them
 
 A grid: one row per tier, columns Crit DPS / Anomaly DPS / Stun / Support, 56px agent tiles.
 Content comes from `units.json` (tiers) and `tier-notes.json` (the reasoning). Spec:
-[tier notes](../features/tier-notes.md).
+[tier notes](../issues/resolved/tier-notes.md).
 
 * **Agent tiles are buttons.** A click, or Enter / Space, opens the note panel. The native
   tooltip shows the one-line summary, so hovering hints that there is more.

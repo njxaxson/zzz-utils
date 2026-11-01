@@ -21,8 +21,7 @@ That is why the working method is not "make the change and run the tests". It is
 4. Dump again and make `score-delta.mjs` list every row that moved outside your prediction.
 5. Zero exceptions, or you do not understand the change yet.
 
-A green suite has been green through every large defect in this engine's history. A prediction
-with zero exceptions is the only evidence that has ever been reliable.
+Why: [a green suite is not evidence](guiding-principles.md#a-green-suite-is-not-evidence-a-prediction-with-zero-exceptions-is).
 
 ## Before you conclude anything
 
@@ -54,6 +53,15 @@ The second most efficient is **mutating the data in memory and re-scoring**: str
 force a unit on-field, retier a unit, and see what the number does. That verifies what the code
 does rather than what you think it says, and it is how the Burnice/Yanagi ruling was settled
 term by term.
+
+**A reachability check beats a magnitude estimate.** Before working out what a change costs a
+pairing, check whether any legal team contains that pairing. Removing Remielle's aftershock was
+estimated at 12–18 points, but it moved nothing, because no legal team pairs her with an
+aftershock buffer.
+
+**A term that is right when present but wrong in size reorders only where it fires.** Compare
+the ladder on the neutral boss, where most element terms don't fire. If it is already correct
+there, the defect is the term's magnitude, not the mechanism.
 
 ## Predictions: enumerate the way the code does
 
@@ -95,8 +103,8 @@ change usually moves the score for several reasons at once.
   and ideally only that test — goes red. Four tests in this repo have been found unable to fail.
 * **Do not split an existing test into several.** A single test is allowed to have multiple
   parts; splitting causes havoc. (Project rule, from CLAUDE.md.)
-* **Never add a `KNOWN_RED` entry to silence a regression.** The suite fails when a listed test
-  starts passing, which is the point — a stale list stops meaning anything.
+* **Never add a `KNOWN_RED` entry to silence a regression.** See
+  [the verification loop](../tooling/verification-loop.md#why-known_red-works-the-way-it-does).
 * **A floor or ceiling anchored to the wrong scale cannot tell a large fix from a small one.**
   One test anchored to a ladder floor around 385–495 went green after two of three changes,
   before the change that did most of the work; the owner's stated bar was around 240.
@@ -106,7 +114,7 @@ change usually moves the score for several reasons at once.
 
 ## After the change
 
-Run all four suites and then regenerate calibration — a change to the scorer or the data
+Run all five suites and then regenerate calibration — a change to the scorer or the data
 invalidates the per-archetype anchors, and the suites cannot catch that because they all assert
 against raw scores. The exact commands are in CLAUDE.md. Never hand-edit
 `app/public/data/calibration.json`.
@@ -132,3 +140,11 @@ a small table with real numbers. A write-up was once rejected as unreadable and 
 in it turned out to have been hidden by the prose.
 
 State what stays broken, not only what got fixed, and say plainly which parts are guesses.
+
+* **Call a carve-out a carve-out.** When a declaration holds a team over its floor, label it a
+  declared carve-out, not an emergent fix. Then nobody builds on it, and it can be deleted
+  cleanly once the real mechanic arrives. Trigger/SAnby/Seed's two groups were removed that way
+  ([PIPE-03]).
+* **An unmeasured fix and an untried alternative are guesses.** One recorded fix for that team
+  turned out to be a no-op, because a harsher tier was already winning. One "principled
+  alternative" (a support pseudo-role for Seed) broke a different team outright.

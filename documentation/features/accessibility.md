@@ -17,7 +17,7 @@ After that the only ongoing cost is following the rules below in new UI.
 | Strength band (Excellent … Bad) | Result card accents, boss-tile badges | Yes: the label text |
 | Boss weakness | Boss tile gradient (`getWeaknessGradientClass`) | **No**. Text tags are planned in [Boss mechanics on Deadly Assault](da-show-weakness-resistance-shill.md) |
 | Agent element | Unit tile and picker ring border colour | **No** |
-| Unowned agent | Solid grey ring in the picker (see [decisions](ux/decisions.md)) | Partly; check the **Unowned** filter and tooltips |
+| Unowned agent | Solid grey ring in the picker (see [decisions](../ux/decisions.md)) | Partly; check the **Unowned** filter and tooltips |
 | Can't join this selection | Faded picker tile | Only the explanatory hint line |
 
 Fix by adding a non-colour cue (text, an icon, or a pattern) where there is none. Don't change the
@@ -43,7 +43,7 @@ read. Candidates, measured:
 | #80808f | 5.08 | **4.43** |
 
 #8a8a9a is the smallest of these to pass on both backgrounds.
-Check this against the [style guide](ux/style-guide.md) before changing a token.
+Check this against the [style guide](../ux/style-guide.md) before changing a token.
 
 ### 3. Keyboard
 

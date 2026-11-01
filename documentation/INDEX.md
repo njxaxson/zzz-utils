@@ -28,7 +28,7 @@ thing that will make the rest make sense, and [GLOSSARY.md](GLOSSARY.md) defines
 | Working on Deadly Assault allocation | [deadly assault](bucketing/deadly-assault.md) |
 | Working on the Deadly Assault **plan** (pins, fixed teams, share link) | [custom plans](bucketing/deadly-assault.md#custom-plans-pins), then [ux/pages](ux/pages.md#deadly-assault-matchups) |
 | Working on **favorite teams** (star, Favorites page, share link) | [ux/favorites](ux/favorites.md), then [ux/pages](ux/pages.md#favorites) |
-| Changing an agent's **tier**, or its tier-list justification | [tier notes](features/tier-notes.md), then the [verification loop](tooling/verification-loop.md) (a tier is an engine input) |
+| Changing an agent's **tier**, or its tier-list justification | [tier notes](issues/resolved/tier-notes.md), then the [verification loop](tooling/verification-loop.md) (a tier is an engine input) |
 | Changing the **agent picker** (focus tiles and popup) | [ux/pages](ux/pages.md#agent-picker-shared) |
 | Changing **lenient mode** or what a lenient result may be labelled | [lenient mode](engine/element-resistance.md#lenient-mode) ([LEN-01..04](reference/TAGS.md)) |
 | Changing how results **look** (cards, tiles, spacing, mobile) | [ux/README](ux/README.md), then the page in [ux/pages](ux/pages.md) |
@@ -39,14 +39,14 @@ thing that will make the rest make sense, and [GLOSSARY.md](GLOSSARY.md) defines
 | Chasing a `[TAG]` you found in the source | [reference/TAGS.md](reference/TAGS.md) |
 | Deciding whether something is already settled | [adjudications](notes/adjudications.md) — do not re-litigate these |
 | About to try something clever | [known pitfalls](notes/known-pitfalls.md) — it may already have been measured and rejected |
-| Wondering what is broken right now | [STATUS.md](STATUS.md) and [issues/open](issues/open/) |
-| Wondering when and why something changed | [CHANGELOG.md](CHANGELOG.md) |
+| Wondering what is broken right now | [STATUS.md](STATUS.md) and `issues/open/` (created when something is open) |
+| Wondering when and why something changed | [CHANGELOG.md](CHANGELOG.md) (last 30 days), then `git log` |
 | Proposing or picking up a future feature | The specs in [features/](features/). An idea without one has been considered and rejected |
 
 ## The map
 
 **[STATUS.md](STATUS.md)** — current state only: test state, what is open, what is deferred.
-**[CHANGELOG.md](CHANGELOG.md)** — what shipped, newest first. History, not status.
+**[CHANGELOG.md](CHANGELOG.md)** — what shipped in the last 30 days, newest first. History, not status.
 **[GLOSSARY.md](GLOSSARY.md)** — one-line definitions.
 
 ### `concepts/` — game domain
@@ -134,24 +134,20 @@ defined by slot count rather than by carry:
 
 [Guiding principles](notes/guiding-principles.md) — the rules the engine is built on.
 [Known pitfalls](notes/known-pitfalls.md) — what has been tried and failed, with the numbers.
-[Lessons learned](notes/lessons-learned.md) — how the big reworks actually went.
 [Adjudications](notes/adjudications.md) — settled calls; do not re-open these.
 [Agent notes](notes/agent-notes.md) — how to work in this repo without breaking it.
 
 ### `issues/`
 
 [How the issue system works](issues/README.md) ·
-[open](issues/open/) · [deferred](issues/deferred/) · [resolved](issues/resolved/)
+`open/` · [deferred](issues/deferred/) · [resolved](issues/resolved/)
 
 ### `features/` — accepted future features
 
-One spec per feature. An idea with no spec here has been considered and rejected.
+One spec per feature. An idea with no spec here has likely been considered and rejected.
 [Accessibility pass](features/accessibility.md) ·
 [boss mechanics on Deadly Assault](features/da-show-weakness-resistance-shill.md) ·
-[first-visit roster setup](features/first-visit-roster-setup.md) ·
-[Infernal Revenant mechanics](features/infernal-revenant-mechanics.md) ·
-[native share on mobile](features/mobile-native-share.md) ·
-[tier notes](features/tier-notes.md)
+[first-visit roster setup](features/first-visit-roster-setup.md)
 
 ### `reference/`
 

@@ -87,6 +87,11 @@ boss-weakness block uses `getTeamDisorderSupply`, which asks the same question t
 (richest single stream, plus total forced polarity) because the boss does not care who
 converts the disorders.
 
+One function owns both "which element does this unit contribute" and "which element is it
+excluded from reacting with". A mutation that changed only one side once made Miyabi disorder
+with herself. The roster happens to exercise few of these paths: every disorder consumer also
+satisfies element cycling. So tests for this code need synthetic units.
+
 ## The pull engine keeps its own copy
 
 `pull-engine.js` has a separate disorder-partner check used for gap gating. It must stay

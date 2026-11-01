@@ -132,7 +132,7 @@ provider is equally dependent on landing:
 | SAnby | 3 | Without aftershock consumers she is significantly short of her damage ceiling |
 | Nangong | 2 | Needs at least one anomaly teammate |
 | Promeia | 1 | Her abloom buff is nice but not critical |
-| Lycaon | 0 | His ice debuff is irrelevant to his job as a generic anomaly stunner |
+| Lycaon | 0 | His ice debuff is irrelevant to his job as a generic anomaly stunner. A scarcity call too: he is one of only two anomaly stunners, so owner: "he is what there is" |
 
 Defaults come from the unit's **native role tags**; a pseudo-role does *not* override them.
 Support and defense default to 3, stun to 2, the carry roles to 0. At 0 the penalty is skipped
@@ -178,81 +178,64 @@ Engine support exists; **no unit currently uses it**. See
 
 ### [SCAL-01] The plural need keys are not typos
 
-`NEED_FULFILLMENT_KEYS` uses `ablooms` and `vortex` as separate, currently-dormant needs —
-plural (or differently-shaped) from the live `damage`/`buffs` keys `abloom` and `vortex`.
+`NEED_FULFILLMENT_KEYS` uses `ablooms` and `vortex` as separate, currently-dormant needs.
 `ablooms` reads `scaling.ablooms`, declared by nobody; the live abloom channel is the singular
 `abloom`, a `damage` key, matched against a supplier's `buffs.abloom` in the damage-type loop of
-`scoreNeedFulfillment` (Promeia's `buffs.abloom: 3` into Velina's `damage.abloom: 2` is 18
-points). `vortex` is the same shape: `buffs.vortex` is priced via `MULT.VORTEX_BUFF`,
-`scaling.vortex` is declared by nobody.
+`scoreNeedFulfillment` (Promeia into Velina). `vortex` is the same shape: `buffs.vortex` is priced
+via `MULT.VORTEX_BUFF`, `scaling.vortex` is declared by nobody.
 
-Do not "fix" the plurals to match the damage keys — renaming would not wire anything up, since
-the need side reads `scaling.*` and no unit declares `scaling.abloom` either. The real hazard
-runs the other way: a future unit declaring `scaling.abloom` intending a real need would be
-silently ignored.
+Do not "fix" the plurals to match the damage keys — the need side reads `scaling.*` and no unit
+declares `scaling.abloom` either, so renaming wires nothing up. The real hazard runs the other
+way: a future unit declaring `scaling.abloom` as a real need would be silently ignored.
 
 ### [SCAL-02] needSeverity is convex, and reads the coerced weight
 
-`scaling.<key>: N` says how much a unit depends on that key. The cohesion charge used to
-ignore N entirely — any weight >= 1 counted as one whole unmet need — which flattened two very
-different statements. Ye Shunguang's `veils: 2` is a design gate (without Sunna or Zhao she is
-severely hamstrung, and the full charge is right); Aria's ether-veil scaling is a bonus for
-pairing her with Nangong or Sunna, better with both, and charging her the same as YSG cost
-`Aria/Remielle/Velina` 13% of its cohesion for a missing bonus.
+The cohesion needs charge scales by `scaling.<key>: N` rather than counting any need as one whole
+miss. Ye Shunguang's `veils: 2` is a design gate (without Sunna or Zhao she is severely
+hamstrung); Aria's ether-veil scaling is a bonus for pairing her with Nangong or Sunna, and
+charging both the same cost Aria cohesion for a missing bonus.
 
 Convex on purpose (owner: weight 1 or 2 should not be penalised nearly as much as weight 3):
-weight 1 -> 0.11, weight 2 -> 0.44, weight 3 -> 1.00. Feeds both sides of the reception ratio,
-so a unit with several needs of differing weight is judged on how much of its declared
-dependence is covered rather than on a headcount.
+weight 1 -> 0.11, weight 2 -> 0.44, weight 3 -> 1.00. Feeds both sides of the reception ratio, so
+a unit with several needs is judged on how much of its declared dependence is covered, not on a
+headcount.
 
-Reads the coerced weight, so `true` behaves as weight 1 — the data model's own convention
-(`true`/`1` = minor, `2` = strong, `3` = defining), and the contract wins. An interim version
-special-cased `true` to full severity on the theory that a boolean means "depends on this"
-without grading; that contradicted the documented scale and is the reason issue 15 existed. If
-a unit's need is genuinely defining, the data should say `3`, not `true`.
+Reads the coerced weight, so `true` behaves as weight 1, per the data model's convention
+(`true`/`1` = minor, `2` = strong, `3` = defining). Do not special-case `true` as full severity;
+if a need is genuinely defining, the data should say `3`.
 
 ### [SCAL-03] Exploiting a longer stun window needs two gates
 
-`canExploitLongWindow` (team-scorer.js) decides whether a greedy carry can actually cash in a
-recovery debuff's longer stun window. Two gates, both about whether the window is real rather
-than about the carry:
+`canExploitLongWindow` (team-scorer.js) decides whether a greedy carry can cash in a recovery
+debuff's longer stun window. Both gates are about whether the window is real, not about the carry:
 
-1. **No contention.** If two greedy carries are fighting over the window, neither is getting
-   enough of it to exploit an extension. Paying both the extension bonus while charging
-   contention once double-counted the same claim — worth a net +27 to
-   `Nangong/Miyabi/Remielle` and put Remielle in four of Miyabi's top five teams.
-2. **Somebody has to open the window.** A recovery debuff on a team with no stunner is close to
-   comical — it lands maybe once in a fight by accident. The team still earns the BASE recovery
-   credit for that; this gate only withholds the greedy EXTRA, which is about repeatedly getting
-   a longer window.
+1. **No contention.** Two greedy carries fighting over the window cannot exploit an extension;
+   paying both the bonus while charging contention once double-counts the same claim (it put
+   Remielle in four of Miyabi's top five teams).
+2. **Somebody has to open the window.** A recovery debuff with no stunner lands maybe once by
+   accident. The team still earns the BASE recovery credit; this gate only withholds the greedy
+   EXTRA, which is about repeatedly getting a longer window.
+
 ### [SCAL-04] A need of 1 is an appetite, not a dependency
 
 The cohesion needs charge starts **above** weight 1. A `scaling.<key>: 1` says "this feeds me,
 but I do not depend on it": rewarded through the L4 need channel when supplied, never charged
-when it is not.
+when not. Owner's framing, and it is a statement about what weight 1 *means*, not a carve-out for
+one key. Today it touches only Aria's `veils: 1` (Miyabi's `ultimates: 1` is already exempt via
+`NATURALLY_AVAILABLE_NEEDS`).
 
-Owner's framing, and it generalises — it is a statement about what weight 1 *means*, not a
-carve-out for one key. Today it touches exactly one unit. Aria's `veils: 1` is the only need at
-weight 1 on the roster besides Miyabi's `ultimates: 1`, and `ultimates` is already exempt here
-via `NATURALLY_AVAILABLE_NEEDS`.
+**Some Aria rows went slightly *down* from this, and that is not a bug.** Cohesion is a geometric
+mean, so removing a term also removes its weight; if the removed term was better than the team's
+average, the mean falls. Removing a penalty is not strictly monotonic here.
 
-Worth 7.9 points to Aria beside Remielle and Velina, which closed most of her gap to Promeia.
-Measured at 3,843 rows, `teamwork` layer only, every one an Aria team, zero exceptions.
-
-**84 of those rows went *down*, by up to 1.0, and that is not a bug.** Cohesion is a geometric
-mean, so removing a term also removes its weight; if the removed term was *better* than the
-team's average, dropping it pulls the mean down. Removing a penalty is not strictly monotonic
-here, which is exactly the kind of thing that looks like a defect later.
-
-See `[TWM-02]` for what weight 2 does, which is the next rung of the same ladder.
+See `[TWM-02]` for what weight 2 does, the next rung of the same ladder.
 
 ### [SCAL-05] `scaling.maim` is paid per teammate armorer, never by the consumer
 
-A supplier is never its own consumer, the same universal rule as `chain:extra` and `[ULT-01]`.
-Sunbringer's own fourth hit does trigger Maim and feed her Willpower, but that is her kit working
-on its own and is folded into her baseline. What the team changes is whether a second armorer is
-there to feed her more.
+A supplier is never its own consumer, the same rule as `chain:extra` and `[ULT-01]`. Sunbringer's
+own fourth hit does trigger Maim and feed her Willpower, but that is her kit working on its own
+and is folded into her baseline; what the team changes is whether a second armorer feeds her more.
 
-The supply is linear and uncapped. A three-armorer team is not a shape the roster builds, so a
-cap was not worth the extra constant. `MAIM_FED_MULT` is 4, matching `ANOMALY_ELEMENT_MULT`, the
-other per-teammate head-count bonus.
+The supply is linear and uncapped: a three-armorer team is not a shape the roster builds, so a cap
+was not worth the extra constant. `MAIM_FED_MULT` is 4, matching `ANOMALY_ELEMENT_MULT`, the other
+per-teammate head-count bonus.

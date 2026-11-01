@@ -63,25 +63,4 @@ labels, and [calibration](engine/calibration.md) for the anchors.
 
 ## What shipped last
 
-**Phoenix stops reading High beside Burnice/Velina/Remielle**, 2026-10-29 [GAP-07] [GAP-08].
-Burnice beside an owned Velina now counts as the anomaly and fire carry, and the titled-T0 Depth
-bypass lifts only the titled unit. 3,545 of the verdicts on 600 random rosters moved (3,513 down),
-all predicted. A promoted carry covers only candidates with an assist no better than its own
-[GAP-09], so evasive Grace no longer stands in for defensive anomaly carries.
-
-**PULL-009: the partner ladder is data**, 2026-10-29 [CODEP-04]. `scaling.codependent` is one 0–3
-pull ceiling for every unit (`0` = never recommended). Remielle's table is her spec, checked
-against the old ladder on 4,096 rosters with no verdict changed. Phoenix is on the owner's
-3/2/1/0 table, and SAnby gains a buff-consumer check [CODEP-05]. 0 score rows moved.
-
-**SCORE-147: limited units sit out the defensive-assist rotation**, 2026-10-29 [DEFA-01]. The
-requirement is now `min(R, rotation)` and only defensive units in the rotation count.
-Grace/Remielle teams no longer pass Typhon, and Astra teams on 2-assist bosses need both partners
-defensive. 482 rows became non-viable, with 0 exceptions to the prediction.
-
-**Infernal Revenant mechanics**, 2026-10-22: `weak: ["cd"]` [WEAK-02] and `debuffs.buildup: 6`
-[WEAK-03]. `Nangong/Miyabi/Yuzuha` 370.3 → 404.2 (#1); `Promeia/Remielle/Velina` 394.6 → 335.4
-(#1 → #15). With it, Hugo stopped outranking Sigrid ([COMP-02], [BUFF-11], [WEAK-02] falloff): every
-ice DPS but Ellen now beats Hugo on every boss (rankings TEST 101). Before that: SCORE-146.
-
-Full history in [CHANGELOG.md](CHANGELOG.md).
+See the top of [CHANGELOG.md](CHANGELOG.md).

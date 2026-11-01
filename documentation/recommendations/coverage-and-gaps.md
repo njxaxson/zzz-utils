@@ -66,80 +66,63 @@ have a gap detector; a rupture or armorer sub-DPS gap is not built.
 
 ### [GAP-01] An element with only a sub-DPS is not an element with nothing
 
-Element quality counts primary carries only, so a roster holding Velina — a T0 wind anomaly
-sub-DPS — reports wind quality 0, the same number a roster with no wind unit at all reports.
-The gap itself is real (there is no wind carry to lead a team) but the reason line said "You
-have no DPS options for Wind content", which the player can see is false.
-
-The element detector now distinguishes the two zeroes the same way `detectDPSGaps` already did
-for archetypes, and says "You have Wind sub-DPS agents but no primary Wind DPS to lead your
-teams". The score is unchanged: the missing carry is the same size of gap either way.
-
-The roster assessment summary still folds this into "lacks Wind element coverage". That is a
-statement about carries and is left as is.
+Element quality counts primary carries only, so a roster holding Velina (T0 wind anomaly
+sub-DPS) reports wind quality 0, the same as a roster with no wind unit. The element detector
+tells the two zeroes apart, as `detectDPSGaps` does for archetypes, and says "You have Wind
+sub-DPS agents but no primary Wind DPS to lead your teams" instead of the visibly false "no DPS
+options". The score is the same either way: the missing carry is the same size of gap. The
+roster summary's "lacks Wind element coverage" is a statement about carries and stays.
 
 ### [GAP-02] A reaction partner must be able to react
 
-`isReactionPartner` is any anomaly agent that can trigger a reaction with a teammate of another
-element: a disorder, or a vortex when wind. **Role does not matter** — Jane Doe and Yanagi are both
-on-field carries and disorder together fine. Lumen has no anomaly gauge, so Remielle never is one.
-
-Two gaps ask two different questions, and only one of them is about role:
+`isReactionPartner` is any anomaly agent that can react with a teammate of another element: a
+disorder, or a vortex when wind. **Role does not matter** — Jane Doe and Yanagi are both
+on-field carries and disorder together fine. Lumen has no anomaly gauge, so Remielle never is
+one. The two gaps ask different questions:
 
 * **Reaction partner** — can your anomaly carries react at all? Any agent of another element
   counts, carries included; a lone carry is never her own partner.
-* **Sub-DPS** — is there an off-field partner? Two carries reacting is workable but not peak
-  optimal, so this gap still fires for Jane Doe + Yanagi, worded as the upgrade it is.
+* **Sub-DPS** — is there an off-field partner? Two reacting carries is workable but not peak, so
+  this gap still fires for Jane Doe + Yanagi, worded as an upgrade. It measures anomaly sub-DPS
+  that can react, so an owned Remielle no longer holds it shut.
 
-The sub-DPS gap used to measure the best anomaly sub-DPS of any kind, so an owned Remielle (T0)
-held it shut for every anomaly roster that owned her. The partner check used to count only
-sub-DPS and pseudo-anomaly units, so two reacting carries were told they had "no anomaly
-partner".
-
-The partner gap's wording names vortex alongside disorder, because Velina never makes a
-disorder. Disorder and vortex stay one need: no measured roster separates them. Where Velina goes
-unnamed, Vivian goes unnamed too, and that is a [GAP-06] threshold question. Roxy's `anomaly:wind`
-utility vortexes in the scorer, and she is legal beside Aria and Promeia, but she is **not** a
-reaction partner. At T0.5 she would close the gap on rosters whose best teams need a real anomaly
-partner (Roxy / Promeia / Orphie 389 against Promeia / Remielle / Velina 630).
+The wording names vortex alongside disorder because Velina never makes a disorder; the two stay
+one need because no measured roster separates them. Where Velina goes unnamed, Vivian does too —
+a [GAP-06] threshold question. Roxy's `anomaly:wind` utility vortexes in the scorer and she is
+legal beside Aria and Promeia, but she is **not** a reaction partner: at T0.5 she would close the
+gap on rosters whose best teams need a real anomaly partner (Roxy / Promeia / Orphie 389 against
+Promeia / Remielle / Velina 630).
 
 ### [GAP-05] A sub-DPS backs the archetypes it joins
 
-Sub-DPS were bucketed by tag, so Roxy and Norma — stunners with an unconditional `subdps`
-pseudoRole and no `anomaly` or `attack` tag — landed in no bucket, and an attack roster owning
-either still read "no attack sub-DPS". `subdpsArchetypes` uses a unit's archetype tags when it has
-any, and otherwise the archetypes in its `join`: Roxy backs attack, armorer and rupture; Norma
-attack and rupture. Neither joins anomaly, so neither enters the reaction-partner check. Unowned,
-both are now candidates for the attack sub-DPS gap.
+`subdpsArchetypes` buckets a sub-DPS by its archetype tags when it has any, otherwise by the
+archetypes in its `join`. This catches stunners with an unconditional `subdps` pseudoRole and no
+archetype tag: Roxy backs attack, armorer and rupture; Norma attack and rupture. Neither joins
+anomaly, so neither enters the reaction-partner check. Unowned, both are attack sub-DPS gap
+candidates.
 
 ### [GAP-06] A filled slot is still a gap when the candidate is far ahead
 
-Both anomaly detectors asked whether the slot was filled to quality 40, so Grace (T1.5, quality
-40) held the sub-DPS slot shut although she is only good at P6 beside Velina. Each now also fires,
-at a lower score (25), when the best unowned candidate is `UPGRADE_TIERS` = 1.5 tiers ahead of the
-best owned sub-DPS (or best covering partner). Grace T1.5 against Velina T0 meets it; Burnice or
-Jane Doe at T1 do not. **1.5 is fitted, not derived.**
-
-Two consequences are intended. Yanagi beside Miyabi, also T1.5, now gets the upgrade gap too
-(TEST 2 expects it at score 25). And on Aria, Jane Doe, Yanagi and Grace the partner gap stays
-shut, because Aria T0.5 covers it; only the sub-DPS gap opens.
+Both anomaly detectors fire at full score when the slot is below quality 40, and also at 25 when
+the best unowned candidate is `UPGRADE_TIERS` = 1.5 tiers ahead of the best owned sub-DPS (or
+covering partner). This stops Grace (T1.5, quality 40, only good at P6 beside Velina) holding the
+slot shut: Grace against Velina T0 meets it; Burnice or Jane Doe at T1 do not. **1.5 is fitted,
+not derived.** Intended consequences: Yanagi beside Miyabi gets the upgrade gap too, and on Aria,
+Jane Doe, Yanagi and Grace only the sub-DPS gap opens, because Aria T0.5 covers the partner gap.
+Pinned by recommendations TEST 2.
 
 ### [GAP-03] Depth is for carries
 
-The Depth gap's titled-T0 bypass let any titled T0 of the archetype through, sub-DPS included, so
-Remielle appeared as "a titled anomaly unit would unlock entirely new team compositions". She is
-a sub-DPS and pseudo-support; she adds no carry depth. Candidates are now carries only, and
-Remielle's verdict comes from the [partner ladder](partner-ladder.md).
+Depth gap candidates are carries only, including under the titled-T0 bypass. Remielle is a
+sub-DPS and pseudo-support and adds no carry depth; her verdict comes from the
+[partner ladder](partner-ladder.md).
 
 ### [GAP-04] The rating judges team types, not single best units
 
 `buildTeamCoverage` finds, for each team type with a carry, the best stunner and support that can
 [legally join it](pull-engine.md#pull-07-who-can-play-together-is-decided-by-legal-teams). These
-are tier lookups, not scored teams.
-
-The rating used to average the roster's single best support and single best stunner as if they
-could join everyone. On an anomaly roster with Yuzuha and Nangong — both anomaly-only — both read
-Elite, and a roster with nothing for anomaly-hostile bosses rated Well-Rounded. Now:
+are tier lookups, not scored teams. Averaging the single best support and stunner as if they
+joined everyone rated an anomaly roster with Yuzuha and Nangong (both anomaly-only) Elite. So:
 
 * the support and stunner terms are averaged over the team types you have a carry for;
 * **narrow** — premium stun *and* support (T0.5 or better) for exactly one team type you play
@@ -147,62 +130,46 @@ Elite, and a roster with nothing for anomaly-hostile bosses rated Well-Rounded. 
   stunner and support available elsewhere;
 * three or more High gaps cap it at Solid Foundation.
 
-The composite and the calibration factor are untouched, so gap scores did not move. A first
-version averaged each team type's carry, stunner and support instead; it dropped every sparse
-roster a tier, narrow or not, and was rejected for that.
+The composite and calibration factor are untouched, so gap scores do not depend on this. Averaging
+each team type's carry, stunner and support instead was rejected: it dropped every sparse roster
+a tier, narrow or not.
 
 ### [GAP-07] An owned carry is judged against the teams the roster can field
 
-Burnice and Grace are sub-DPS `notPresent: velina` — beside Velina, they lead. Coverage asked
-`isSubdps(u)` with no team, and the no-team default ([PRED-03](../data-model/predicates.md#pred-03-hasrole-one-shared-evaluator-and-the-no-team-defaults))
-answers `notPresent` permissively, so a Burnice/Velina/Remielle roster read as having **no anomaly
-carry and no fire carry**. Phoenix filled both "gaps" and came out High on a roster the owner
-reads as already covered.
+Burnice and Grace are sub-DPS `notPresent: velina` — beside Velina, they lead. The no-team
+default ([PRED-03](../data-model/predicates.md#pred-03-hasrole-one-shared-evaluator-and-the-no-team-defaults))
+answers `notPresent` permissively, so a Burnice/Velina/Remielle roster would read as having no
+anomaly or fire carry, and Phoenix would come out High on a roster the owner reads as covered.
 
-An owned unit with a conditional sub-DPS role now counts as a carry when it leads at least one
-legal team this roster can field (`makeRosterCarry`, exposed as `legality.isCarry`). Everyone
-else, and every unowned candidate, keeps the no-team default. Yanagi and Cissia read as carries
-either way, so in practice only Burnice and Grace beside an owned Velina change, and for the
-coverage gaps a promotion is further limited by assist type ([GAP-09](#gap-09-a-promoted-carry-only-stands-in-for-a-candidate-it-could-replace)).
+An owned unit with a conditional sub-DPS role counts as a carry when it leads at least one legal
+team this roster can field (`makeRosterCarry`, exposed as `legality.isCarry`). Everyone else, and
+every unowned candidate, keeps the no-team default. In practice only Burnice and Grace beside an
+owned Velina change, and for the coverage gaps a promotion is further limited by assist type
+([GAP-09](#gap-09-a-promoted-carry-only-stands-in-for-a-candidate-it-could-replace)).
 
 ### [GAP-08] The titled-T0 Depth bypass belongs to the titled unit
 
 The Depth gap skips its quality and count gates when a titled T0 carry is available, because that
-unit changes what teams are possible. The card listed **every** carry candidate of the archetype
-at the bypass score of 70, so Phoenix, Aria and the rest rode Miyabi's bypass, and on attack
-rosters Harumasa, Zhu Yuan, Sigrid and the others rode Ye Shunguang's. The bypass even fired when
-the titled unit itself had been removed by codependency gating.
-
-Now the bypass lists titled T0s only. Other candidates join the card only if the normal gate
-passes (quality ≥ 75 and a single premium carry), at that gate's score of 30, through
-`unitGapScoreOverrides`.
-
-Measured on 600 seeded random rosters, before vs after both fixes (GAP-07 and GAP-08): 3,545 unit
-verdicts moved, 3,513 down and 32 up. **0 exceptions** to the prediction: every mover was on a
-roster owning Velina with Burnice or Grace, or one where the old bypass fired. The ups are
-card-position effects. When the riders left the Depth card, units further down other cards moved
-into a card's first five and took that card's priority ([PULL-05](cards-and-priority.md)).
-Recommendations TEST 55 pins Phoenix's two verdicts and both rules.
+unit changes what teams are possible. The bypass lists titled T0s only, and does not fire when
+codependency gating removed the titled unit. Other candidates join the card only if the normal
+gate passes (quality ≥ 75 and a single premium carry), at that gate's score of 30, through
+`unitGapScoreOverrides` — otherwise Phoenix and Aria ride Miyabi's bypass, and Harumasa and Zhu
+Yuan ride Ye Shunguang's. Pinned by recommendations TEST 55, with GAP-07.
 
 ### [GAP-09] A promoted carry only stands in for a candidate it could replace
 
-A [GAP-07] promotion says the roster can field the unit as a carry, but a carry is not a
-substitute for every candidate. The **assist** matters too, and defensive beats evasive. Burnice
-(defensive) stands in for Phoenix (defensive). Grace (evasive) does not stand in for a defensive
-electric anomaly carry like Yanagi, but would for an evasive one. Owner ruling, 2026-10-29.
+A [GAP-07] promotion does not make the carry a substitute for every candidate: the **assist**
+matters, and defensive beats evasive (owner ruling). Burnice (defensive) stands in for Phoenix
+(defensive); Grace (evasive) does not stand in for a defensive electric anomaly carry like Yanagi,
+but would for an evasive one.
 
 So the three **coverage** gaps — DPS, element and Depth — are detected per assist view:
 `legality.isCarry(u, forAssist)` counts a promoted carry only when its assist rank is at least the
-candidate's. When the defensive and evasive views count the same carries, which is the normal
-case, there is one pass and nothing changes. When they differ, defensive candidates take the
-plain gap ids. Evasive candidates take the same gap if it reads identically, and otherwise a
-`<id>:evasive` twin, so each card's reason is the coverage that candidate was judged against.
+candidate's. Normally both views count the same carries and there is one pass. When they differ,
+defensive candidates take the plain gap ids; evasive candidates take the same gap if it reads
+identically, otherwise an `<id>:evasive` twin, so each card's reason is the coverage that
+candidate was judged against.
 
-Everything else keeps the unconditional promotion: support and stunner fit, legality, the
+Everything else keeps the unconditional promotion — support and stunner fit, legality, the
 anomaly-partner check and the roster rating. A Grace/Velina team is a real team whoever you pull.
-
-Measured on 300 seeded rosters that all own Grace and Velina: 81 verdicts moved, all up, all
-non-evasive candidates (Yanagi, Alice, Aria, Jane Doe, Promeia, Phoenix, plus card-mates), 0
-exceptions. On 600 unforced random rosters nothing moved: Burnice is defensive and still covers
-everyone. Recommendations TEST 55 (d) pins all four directions with synthetic Kafka/Temelo/Ember
-clones, since neither real unit is in the data yet.
+Pinned by recommendations TEST 55 (d), with synthetic clones.

@@ -115,90 +115,56 @@ it has. A second armorer still builds the pool for the first, but adds no Maim o
 ### [ARM-01] Defense shred is a full-value armorer lever
 
 `resolveBaselineWeight(consumer, 'defense')` returns **3** for an armorer against 1 for an
-ordinary DPS or stunner — the same tier as `cr`, `def` and `laceration`, and one step above
-`pen`.
+ordinary DPS or stunner — the same tier as `cr`, `def` and `laceration`, one step above `pen`.
 
-It sat at 2, level with `pen`, and the two are not comparable. `pen` earns its armorer premium
+It is not level with `pen` because the two earn their premium differently. `pen` earns it
 defensively: ATK and CD are dead for an armorer, so PEN is one of the few levers *left*. Defense
-shred earns a premium on its own merits — it stacks across suppliers (Trigger plus Nicole is
-roughly 60% shred), and it raises Laceration damage without the armorer receiving a buff at all,
-so it costs the team nothing in buff-utilisation fit.
-
-Reachable only by a team pairing Claret with Nicole or Trigger — the roster's only two defense
-debuffers. Measured across the released corpus at the time of the change: 415 team-boss rows
-moved, every one of them a Claret line, all upward, nothing else in the corpus touched.
-
-The immediate cause for revisiting it was TEST 71, where Trigger's lead over Roxy on
-electric-weak UCC turned out to rest on the solo-carry bonus rather than on any part of her kit.
-See [PIPE-01](../engine/layers.md#pipe-01-the-solo-carry-bonus-is-sized-against-the-mechanics-it-sits-beside).
+shred earns it on its own merits — it stacks across suppliers (Trigger plus Nicole is roughly 60%
+shred), and it raises Laceration damage without the armorer receiving a buff, so it costs nothing
+in buff-utilisation fit. Reachable only by Claret with Nicole or Trigger, the only two defense
+debuffers. Related: [PIPE-01](../engine/layers.md#pipe-01-the-solo-carry-bonus-is-sized-against-the-mechanics-it-sits-beside)
+(TEST 71, Trigger vs Roxy on electric-weak UCC).
 
 ### [ARM-03] A DEF buff is a primary lever in the damage-lever dependency
 
-DEF is the armorer's ATK. The baseline-affinity path always priced it that way (the
-higher-multiplier DEF path that makes Rina best-in-slot), but `getArmorerLeverSupply` read only
-CR and Laceration as primary levers and never looked at `buffs.def`.
+DEF is the armorer's ATK. The baseline-affinity path prices it that way (the higher-multiplier
+DEF path that makes Rina best-in-slot), and `getArmorerLeverSupply` reads `buffs.def` as a
+primary lever alongside CR and Laceration. Robin is the case: her sole armorer lever is DEF, so
+without it Norma/Sunbringer/Robin reads supply 0 and takes the full miss (Rina hid the gap because
+she also brings PEN).
 
-Nobody noticed because the only DEF supplier, Rina, also brings PEN 3, which kept her teams
-off the floor. Robin (3.4) was the first unit whose sole armorer lever is DEF: Norma/Sunbringer/Robin
-read supply 0 and took the full miss.
-
-DEF sits in the per-supplier `max` with CR and Laceration, not summed with them, because a
-single support's buff package is one lever's worth of field time. Measured on the preview corpus
-at the time of the change: 518 rows moved, every one containing Rina or Robin, all upward
-(median +10, max +85 for Norma/Sunbringer/Robin on Truvia). Mechanics TEST 51 pins it.
+DEF sits in the per-supplier `max` with CR and Laceration, not summed with them, because a single
+support's buff package is one lever's worth of field time. Pinned by mechanics TEST 51.
 
 ### [ARM-04] The second armorer is paid like a sub-DPS
 
-**The Claret/Sunbringer/Robin case.** With two armorers on a team, the lower-tier one (Claret
-beside Sunbringer) is already treated as the secondary carry for tier credit. In L4 she was
-still paid as a full carry, so Robin's buffs counted twice and Sunbringer's Laceration buff landed
-on Claret at full value. A second armorer is a second consumer, not a better supplier.
-
-What she receives from teammates is now paid at the sub-DPS share, the same share a sub-DPS
-stunner gets for chain buffs [BUFF-11]. What her own kit gives her is unchanged.
-
-| Kusarikku, into Claret | Before | After |
-|----|----|----|
-| from Sunbringer | 36.0 | 21.6 |
-| from Robin | 25.5 | 15.3 |
-
-Mechanics TEST 54 pins it.
+With two armorers, the lower-tier one (Claret beside Sunbringer) is already the secondary carry
+for tier credit. In L4 she receives teammates' buffs at the sub-DPS share, the same share a
+sub-DPS stunner gets for chain buffs [BUFF-11]; her own kit is unchanged. Paying her as a full
+carry would count Robin's buffs twice and land Sunbringer's Laceration buff on Claret at full
+value. A second armorer is a second consumer, not a better supplier. Pinned by mechanics TEST 54.
 
 ### [ARM-05] One shared pool, one Maim
 
-Every Gash meter draws on one pool of marks, but each armorer collected a full Maim reaction, and
-each counted the other as a Gash builder exactly as a stunner would. Two armorers therefore
-earned two Maims from one pool.
-
-The armorers are now ranked primary-first, by the same order that picks the forced-secondary
-carry (`rankSameTypeDPS`), and the secondary detonator's Maim is zero (`MAIM_DETONATOR_FALLOFF`).
-She still counts as a builder for the primary. `scaling.maim` feeding [SCAL-05] is unchanged.
-Mechanics TEST 54 pins it.
+Every Gash meter draws on one pool of marks, so two armorers must not earn two Maims. The
+armorers are ranked primary-first, by the same order that picks the forced-secondary carry
+(`rankSameTypeDPS`), and the secondary detonator's Maim is zero (`MAIM_DETONATOR_FALLOFF`). She
+still counts as a Gash builder for the primary. `scaling.maim` feeding [SCAL-05] is unchanged.
+Pinned by mechanics TEST 54.
 
 ### [ARM-06] Two armorers with no stunner are a no-stunner team
 
-Maim is stun-assisted, and the engine already treats armorers as wanting the stun window. Yet
-"two armorers + support" classified as CONVENTIONAL, so Claret/Sunbringer/Robin received the same
-structure credit as Roxy/Sunbringer/Robin. It now takes its own no-stunner tier, beside the rupture
-and attacker tiers (see [No stunner is its own tier too](../engine/layers.md#no-stunner-is-its-own-tier-too-graded-by-carry-role)).
-A stunless armorer is exempt, as in the other two tiers.
+Maim is stun-assisted, and the engine treats armorers as wanting the stun window, so "two
+armorers + support" takes its own no-stunner tier beside the rupture and attacker tiers (see
+[No stunner is its own tier too](../engine/layers.md#no-stunner-is-its-own-tier-too-graded-by-carry-role))
+rather than CONVENTIONAL structure credit. A stunless armorer is exempt, as in the other two tiers.
 
-The factor was sized on Kusarikku, where Claret is favored and both carries are on element:
+The factor was sized on Kusarikku, where Claret is favored and both carries are on element. The
+owner's order there is Roxy/Sunbringer/Robin, then Claret/Sunbringer/Robin, then
+Roxy/Claret/Sunbringer. With ARM-04 and ARM-05, that bounds the factor to a back-of-envelope
+window of about 0.81–0.87 (not swept); 0.85 is the mildest round value inside it.
 
-| Kusarikku | Before | After |
-|----|----|----|
-| Roxy / Sunbringer / Robin | 504.9 | 504.9 |
-| Claret / Sunbringer / Robin | 625.5 | 493.9 |
-| Roxy / Claret / Sunbringer | 516.2 | 467.6 |
-
-The owner's order is the three rows above, top to bottom. Together with ARM-04 and ARM-05, the
-factor has to sit inside a window: low enough that Roxy/Sunbringer/Robin wins (estimated 0.87
-and below), and high enough that Claret/Sunbringer/Robin stays above Roxy/Claret/Sunbringer,
-which this factor does not touch (estimated 0.81 and above). Both bounds are back-of-envelope
-from the table, not swept. 0.85 is the mildest round value inside it. It
-leaves 11 points of margin at the top and 26 at the bottom.
-
-**What stays as it was:** on electric-weak bosses (Defiler, UCC), where Claret is on element and
-Sunbringer is not, Claret/Sunbringer/Robin still leads Roxy/Sunbringer/Robin, by about 4 points.
-The owner scoped the ruling to fire-weak bosses and the neutral boss, so that lead is accepted.
-Rankings TEST 103 pins the scoped ruling.
+On electric-weak bosses (Defiler, UCC), where Claret is on element and Sunbringer is not,
+Claret/Sunbringer/Robin still leads Roxy/Sunbringer/Robin by about 4 points. The owner scoped the
+ruling to fire-weak bosses and the neutral boss, so that lead is accepted. Pinned by rankings
+TEST 103.

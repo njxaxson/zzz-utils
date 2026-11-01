@@ -31,7 +31,7 @@ no notion of a raw or calibrated score.
 ## Running it
 
 `pull-debug.js` drives it from the CLI. See the
-[CLI reference](../tooling/cli-reference.md#pull-debugjs).
+[CLI reference](../tooling/cli-reference.md#scripts).
 
 ## Code notes
 

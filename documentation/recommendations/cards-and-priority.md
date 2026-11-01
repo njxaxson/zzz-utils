@@ -82,38 +82,27 @@ card's priority; the rest sit one level lower.
 
 ### [PULL-05] `unitVerdicts` is the only verdict source
 
-The banner tiles used to take a unit's card priority when the unit was in the top ten cards, and
-otherwise re-derive a verdict from its best raw gap plus a fresh dependency check. The two paths
-disagreed — the fallback skipped composite promotion — and a unit in no gap read "No" however
-strong it was. Velina, a T0 on the 3.3 banner, read "No" on an anomaly roster that way.
-
-Verdicts are now computed once, in the engine, for every profile in every card. Units in a
-card's first five take the card's priority; the rest take their own composite priority. Then the
-banner floor, the team-card floor, and the codependency penalty and ceiling apply. A unit in no gap, or
-removed by gating, has no entry and reads "No".
+Verdicts are computed once, in the engine, for every profile in every card. Units in a card's
+first five take the card's priority; the rest take their own composite priority. Then the banner
+floor, the team-card floor, and the codependency penalty and ceiling apply. A unit in no gap, or
+removed by gating, has no entry and reads "No". The banner tiles read this, never a second path:
+a separate fallback once skipped composite promotion and showed Velina, a banner T0, as "No".
 
 ### [PULL-06] The banner-T0 floor
 
-Scoped to banners on purpose. An unconditional "every T0 is High" rule was proposed and rejected
-by the owner: a new player would get ten-plus "pull the best units" cards and no mechanical
-analysis of their roster. A T0 you can actually pull is the case where tier alone is a good
-reason; a T0 you can't is just noise.
+Scoped to banners on purpose. An unconditional "every T0 is High" rule was rejected by the owner:
+a new player would get ten-plus "pull the best units" cards and no mechanical analysis of their
+roster. A T0 you can pull is the case where tier alone is a good reason; one you can't is noise.
 
 ### [PULL-08] The priority budget, and the roster it was built from
 
 The owner's read of a narrow anomaly roster (Aria, Jane Doe, Yanagi, Grace, Remielle, Nangong,
-Yuzuha, plus Claret and Pyrois): the two High pulls are **Velina**, a must-have T0 on a banner
-who completes Aria/Velina/Remielle, and **Norma**, a T0 on a banner who joins both Claret's and
-Pyrois's teams. Roxy covers the same stunner need, so her card is Medium. Anomaly Depth (Phoenix,
-Promeia) is the wrong direction: it deepens the one thing the account already has, and Velina
-already covers it.
-
-Revised 2026-10-25. The original read had Roxy as the second High, because Norma did not fit
-Claret before her faction join was corrected and she was T0.5 at the time.
+Yuzuha, plus Claret and Pyrois): the two High pulls are **Velina**, a must-have banner T0 who
+completes Aria/Velina/Remielle, and **Norma**, a banner T0 who joins both Claret's and Pyrois's
+teams. Roxy covers the same stunner need, so her card is Medium. Anomaly Depth (Phoenix, Promeia)
+is the wrong direction: it deepens what the account already has, and Velina covers it.
 
 Owner decisions: the budget counts needs (cards), not units; High 2, Medium 4; pullable-now ranks
-ahead within the rules above.
-
-Owner rulings about a single unit (the banner-T0 floor, the Remielle table) are absolute and are
-tested against `absoluteVerdicts`. The budget is a statement about order, and is tested on its
-own (TEST 51).
+ahead within the rules above. Single-unit owner rulings (the banner-T0 floor, the Remielle table)
+are absolute and tested against `absoluteVerdicts`; the budget is about order, pinned by
+recommendations TEST 51.

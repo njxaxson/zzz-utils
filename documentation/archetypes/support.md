@@ -55,7 +55,7 @@ buffs route through a dedicated higher-multiplier path.
   * Lighter is released, and Lighter/Lucy becomes an early wheelchair for those that pull Lighter.
 * 1.4
   * Soukaku anchors the game's strongest team, **Lycaon/Miyabi/Soukaku**, and the far more
-    playable **Miyabi/Yanagi/Soukaku**.
+    playable **Miyabi/Yanagi/Soukaku**; although **Miyabi/Yanagi/Rina** is often used as well.
   * For those that pulled Lighter, Lighter/Miyabi/Lucy is another strong contender.
 * 1.5
   * **Astra is the first limited S-rank support**, and the class changes character. Players
@@ -72,7 +72,7 @@ buffs route through a dedicated higher-multiplier path.
   * Sunna releases with Angels of Delusion. She is primarily an attack support but switches to
     anomaly support alongside another AoD member, and she is best-in-slot for Ye Shunguang's
     ether-veil gimmick.
-  * Later playtesting shows she is generally better than Astra for attack teams outright, on higher personal damage and daze output.
+  * Later playtesting shows she is generally better than Astra for attack teams outright, on higher personal damage and daze output but primarily because unlike Astra, Sunna has a defensive assist rather than evasive.
 * 3.1
   * Although not a native support unit, Remielle takes over Yuzuha's slot in premium anomaly teamn. See [triple anomaly](triple-anomaly.md).
 

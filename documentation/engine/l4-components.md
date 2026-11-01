@@ -104,22 +104,14 @@ is damage dealt *by buffed teammates* — self-provision does not cover that.
 
 ### [COMP-01] The conventional-fit credit
 
-**The Severian case.** Severian is a top attack carry, and all he wants from a team is ordinary:
-a stunner to open windows and whatever ATK or crit damage the support brings. Before this rule the
-engine ranked him well below Evelyn, who is a tier worse. L4 pays a carry only when a teammate
-meets a need the carry declared. Evelyn declares chains, so Norma is paid for feeding her on
-every team they share. Severian declares nothing, so nothing on the team was counted as feeding
-him. On Butcher:
+A plain attack carry doing the conventional job earns an L4 credit in proportion to its tier.
+Without it, L4 pays a carry only when a teammate meets a need the carry declared, so a carry that
+declares nothing ranks below a weaker one that does. **The Severian case:** he is a top attack
+carry who wants only a stunner and ordinary ATK/crit, yet ranked below Evelyn, a tier worse,
+because Norma is paid for feeding Evelyn's chains on every team they share and nothing is counted
+as feeding him. Owner: it scored a bazooka below a handgun because the handgun takes accessories.
 
-| Pair | L2 | Norma's pair into the carry | L4 total |
-|----|----|----|----|
-| Norma / Evelyn / Sunna | +18 | 71.4 (recovery 35.8, chain need 16.8) | 80.8 |
-| Norma / Severian / Sunna | +35 | 22.2 | 38.0 |
-
-His 17 extra points of tier credit could not cover a 43-point L4 gap. In the owner's words, it
-scored a bazooka below a handgun because the handgun takes accessories.
-
-**The rule.** The carry earns a credit in proportion to its tier when **all** of these hold:
+**The rule.** The carry earns the credit when **all** of these hold:
 
 1. The team is the conventional attack shape: one attacker, a stunner, and a support or defense
    unit. The classifier and this term call the same helper, so they cannot disagree about it.
@@ -133,91 +125,54 @@ scored a bazooka below a handgun because the handgun takes accessories.
    * no `totalize`;
    * no `join` that mandates a second carry.
 
-The tier ladder is the L2 carry bonus down to T1. From there it runs as a straight line to 0 at
-T3, so Ellen and Zhu Yuan get a small credit for doing the job smoothly and T3–T4 get nothing.
-The credit joins the carry's L4 total beside its self-buffs. It is therefore scaled by the
-on-/off-element modifier, like the need credit it stands in for.
+The tier ladder is the L2 carry bonus down to T1, then a straight line to 0 at T3, so Ellen and
+Zhu Yuan get a small credit and T3–T4 get nothing. The credit joins the carry's L4 total beside
+its self-buffs, so the on-/off-element modifier scales it like the need credit it stands in for.
 
-**Why this is not "a mechanic's existence has value".** Nothing in the kit is being paid for
-existing. The consumer is the team: the credit is paid only when a fit stunner and a fit support
-are present to cash the carry's damage. That is the conventional job, done as planned. A carry
-with declared needs is already paid through the need channel, which is why need load switches the
-credit off rather than stacking on top of it.
+**Why this is not "a mechanic's existence has value".** Nothing in the kit is paid for existing.
+The consumer is the team: the credit is paid only when a fit stunner and a fit support are present
+to cash the carry's damage. A carry with declared needs is already paid through the need channel,
+which is why need load switches the credit off rather than stacking on it.
 
 **Who is out, and why.**
 
 | Unit | Why |
 |----|----|
-| Seed | Her `join` is `["attack"]`. With Cissia or Orphie resolving as the support, `Trigger/Cissia/Seed` *is* the conventional shape, so the shape gate alone let her through. The first measurement caught 283 such rows |
+| Seed | Her `join` is `["attack"]`. With Cissia or Orphie resolving as the support, `Trigger/Cissia/Seed` *is* the conventional shape, so the shape gate alone would let her through |
 | Cissia | `scaling.buffs: 2` |
 | Pyrois | Their strong ultimate turns on only beside a wind provisioner, and s/he is totalize |
 | Hugo | Totalize. His real team is totalize plus double stun anyway |
 | Sigrid, Evelyn, YSG | Declared needs, paid by the need channel |
 
-**Measured** (preview corpus, rate 1.0): 4,532 team-boss rows moved, every one upward, signature
-`l4raw+l4` and nothing else. The prediction was that every mover contains Severian, Nekomata,
-Soldier 11, Ellen or Zhu Yuan; it had 0 exceptions. No Lucia, Seed, Pyrois or Hugo team moved.
-Calibration anchors were unchanged.
+**The rate is 1.0**, the smallest that lets Severian's best team beat Evelyn's on Butcher,
+Marionettes and HollowVenger Truvia and pass Sigrid on about half the bosses; higher rates add
+only one boss against each.
 
-What happened to Severian's best team as primary carry, per boss:
+**Settled — do not raise the rate to change these.**
 
-| Comparison | Before | After |
-|----|----|----|
-| Beats Evelyn's best team | 3 / 14 | 11 / 14 |
-| Beats Sigrid's | 2 / 12 | 7 / 12 |
-| Beats Seed's | 7 / 14 | 11 / 14 |
-| Beats YSG's | 0 / 15 | 3 / 15 |
-
-**The rate.** The sweep ran 0.5, 0.75, 1.0, 1.25, 1.5 and 1.75. The rate chosen, 1.0, is the
-smallest that meets both targets: Severian's best team beats Evelyn's on Butcher, Marionettes
-and HollowVenger Truvia, and he passes Sigrid on about half the bosses. 1.25 and above add only
-one boss against each.
-
-**What stays as it was.**
-
-* `Lighter/Severian/Astra` still trails `Lighter/Evelyn/Astra` on Butcher, 291.5 to 301.9 raw.
-  **Owner ruling: that is correct.** Severian can't use Lighter's buffs and Evelyn can. Evelyn
-  also gains far more from Astra, while Severian wants Sunna more than Astra. Do not raise the
-  rate to flip it. Rankings TEST 99 pins the Norma pair, not this one.
-* Sigrid outranks Severian on ice-weak bosses such as Butcher and Marionettes. That is correct
-  too: she is ice.
+* `Lighter/Severian/Astra` trails `Lighter/Evelyn/Astra` on Butcher. Owner ruling: correct —
+  Severian can't use Lighter's buffs and Evelyn can, and Evelyn gains far more from Astra.
+* Sigrid outranks Severian on ice-weak bosses such as Butcher and Marionettes: she is ice.
 * Rupture (Yidhari, Starlight Billy) and armorer (Claret) are untouched by design. Rupture is
   already fed by its baseline, and Claret has no peer to measure against.
-* Nekomata and Soldier 11 rise. That is predicted and wanted mechanically, but it has not been
-  checked against the owner's playtesting.
 
-Mechanics TEST 45 pins each gate, including Orphie standing in as the support. Rankings TEST 99
-pins the Severian / Evelyn ordering.
+Nekomata and Soldier 11 also rise; mechanically intended, not yet checked against the owner's
+playtesting. Pinned by mechanics TEST 45 (each gate, including Orphie as the support) and rankings
+TEST 99 (the Norma pair / Severian–Evelyn ordering).
 
 ### [COMP-02] Totalize: no recovery double count, and a lower totalize-qty rate
 
-Owner: Hugo's kit is right (`totalize: 3`, T2.5), and its *credit* was too high. Even his best
-team does not beat Sigrid, and among ice DPS he beats only Ellen. His best team still rates Good
-on the ice-weak bosses he is built for (Marionettes, Thrall, Revenant). Before this, it beat
-Sigrid's on 8 bosses (by up to 29.1 calibrated on Thrall), Yidhari's on 3, and Miyabi's on Horizon.
+Owner: Hugo's kit is right (`totalize: 3`, T2.5) and its *credit* is sized to match: his best team
+rates Good on the ice-weak bosses he is built for (Marionettes, Thrall, Revenant), never beats
+Sigrid's, and among ice DPS beats only Ellen.
 
-**Recovery counted totalize twice.** The recovery debuff paid `burstWeight + totalize × 2`, and
-burst weight already holds `BURST_TOTALIZE`. Into Hugo that was 31.9 per stunner against Sigrid's
-18.4. The extra term is gone, leaving 7.9, about twice an ordinary attacker's.
+**Recovery counts totalize once.** The recovery debuff pays `burstWeight`, which already holds
+`BURST_TOTALIZE`; it adds no separate `totalize × 2` term.
 
-**Totalize-qty stays, at a lower rate.** `totalize × daze × MULT.TOTALIZE_QTY`, per stunner, is
-the one term that prices what defines a totalize carry: more stunners mean more stun time to
-convert. Totalize is only about 3 raw of a stunner's stun-emergence into Hugo, so this is not a
-double count. Removing it was tried and rejected, because it put Hugo's best Marionettes team at
-271.6 (OK). The rate went from 5 to 4.2, fitted to the owner's two requirements:
-
-| `TOTALIZE_QTY` | Marionettes | Thrall | Revenant | Sigrid's smallest lead | Hugo over Ellen |
-|----|----|----|----|----|----|
-| 5 (before) | 296.2 | 320.9 | 322.6 | 11.7 | 26.2 |
-| **4.2** | **292.0** | **316.7** | **317.6** | **14.8** | **23.0** |
-| 4 | 290.9 (not Good) | 315.6 | 316.3 | 15.6 | 22.3 |
-| 0 | 269.7 | 294.4 | 292.3 | 31.2 | 6.6 |
-
-Hugo's best team on each boss, calibrated. "Smallest lead" is over all bosses, comparing each
-unit's best team without a second attacker (`Dialyn/Ellen/Seed` is Seed's team). The table already
-includes [BUFF-11] and the [WEAK-02] stunner falloff. Sigrid's smallest lead is on Fiend, which
-resists fire and so disqualifies Norma, her best stunner. The next smallest is 17.5, on Thrall.
-
-The 4.2 rate is tight at both ends: Marionettes clears Good (291.3) by 0.7, and Revenant sits 0.6
-under Great (318.2). Rankings TEST 101 pins the ice ordering on every boss, and TEST 102 pins the
-Good floor.
+**Totalize-qty stays, at 4.2.** `totalize × daze × MULT.TOTALIZE_QTY`, per stunner, is the one term
+that prices what defines a totalize carry: more stunners mean more stun time to convert. It is not
+a double count — totalize is only about 3 raw of a stunner's stun-emergence into Hugo. Removing it
+was rejected: Hugo's best Marionettes team drops to OK. The rate is tight at both ends: at 4.2
+Marionettes clears Good by 0.7 and Revenant sits 0.6 under Great; at 4 Marionettes falls out of
+Good. Sigrid's smallest lead is on Fiend, which resists fire and so disqualifies Norma, her best
+stunner. Pinned by rankings TEST 101 (ice ordering on every boss) and TEST 102 (the Good floor).

@@ -41,7 +41,7 @@ candidate `UPGRADE_TIERS = 1.5` ahead, but Velina is one tier ahead and Vivian n
 gain therefore never becomes a gap.
 
 Before anyone changes this, note the
-[banner-T0 ruling](../../notes/adjudications.md#a-t0-on-a-banner-is-a-strong-pull-a-t0-off-every-banner-is-noise).
+[banner-T0 ruling](../../recommendations/cards-and-priority.md#pull-06-the-banner-t0-floor).
 An off-banner T0 is meant to be quiet. Any fix has to come from a measured team gain, not from
 tier alone.
 

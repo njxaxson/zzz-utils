@@ -23,6 +23,7 @@ allowed to do.
 | Archetype | Shape |
 |----|----|
 | [Attack](attack.md) | Stunner + attacker + support or defense |
+| [Armorer](armorer.md) | Stunner + armorer + support or defense, or double-armorer with stun, support or defense in the third slot |
 | [Anomaly (modern)](anomaly.md) | Stunner + anomaly carry + anomaly support (also documents double-anomaly teams) |
 | [Anomaly (triple)](triple-anomaly.md) | Three primary-anomaly units, enabled by Remielle |
 | [Rupture](rupture.md) | Stunner + rupture carry + sheer support |
@@ -53,7 +54,7 @@ The role definitions themselves live in
 [elements and roles](../concepts/elements-and-roles.md); a unit can also gain a second role at
 runtime through [pseudoRole](../data-model/pseudorole.md).
 
-The four DPS archetypes are not all calibrated the same way: one with a single carry cannot anchor
+The four DPS archetypes are not all calibrated the same way: one with a small number of carries cannot anchor
 itself, so **armorer is currently pooled into attack**. See [CAL-02](../engine/calibration.md).
 
 ## Wheelchairs
@@ -66,13 +67,11 @@ They cut across the archetypes above.
 ### [ARCH-01] Stunless shill credit sizing
 
 `STUNLESS_SHILL_CREDIT` is worth far more than the plain shill match because a stunless carry
-meets a stun-shill requirement without spending a team slot on a stunner — the freed slot takes
-a second support instead. Sized at roughly what that replacement support contributes
-end-to-end: for Ye Shunguang/Zhao/Sunna on Thrall, Zhao is worth what he contributes after the
-L4 element modifier, plus his L2 tier and rank. **Re-derived when the L4 soft cap was removed** —
-the old figure was quoted net of that compression, so its basis disappeared with the cap rather
-than by accident. The target did not change: the two archetypes land within one rank band of each
-other on Thrall, with the dedicated stunner line still the better of the two.
+meets a stun-shill requirement without spending a slot on a stunner — the freed slot takes a
+second support. It is sized at roughly what that support contributes end-to-end: for Ye
+Shunguang/Zhao/Sunna on Thrall, Zhao's contribution after the L4 element modifier (no soft cap),
+plus his L2 tier and rank. Target: the two archetypes land within one rank band on Thrall, with
+the dedicated stunner line still the better.
 
 Reachable only by a stunner-free team holding a stunless unit on a stun-shill boss — today that is Ye Shunguang on Thrall and butcher:raging.
 Primary calibration dial for the stunless archetype; raising it makes stunless carries compete
@@ -87,85 +86,53 @@ never the hub, however good its tier.
 
 ### [ARCH-03] The monoshock calibration override
 
-`getPrimaryCarry` picks by tier, so a team built around a quirky attacker that scales off
-anomaly procs — not a team built around anomaly reactions — can still label `anomaly` whenever
-its anomaly unit happens to outrank the attacker. That is wrong for calibration: monoshock
-teams belong on attack's scale, because the attacker is genuinely the hub.
+`getPrimaryCarry` picks by tier, so a monoshock team — built around an attacker that scales off
+anomaly procs, not around reactions — labels `anomaly` whenever its anomaly unit outranks the
+attacker. For calibration it belongs on attack's scale, because the attacker is the hub.
 
-`isMonoshockTeam` uses the same definition as the monoshock branch of `classifyTeamStructure`,
-but on raw tags rather than activated roles, matching how `carryArchetypes` itself reads tags —
-self-contained and auditable without depending on `_activatedRoles` having been populated for
-that call. `getTeamArchetype` applies the override; it is deliberately separate from
-`carryArchetypes` (which feeds `scoreArchetypeFit` and must keep reading the carry's own tags
-unmodified), since conflating the two would change what a monoshock team's supports are charged
-for.
-
-Measured against the full released corpus: 78 teams meet the monoshock definition, all 78
-currently label `anomaly`. Teams that merely CONTAIN an anomaly unit and an attack unit without
-meeting the full predicate (1,103 of them) are ordinary anomaly teams with an attacker along and
-must NOT be overridden — only 78 of those 1,103 qualify.
+`isMonoshockTeam` uses the definition from the monoshock branch of `classifyTeamStructure`, but
+on raw tags rather than activated roles, matching how `carryArchetypes` reads tags — so it does
+not depend on `_activatedRoles` having been populated. `getTeamArchetype` applies the override;
+it is deliberately separate from `carryArchetypes` (which feeds `scoreArchetypeFit` and must keep
+reading the carry's own tags), since conflating them would change what a monoshock team's
+supports are charged for. Teams that merely contain an anomaly and an attack unit without meeting
+the full predicate are ordinary anomaly teams and must NOT be overridden.
 
 ### [ARCH-04] Archetype fit calibration: intended is zero, avoid is -40
 
 `ARCHETYPE_INTENDED_BONUS` is zero on purpose: fitting the carry's archetype is the BASELINE a
-support is expected to meet, not a bonus to be stacked — the owner's rarity-vs-importance point
-(see [buffs and debuffs](../data-model/buffs-and-debuffs.md)) one level up. Measured: a positive
-intended bonus is not load-bearing for any fixture judgement (the avoid penalty carries all the
-discrimination) and it inflates well-matched teams past their ceilings.
+support is expected to meet, not a bonus — the owner's rarity-vs-importance point (see
+[buffs and debuffs](../data-model/buffs-and-debuffs.md)) one level up. A positive bonus carries no
+fixture judgement (the avoid penalty does all the discrimination) and inflates well-matched teams
+past their ceilings.
 
-`ARCHETYPE_AVOID_PENALTY` = -40 is calibrated, not a guess. Two live test constraints bracket it
-tightly: one needs the penalty deep enough (`Nangong/Yixuan/Sunna` at or below a ceiling), the
-other needs it shallow enough (`Yixuan/Lucia/Yuzuha` at or above a floor on Wandering Hunter).
--40 lands both with room in the fixture.
+`ARCHETYPE_AVOID_PENALTY` = -40 is calibrated, bracketed by two tests: deep enough to hold
+`Nangong/Yixuan/Sunna` at or below a ceiling, shallow enough to keep `Yixuan/Lucia/Yuzuha` at or
+above a floor on Wandering Hunter.
 
 **The term is applied flat, not scaled by the teamwork multiplier.** `scoreTeamForBoss` computes
-`rawScore * teamwork + archetype`, so the archetype adjustment is added *after* the multiplier
-and its bite is the same on cohesive and incohesive teams alike. That is deliberate — see
-[declared archetypes](../data-model/declared-archetypes.md).
-
-An older comment on the constant claimed the opposite ("scaled by the teamwork multiplier, so its
-effective bite is smaller on already-incohesive teams"). It was wrong about the code and has been
-removed. If you find that phrasing anywhere else, it is stale.
+`rawScore * teamwork + archetype`, so its bite is the same on cohesive and incohesive teams. That
+is deliberate — see [declared archetypes](../data-model/declared-archetypes.md). Any phrasing
+claiming it is "scaled by the teamwork multiplier" is stale.
 
 ### [ARCH-05] The titled off-shill bonus is half the shill bonus, and used to be double it
 
 A titled carry that is on-element against a boss shilling a **different** DPS archetype collects
 `TITLED_OFF_SHILL_BONUS`. The credit is real: a Void Hunter on a boss built for somebody else is
-still worth bringing, where an ordinary carry in the same spot gets nothing.
+still worth bringing, where an ordinary carry gets nothing. It is **derived** from
+`SHILL_MATCH_BONUS` (half), so "off-shill credit < on-shill credit" cannot break by editing one
+constant; as a bare `15` against 8 it once made Ye Shunguang and Yixuan prefer Miasmic Fiend over
+bosses shilling their own archetype.
 
-It shipped as a bare literal `15` against `SHILL_MATCH_BONUS = 8`, which made a titled carry **7
-points better off on the wrong shill than on its own**. Consequences, measured on the released
-corpus before the fix:
+**Remielle triggers this rule**, which is not obvious — she is lumen and no boss is lumen-weak.
+`getElement` reads `_morphedElement` first, so Attribute Mutation makes her read as a teammate's
+element, and beside Nangong she is on-element on every ether-weak boss; Miasma Priest is the only
+one shilling a non-anomaly DPS archetype. Yixuan still ranks Fiend above Priest on legitimate
+grounds: Fiend is weak to ether **and** physical, covering Yixuan, Lucia and Dialyn.
 
-| | best boss, before | after |
-|----|----|----|
-| Ye Shunguang | Miasmic Fiend (shill `anomaly`) 413.5 | Thrall 412.2 / Defiler 412.2 |
-| Yixuan | Miasmic Fiend 418.6 | raging Butcher 415.6, then Fiend, then Priest |
-
-Both now prefer a boss that shills their own archetype or their stunner's. 849 team-boss rows moved,
-all downward, every one containing Yixuan, Ye Shunguang, Miyabi or Remielle.
-
-Two things worth keeping:
-
-* **Remielle triggers this rule**, which is not obvious — she is lumen and no boss is lumen-weak.
-  `getElement` reads `_morphedElement` first, so Attribute Mutation makes her read as a teammate's
-  element, and beside Nangong she is on-element on every ether-weak boss. Miasma Priest is the only
-  ether-weak boss shilling a non-anomaly DPS archetype, which is where all of her movement was.
-* The constant is **derived** from `SHILL_MATCH_BONUS`, not written as a number, so the invariant
-  "off-shill credit < on-shill credit" cannot be broken again by editing one of them.
-
-Yixuan still ranks Fiend above Priest afterwards, on legitimate grounds: Fiend is weak to ether
-**and** physical, which covers Yixuan, Lucia and Dialyn, where Priest is ether-only.
-
-**The same rule governs the L3 on-element DPS bonus** (added 2026-11-01). The first on-element DPS
-takes the undiminished bonus (28 for an S-rank carry), later ones are cut to 0.6. The loop used to
-walk the team in roster order and paid a pseudo-DPS as a full carry, so on an ether-weak boss
-`Nangong/Miyabi/Sunna` paid the stunner Nangong +28 and diminished the actual carry Miyabi to +17,
-on top of Nangong's own stunner on-element +15. Now native DPS units go first, and a pseudo-DPS is
-paid at the sub-DPS rate (17, then diminished). Order no longer matters.
-
-Measured: 1,414 rows, all down (median −6), every one a Nangong or Soukaku team — the two
-pseudo-DPS units — and only on bosses weak to their element. It restored rankings TEST 82, where
-`Miyabi/Remielle/Vivian` must be Miyabi's #2 above `Nangong/Miyabi/Sunna` on the ice/ether
-bosses (Butcher, Marionettes); `[COH-05]` had lifted every Nangong team about 13.5. Mechanics
-TEST 57 pins it.
+**The same rule governs the L3 on-element DPS bonus.** Native DPS units are paid first, and the
+first takes the undiminished bonus (28 for an S-rank carry); later ones are cut to 0.6. A
+pseudo-DPS (Nangong, Soukaku) is paid at the sub-DPS rate (17, then diminished), so
+`Nangong/Miyabi/Sunna` no longer pays the stunner Nangong as the carry and diminishes Miyabi.
+Order in the roster no longer matters. Pinned by mechanics TEST 57 and rankings TEST 82
+(`Miyabi/Remielle/Vivian` above `Nangong/Miyabi/Sunna` on the ice/ether bosses).

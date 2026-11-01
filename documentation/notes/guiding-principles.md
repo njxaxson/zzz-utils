@@ -15,14 +15,13 @@ The one deliberate exception is `mechanics.archetypes`, where a support declares
 which carry archetypes it suits (`intended`) and which it is the wrong tool for (`avoid`).
 Eight attempts to *derive* that from a support's buff list failed, because a ratio over a
 unit's own kit cannot tell "wrong tool" from "narrow but right". So it is declared. See
-[../engine/cohesion.md](../engine/cohesion.md) and
-[lessons-learned.md](lessons-learned.md#archetypes-had-to-be-declared).
+[declared archetypes](../data-model/declared-archetypes.md) and
+[../engine/cohesion.md](../engine/cohesion.md).
 
-Everything else that had to be hand-encoded — Lycaon's cohesion exemption, Alice's bare
-Remielle synergy — is a debt, not a pattern. Each is named in
-[adjudications.md](adjudications.md) with the reason it was allowed.
+Anything else that has to be hand-encoded is a debt, not a pattern. Lycaon's cohesion exemption
+used to be one. It is now declared data (`scaling.buffs: 0`, see [scaling](../data-model/scaling.md)).
 
-**Two of those debts have been paid off, and that is the standard.** The Trigger/SAnby/Seed group
+**Debts get paid off, and that is the standard.** The Trigger/SAnby/Seed group
 was held over its floor by two declared conjunctive groups; both are gone, and the team clears
 emergently now that the engine reads Seed's `join` as the composition statement it always was
 ([PIPE-03]). The mutual Remielle/Velina pair went the same way when the anomaly overhaul modelled
@@ -76,8 +75,29 @@ brings one buff that lands. Charging the ratio means the engine rewards *deletin
 that misses, which is absurd and is inherent to ratios rather than a calibration miss.
 
 So delivery has no denominator, and the only thing charged is identity: did this unit's
-defining offering reach an actual carry? See
-[known-pitfalls.md](known-pitfalls.md#the-fiona-and-marissa-cases--a-ratio-always-rewards-deleting-a-buff).
+defining offering reach an actual carry?
+
+The case that settled it is the hypothetical support Marissa: a huge laceration buff plus small
+ATK, crit and a unique ultimate buff. On an attack team, deleting her laceration buff from the
+data *raised* her team's score, because the ratio improved. The real measurement agreed:
+`YSG/Zhao/Lucia` gained 126 points when Lucia's defining sheer buff was deleted. Whether a buff
+exists is a game-design fact. The engine asks only whether it lands. Two questions remain,
+neither of which is a ratio: the team asks "did the buffs **I** care about land?" (an absolute
+amount), and the unit asks "did **my flagship** land?" (identity).
+
+## Don't invent an abstraction to route around a structural problem
+
+When a rule needs a new concept to get past one failing case, suspect the concept. The
+"headline buff" charge billed a supplier's single biggest stat buff for its shortfall. It passed
+every test, and it was still removed:
+
+* It needed two special-case patches in one session (grouping elements, then breaking an exact
+  tie between ATK and crit damage).
+* It didn't do what it claimed. Sunna's headline is her stun multiplier, so she was never charged.
+* Its only real effect was catching buffs that land on nobody, which the general rule already does.
+
+Removing it changed no score and no test, which is the clearest evidence that the abstraction
+was wrong. If the fix needs special cases to stay alive, the general rule is missing something.
 
 ## Cohesion multiplies the whole team, and that is opportunity cost
 
@@ -127,6 +147,7 @@ other. Every score in the historical record is raw. See
 specifically to suppress the engine's own answer. Then the owner played the team and it was
 excellent. The override came back out.
 
-Archetype avoids are for units that are genuinely the wrong tool, not for teams that merely
-look unconventional. Full story in
-[lessons-learned.md](lessons-learned.md#the-team-that-was-supposed-to-be-the-bane).
+Sunna's stun multiplier stacks with Nangong's and lands on Yixuan. Her joins already confine her
+to the rupture teams where that works, so the "avoid rupture" tag was wrong in practice even
+though it looked right in a vacuum. Archetype avoids are for units that are genuinely the wrong
+tool, not for teams that merely look unconventional.

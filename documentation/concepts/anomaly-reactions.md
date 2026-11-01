@@ -19,12 +19,10 @@ The proc-clearing difference between disorders and vortexes is relevant. Some ag
 
 ### The Miyabi/Soukaku bug worth knowing about
 
-For a long time the engine asked the question two different ways in two different places.
-One code path compared base elements (ice vs ice — no reaction), the other compared variants
-(frost vs ice — reaction). The result was that Miyabi/Soukaku collected credit for a boss's
-disorder weakness at one layer while Miyabi herself was paid nothing for the disorder at
-another. Only the boss-anomaly-state comparison legitimately stays on base elements, because
-`anomaly:state` values are named after base elements.
+Every reaction check compares variants, in every layer. Mixing base-element and variant checks
+lets Miyabi/Soukaku collect a boss's disorder-weakness credit at one layer while Miyabi is paid
+nothing for the disorder at another. The one legitimate exception is the boss-anomaly-state
+comparison, which stays on base elements because `anomaly:state` values are named after them.
 
 ## Who counts as a reaction partner
 
@@ -50,11 +48,10 @@ Frost, auricInk, honedEdge and genesisFlare are all low and equal. The exact num
 here. This tiering is a large part of why a plain ice anomaly agent beats frost-variant Miyabi
 on a wind boss — though not all of it, and the difference matters.
 
-Frost was set to an effectively-zero 0.001 for a while. That was **synthetic suppression of one
-unit**, not a statement about the element: it forced the Miyabi-dislikes-wind result by making
-her reaction arithmetically vanish. Frost's real multiplier is the same 0.8 the other variants
-carry, and the reason Miyabi genuinely dislikes wind is that vortex damage scales on the
-proccing agent's Anomaly Proficiency, which for her is low.
+Frost carries the same 0.8 as the other variants. Do not suppress it to produce the
+Miyabi-dislikes-wind result — that would be synthetic suppression of one unit, not a statement
+about the element. Miyabi dislikes wind because vortex damage scales on the proccing agent's
+Anomaly Proficiency, which for her is low.
 
 One number is load-bearing and is guarded in code: frost must stay **below**
 `VORTEX_PRIMARY_MIN`, because that comparison is what charges a Miyabi + wind team for wasting
@@ -111,9 +108,6 @@ A tier is a **damage** ratio out of the game. A team's **value** is not linear i
 channel — the score sums many channels, and one of them running away does not make the team that
 much better — so the spread is compressed at the square root before payout, anchored at 2.
 
-(This used to say "and then soft-caps". The L4 soft cap is gone; the argument never rested on it,
-only on the summing.)
-
 This is the same argument, and the same shape, that buff delivery already uses: `scaleImpact`
 prices a buff at the square root of its L4 coefficient because a support's share of a team's
 damage is not linear in its pair coefficient. See `[COH-03]`.
@@ -128,9 +122,9 @@ damage is not linear in its pair coefficient. See `[COH-03]`.
 Anchored at 2 so the majority of the roster does not move at all; only the outliers compress. The
 ice-to-ether ratio falls from 2.00 to 1.41.
 
-**Ice is 4.0, not the game's own ratio.** Phase 4 of the anomaly overhaul lowered it on
-playtesting grounds — the ice-versus-ether difference simply is not enough to put Promeia over
-Aria in practice, so the datum was judged wrong rather than the model. Recorded as a deliberate
+**Ice is 4.0, not the game's own ratio.** It is lowered on playtesting grounds — the
+ice-versus-ether difference is not enough to put Promeia over Aria in practice, so the datum was
+judged wrong rather than the model. Recorded as a deliberate
 divergence in [adjudications](../notes/adjudications.md), not left to look like a tuning slip.
 
 ### Two tiers, and the difference matters
@@ -178,9 +172,8 @@ A polarity **assault** is an extra physical anomaly proc. Alice's polarity assau
 *physical* anomaly procs — nothing more. They are not disorders: they generate none, satisfy
 no `scaling.disorders`, and are not what `utility.disorders` means.
 
-Only **Nangong** and **Yanagi** generate polarity disorders solo. Alice does not. Annotating
-Alice as though she did produced a phantom "Alice exception" that cost a full round of
-scoring work to chase down.
+Only **Nangong** and **Yanagi** generate polarity disorders solo. Alice does not; annotating
+her as though she did produces a phantom "Alice exception" in the scoring.
 
 What assaults *do* affect is the team's anomaly proc count, which anomaly-quantity scalers
 cash in. That is modelled as `utility["anomaly:<element>"]` — see
@@ -225,47 +218,39 @@ and the charge silently stops firing, worth about +70 to the team it exists to p
 ### [VTX-05] A vortex event has one damage number, and it is paid once
 
 A vortex fires when a wind agent's cyclone meets a non-wind proc. The engine splits the event's
-value between the two participants, and the split is asymmetric on purpose:
+value between the two participants, asymmetrically on purpose:
 
 | participant | credited for | scales by |
 |----|----|----|
 | the **wind enabler** | creating the events | a neutral element, her own Proficiency, her own proc rate |
 | the **proc owner** | the event's damage | the pooled tier, their Proficiency, their proc rate, any proc-damage buff |
 
-Both halves used to be scaled by the partner's element, so the element landed **twice**. Velina
-scored 57.5 beside Promeia and 40.6 beside Aria for supplying identical wind — and her own
-Proficiency read 1.25 on both teams, which proves the only thing moving her payout was her
-partner. She now scores the same beside either, and the element lands once.
+Scaling both halves by the partner's element would land the element twice: Velina would score
+differently beside Promeia and Aria for supplying identical wind. A **proc-damage buff** is damage,
+so for the same reason the wind agent's half does not scale by it. See `[BUFF-08]`.
 
-The same argument goes one step further for a **proc-damage buff**, which is damage: the wind
-agent is not paid for damage, so her half does not scale by it. See `[BUFF-08]`.
-
-**But she still procs.** A proc is a proc whether it is wind or one of the original elements, and
-being the static half of a vortex does not mean she did not make one. So the wind enabler is the
-one consumer with a vortex who is still paid in the direct proc-damage channel — for a buff that
-actually covers **her** procs, which means the bare `anomaly` key, not `anomaly:physical`. Without
-that carve-out her own proc damage is priced nowhere at all.
+**But she still procs.** Being the static half of a vortex does not mean she made no proc, so the
+wind enabler is the one vortex consumer still paid in the direct proc-damage channel — for a buff
+that covers **her** procs, i.e. the bare `anomaly` key, not `anomaly:physical`. Without that
+carve-out her own proc damage is priced nowhere.
 
 **Below `VORTEX_PRIMARY_MIN` the neutral reading is dropped.** That threshold is already the
-engine's "is there a vortex carry here" question, so under it the wind agent falls back to what
-the pool is actually worth. Velina beside Aria or Promeia reads the neutral anchor either way;
-beside Miyabi alone she reads frost's 0.8, because there her cyclones really are producing
-nothing. Skipping this made `Miyabi/Velina/Yuzuha` gain 16 points and broke TEST 62 — the
-element-neutral credit was over-rewarding the worst pairing in the game.
+engine's "is there a vortex carry here" question, so under it the wind agent reads what the pool is
+actually worth: neutral beside Aria or Promeia, frost's 0.8 beside Miyabi alone, because there her
+cyclones really produce nothing. Without this the element-neutral credit over-rewards
+`Miyabi/Velina/Yuzuha`, the worst pairing in the game. Pinned by TEST 62.
 
 **Nothing here writes back to the stored tier.** AP, compression, proc rate and the proc-damage
 buff all scale the **payout**. See `[VTX-02]` and `[VTX-03]`.
 
 ### [ANOM-01] Abloom is damage, and it is also a reaction
 
-`damage.abloom` used to be read by exactly two things: an abloom-weak boss, and a teammate's
-`buffs.abloom`. **Nothing paid a unit for dealing it.** Same hole `damage.luminize` had before
-phase 2 — a headline damage type contributing nothing to its owner's output.
+`damage.abloom` pays its dealer, as well as being read by abloom-weak bosses and a teammate's
+`buffs.abloom` — a headline damage type has to contribute to its owner's output.
 
 It is priced beside the implicit-disorder bonus rather than in the burst model, because it is not
 burst: owner, *"abloom isn't burst damage; it is generally bonus damage applied when you hit
-procced enemies."* It needs no stun window, so the burst model's stun-window semantics would be
-wrong for it.
+procced enemies."* It needs no stun window, so burst's stun-window semantics would be wrong for it.
 
 Two gates:
 
@@ -275,39 +260,31 @@ Two gates:
   disorder **consumes** both procs that made it; a vortex leaves them standing. That is why a
   proc-dependent abloom is worth less beside a heavy disorder engine.
 
-**It also counts as a reaction for cohesion.** The "this unit's anomaly output goes nowhere"
-charge tests for a vortex or a disorder, and a mono-element anomaly pair makes no disorder **by
-construction** — two fire agents proc the same gauge. Charging `Phoenix/Burnice/Remielle` for
-having "no reaction" read a deliberate composition as a failed one; it was worth 36 points to that
-team. Abloom is a reason to incentivise mono-elemental anomaly, and the cohesion half has to agree
-with the damage half.
+**It also counts as a reaction for cohesion.** The "anomaly output goes nowhere" charge tests for a
+vortex or a disorder, and a mono-element anomaly pair makes no disorder **by construction**.
+Without abloom counting, `Phoenix/Burnice/Remielle` reads as a failed composition rather than a
+deliberate one. Abloom is a reason to incentivise mono-elemental anomaly, and the cohesion half has
+to agree with the damage half.
 
-**`ABLOOM_BONUS` is capped by the Miyabi ladder, not by principle.** The anchored value is **7.5** —
-`BOSS_WEAK.ABLOOM_PER_UNIT: 5` against `DISORDER_PER_UNIT: 4`, scaled by `MULT.DISORDER_BONUS: 6`,
-so the boss layer and L4 agree on what the two mechanics are worth relative to each other. It sits
-at **4**, because at 4.2 Vivian's `abloom: 3` lifts `Miyabi/Remielle/Vivian` past
-`Nangong/Miyabi/Yuzuha` — a rung TESTs 79/82 pin and which holds by **0.3 points**. Scaling abloom
-by proc rate as well (the "frequency" half of the owner's magnitude×frequency reading) breaks the
-same rungs plus `yanagi-over-burnice-yuzuha-third`. Both were measured and reverted.
+**`ABLOOM_BONUS` is capped by the Miyabi ladder, not by principle.** The anchored value is **7.5**
+(`BOSS_WEAK.ABLOOM_PER_UNIT: 5` against `DISORDER_PER_UNIT: 4`, scaled by `MULT.DISORDER_BONUS: 6`,
+so the boss layer and L4 agree). It sits at **4**, because at 4.2 Vivian's `abloom: 3` lifts
+`Miyabi/Remielle/Vivian` past `Nangong/Miyabi/Yuzuha` — a rung TESTs 79/82 pin, holding by **0.3**.
+Scaling abloom by proc rate as well (the "frequency" half of the owner's magnitude×frequency
+reading) breaks the same rungs plus `yanagi-over-burnice-yuzuha-third`. Both were measured and
+reverted.
 
 The weights encode magnitude **times** frequency as one number, per the owner: Promeia and Phoenix
-high-magnitude/low-frequency at 3, Vivian slightly-lower-magnitude/very-high-frequency at 3, Aria
-lower-magnitude/high-frequency at 2, Grace, Burnice and Nangong at 1. So Burnice genuinely deals
-less abloom damage than Promeia, Vivian or Aria — that is data, not an under-annotation.
+(high magnitude, low frequency) and Vivian (slightly lower magnitude, very high frequency) at 3,
+Aria at 2, Grace, Burnice and Nangong at 1. Burnice genuinely deals less abloom than Promeia,
+Vivian or Aria — that is data, not an under-annotation.
 
 ### [ANOM-02] Disorder-damage buffs scale the implicit disorder bonus
 
-A vortex's payout compounds with the team's proc-damage buffs (`PROC_BUFF_VORTEX_SCALE`,
-`[BUFF-08]`). The implicit disorder bonus was a flat `DISORDER_BONUS × procDamageFactor` that no
-disorder buff ever touched; `buffs.disorders` was paid only as flat pair payments (`[BUFF-07]`).
-So a team built to stack disorder damage could not out-earn a mixed vortex team, and on the neutral
-boss `Kafka/Velina/Yuzuha` beat `Kafka/Vivian/Yuzuha` by 9 (owner: wrong).
+The implicit disorder bonus is `DISORDER_BONUS × procDamageFactor × (1 + DISORDER_BUFF_SCALE × Σ
+team buffs.disorders)`, with the owner's own buff at the self share — the same shape as the vortex's
+proc-buff compounding (`PROC_BUFF_VORTEX_SCALE`, `[BUFF-08]`), and the same constant, 0.15.
 
-The disorder bonus now carries the same shape: `× (1 + DISORDER_BUFF_SCALE × Σ team buffs.disorders)`,
-with the owner's own buff at the self share, exactly as the vortex counts proc buffs. The
-constant is 0.15, equal to the vortex's. Suppliers today: Kafka 3, Yuzuha 3, Yanagi 2, Vivian 1.
-
-Measured: 4,089 rows moved, all up, all L4, every one holding a supplier; maximum +15.
-`Kafka/Vivian/Yuzuha` now beats `Kafka/Velina/Yuzuha` on 10 of 13 viable bosses, neutral
-453.4 to 433.8. Velina keeps the three wind-weak bosses (Typhon, Girtablullu, Revenant). Mechanics
-TEST 56 pins the scale.
+Why: paid only as flat pair payments (`[BUFF-07]`), a team built to stack disorder damage could not
+out-earn a mixed vortex team — `Kafka/Velina/Yuzuha` beat `Kafka/Vivian/Yuzuha` on a neutral boss (owner:
+wrong). Velina still keeps the wind-weak bosses. Pinned by mechanics TEST 56.

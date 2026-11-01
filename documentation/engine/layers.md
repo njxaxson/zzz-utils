@@ -63,21 +63,14 @@ than a stylistic choice. The hit is meant to be large.
 a team holding a carry whose `join` mandates a second carry ([PIPE-03]). Both return the tier the
 team already classified as; neither promotes it.
 
-Before this rule, `Nangong/Miyabi/Vivian` and `Nangong/Miyabi/Yuzuha` classified identically,
-which is why triple-anomaly lines outranked the [wheelchairs](../archetypes/wheelchairs.md)
-they should lose to.
+Without it, `Nangong/Miyabi/Vivian` and `Nangong/Miyabi/Yuzuha` classify identically, and
+triple-anomaly lines outrank the [wheelchairs](../archetypes/wheelchairs.md) they should lose to.
 
-**The demotion applies to every classification and takes the harsher of the two factors.** It
-used to fire only on teams that had already classified as conventional, which meant a
-supportless team was scored *better* for also being unconventional:
-
-| Team | What happened |
-|----|----|
-| `Nangong/Alice/Miyabi` | Classified as double-anomaly-plus-stunner, kept the unconventional-viable factor, never reached the no-support tier |
-| `Nangong/Alice/Sunna` | The supported counterpart — and it *lost* on Miasmic Fiend |
-
-Taking the harsher of the two rather than overriding is also what stops a supportless *wildly*
-unconventional team being promoted **up** to the no-support tier.
+**The demotion applies to every classification and takes the harsher of the two factors.**
+Gating it on conventional teams only would score a supportless team *better* for also being
+unconventional: `Nangong/Alice/Miyabi` would keep the unconventional-viable factor and beat its
+supported counterpart `Nangong/Alice/Sunna`. Taking the harsher factor rather than overriding is
+what stops a supportless *wildly* unconventional team being promoted **up** to the no-support tier.
 
 ## No stunner is its own tier too, graded by carry role
 
@@ -106,10 +99,9 @@ Ye Shunguang is the only stunless unit in the data today and she is `attack`, so
 and armorer halves are currently latent. Mechanics TEST 26 synthesises the rupture case rather than
 waiting for the unit that would expose it.
 
-Before this tier existed, `Starlight Billy/Pan Yinhu/Lucia` and `Dialyn/Starlight Billy/Lucia`
-both classified as conventional at full credit — so two supports and no stunner earned exactly
-the same structural credit as stunner-plus-support, and Pan won on raw supply. Pan Yinhu is the
-*support* slot in the rupture archetype, not the stunner slot.
+The case: without the tier, `Starlight Billy/Pan Yinhu/Lucia` earns the same structural credit
+as `Dialyn/Starlight Billy/Lucia` and wins on raw supply — but Pan Yinhu is the rupture
+archetype's *support* slot, not its stunner.
 
 ## Which compositions accept a second carry
 
@@ -130,8 +122,7 @@ carry the way a support otherwise would. This is deliberate; `Anby/Qingyi/Hugo` 
 ### [PIPE-03] A `join` that mandates a second carry
 
 Seed's `join` is `["attack"]` and nothing else, so **every legal Seed team holds two attack
-agents**. The second carry is mandated by the kit rather than chosen, which is interaction — and
-the engine could not see it, because `join` had never been read as a statement about composition.
+agents**. The second carry is mandated by the kit rather than chosen, which is interaction.
 
 The rule: a unit tagged **attack or rupture** whose `join` is non-empty and consists *entirely* of
 carry-role tags (`attack`/`rupture`/`armorer`/`anomaly`). Two sides, asymmetric on purpose.
@@ -159,9 +150,6 @@ matches raw tags — a role-reading version would claim a mandate the legality c
 enforce. Seed is the only unit on the roster that qualifies; mechanics TEST 34 asserts that, so a
 future unit shipping the same join shape trips a test rather than quietly moving the corpus.
 
-Measured: **1,448 team-boss rows, every one upward, signature `structure+teamwork` and nothing
-else, zero exceptions.**
-
 ## Related
 
 * [L4 components](l4-components.md) — what happens inside the core layer.
@@ -176,115 +164,70 @@ else, zero exceptions.**
 
 ### [PIPE-01] The solo-carry bonus is sized against the mechanics it sits beside
 
-`FIELD_TIME.SOLO_CARRY_BONUS` is **10**. It was 15, and the owner's objection to that was a
-smell rather than a specific wrong answer: field-time economy was consistently outweighing
-mechanical interactions, and "optimise your field time" is not the same size of decision as
-"bottleneck your resources with three on-field agents".
+`FIELD_TIME.SOLO_CARRY_BONUS` is **10**, about a quarter of the mean L4 total of the teams that
+collect it. Owner: field-time economy should not outweigh mechanical interactions — "optimise your
+field time" is a smaller decision than "bottleneck your resources with three on-field agents". The
+penalties (`TRIPLE_ONFIELD_PENALTY`, `ZERO_ONFIELD_PENALTY`) keep full weight: this sizes what
+optimising field time is worth, not what wasting it costs.
 
-The measurement supports it. On the released corpus, 23% of viable team-boss rows collect the
-solo-carry bonus, and the mean L4 total in that bracket is about 39. At 15 the bonus was worth
-roughly 38% of everything mechanical the engine had to say about those teams; at 10 it is
-roughly 25%. The penalties are untouched — a three-on-field team is genuinely bottlenecked, and
-`TRIPLE_ONFIELD_PENALTY` and `ZERO_ONFIELD_PENALTY` keep their full weight. This is only about
-what optimising field time is worth, not about what wasting it costs.
+Two orderings lean on mechanics that sit beside this bonus, and are priced there, not here:
 
-**Two things broke when it dropped, and both were mechanics hiding behind the bonus.** That is
-the case for the change rather than a cost of it:
+* A stunless team collects the bonus **by construction** (one carry, two supports), so the
+  archetype's level is dialled by `STUNLESS_SHILL_CREDIT` — see
+  [ARCH-01](../archetypes/README.md#arch-01-stunless-shill-credit-sizing). Pinned by bucketing TEST 5.
+* Trigger over Roxy behind Claret on electric-weak UCC rests on defense shred against an armorer —
+  see [ARM-01](../concepts/armorer-laceration-gash-maim.md#arm-01-defense-shred-is-a-full-value-armorer-lever).
+  Pinned by rankings TEST 71.
 
-| What broke | What it actually was |
-|----|----|
-| Bucketing TEST 5 — the stunless line fell out of one rank band of the stunner line on Thrall | A stunless team is one carry and two supports, so it collects the solo bonus **by construction**. Lowering the bonus is a flat demotion of the whole archetype, which is exactly what `STUNLESS_SHILL_CREDIT` exists to dial. Raised 48 → 53. See [ARCH-01](../archetypes/README.md#arch-01-stunless-shill-credit-sizing). |
-| Rankings TEST 71 — Trigger no longer beat Roxy behind Claret on electric-weak UCC | Trigger's lead there had been 4.0 points on a bonus of 15, so her kit was not winning that ordering at all; field time was. The fix was to price the part of her kit the test is actually about — defense shred against an armorer. See [ARM-01](../concepts/armorer-laceration-gash-maim.md#arm-01-defense-shred-is-a-full-value-armorer-lever). |
+**Do not widen `RANK_BAND_RATIO` to absorb a gap here.** It governs real allocation for every
+boss ([BUCK-01](../bucketing/deadly-assault.md)); redefining "tied" across the allocator to settle
+one parity assertion is the wrong trade.
 
-**Do not reach for the band constants to resolve the first one.** `RANK_BAND_RATIO` would have
-had to go from 0.011 to about 0.020 to swallow the gap, and that constant governs real
-allocation behaviour for every boss — see [BUCK-01](../bucketing/deadly-assault.md). Widening
-the definition of "tied" across the whole allocator to settle one parity assertion is the wrong
-trade.
-
-### The double-payment question, re-opened and re-closed
-
-An earlier adjudication noted that being off-field pays a unit twice on a Miyabi team — the
-disorder-rate doubling *and* the sole-carry bonus — and judged that not to be double counting,
-since they are different effects of the same fact. **That judgement still stands.** What changed
-is the magnitude of one of the two payments, not whether both are owed.
-
-The distinction matters because the cohesion fixture holds two entries that pull against each
-other through this constant: `burnice-over-yanagi-neutral-third` needs Burnice's off-field
-status to pay, and `yanagi-over-burnice-yuzuha-third` needs it not to decide the ordering on its
-own. Lowering the magnitude satisfies both — the fixture went from 10/11 to **11/11**, closing
-the Yanagi entry while the Burnice entry kept its margin.
-
-**Gating the bonus does not.** An attempt to restrict it to teams with a genuinely solo damage
-dealer — `team.filter(isDPS).length === 1`, so an off-field sub-DPS stops the team counting as a
-solo carry — overshot: Yanagi went from 0.7 behind to 14.3 ahead and the Burnice entry failed
-instead. That is the shape of a re-litigated adjudication rather than a resized constant, and it
-is why the change that shipped was the magnitude.
+**Off-field pays twice on a Miyabi team, and that is not re-opened.** The disorder-rate doubling
+and the sole-carry bonus are different effects of one fact, so both are owed; only the bonus's
+magnitude is tunable. Gating the bonus on a genuinely solo damage dealer was measured and flipped
+the cohesion fixture's `burnice-over-yanagi-neutral-third` entry red; the magnitude keeps it and
+`yanagi-over-burnice-yuzuha-third` both green.
 
 ### [PIPE-02] The supportless factor is the whole judgement now
 
-`STRUCTURE_FACTOR` for the no-support tier is **0.75**, and since the L4 soft cap was removed it
-is the only thing enforcing "a supportless team never beats its supported counterpart".
+`STRUCTURE_FACTOR` for the no-support tier is **0.75**, and it is the only thing enforcing "a
+supportless team never beats its supported counterpart". The case: `Nangong/Miyabi/Vivian` (a
+stunner and two anomaly carries, nobody supporting) against `Miyabi/Vivian/Nicole`.
 
-The cap used to do that job, from the wrong layer. When it went, `Nangong/Miyabi/Vivian` — a
-stunner and two anomaly carries with nobody supporting them — beat its supported counterpart
-`Miyabi/Vivian/Nicole` by **29 points** on Butcher and 33 on Marionettes.
+**0.75 is the mildest value that fixes it**, and the factor is the whole lever:
+`Nangong/Miyabi/Vivian` has cohesion exactly 1.0, so its structure factor *is* its multiplier.
+Below **0.70** the wasted-vortex anti-pattern (rankings TEST 62) breaks.
 
-**0.75 is the mildest value that fixes it**, and the factor really is the whole lever here:
-`Nangong/Miyabi/Vivian` has a cohesion of exactly 1.0, so its structure factor *is* its entire
-multiplier. Below **0.70** the wasted-vortex anti-pattern (rankings TEST 62) starts breaking, so
-0.75 keeps real margin on the other side.
+Owner: do not soften the factor to protect one odd composition — `Lighter/Promeia/Burnice`'s floor
+asserts viability, not a number. A SAnby, Seed or Cissia team cannot be used to size this
+constant; see [known pitfalls](../notes/known-pitfalls.md).
 
-Measured: **8,430 team-boss rows moved, every one of them downward, zero exceptions** — every
-mover was classified no-support.
-
-**Two floors went red, and neither was repaired by moving the factor.**
-`Lighter/Promeia/Burnice` missed its floor by 2.8; the owner re-derived the floor from 345 to
-**320** rather than soften the factor to protect one odd composition. It reads **342.2**, so the
-floor now asserts the team is *viable* with 22 points of margin, rather than pinning a
-supportless line to a number it was never going to hold. `Trigger/SAnby/Cissia` missed by more and
-was never a trustworthy boundary at all — see
-[known pitfalls](../notes/known-pitfalls.md) on why a SAnby, Seed or Cissia team cannot be used
-to size a constant. It closed on the mechanic it was waiting for rather than on this factor:
-Cissia now resolves her support pseudo-role from a second electric attacker, so the team stopped
-classifying supportless.
-
-**What was tried and rejected.** Scaling the penalty by how much buff weight the team actually
-lands looked promising and does not survive: among genuinely supportless teams the measure runs
-**backwards** on the owner's own Miyabi ladder, because Nangong is a buff-rich stunner whose
-buffs all land. And re-introducing a compression curve scoped to supportless teams was rejected
-outright by the owner — the cap is the wrong mechanism, not merely the wrongly-scoped one.
+**Rejected.** Scaling the penalty by how much buff weight the team lands runs **backwards** on the
+owner's Miyabi ladder, because Nangong is a buff-rich stunner whose buffs all land. A compression
+curve scoped to supportless teams was rejected outright by the owner: a cap is the wrong
+mechanism, not merely the wrongly-scoped one.
 
 ### [PIPE-04] Ceding the field cedes the primary role
 
 A CONVENTIONAL team with **no on-field carry** is demoted to `UNCONVENTIONAL_VIABLE` (×0.85).
-Owner ruling: no off-field agent can be a primary DPS. See
-[adjudications](../notes/adjudications.md#no-off-field-agent-is-a-primary-dps).
+Owner ruling: "by definition, ceding the field means ceding the primary DPS role" — for Orphie as
+much as for Vivian.
 
-**The case.** `Nangong/Vivian/Sunna` on Vesper scored 510.0 raw, ahead of `Alice/Remielle/Velina`
-(494.9) and `Nangong/Alice/Sunna` (483.2). The carry lists exclude stunners, so Vivian was the
-lone anomaly carry and the team matched the anomaly hypercarry branch. Vivian then banked full
-primary L2 credit. The team also collected the solo-carry bonus, because its only on-field agent
-is Nangong. The reaction-disabled sub-DPS halving never fired, because Nangong's pseudo-anomaly
-supplies the reactions. That route is legitimate and the team stays legal.
+**The case.** `Nangong/Vivian/Sunna` on Vesper: stunners are excluded from the carry lists, so
+Vivian is the lone anomaly carry, matches the hypercarry branch and banks full primary L2 credit,
+while Nangong, the only on-field agent, collects the solo-carry bonus. The team stays legal; it
+is just not conventional.
 
-**What counts as a carry.** It uses the classifier's filter: DPS, not a stunner, not an
-effective support or defense. So Nangong's pseudo-anomaly never makes her the primary, and
-Remielle and Orphie are support-like and never rescue a team either. `isOnField` reads the
-per-team resolution, so Burnice is off-field without Velina and on-field beside her. This is
-why `onfield` decides rather than whether a sub-DPS role is conditional.
+**What counts as a carry.** The classifier's filter: DPS, not a stunner, not an effective support
+or defense. So Nangong's pseudo-anomaly never makes her the primary, and Remielle and Orphie never
+rescue a team. `isOnField` reads the per-team resolution — Burnice is off-field without Velina and
+on-field beside her — which is why `onfield` decides rather than whether a sub-DPS role is
+conditional.
 
-**Totalize exemption.** A carry with `damage.totalize` weight **≥ 2** is a primary off-field.
-Hugo (3) qualifies, because his damage is stun time. Pyrois (1) does not, and is on-field by
-default anyway.
+**Totalize exemption.** A carry with `damage.totalize` **≥ 2** is a primary off-field: Hugo (3),
+whose damage is stun time. Pyrois (1) does not qualify, and is on-field by default anyway.
 
-**Order.** The gate runs right after classification and before the no-support gate, so a
-supportless team still takes the harsher 0.75 (e.g. `Nangong/Velina/Vivian`). It only ever
-demotes, and only from CONVENTIONAL.
-
-Measured: **575 team-boss rows, every one downward, signature `structure+teamwork` and nothing
-else, zero exceptions** against the prediction "every mover contains Vivian, Velina or Burnice".
-No Hugo team moved, and no team with Burnice beside Velina moved. Calibration anchors were
-unchanged. Vesper: `Nangong/Vivian/Sunna` 324.3 → 275.7 and `Nangong/Vivian/Yuzuha` 304.2 → 258.6
-(calibrated), now below `Alice/Remielle/Velina`, `Nangong/Alice/Sunna` and `Dialyn/Pyrois/Sunna`.
-Mechanics TEST 42 pins the rule and rankings TEST 97 pins the Vesper ordering.
+**Order.** Runs right after classification and before the no-support gate, so a supportless team
+still takes the harsher 0.75 (e.g. `Nangong/Velina/Vivian`). Only ever demotes, only from
+CONVENTIONAL. Pinned by mechanics TEST 42 and rankings TEST 97 (the Vesper ordering).

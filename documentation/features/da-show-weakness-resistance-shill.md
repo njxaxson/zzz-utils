@@ -42,7 +42,7 @@ right with no special cases:
 ## Where
 
 1. **Plan your own matchup rows (primary).** These rows are exempt from the one-screen rule on
-   phones (see [responsive](ux/responsive.md)), so there is room for a line of tags under the boss
+   phones (see [responsive](../ux/responsive.md)), so there is room for a line of tags under the boss
    banner. This is where a player is deciding who to send, and it's the most useful spot.
 2. **Results.**
    * **Desktop:** under the boss name on the 150px tile, or between boss and strength.

@@ -84,4 +84,4 @@ can say what a future reader would get wrong without it.
 
 Durable reasoning that is not about a specific defect — a rejected approach, a measured dead end,
 a settled argument — does not belong in an issue file at all. It goes to
-`../notes/known-pitfalls.md`, `../notes/lessons-learned.md`, or `../notes/adjudications.md`.
+`../notes/known-pitfalls.md` or `../notes/adjudications.md`.

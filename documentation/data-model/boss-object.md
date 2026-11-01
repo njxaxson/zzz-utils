@@ -120,13 +120,9 @@ unaffected.
 
 **No boss sets it today.** That is not a sign the field is dead. It is the release-deadline
 escape hatch: when a ladder has to come out right before a patch ships and the mechanic that
-would produce it does not exist yet, this is the lever that buys the time. Two bosses used it
-until the anomaly overhaul replaced both with mechanics:
-
-| Boss | was | now |
-|----|----|----|
-| Sacrifice Bringer | `shillIntensity: 6` (+132 to Miyabi) | `weaknesses: ["ice:frost"]` |
-| Stagnant Aberrant | `shillIntensity: 3` (+66 to Remielle) | `weak: ["luminize"]` |
+would produce it does not exist yet, this is the lever that buys the time — until a real
+mechanic replaces it, as `weaknesses: ["ice:frost"]` did on Sacrifice Bringer and
+`weak: ["luminize"]` on Stagnant Aberrant.
 
 Both keep their `favored` entry, which is a different thing and is **real modelling**: the
 developers do build bosses that quietly favour the new banner unit with unadvertised damage or
@@ -140,8 +136,8 @@ the excess above 1. With the base favored bonus at 22 and an intensity of 6, tha
 | First | 6 | +132 |
 | Second and later | 3.5 | +77 each |
 
-That is a large number, so if a ladder for Sacrifice Bringer or Stagnant Aberrant looks
-lopsided toward one unit, this field is the first thing to check.
+That is a large number, so if a boss's ladder looks lopsided toward one favored unit, this field
+is the first thing to check.
 
 ## `variations`
 
@@ -175,24 +171,19 @@ Full weakness and resistance lists and current `anti` sets belong in `bosses.jso
 
 `bossWeaknessFactor` matches a weakness against both a unit's element and its variant. `ice`
 matches every ice unit, Miyabi's frost included; `ice:frost` matches Miyabi in full and a
-plain-ice unit at `VARIANT_WEAKNESS_PARTIAL`.
+plain-ice unit at `VARIANT_WEAKNESS_PARTIAL` — half rather than nothing, because a variant is its
+own anomaly gauge but a boss built to punish frost is still not indifferent to ordinary ice.
 
-Half rather than nothing, because a variant is its own anomaly gauge but a boss built to punish
-frost is still not indifferent to ordinary ice.
+This lets a boss favour one of two same-element agents through a **mechanic** rather than
+`shillIntensity` (Sacrifice Bringer). `shillIntensity` stays available, unused, as the
+release-deadline lever, by owner ruling.
 
-This exists so a boss can favour one of two same-element agents through a **mechanic** rather
-than through `shillIntensity`. Sacrifice Bringer's `shillIntensity: 6` became
-`weaknesses: ["ice:frost"]` in phase 3 of the anomaly overhaul, which is what the field replaced
-there. `shillIntensity` itself stays available and no boss sets it — it is the release-deadline
-lever, kept by owner ruling.
+**Every weakness check goes through it** — L4 element modifier, L3 DPS/stunner/defense
+on-element bonuses, L2 reaction-disabled exemption. An exact `weaknesses.includes(element)` test
+matches nobody against `ice:frost` and charges Miyabi off-element on the boss built for her; none
+is left in the engine.
 
-**Every weakness check goes through it.** Until 2026-10-08, only the L3 DPS bonus did. The L4
-element modifier, the L3 stunner and defense on-element bonuses, and the L2 reaction-disabled
-exemption still compared `weaknesses.includes(element)`. `ice:frost` therefore matched nobody, and
-Miyabi was charged **off-element** in L4 on the one boss built for her. The fix is consistent and
-complete, and there is now no exact-match weakness test left in the engine.
-
-**A full variant match is a deeper match than a plain one** (owner ruling, 2026-10-08).
+**A full variant match is a deeper match than a plain one** (owner ruling).
 `isVariantWeaknessMatch` is true only when the weakness *is* a variant and the unit is that
 variant:
 
@@ -203,10 +194,9 @@ variant:
 | no match | `OFF_ELEMENT_L4` ×0.85 | none |
 
 L4 deliberately pays a plain-ice unit on Bringer the **regular** ×1.15. Owner: "Promeia on Bringer
-should get the regular ice-on-ice match." L3's half credit for that case is unchanged.
-`VARIANT_WEAKNESS_PREMIUM` is fitted: 2.25 is the smallest round value that lifts
-`Miyabi/Astra/Yuzuha` on Bringer to **Good** with a few points of margin (raw 464.7, calibrated
-295.7). Mechanics TEST 41 and rankings TEST 96 pin both changes.
+should get the regular ice-on-ice match." `VARIANT_WEAKNESS_PREMIUM` is fitted: 2.25 is the
+smallest round value that lifts `Miyabi/Astra/Yuzuha` on Bringer to **Good** with a few points of
+margin. Pinned by mechanics TEST 41 and rankings TEST 96.
 
 ### [WEAK-02] The crit-damage weakness pays every damage dealer by crit exposure
 
@@ -231,34 +221,28 @@ ruling credits every sub-DPS, stunners such as Norma and Roxy included. A double
 Teammates' `buffs.cd` are deliberately not amplified (owner).
 
 **A second stunner gets a nominal share** (`CD_WEAK_STUN_FALLOFF = [1, 0.15, 0]`, highest exposure
-first). Owner: in a single-stunner team the third slot is a support that does not hog field time.
-Two stunners split the field time one would have had, so part of the second stunner's credit is
-already counted in the first. The second gets something, which is more than a support's zero. At
-today's 0.3 exposure that is +1 raw, the same as at 10%, and 25% was too high. A non-damage-dealer
+first). Owner: two stunners split the field time one would have had, so part of the second's
+credit is already counted in the first — but it still beats a support's zero. A non-damage-dealer
 stunner (Koleda) is never credited, so `Koleda/Norma/X` counts Norma as its only stunner.
 
 ### [WEAK-03] The buildup debuff: self-excluded, carries only, and it cuts proc surpluses
 
 **Shortfall** is `max(0, debuffs.buildup − teamBuildupSupply(unit, team))`. The helper skips the
-unit's own buff, so Velina's `buildup: 1` offsets her teammates and not herself. That is stricter
-than the Horizon CD-debuff block, which counts the whole team's supply including the consumer,
-and the difference is deliberate: a buildup buff in this data model is something a unit hands
-its teammates.
+unit's own buff, so Velina's `buildup: 1` offsets her teammates and not herself. That is
+deliberately stricter than the Horizon CD-debuff block, which counts the consumer's own supply: a
+buildup buff in this data model is something a unit hands its teammates.
 
-**Charged to proccing anomaly carries only.** The gate is `getBuffRelevance('buildup')` (so
-lumen is exempt: Remielle procs nothing [BUFF-07]) **and** the native `anomaly` tag. The second
-half excludes a pseudo-anomaly stunner: Nangong activates `anomaly` beside Miyabi, and without
-it `Nangong/Miyabi/Yuzuha` paid 48 for Nangong against the owner ruling that NMY pays nothing.
-Penalty per carry is `shortfall × BUILDUP_DEBUFF_PER_UNIT`.
+**Charged to proccing anomaly carries only.** The gate is `getBuffRelevance('buildup')` (so lumen
+is exempt: Remielle procs nothing [BUFF-07]) **and** the native `anomaly` tag, which excludes a
+pseudo-anomaly stunner — Nangong activates `anomaly` beside Miyabi, and owner ruling is that
+`Nangong/Miyabi/Yuzuha` pays nothing. Penalty per carry is `shortfall × BUILDUP_DEBUFF_PER_UNIT`.
 
 **Proc surpluses are cut by the same ratio.** Every `utility["anomaly:<element>"]` is read through
 `procSurplus`, scaled by `_procSurplusScale = 1 − shortfall / debuff`, resolved onto the unit
-context before conditional damage so `provisions` predicates (Pyrois) see it. Its readers are
-`computeProcInput`, `getProcElements`, `unitProvidesIdentifier` and the anomaly-quantity supply.
-Roxy alone delivers no wind procs on Revenant; beside Yuzuha she delivers half. The cut reaches
-L2 and the teamwork multiplier wherever a proc element decides a reaction (a Vivian beside Roxy
-loses her reaction partner). Not routed through `procRate`: that curve saturates with 0.20 of
-headroom, so buffs could barely offset it.
+context before conditional damage so `provisions` predicates (Pyrois) see it. Readers:
+`computeProcInput`, `getProcElements`, `unitProvidesIdentifier`, the anomaly-quantity supply. Roxy
+alone delivers no wind procs on Revenant; beside Yuzuha, half. Not routed through `procRate`: that
+curve saturates with 0.20 of headroom, so buffs could barely offset it.
 
 **Severian is unaffected by construction.** His wind-teammate condition is `countTag: "wind"`,
 which reads tags; Roxy is wind whether or not she procs.

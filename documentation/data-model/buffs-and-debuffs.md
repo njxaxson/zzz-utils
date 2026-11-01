@@ -10,7 +10,7 @@ element names.
 
 ## Six senses of "anomaly"
 
-The stem is overloaded and has been misread before. All six are distinct:
+The stem is overloaded and easy to misread. All six are distinct:
 
 | Key | Means |
 |----|----|
@@ -21,6 +21,10 @@ The stem is overloaded and has been misread before. All six are distinct:
 | `utility["anomaly:<element>"]` | Extra procs **produced** |
 | `scaling.anomaly` | Procs **needed** |
 
+Buildup has its own key, not `buffs.anomaly`, because `:` is a **classifier** in this data model:
+`anomaly:wind` and `anomaly:electric` are both anomalies, so the bare `buffs.anomaly` means proc
+damage of any element and cannot also mean buildup.
+
 The two anomaly stats do different jobs and the distinction is load-bearing:
 
 * **Anomaly Mastery** raises the buildup *rate* — how fast you reach a proc.
@@ -30,39 +34,17 @@ Buildup is derived from Mastery without being identical to it, the same way dama
 from ATK. Buildup and quantity are causally connected — more buildup means more procs — but
 only up to a point, because non-polarity procs are cooldown-gated in game.
 
-### The buff key used to be `buffs.anomaly`
-
-It was renamed because `:` is a **classifier** in this data model: `anomaly:wind` and
-`anomaly:electric` are both anomalies, and both feed Harumasa's `scaling.anomaly`. A key that
-means *buildup* cannot be the parent class of keys that mean *proc damage*. Renaming buildup to
-its own key makes the namespace honest, and leaves `buffs.anomaly` well-defined as proc damage
-of any element — currently declared by nobody.
-
 ## `vortex` is excluded from cohesion
 
 One buff key behaves unlike the rest. `vortex` — Jane Doe's retroactive vortex crit,
 generalised — is a contextual bonus. It scores only when consumers actually generate vortex in
 that fight, scaled by tier, and it carries **no cohesion penalty when it does not apply**.
 
-## `dmg` used to be excluded and no longer is
-
-Generic damage is a universal multiplier relevant to every carry. The original worry about
-counting it was that it would rescue the [cohesion](../engine/cohesion.md) of a support whose
-*designed* buffs are mismatched — a rupture support's `sheer` landing on an attack team.
-
-That worry is now handled properly by the baseline rule below, rather than by hiding the buff.
-
-Debuff-side `dmg` is worth slightly less than buff-side. A buff helps against every enemy; a
-debuff marks only one. That is irrelevant on single-target Deadly Assault and real on Shiyu
-Defense.
-
 ## Baseline buffs, and why rarity is not importance
 
 The baseline buff keys are `atk` and `sheer`. At annotation weight 3 or more they are
 *flagship-eligible*: if one of them lands on an actual damage dealer, the unit's flagship
 offering has landed, whatever else missed.
-
-The reasoning is a distinction the engine got wrong for a long time.
 
 Almost every S-rank support buffs ATK at weight 3, so ATK is **not what discriminates** between
 two supports. You pick Yuzuha over Astra on crit damage, or on anomaly and disorder buffs;
@@ -99,13 +81,18 @@ Miyabi is the exception to the anomaly rule: she has effectively 100% crit rate 
 `disorders` are always relevant to anomaly-role units, and relevant to others only
 if they carry matching damage types.
 
+Generic `dmg` is a universal multiplier relevant to every carry, and counts in
+[cohesion](../engine/cohesion.md) like any other buff; a support whose designed buffs miss is
+caught by the baseline rule above, not by hiding `dmg`. Debuff-side `dmg` is worth slightly less
+than buff-side: a buff helps against every enemy, a debuff marks only one. That is irrelevant on
+single-target Deadly Assault and real on Shiyu Defense.
+
 ### Relevance is combined across the team as a MAX, never an average
 
 The question is "did anybody here want this", not "how much of the roster wanted it".
-
-Averaging punished a support for the composition of her own team. Astra's `dmg` returned 1 from
-Evelyn and 0 from Norma the stunner, and was charged 0.50 — half credit for a buff that fully
-landed on the only unit it could land on.
+Averaging punishes a support for the composition of her own team: Astra's `dmg` would be charged
+0.50 beside Evelyn and Norma the stunner, half credit for a buff that fully landed on the only
+unit it could land on.
 
 A **DPS** supplier is judged on its own path, by its `scaling.buffs` weight: weight 3 still
 averages over every teammate (SAnby really wants Orphie), below 3 takes the max over damage
@@ -113,11 +100,9 @@ dealers. See `[COH-05]` in [cohesion](../engine/cohesion.md).
 
 ## Two things the flagship test requires
 
-Both were learned the hard way.
-
 **It must reach an actual damage dealer.** Non-carry teammates get half credit for scoring
 purposes, and half credit lands exactly on the 0.5 threshold. Judging the flagship on the
-team-wide figure therefore let a support "do her job" by buffing the stunner.
+team-wide figure would let a support "do her job" by buffing the stunner.
 
 **A declared conditional overrides everything.** If a buff is written as
 `buffs.<key>.cases` — Remielle's gated ATK — the designer gated it deliberately, so it is the
@@ -144,7 +129,7 @@ That is written on the buff spec, the same way `optional` is:
 
 | `target` | Who receives it |
 |----|----|
-| *(absent)* | Teammates only. Every buff before Severian |
+| *(absent)* | Teammates only (the default) |
 | `"self"` | The declaring unit only |
 
 Nothing else is defined. `"all"` (teammates **and** self) is the natural next value, and is also
@@ -171,66 +156,52 @@ or `optional` on a self-targeted buff throws rather than scoring silently as 0. 
 ### [BUFF-01] Supplier buffs a damage type the consumer deals
 
 `MULT.DAMAGE_TYPE_BUFF` prices a supplier buffing a damage type the consumer actually deals —
-Orphie's `buffs.aftershock` landing on Trigger's `damage.aftershock`. This is a BUFF channel,
-not a provision or need channel: the supplier side reads `buffs`, the consumer side reads
-`damage`, and no `scaling.<type>` is involved anywhere. It was called `DAMAGE_NEED`, and that
-name plus a `need(damage:...)` debug label made it read like the provision channel twice over.
-Do not rename it back.
+Orphie's `buffs.aftershock` landing on Trigger's `damage.aftershock`. It is a BUFF channel, not a
+provision or need channel: the supplier side reads `buffs`, the consumer side reads `damage`, and
+no `scaling.<type>` is involved. Do not rename it back to `DAMAGE_NEED`; that name made it read
+like the provision channel.
 
 ### [BUFF-02] Anomaly crit-damage efficiency is 30%, not 0%
 
-Anomaly damage does not crit (except where Phoenix or Jane enable it — that is a separate
-channel, `[BUFF-10]`), so a CD buff on an anomaly agent only reaches whatever direct
-damage they do on the side — mostly, but not entirely, wasted. Owner described it as "like ATK
-buffs on rupture," floated ~15%, then ruled the existing 30% (`ANOMALY_CRIT_DMG_EFFICIENCY`)
-should stand: the important property is that it is not zero, and the exact figure is not worth
-a corpus-wide move (recorded 2026-09-01).
+Anomaly damage does not crit (Phoenix and Jane aside, `[BUFF-10]`), so a CD buff on an anomaly
+agent reaches only their side direct damage — mostly, not entirely, wasted.
+`ANOMALY_CRIT_DMG_EFFICIENCY` is 0.3 by owner ruling: what matters is that it is not zero, and the
+exact figure is not worth a corpus-wide move.
 
-The exception is declared, not inferred: an anomaly agent that annotates `scaling.cd` genuinely
-wants crit damage and is caught by a short-circuit before this efficiency applies (Miyabi:
-`cr: 3, cd: 3` reads 100%). Do not special-case a unit by name; annotate the unit instead.
-Used by both `resolveBaselineWeight` (L4 pair weight) and `getBuffRelevance` (cohesion
-relevance), which independently held 0.3 and are now tied to the same constant so they cannot
-drift.
+An anomaly agent that annotates `scaling.cd` short-circuits to full value before this applies
+(Miyabi: `cr: 3, cd: 3`). Annotate the unit; never special-case one by name. `resolveBaselineWeight`
+(L4) and `getBuffRelevance` (cohesion) share the one constant so they cannot drift.
 
 ### [BUFF-03] Chain damage buff is priced on its own dial, not the provision rate
 
 Koleda's `buffs.chains: 1` multiplies the chains a carry already has, so unlike a chain
 *provision* (Astra, Norma handing out extra chain attacks) it lands on EVERY DPS —
-`getChainMagnitude`'s unannotated baseline is 1.0 because every DPS has a chain attack, rising
-to 1.45 for the hardest-hitting carries.
+`getChainMagnitude`'s unannotated baseline is 1.0, rising to 1.45 for the hardest-hitting carries.
 
-Rated at its own `MULT.CHAINS_BUFF` dial, not at `MULT.CHAINS_PROVISION`. The provision rate is
-deliberately tiny (0.4) because gifting one extra chain is a small thing; multiplying every
-chain the carry throws is not the same statement, and pricing the buff at the provision rate
-would have made Koleda worse than the bug it fixed.
+It has its own `MULT.CHAINS_BUFF` dial. `MULT.CHAINS_PROVISION` is deliberately tiny (0.4) because
+gifting one extra chain is small; multiplying every chain the carry throws is not, and pricing it
+at the provision rate would undervalue Koleda badly.
 
 ### [BUFF-11] A chain buff reaches a sub-DPS stunner at the sub-DPS share
 
-Koleda's `buffs.chains` is priced by the consumer's chain magnitude, and Norma's `damage.chain: 3`
-gives her the top magnitude whatever her role. So Koleda→Norma paid 34.8, more than Koleda paid
-into any carry. That alone made `Koleda/Norma/Hugo` Hugo's best team on Revenant, above
-`Norma/Roxy/Hugo`, when Roxy is a tier above Koleda. The score was really about Norma, not Hugo.
+A consumer without a real DPS role (a sub-DPS stunner: Norma, Roxy) takes `buffs.chains` at
+`CD_WEAK_SUBDPS_SHARE` (0.6), the 17/28 sub-DPS ratio the crit weakness uses. Chain magnitude
+ignores role, so Norma's `damage.chain: 3` made Koleda pay more into her than into any carry, and
+put `Koleda/Norma/Hugo` above `Norma/Roxy/Hugo` as Hugo's best Revenant team.
 
 Owner: Koleda + Norma is a good way to squeeze extra damage out of Norma, but not 35 points of it.
-A consumer without a real DPS role (a sub-DPS stunner: Norma, Roxy) now takes the buff at
-`CD_WEAK_SUBDPS_SHARE` (0.6), the same 17/28 sub-DPS ratio the crit weakness uses. Koleda→Norma is
-20.9. The `MULT.CHAINS_BUFF` rate itself is unchanged; it was settled separately (see
-[known pitfalls](../notes/known-pitfalls.md)).
-
-Zero was also measured. It produces the same Hugo ladders, but it would erase a real
-Koleda–Norma interaction to fix someone else's ranking. Mechanics TEST 48 pins the share.
+Zero gives the same Hugo ladders but would erase a real interaction to fix someone else's ranking.
+`MULT.CHAINS_BUFF` itself is settled separately (see [known pitfalls](../notes/known-pitfalls.md)).
+Pinned by mechanics TEST 48.
 
 ### [BUFF-04] BUFF_IMPACT is one table, sourced from MULT
 
-There used to be two answers to "how much damage is one point of this buff worth": the L4
-damage layer priced a buff from `MULT`, while cohesion consulted a shorter table and quietly
-fell through to `MULT.ELEMENT_BUFF` for anything it did not list. The two disagreed about
-`laceration`, which L4 pays at 6 and cohesion charged at 2 — so an armorer support like Koleda
-buffing Claret was measured as if her defining buff were worth a third of what the engine
-actually pays for it. `BUFF_IMPACT` is now one table sourced from `MULT`, so the two paths
-cannot drift again; an assertion at load fails loudly if a stat-buff key is added without a
-price rather than silently pricing it at 2.
+`BUFF_IMPACT` answers "how much damage is one point of this buff worth" for both the L4 damage
+layer and cohesion, sourced from `MULT`, so the two cannot disagree. A separate cohesion table
+once charged `laceration` at 2 against L4's 6, measuring Koleda's defining buff at a third of its
+value. A load-time assertion fails if a stat-buff key is added without a price, rather than
+silently pricing it at 2.
+
 ### [BUFF-05] The three senses of an anomaly buff, and the bare key
 
 Three different keys, deliberately not one:
@@ -241,17 +212,15 @@ Three different keys, deliberately not one:
 | `buffs["anomaly:<element>"]` | **proc damage** of that element |
 | `buffs.anomaly` | proc damage of **any** element |
 
-The bare key was defined in phase 2 with no user and wired in phase 4 for Phoenix. Three traps
-sit on it, all silent:
+Three silent traps sit on the bare key (Phoenix uses it):
 
 * **`'anomaly'.slice('anomaly:'.length)` is `''`, not `'anomaly'`.** Two sites do this. Removing
-  the bare-key guard without an explicit branch makes it match an element nobody has — the code
+  the bare-key guard without an explicit branch makes it match an element nobody has — it
   compiles, the tests pass, and the feature does nothing.
-* **`teamProcDamageBuff` iterates raw values** and `w()` returns 0 for an object. Phoenix's buff
-  is a `{ cases: [...] }` spec, so a raw read drops her whole mechanic. It resolves the spec.
-* **`getBuffRelevance` must widen to the bare key**. Without it, the original conditional flagship
-buff in Phoenix's beta kit would have been charged at relevance 0 in cohesion. (The condition was 
-since removed and replaced with an unconditional buff.)
+* **`teamProcDamageBuff` iterates raw values** and `w()` returns 0 for an object, so a
+  `{ cases: [...] }` spec would be dropped. It resolves the spec.
+* **`getBuffRelevance` must widen to the bare key**, or a bare-key buff is charged at relevance 0
+  in cohesion.
 
 Gated on the **team** landing the element rather than on the consumer's own element: the buff is
 partly about the state of the target, so a teammate hitting an afflicted enemy benefits. That is
@@ -259,19 +228,15 @@ what pays Harumasa in a monoshock team. Two exceptions carve out of it — `[LUM
 enabler in `[VTX-05]`.
 
 **A consumer already reacting with wind is skipped**, because their proc damage is realised as
-vortex and the vortex payout amplifies itself by this same buff. Paying here as well would count
-one buff twice on the same damage.
+vortex and the vortex payout amplifies itself by this same buff. Paying here too would count one
+buff twice on the same damage.
 
 ### [BUFF-06] A damage-type buff is rated by how central the type is to its kit
 
 `DAMAGE_TYPE_BUFF_RATE` overrides the flat `MULT.DAMAGE_TYPE_BUFF` per type, and `abloom` sits
-below the default.
-
-Not every damage type is equally central to the kit that deals it. SAnby's aftershock buff is
-what her teams are **built around**; Promeia's abloom buff is a perk that makes her pleasant
-alongside Vivian and Burnice. Priced at the flat rate, Promeia's was worth **18 raw** into Velina
-— the second-largest single item in the Aria/Promeia gap, for a mechanic nobody builds a team
-around.
+below the default. SAnby's aftershock buff is what her teams are **built around**; Promeia's
+abloom buff is a perk that makes her pleasant alongside Vivian and Burnice. At the flat rate it
+was worth 18 raw into Velina, for a mechanic nobody builds a team around.
 
 > **A measurement trap.** Deleting the buff outright reads as **−376 points**, which is not its
 > value. Promeia declares no other buff, so removing it leaves her supplying nothing at all and
@@ -289,157 +254,105 @@ around.
 | `disorders` | can the consumer contribute to a **disorder** here |
 | `vortex` | can the consumer contribute to a **vortex** here |
 
-All three used to be scaled by one multiplier, `resolveBaselineWeight(consumer, 'anomaly-affinity')`,
-which returned the consumer's `scaling.am`/`scaling.ap` if declared and 2 otherwise. The owner did
-not recognise the concept, which was the tell: it corresponded to nothing in the game.
-`scaling.am` means "I convert Mastery into Proficiency", and it was being read as "buildup buffs
-are valuable to me" — a different claim. It quietly multiplied Promeia's three buffs by 1.5
-against Aria's 1.0.
-
-`ANOMALY_BUFF_CONSUMER_WEIGHT` replaces it as a constant. **It is deliberately kept out of**
-`MULT.BUILDUP_BUFF`: that constant is shared with `BUFF_IMPACT`, cohesion's view of how big a
-buff is, and folding it in made a buff that lands on nobody twice as expensive to whiff — it cost
-`Nangong/Ye Shunguang/Sunna` **99 points**. See `[BUFF-04]`.
+The consumer weight is a constant, `ANOMALY_BUFF_CONSUMER_WEIGHT`, not read from the consumer's
+`scaling.am`/`scaling.ap`: `scaling.am` means "I convert Mastery into Proficiency", not "buildup
+buffs are valuable to me", and a per-consumer multiplier corresponded to nothing in the game.
+**It is deliberately kept out of** `MULT.BUILDUP_BUFF`: that constant is shared with `BUFF_IMPACT`
+(`[BUFF-04]`), and folding it in made a buff that lands on nobody twice as expensive to whiff — it
+cost `Nangong/Ye Shunguang/Sunna` **99 points**.
 
 **Lumen never receives a buildup buff.** It buffs how fast procs land, and Remielle fills no
-gauge and procs nothing at all — there is no rate to raise. She is anomaly-*tagged*, which is
-what let a role check pay her: Velina was handing her 3.2 for a buff she cannot use. Same ruling
-as `[LUM-02]`, different key. Mechanics TEST 31 pins it, and 469 team-boss rows moved when it
-landed, every one of them a Remielle team holding a buildup supplier.
+gauge and procs nothing — there is no rate to raise, even though she is anomaly-*tagged*. Same
+ruling as `[LUM-02]`, different key. Pinned by mechanics TEST 31.
 
 **Buildup does NOT scale by how much damage the consumer deals**, and this is settled — do not
 re-open it. `atk` twenty lines away *is* damage-scaled, so the asymmetry looks like an oversight
 and is not. Owner: buildup defines proc **rate**, not damage, and it helps an anomaly teammate
-standing beside Harumasa, who only cares about the *number* of procs his teammates land. As long
-as the buff lands, it works. The question was asked when a pseudo-anomaly support was collecting
-a full carry's buildup value; the answer was that the support's promotion was the bug, not the
-buff's pricing. See `[PRED-02]`.
+standing beside Harumasa, who only cares about the *number* of procs his teammates land. When a
+pseudo-anomaly support collected a full carry's buildup value, the bug was the promotion, not the
+pricing. See `[PRED-02]`.
 
 `buffs.vortex` is **flat**, not tier-scaled. Owner: Velina's vortex buff raises the final
-post-calculation damage of the vortex regardless of how it was caused — a flat percentage, not
-something tiered by element or AP. Tier-scaling it charged the element a third time and the
-consumer's Mastery appetite a second.
+post-calculation damage of the vortex regardless of how it was caused. Tier-scaling it charged
+the element a third time and the consumer's Mastery appetite a second.
 
 ### [BUFF-08] A proc-damage buff landing on its own owner counts at 15%
 
 `SELF_PROC_BUFF_SHARE` discounts the part of `teamProcDamageBuff` that comes from the consumer's
 own kit, where the buff scales that consumer's own vortex.
 
-The engine's universal rule is that a supplier is not its own consumer — `chain:extra` is kept
-out of `utility.chains` for exactly this reason, see `[ULT-01]`. The one declared exception is a
-buff written with `target: "self"`, see `[BUFF-09]`. The vortex payout deliberately
-breaks it, because Jane really does buff her own assault procs in game and the vortex is built on
-them. But a unit's own damage is already priced through AP and proc rate; this channel exists to
-value what a unit brings to **others**.
+A supplier is normally not its own consumer (`[ULT-01]`; declared exception `target: "self"`,
+`[BUFF-09]`). The vortex payout breaks the rule because Jane really does buff her own assault
+procs in game, but a unit's own damage is already priced through AP and proc rate.
 
-`Alice/Jane/Yuzuha` is the case that makes the distinction real: there Jane's buff lands on a
-second physical agent at full value, which is why that team is good. Beside Remielle and Velina
-it lands on nobody, and before this discount Jane's entire lead over Burnice came from
-self-buffing — at `PROC_BUFF_VORTEX_SCALE: 0` the two were identical to the decimal.
+In `Alice/Jane/Yuzuha` Jane's buff lands on a second physical agent at full value. Beside Remielle
+and Velina it lands on nobody, and undiscounted, Jane's whole lead over Burnice was self-buffing —
+at `PROC_BUFF_VORTEX_SCALE: 0` the two were identical to the decimal.
 
-**The value is not anchored.** 0.15 is where the Burnice/Jane rung lands, and 0.0 is arguably
-more principled (it is what every other self-provision gets). Owner call, recorded as a known
-weakness rather than dressed up.
+**The value is not anchored.** 0.15 is where the Burnice/Jane rung lands; 0.0 is arguably more
+principled. Owner call, recorded as a known weakness.
 
 ### [BUFF-09] A self-targeted buff is split off once, and priced like a teammate's
 
-**The Severian case.** His passive gives *himself* +30% DMG beside another wind unit. The
-engine had no way to say that. The L4 pair loop never pairs a unit with itself. A conditional
-`stats` or `scaling` value reads as 0 — and a conditional `scaling.cd` would have silently
-deleted his attack-baseline crit weight on every team.
+**The Severian case.** His passive gives *himself* +30% `dmg` beside another wind unit. The L4
+pair loop never pairs a unit with itself, and a conditional `stats` or `scaling` value reads as 0,
+so neither could express it.
 
-**Split once, where every reader already looks.** `buffs` is read raw in 19 places in the scorer:
-cohesion utilisation, the "does this unit contribute buffs" check, the under-activation penalty,
-L2's wasted-DPS-buff charge, L3's crit-damage supply, baseline affinity, need fulfilment. Teaching
-each of them to skip a self-targeted spec is 19 chances to miss one silently. Instead the
-`UnitContext` constructor splits the map: the context's `mechanics.buffs` holds only the
-teammate buffs, and the self specs move to `_selfBuffSpecs`. Every scorer reader is then correct
-by construction. The pull engine and the UI work on raw units, so they go through
-`getTeammateBuffs` / `getSelfBuffSpecs`, which answer the same way for a raw unit or a context.
+**Split once, where every reader already looks.** `buffs` is read raw in 19 places in the scorer,
+so rather than teach each to skip a self spec, the `UnitContext` constructor splits the map:
+`mechanics.buffs` holds only teammate buffs and the self specs move to `_selfBuffSpecs`. The pull
+engine and UI work on raw units and go through `getTeammateBuffs` / `getSelfBuffSpecs`; otherwise
+the pull engine would read his wind case as a team need and tell a Severian owner to pull Roxy or
+Velina first.
 
-The two readers that would have gone wrong worst were in the pull engine:
+**Priced like a teammate's, by one function.** `priceStatBuff` prices a crit or generic-damage
+buff whoever supplies it. The self term lands in the owner's incoming L4 total, before
+codependency, diametric and the boss-element modifier, so it scales exactly as Roxy's damage buff.
 
-* the conditional-buff tag rule would have read his wind case as a team need, and cut every
-  non-wind stunner's fit for him to a fifth;
-* the dependency check would have told a Severian owner to pull Roxy or Velina before he can work.
+Roxy over Norma on wind-weak bosses holds (rankings TEST 95); Roxy comparable to Norma on neutral
+does not, and by owner decision that is not tracked as an issue.
 
-**Priced like a teammate's, by one function.** `priceStatBuff` prices a crit or generic-damage buff whoever
-supplies it. The self term lands in the owner's incoming L4 total, before codependency, diametric and the
-boss-element modifier, so it is scaled exactly as Roxy's own damage buff is.
-
-| Severian's team, neutral boss | Self term |
-|----|----|
-| Roxy / Severian / Sunna | +4.5 |
-| Dialyn / Severian / Sunna | 0 — no wind teammate, and no charge either |
-
-**What it does not achieve.** +4.5 is small against
-the things that separate stunners. Dialyn pays Severian 29.3 in free ultimates alone. The
-owner-stated ladder is Roxy over Norma on wind-weak bosses (it holds, rankings TEST 95) and Roxy
-comparable to Norma on neutral (it does not: Norma still leads by about 10). The neutral half is
-not tracked as an issue, by owner decision.
-
-Mechanics TEST 36 pins the behaviour. Its central assertion is equivalence: raising Roxy's own
-damage buff by 3 pays Severian exactly what his self term pays him. That fails if the buff
-leaks to teammates, and fails if it is priced any other way. Recommendations TEST 47 pins the
-pull-engine half.
-
-**In early 3.3 beta versions, it was a crit damage buff; later 3.3 beta versions changed it to general damage.** 
-The spec was originally `cd: 2`. This fed the crit-damage weakness on Revenant through
-`SELF_CD_EXPOSURE` (`[WEAK-02]`). Moving it to `dmg: 3` put `dmg` in `SELF_BUFF_KEYS`, priced by the
-same `priceDmgBuff` the teammate path now calls. Measured: 719 rows, all Severian teams, mostly
-+2; the 43 that fell (by up to 13) are Revenant rows losing that crit credit.
+Pinned by mechanics TEST 36 (equivalence: Roxy's damage buff +3 pays Severian exactly what his
+self term does) and recommendations TEST 47 (pull-engine half).
 
 ### [BUFF-10] Anomaly crit is a property of anomaly damage, not a proc-damage buff
 
 `buffs["anomaly-crit"]` (Phoenix, every element) and `buffs["anomaly-crit:physical"]` (Jane) let
 anomaly **damage** of the covered element crit at a fixed rate: 40% for Phoenix (25% base, 15%
-from her additional ability) and 30% for Jane. Rina, Grace and Sunna buff proc damage instead, and
-stay on `anomaly:<element>`. Both families are read through `parseAnomalyBuffKey`, which owns the
-bare-key trap of `[BUFF-05]`.
+from her additional ability), 30% for Jane. Rina, Grace and Sunna buff proc damage instead
+(`anomaly:<element>`). Both families go through `parseAnomalyBuffKey`, which owns the bare-key
+trap of `[BUFF-05]`.
 
-What the crit reaches, and what it does not:
-
-* **Only covered anomaly damage.** A teammate is paid only if it procs a covered element itself.
-  Jane's crit reaches Alice and Piper. It does not reach Vivian (ether) or a support, even though
-  they hit a target carrying a physical proc. The proc-damage key still pays anyone hitting an
-  afflicted target.
-* **Disorders cut it.** A disorder consumes the proc the crit lands on, so the pair payment is
-  multiplied by `computeProcPersistence`. A vortex keeps the proc standing, so the vortex payout
-  is scaled by the crit through `teamProcDamageBuff`, exactly as for a proc-damage buff.
+* **Only covered anomaly damage.** A teammate is paid only if it procs a covered element itself:
+  Jane's crit reaches Alice and Piper, not Vivian or a support hitting a physically afflicted
+  target. (The proc-damage key does pay those.)
+* **Disorders cut it**, since a disorder consumes the proc: the pair payment is multiplied by
+  `computeProcPersistence`. A vortex keeps the proc standing, so the vortex payout scales by the
+  crit through `teamProcDamageBuff`, as for a proc-damage buff.
 * **Luminize, the one exception to `[LUM-02]`.** Remielle's luminize hits count as anomaly damage
-  of her morph target. A crit covering that element pays `MULT.ANOMALY_CRIT_LUMINIZE` per point
-  of `damage.luminize`/3, with no disorder cut.
-* **Self, outside a vortex.** The owner's own covered procs are paid at `SELF_PROC_BUFF_SHARE`
-  (`[BUFF-08]`), with the disorder cut.
-* **Cohesion.** Both units declare `scaling.buffs` (Phoenix 3, Jane 1), so a crit that lands on
-  nobody is charged, the way SAnby's aftershock buff is. Relevance follows the same reach. A wind
-  teammate counts when the team keeps a covered proc standing, because the crit lands on its
-  vortexes. That is the Jane/Velina synergy.
+  of her morph target, so a covering crit pays `MULT.ANOMALY_CRIT_LUMINIZE` per point of
+  `damage.luminize`/3, with no disorder cut.
+* **Self, outside a vortex**, at `SELF_PROC_BUFF_SHARE` (`[BUFF-08]`), with the disorder cut.
+* **Cohesion.** Both declare `scaling.buffs` (Phoenix 3, Jane 1), so a crit landing on nobody is
+  charged. Relevance follows the same reach; a wind teammate counts when the team keeps a covered
+  proc standing, because the crit lands on its vortexes — the Jane/Velina synergy.
 
-**The measured cost of being honest.** Jane loses the 7.5 raw she used to hand Vivian. Beside
-Vivian, disorders erase most of what is left, so she falls below Yanagi and Aria on the
-Remielle/Vivian ladder (rankings TEST 93, re-ruled). Phoenix teams whose third slot is not
-covered pay the `scaling.buffs` charge: `Phoenix/Velina/Yuzuha` on Pompey is −33.8. On
-Girtablullu, Remielle stays wind (the boss is wind-weak), so Jane's crit reaches only Velina, and
-her `scaling.buffs: 1` leaves her 0.4 above Yanagi in TEST 90. That rung is fragile.
+Rankings TEST 93 was re-ruled for this. On Girtablullu Jane's crit reaches only Velina, and she
+sits 0.4 above Yanagi in TEST 90 — that rung is fragile.
 
 A `buffs.luminize` key was considered and rejected. It would render as a Luminize buff, which
 the kit does not have, and would pose as a damage-type buff.
 
 ### [BUFF-12] A wind or lumen consumer cannot use a disorder buff; polarity can
 
-`getBuffRelevance('disorders')` is what cohesion asks when it measures whether a disorder buff
-found a user. It returned 1 for every anomaly consumer, so Velina counted as one. She is not:
-a wind proc makes a **vortex** in place of a disorder. The `[BUFF-07]` payment gate already knew
-that, through the reaction set; only the cohesion view did not, so a supplier whose disorder buff
-landed on nobody beside Velina was never charged for it.
+`getBuffRelevance('disorders')` — cohesion's view of whether a disorder buff found a user —
+returns 0 for a wind consumer: a wind proc makes a **vortex** in place of a disorder. The
+`[BUFF-07]` payment gate already knows that through the reaction set; this makes cohesion agree,
+so a disorder buff landing on nobody beside Velina is charged.
 
-**Lumen is excluded the same way** (added later the same day): Remielle procs nothing (`[LUM-02]`),
-so she cannot contribute to a disorder, but her `anomaly` tag fell through to relevance 1. That alone
-held `Kafka/Remielle/Velina` up: Kafka's only damage-dealing consumer beside Velina was Remielle. Measured:
-311 rows, all Remielle teams, all down; `Kafka/Remielle/Velina` lost about 40 on every boss (neutral
-491.1 to 448.5, now level with `Kafka/Remielle/Vivian` at 449.2). `Miyabi/Remielle/Yanagi` did not move,
-because Miyabi still uses the buff. Mechanics TEST 56 pins it.
+**Lumen is excluded the same way.** Remielle procs nothing (`[LUM-02]`), so she cannot contribute
+to a disorder, though her `anomaly` tag would otherwise read relevance 1 — which held
+`Kafka/Remielle/Velina` up with Remielle as Kafka's only consumer. Pinned by mechanics TEST 56.
 
 The check reads the consumer's **native** `wind` tag, not `getElement`, because a lumen unit
 reports its morph target as its element during morph scoring.
@@ -448,11 +361,10 @@ reports its morph target as its element during morph scoring.
 reacted, so it still happens under a vortex (owner ruling). A consumer that declares
 `damage.polarity` or `damage.disorders` keeps relevance 1 whatever its element.
 
-It only bites where cohesion charges a whiff at all, i.e. a supplier with `scaling.buffs`.
-Measured when it landed: 151 rows moved, every one a Kafka/Velina team, all down (median −14).
-Yanagi's Velina teams did not move at the time, because Yanagi then declared no `scaling.buffs`; she now carries 1, and is charged beside Velina (`[COH-05]`).
+It only bites where cohesion charges a whiff at all, i.e. a supplier with `scaling.buffs` — Kafka,
+and Yanagi at 1 (`[COH-05]`).
 
-It does **not** make Kafka and Velina a bad pair everywhere. The vortex payout still keeps
-Kafka/Velina/Yuzuha ahead of Kafka/Vivian/Yuzuha on wind-favourable and neutral bosses; on the
-disorder-weak Butcher the Vivian line now clears it by 33.7. The cohesion fixture entry
+It does **not** make Kafka and Velina a bad pair everywhere: the vortex payout keeps
+Kafka/Velina/Yuzuha ahead of Kafka/Vivian/Yuzuha on wind-favourable and neutral bosses, while on
+the disorder-weak Butcher the Vivian line leads. The cohesion fixture entry
 `kafka-disorder-buff-whiffs-beside-velina` pins that margin.

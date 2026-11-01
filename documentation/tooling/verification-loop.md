@@ -116,13 +116,8 @@ complaint was actually about.
 
 ### Favour correct ordering over margins
 
-Owner's standing position. Where a margin assertion and an ordering pull against the same
-constant, **relax the margin and keep the ordering**.
-
-The margins in this suite are almost never calibrated; they are "comfortably ahead" written down
-as a number. Note the reason in the test comment when you move one. Rankings TEST 59's Dialyn-over-Koleda
-margin went from 20 to 15 so that the chains-buff multiplier could reach the value Koleda needed
-to outrank Pan Yinhu.
+When a margin and an ordering pull against the same constant, relax the margin and note why in
+the test comment. See [guiding principles](../notes/guiding-principles.md#favour-correct-ordering-over-margins).
 
 ## Related
 
