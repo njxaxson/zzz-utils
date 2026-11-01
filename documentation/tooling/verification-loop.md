@@ -4,7 +4,7 @@ After any change to `team-scorer.js`, `pull-engine.js` or the data files, run **
 suites, then regenerate and re-certify calibration.
 
 ```bash
-node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-bucketing.mjs && node cohesion-fixture.mjs
+node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-bucketing.mjs && node test-cohesion.mjs
 ```
 
 ```bash
@@ -18,7 +18,7 @@ node calibration-check.mjs           # must report 0 within-archetype rank inver
 [Deadly Assault allocation](../bucketing/deadly-assault.md) — nothing in the scoring suite saw
 it, because every individual team still scored correctly.
 
-`cohesion-fixture.mjs` is the **objective function for support fit**. A cohesion change that
+`test-cohesion.mjs` is the **objective function for support fit**. A cohesion change that
 leaves it green is the only kind worth keeping.
 
 ### Why the cohesion fixture exists at all

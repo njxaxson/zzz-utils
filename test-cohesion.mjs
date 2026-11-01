@@ -15,10 +15,10 @@
  * with the live engine, and reports how many hold.
  *
  * Usage:
- *   node cohesion-fixture.mjs            # summary
- *   node cohesion-fixture.mjs --verbose  # every entry with numbers
- *   node cohesion-fixture.mjs --fail     # only failures
- *   node cohesion-fixture.mjs --stated   # only 'stated'-provenance entries (drop 'confirmed')
+ *   node test-cohesion.mjs            # summary
+ *   node test-cohesion.mjs --verbose  # every entry with numbers
+ *   node test-cohesion.mjs --fail     # only failures
+ *   node test-cohesion.mjs --stated   # only 'stated'-provenance entries (drop 'confirmed')
  *
  * Exit code: 0 if every (selected) entry holds, 1 otherwise — so it can gate a change the same way
  * the test suites do.

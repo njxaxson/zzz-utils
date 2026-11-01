@@ -112,7 +112,7 @@ existed, Nangong/Pyrois/Sunna's 0.65 had to be found by patching the engine with
 * [Utility](../data-model/utility.md) — the three provision keys carved out of the
   declared-need judgement.
 * [Diametric synergy](diametric-synergy.md) — the cohesion floor.
-* `cohesion-fixture.mjs` — the objective function for support fit. A cohesion change that
+* `test-cohesion.mjs` — the objective function for support fit. A cohesion change that
   leaves it green is the only kind worth keeping. See
   [the verification loop](../tooling/verification-loop.md).
 

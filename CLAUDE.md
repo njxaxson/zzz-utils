@@ -36,7 +36,7 @@ Three shortcuts worth knowing:
 After any change to `team-scorer.js`, `pull-engine.js`, or the data files, run **all five**:
 
 ```bash
-node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-bucketing.mjs && node cohesion-fixture.mjs
+node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-bucketing.mjs && node test-cohesion.mjs
 ```
 
 `test-mechanics.mjs` and `test-rankings.mjs` split what used to be one file
@@ -45,7 +45,7 @@ ranking tests pin score floors/orderings/ladders for real units and are the ones
 entries when a unit or boss ships.
 
 The last two are not optional extras. `test-bucketing.mjs` caught a structural change that had
-inverted a Deadly Assault allocation, and `cohesion-fixture.mjs` is the objective function for
+inverted a Deadly Assault allocation, and `test-cohesion.mjs` is the objective function for
 support fit. Neither has a `KNOWN_RED` map — they exit non-zero on any failure at all.
 
 ### How to REPORT a suite run

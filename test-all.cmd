@@ -6,7 +6,7 @@ rem Runs all five suites, then regenerates and re-certifies calibration.
 rem Stops at the first non-zero exit code. Calibration is only touched if every suite exits 0.
 rem A zero exit from the KNOWN_RED suites means "no NEW failures", not "nothing red" - see CLAUDE.md.
 
-for %%S in (test-mechanics test-rankings test-recommendations test-bucketing cohesion-fixture) do (
+for %%S in (test-mechanics test-rankings test-recommendations test-bucketing test-cohesion) do (
     echo.
     echo ==== node %%S.mjs ====
     node %%S.mjs

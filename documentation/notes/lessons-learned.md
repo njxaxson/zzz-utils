@@ -148,7 +148,7 @@ wrong for. Three decisions inside that are load-bearing:
 
 The instrument mattered as much as the change. Every prior attempt had been judged against the
 109-test suite, where unrelated bands move on any change and drown the signal — so a change
-that FIXED the mechanism could read as a regression. `cohesion-fixture.mjs` holds about eleven
+that FIXED the mechanism could read as a regression. `test-cohesion.mjs` holds about eleven
 owner judgements as ordered pairs and prints one number: how many hold. It is the objective
 function. Each entry is marked `stated` or `confirmed`, because a confirmed-from-engine-output
 target has been reversed once already.

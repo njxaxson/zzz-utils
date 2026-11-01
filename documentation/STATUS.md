@@ -22,7 +22,7 @@ in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 | calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 67 (boss × archetype) groups and 77,916 teams |
 
 ```bash
-node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-bucketing.mjs && node cohesion-fixture.mjs
+node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-bucketing.mjs && node test-cohesion.mjs
 node generate-calibration.mjs --check && node generate-calibration.mjs --check --preview
 node calibration-check.mjs
 ```
