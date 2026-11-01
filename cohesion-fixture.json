@@ -128,6 +128,16 @@
       "boss": "neutral",
       "provenance": "stated",
       "note": "The exception: Yuzuha buffs disorders, polarity is a disorder subclass, so she amplifies Yanagi's own polarity damage. Yanagi wins here and only here."
+    },
+    {
+      "id": "kafka-disorder-buff-whiffs-beside-velina",
+      "type": "margin",
+      "greater": "Kafka/Vivian/Yuzuha",
+      "less": "Kafka/Velina/Yuzuha",
+      "boss": "Butcher",
+      "by": 25,
+      "provenance": "stated",
+      "note": "[BUFF-12]. Velina vortexes instead of disordering, so Kafka's +35% Disorder buff lands on nobody beside her; on the disorder-weak Butcher that must cost real points. Fails at 17.5 when cohesion read Velina as a disorder consumer; 33.7 once fixed. The margin, not the ordering, is the regression pin (the ordering held even with the bug)."
     }
   ]
 }

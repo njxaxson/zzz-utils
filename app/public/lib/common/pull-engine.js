@@ -295,8 +295,10 @@ export function mechanicsFitScore(supplier, consumer) {
     for (const key of ['cr', 'cd']) score += w(sBuf[key]) * critFit[key];
     // The consumer's own self-targeted buff, when this supplier is what switches it on. [PULL-04]
     const ownCtx = { team: [supplier, consumer], self: consumer, consumer };
+    // A self `dmg` is scored here though a supplier's is not: only the teammate who switches it on earns it. [PULL-04]
+    const selfFit = { ...critFit, dmg: isDPS ? 2 : 0 };
     for (const [key, spec] of Object.entries(getSelfBuffSpecs(consumer))) {
-        score += resolveConditionalValue(spec, ownCtx) * (critFit[key] ?? 0);
+        score += resolveConditionalValue(spec, ownCtx) * (selfFit[key] ?? 0);
     }
     // Armorer premium on PEN/defense shred, mirroring the scorer's resolveBaselineWeight.
     if (w(sBuf.pen) > 0 && isDPS && !isRupDPS) score += w(sBuf.pen) * (isArmDPS ? 4 : 2);

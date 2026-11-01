@@ -156,3 +156,16 @@ Two things worth keeping:
 
 Yixuan still ranks Fiend above Priest afterwards, on legitimate grounds: Fiend is weak to ether
 **and** physical, which covers Yixuan, Lucia and Dialyn, where Priest is ether-only.
+
+**The same rule governs the L3 on-element DPS bonus** (added 2026-11-01). The first on-element DPS
+takes the undiminished bonus (28 for an S-rank carry), later ones are cut to 0.6. The loop used to
+walk the team in roster order and paid a pseudo-DPS as a full carry, so on an ether-weak boss
+`Nangong/Miyabi/Sunna` paid the stunner Nangong +28 and diminished the actual carry Miyabi to +17,
+on top of Nangong's own stunner on-element +15. Now native DPS units go first, and a pseudo-DPS is
+paid at the sub-DPS rate (17, then diminished). Order no longer matters.
+
+Measured: 1,414 rows, all down (median −6), every one a Nangong or Soukaku team — the two
+pseudo-DPS units — and only on bosses weak to their element. It restored rankings TEST 82, where
+`Miyabi/Remielle/Vivian` must be Miyabi's #2 above `Nangong/Miyabi/Sunna` on the ice/ether
+bosses (Butcher, Marionettes); `[COH-05]` had lifted every Nangong team about 13.5. Mechanics
+TEST 57 pins it.

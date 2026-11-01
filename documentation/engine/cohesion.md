@@ -176,3 +176,37 @@ one pair term among many within it. A buff worth `IMPACT_UNIT` still maps to exa
 the spread compresses — sheer to 2.1x and ATK to 0.6x rather than 4.5x and 0.35x.
 
 
+
+### [COH-05] A DPS supplier's buff: weight 3 asks everyone, below 3 asks the damage dealers
+
+When the supplier is itself a DPS, `computeBuffUtilization` measures its own buffs on a separate
+path from a support's. That path used to **average** relevance over every teammate, so a buff
+that fully landed on the carry still read half-wasted whenever the third slot was a support.
+Yanagi's disorder buff landing on Miyabi beside Yuzuha read 0.5.
+
+The average was not an accident. SAnby (`scaling.buffs: 3`) really does want her support slot
+to be Orphie; a non-aftershock support should drag her down. So the rule follows the weight,
+which is what `scaling.buffs` was always meant to say (owner ruling, 2026-11-01):
+
+| `scaling.buffs` | relevance | meaning |
+|----|----|----|
+| 3 | average over **every** teammate, supports included | the kit is defined by the whole team using it |
+| 1-2 | **max** over DPS and sub-DPS teammates only | it only needs to reach another damage dealer |
+
+Supports are judged on their own path, which already used a max ("Relevance is combined across
+the team as a MAX, never an average" in [buffs and debuffs](../data-model/buffs-and-debuffs.md)).
+
+Measured: 4,985 rows moved, all up, every one holding a sub-3 DPS supplier (Cissia, Jane Doe,
+Kafka, Orphie, Promeia) or Nangong (native stun, default 2). Weight-3 suppliers (SAnby, Phoenix,
+Remielle) did not move. It is what let Yanagi take `scaling.buffs: 1` without breaking
+`yanagi-over-burnice-yuzuha-third`. Mechanics TEST 56 pins it.
+
+**It moved two owner ladders, and both are settled.** Every Nangong team rose about 13.5:
+
+* `Nangong/Miyabi/Sunna` went 3 points above `Miyabi/Remielle/Vivian` for Miyabi's #2 on Butcher
+  and Marionettes (rankings TEST 82). Owner: a regression. The rise itself was correct; it exposed
+  that the L3 on-element bonus paid the pseudo-DPS Nangong as the carry on ether-weak bosses. That
+  is fixed under `[ARCH-02]` ([archetypes](../archetypes/README.md)), and TEST 82 holds again.
+* `Nangong/Promeia/Yuzuha` went 0.4 above `Promeia/Vivian/Yuzuha` (TEST 48). Owner: the old
+  ordering was never a claim; the two sit within one rank band, both above
+  `Nangong/Vivian/Yuzuha`. TEST 48 was rewritten to say exactly that.

@@ -294,3 +294,20 @@ The weights encode magnitude **times** frequency as one number, per the owner: P
 high-magnitude/low-frequency at 3, Vivian slightly-lower-magnitude/very-high-frequency at 3, Aria
 lower-magnitude/high-frequency at 2, Grace, Burnice and Nangong at 1. So Burnice genuinely deals
 less abloom damage than Promeia, Vivian or Aria — that is data, not an under-annotation.
+
+### [ANOM-02] Disorder-damage buffs scale the implicit disorder bonus
+
+A vortex's payout compounds with the team's proc-damage buffs (`PROC_BUFF_VORTEX_SCALE`,
+`[BUFF-08]`). The implicit disorder bonus was a flat `DISORDER_BONUS × procDamageFactor` that no
+disorder buff ever touched; `buffs.disorders` was paid only as flat pair payments (`[BUFF-07]`).
+So a team built to stack disorder damage could not out-earn a mixed vortex team, and on the neutral
+boss `Kafka/Velina/Yuzuha` beat `Kafka/Vivian/Yuzuha` by 9 (owner: wrong).
+
+The disorder bonus now carries the same shape: `× (1 + DISORDER_BUFF_SCALE × Σ team buffs.disorders)`,
+with the owner's own buff at the self share, exactly as the vortex counts proc buffs. The
+constant is 0.15, equal to the vortex's. Suppliers today: Kafka 3, Yuzuha 3, Yanagi 2, Vivian 1.
+
+Measured: 4,089 rows moved, all up, all L4, every one holding a supplier; maximum +15.
+`Kafka/Vivian/Yuzuha` now beats `Kafka/Velina/Yuzuha` on 10 of 13 viable bosses, neutral
+453.4 to 433.8. Velina keeps the three wind-weak bosses (Typhon, Girtablullu, Revenant). Mechanics
+TEST 56 pins the scale.

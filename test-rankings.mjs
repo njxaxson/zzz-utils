@@ -930,16 +930,21 @@ async function main() {
         }
     });
 
-    // TEST 48: Promeia/Vivian/Yuzuha > Nangong/Vivian/Yuzuha > Nangong/Promeia/Yuzuha
-    run('TEST 48: Promeia/Vivian/Yuzuha > Nangong/Vivian/Yuzuha > Nangong/Promeia/Yuzuha', () => {
+    // TEST 48: Promeia/Vivian/Yuzuha and Nangong/Promeia/Yuzuha sit within one rank band of each
+    // other (owner: very close, order not a claim, may shift with Vivian's P6), and both beat
+    // Nangong/Vivian/Yuzuha. The old form ordered PVY over NPY and was never an owner claim.
+    run('TEST 48: PVY and NPY within one band of each other; both > Nangong/Vivian/Yuzuha', () => {
         const b = withBosses(bosses, 'horizon').find(Boolean);
         const t = 'Promeia/Vivian/Yuzuha,Nangong/Vivian/Yuzuha,Nangong/Promeia/Yuzuha';
         const m = scoreMapForBoss(scoreForTeamString(t, allUnits), b);
         const pvy = m.get('Promeia / Vivian / Yuzuha');
         const nvy = m.get('Nangong / Vivian / Yuzuha');
         const npy = m.get('Nangong / Promeia / Yuzuha');
-        assert(npy > nvy, `NPY ${npy} should be better than NVY ${nvy}`);
-        assert(pvy > npy, `PVY ${pvy} should be better than NPY ${npy}`);
+        const band = rankBandEpsilon(Math.max(pvy, npy));
+        assert(Math.abs(pvy - npy) <= band,
+            `PVY ${pvy.toFixed(1)} and NPY ${npy.toFixed(1)} must sit within one rank band (${band.toFixed(1)})`);
+        assert(pvy > nvy, `PVY ${pvy.toFixed(1)} should be better than NVY ${nvy.toFixed(1)}`);
+        assert(npy > nvy, `NPY ${npy.toFixed(1)} should be better than NVY ${nvy.toFixed(1)}`);
     });
 
     // TEST 49: Jane's vortex buff should create a bigger gap over Piper on Horizon than on Butcher.
@@ -2415,10 +2420,10 @@ async function main() {
         }
     });
 
-    // TEST 100: Infernal Revenant. Weak to crit damage, buildup debuff 6: NMY is the one good
-    // anomaly answer, and attack and rupture are favored over the rest of anomaly. Calibrated,
+    // TEST 100: Infernal Revenant. Weak to crit damage, buildup debuff 6: Strong Miyabi teams (NMY, NMS, etc.) are the only good
+    // anomaly answers, and attack and rupture are favored over NON-Miyabi anomaly. Calibrated,
     // because it compares archetypes. [WEAK-02] [WEAK-03]
-    run('TEST 100: Revenant — NMY is the only good anomaly team; attack and rupture lead the rest', () => {
+    run('TEST 100: Revenant — Strong Miyabi teams are the only good anomaly teams; attack and rupture lead the rest', () => {
         const boss = bosses.find(b => b.id === 'revenant');
         assert(boss, 'Infernal Revenant not found');
         assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
@@ -2441,9 +2446,12 @@ async function main() {
         const rating = getStrengthRating(nmy.cal, nmy.team).label;
         assert(rating === getStrengthRating(Infinity, nmy.team).label, `NMY must rate in the top band, got ${rating} at ${nmy.cal.toFixed(1)}`);
 
-        // (b) No other anomaly team sits above the best attack or the best rupture team.
+        // (b) No NON-Miyabi anomaly team sits above the best attack or the best rupture team.
+        // Miyabi lines are free to sit anywhere (owner: Miyabi and Severian are both strong here).
         const floor = Math.min(best('attack')[0].cal, best('rupture')[0].cal);
-        assert(next.cal < floor, `${next.label} (${next.cal.toFixed(1)}) must sit below the best attack and rupture teams (${floor.toFixed(1)})`);
+        const nonMiyabi = best('anomaly').find(r => !r.team.some(u => u.name === 'Miyabi'));
+        assert(!nonMiyabi || nonMiyabi.cal < floor,
+            `${nonMiyabi?.label} (${nonMiyabi?.cal.toFixed(1)}) must sit below the best attack and rupture teams (${floor.toFixed(1)})`);
 
         // (c) Miyabi lines beat non-Miyabi anomaly lines on the same supports.
         for (const pair of ['Nangong / Yuzuha', 'Nangong / Sunna', 'Yuzuha / Nicole']) {
@@ -2536,13 +2544,15 @@ async function main() {
     const rankedOn = id => {
         const boss = id === 'neutral' ? bosses.find(b => b.name === NEUTRAL_BOSS.name) : bosses.find(b => b.id === id);
         assert(boss, `${id} not found`);
+        // Calibrate viable rows only: a disqualified team may have no carry, and calibrate() warns on that.
         return allTeamEntries
             .map(({ label, team }) => {
                 const trace = {};
                 const raw = scoreTeamForBoss(team, boss, { trace });
-                return { label, team, raw, cal: calibration ? calibrate(raw, trace.carryArchetype, calibration) : raw };
+                return { label, team, raw, archetype: trace.carryArchetype };
             })
             .filter(r => r.raw > 0)
+            .map(r => ({ ...r, cal: calibration ? calibrate(r.raw, r.archetype, calibration) : r.raw }))
             .sort((a, b) => b.raw - a.raw);
     };
     const has = (row, name) => row.team.some(u => u.name === name);

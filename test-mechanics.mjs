@@ -1657,8 +1657,8 @@ async function main() {
 
     // TEST 36: a self-targeted buff reaches its owner only, priced as the same teammate buff
     //
-    // Severian's passive gives HIMSELF crit damage beside another wind unit. Spelled as a
-    // `buffs.cd` with `target: "self"`, it must pay him exactly what a teammate's `cd: 2` would,
+    // Severian's passive gives HIMSELF +30% DMG beside another wind unit. Spelled as a
+    // `buffs.dmg` with `target: "self"`, it must pay him exactly what a teammate's `dmg: 3` would,
     // reach nobody else, and cost nothing when it does not fire. [BUFF-09]
     run('TEST 36: a self-targeted buff reaches its owner only, priced as the same teammate buff', () => {
         const byName = name => allUnits.find(u => u.name === name);
@@ -1668,11 +1668,11 @@ async function main() {
         const stripped = { ...severian, mechanics: bareMechanics };
         const run1 = team => { const trace = {}; const score = scoreTeamForBoss(team, NEUTRAL_BOSS, { trace }); return { score, ...trace }; };
 
-        // (1) The data says what the test is about: nothing for teammates, one self-targeted cd.
+        // (1) The data says what the test is about: nothing for teammates, one self-targeted dmg.
         assert(Object.keys(getTeammateBuffs(severian)).length === 0,
             'Severian hands his teammates no buffs');
-        assert(getSelfBuffSpecs(severian).cd !== undefined,
-            'Severian aims a crit-damage buff at himself');
+        assert(getSelfBuffSpecs(severian).dmg !== undefined && getSelfBuffSpecs(severian).cd === undefined,
+            'Severian aims a generic-damage buff (not crit damage) at himself');
 
         // (2) Fires beside a wind teammate, and not beside a non-wind one.
         const withRoxy = run1([roxy, severian, sunna]), withRoxyBare = run1([roxy, stripped, sunna]);
@@ -1689,15 +1689,15 @@ async function main() {
         assert(fr.l4raw === frBare.l4raw,
             `a non-wind Roxy must not switch the passive on: ${fr.l4raw.toFixed(2)} vs ${frBare.l4raw.toFixed(2)}`);
 
-        // (4) Priced exactly as the same buff from a teammate: raising Roxy's own cd by 2 pays the
+        // (4) Priced exactly as the same buff from a teammate: raising Roxy's own dmg by 3 pays the
         //     stripped Severian what his self term pays him. A self buff that leaked to teammates
         //     would pay more than this; one that was not priced like a buff would pay differently.
-        const roxyPlus2 = { ...roxy, mechanics: { ...roxy.mechanics, buffs: { ...roxy.mechanics.buffs,
-            cd: { cases: roxy.mechanics.buffs.cd.cases.map(c => ({ ...c, value: c.value > 0 ? c.value + 2 : c.value })) } } } };
-        const viaTeammate = run1([roxyPlus2, stripped, sunna]).l4raw - withRoxyBare.l4raw;
+        const roxyPlus3 = { ...roxy, mechanics: { ...roxy.mechanics, buffs: { ...roxy.mechanics.buffs,
+            dmg: (roxy.mechanics.buffs.dmg ?? 0) + 3 } } };
+        const viaTeammate = run1([roxyPlus3, stripped, sunna]).l4raw - withRoxyBare.l4raw;
         const viaSelf = withRoxy.l4raw - withRoxyBare.l4raw;
-        assert(Math.abs(viaSelf - viaTeammate) < 1e-9,
-            `self term ${viaSelf.toFixed(4)} must equal a teammate's cd:2 into Severian, ${viaTeammate.toFixed(4)}`);
+        assert(viaSelf > 0 && Math.abs(viaSelf - viaTeammate) < 1e-9,
+            `self term ${viaSelf.toFixed(4)} must equal a teammate's dmg:3 into Severian, ${viaTeammate.toFixed(4)}`);
 
         // (5) It charges nothing: cohesion and the teamwork multiplier do not see it.
         assert(withRoxy.teamwork === withRoxyBare.teamwork,
@@ -2192,7 +2192,7 @@ async function main() {
         const sevExposure = mechanics => bossProbe(['Roxy', 'Severian', 'Sunna'], mechanics)
             .find(l => l.includes('Boss weak(cd): Severian'));
         assert(sevExposure({ weak: ['cd'], ...debuff }) === sevExposure({ weak: ['cd'] }),
-            "the buildup debuff must not change Severian's wind-teammate crit damage");
+            "the buildup debuff must not change Severian's crit exposure beside his wind teammate");
     });
 
     // TEST 47: a crit-damage weakness pays every damage dealer by crit exposure. [WEAK-02]
@@ -2210,8 +2210,8 @@ async function main() {
         assert(exposure(['Norma', 'Hugo', 'Sunna'], 'Norma') === 0.3, 'a sub-DPS stunner reads 0.5 x 0.6');
         assert(!bossProbe(['Norma', 'Hugo', 'Sunna'], weak).some(l => l.includes('Boss weak(cd): Sunna')),
             'a support is not a damage dealer');
-        // Severian's self crit damage counts only while his wind-teammate condition holds.
-        assert(exposure(['Roxy', 'Severian', 'Sunna'], 'Severian') === 1.5, 'Severian beside a wind teammate reads 1 + 2 x 0.25');
+        // Severian's wind-teammate bonus is generic DMG, not crit damage, so it never raises his exposure.
+        assert(exposure(['Roxy', 'Severian', 'Sunna'], 'Severian') === 1, 'Severian beside a wind teammate reads 1.0 (his bonus is DMG)');
         assert(exposure(['Norma', 'Severian', 'Sunna'], 'Severian') === 1, 'Severian without a wind teammate reads 1.0');
         // A second stunner shares the field time the first covers: Roxy beside Norma is cut to
         // the falloff, while a lone stunner and a non-stunner keep full exposure.
@@ -2406,6 +2406,59 @@ async function main() {
         assert(lines.some(l => l.includes('ClaretLow secondary armorer → ×0.6')),
             'the secondary armorer takes teammate pay at the 0.6 sub-DPS share');
         assert(!lines.some(l => l.includes('Claret secondary armorer')), 'the primary armorer is paid in full');
+    });
+
+    // TEST 55: `tag` reads the recipient's NATIVE tags, so a pseudo-role never qualifies. [PRED-05]
+    run('TEST 55: tag predicate — native class only, recipient-scoped', () => {
+        const spec = { cases: [{ when: { tag: 'stun' }, value: 2 }, { value: 0 }] };
+        const [norma, nangong, caesar, claret] = ['Norma', 'Nangong', 'Caesar', 'Claret'].map(unitNamed);
+        const at = consumer => resolveConditionalValue(spec, { team: [claret, consumer], self: claret, consumer });
+
+        assert(getEffectiveRoles(caesar).includes('stun'), 'fixture: Caesar must carry an effective stun role');
+        assert(at(norma) === 2 && at(nangong) === 2, 'native stunners receive it');
+        assert(at(caesar) === 0, 'a stun pseudo-role does not');
+        assert(resolveConditionalValue(spec, { team: [claret], self: claret, consumer: null }) === 0,
+            'with no consumer it falls through to the default');
+    });
+
+    // TEST 56: a DPS supplier's buff utilisation (gated by scaling.buffs) and the disorder-buff
+    // scale on the implicit disorder bonus. [COH-05] [ANOM-02]
+    run('TEST 56: DPS buff utilisation by scaling.buffs weight; disorder buffs scale implicit disorder', () => {
+        const at = (spec, re) => {
+            const team = scoreForTeamString(spec, allUnits, { preview: true })[0].team;
+            const line = traceLines(team, NEUTRAL_BOSS).find(l => re.test(l));
+            assert(line, `${spec}: no trace line matching ${re}`);
+            return line;
+        };
+        const util = (spec, name) => Number(/util ([\d.]+)/.exec(at(spec, new RegExp(`${name} buffs: util`)))[1]);
+        const scale = (spec, name) => Number(/disorder buff x([\d.]+)/.exec(at(spec, new RegExp(`Implicit disorder: ${name} `)))[1]);
+
+        // (a) Below weight 3, a support teammate does not dilute a buff that lands on the carry.
+        assert(util('Miyabi/Yanagi/Yuzuha', 'Yanagi') === 1, 'Yanagi (weight 1): her disorder buff lands fully on Miyabi');
+        assert(util('Velina/Yanagi/Yuzuha', 'Yanagi') < 1, 'Yanagi: no damage dealer beside Velina can use it');
+        assert(util('Kafka/Remielle/Yuzuha', 'Kafka') < 1, 'Kafka: lumen procs nothing, so Remielle cannot use a disorder buff [BUFF-12]');
+        assert(util('Kafka/Remielle/Vivian', 'Kafka') === 1, 'Kafka: Vivian beside Remielle still uses it');
+        // (b) At weight 3 every teammate counts: SAnby still wants an aftershock support.
+        assert(util('SAnby/Trigger/Astra', 'SAnby') < util('SAnby/Trigger/Orphie', 'SAnby'),
+            'SAnby (weight 3): a non-aftershock support still drags her utilisation');
+        // (c) A disorder-damage buff on the team scales a disorder participant's bonus.
+        assert(scale('Kafka/Vivian/Yuzuha', 'Vivian') > scale('Kafka/Vivian/Astra', 'Vivian'),
+            "Yuzuha's disorder buff raises Vivian's implicit disorder over Astra's none");
+    });
+
+    // TEST 57: the L3 on-element DPS bonus — a native carry takes the undiminished slot, and a
+    // pseudo-DPS (Nangong) is paid at the sub-DPS rate, in any team order. [ARCH-02]
+    run('TEST 57: on-element bonus — native carry first, pseudo-DPS at the sub-DPS rate', () => {
+        const etherIce = { ...NEUTRAL_BOSS, mechanics: { ...(NEUTRAL_BOSS.mechanics || {}), weaknesses: ['ice', 'ether'] } };
+        const onElement = (names, unit) => {
+            const team = names.map(unitNamed);
+            const line = traceLines(team, etherIce).find(l => l.includes(`${unit} on-element (`));
+            return line ? Number(/: \+(\d+)/.exec(line)[1]) : 0;
+        };
+        for (const order of [['Nangong', 'Miyabi', 'Sunna'], ['Miyabi', 'Nangong', 'Sunna']]) {
+            assert(onElement(order, 'Miyabi') === 28, `${order.join('/')}: Miyabi, the carry, takes the full 28`);
+            assert(onElement(order, 'Nangong') === 10, `${order.join('/')}: Nangong is paid as a diminished sub-DPS (17 x 0.6)`);
+        }
     });
 
     // Summary

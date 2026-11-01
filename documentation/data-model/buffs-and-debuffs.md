@@ -107,6 +107,10 @@ Averaging punished a support for the composition of her own team. Astra's `dmg` 
 Evelyn and 0 from Norma the stunner, and was charged 0.50 — half credit for a buff that fully
 landed on the only unit it could land on.
 
+A **DPS** supplier is judged on its own path, by its `scaling.buffs` weight: weight 3 still
+averages over every teammate (SAnby really wants Orphie), below 3 takes the max over damage
+dealers. See `[COH-05]` in [cohesion](../engine/cohesion.md).
+
 ## Two things the flagship test requires
 
 Both were learned the hard way.
@@ -122,17 +126,16 @@ unit's identity by construction. See [predicates](predicates.md).
 ## Who receives a buff: `target`
 
 By default, a buff goes to the unit's **teammates** and never to the unit itself. Some kits buff
-their owner instead. Severian is the first: when another teammate is wind, *he* gets +30% crit
-damage. Roxy does not get it, and neither does his support.
+their owner instead. Severian is the first: when another teammate is wind, *he* gets +30% DMG. Roxy does not get it, and neither does his support.
 
 That is written on the buff spec, the same way `optional` is:
 
 ```json
 "buffs": {
-  "cd": {
+  "dmg": {
     "target": "self",
     "cases": [
-      { "when": { "countTag": "wind", "minCount": 2 }, "value": 2 },
+      { "when": { "countTag": "wind", "minCount": 2 }, "value": 3 },
       { "value": 0 }
     ]
   }
@@ -160,7 +163,7 @@ What a self-targeted buff does, and does not do:
 | Charged when it does not fire | No. Severian without a wind teammate simply lacks the bonus |
 | Shown on the character summary | No. The free-form description is where a human notes it |
 
-Only crit rate and crit damage can be self-targeted for now. Any other key, an unknown `target`,
+Only crit rate, crit damage and generic damage (`dmg`) can be self-targeted for now. Any other key, an unknown `target`,
 or `optional` on a self-targeted buff throws rather than scoring silently as 0. See `[BUFF-09]`.
 
 ## Code notes
@@ -340,7 +343,7 @@ weakness rather than dressed up.
 
 ### [BUFF-09] A self-targeted buff is split off once, and priced like a teammate's
 
-**The Severian case.** His passive gives *himself* crit damage beside another wind unit. The
+**The Severian case.** His passive gives *himself* +30% DMG beside another wind unit. The
 engine had no way to say that. The L4 pair loop never pairs a unit with itself. A conditional
 `stats` or `scaling` value reads as 0 — and a conditional `scaling.cd` would have silently
 deleted his attack-baseline crit weight on every team.
@@ -360,25 +363,31 @@ The two readers that would have gone wrong worst were in the pull engine:
   non-wind stunner's fit for him to a fifth;
 * the dependency check would have told a Severian owner to pull Roxy or Velina before he can work.
 
-**Priced like a teammate's, by one function.** `priceStatBuff` prices a crit buff whoever supplies
-it. The self term lands in the owner's incoming L4 total, before codependency, diametric and the
-boss-element modifier, so it is scaled exactly as Roxy's own crit-damage buff is.
+**Priced like a teammate's, by one function.** `priceStatBuff` prices a crit or generic-damage buff whoever
+supplies it. The self term lands in the owner's incoming L4 total, before codependency, diametric and the
+boss-element modifier, so it is scaled exactly as Roxy's own damage buff is.
 
 | Severian's team, neutral boss | Self term |
 |----|----|
-| Roxy / Severian / Sunna | +2.8 |
+| Roxy / Severian / Sunna | +4.5 |
 | Dialyn / Severian / Sunna | 0 — no wind teammate, and no charge either |
 
-**What it does not achieve.** Crit damage is a cheap stat in this engine, so +2.8 is small against
+**What it does not achieve.** +4.5 is small against
 the things that separate stunners. Dialyn pays Severian 29.3 in free ultimates alone. The
 owner-stated ladder is Roxy over Norma on wind-weak bosses (it holds, rankings TEST 95) and Roxy
 comparable to Norma on neutral (it does not: Norma still leads by about 10). The neutral half is
 not tracked as an issue, by owner decision.
 
 Mechanics TEST 36 pins the behaviour. Its central assertion is equivalence: raising Roxy's own
-crit-damage buff by 2 pays Severian exactly what his self term pays him. That fails if the buff
+damage buff by 3 pays Severian exactly what his self term pays him. That fails if the buff
 leaks to teammates, and fails if it is priced any other way. Recommendations TEST 47 pins the
 pull-engine half.
+
+**In early 3.3 beta versions, it was a crit damage buff; later 3.3 beta versions changed it to general damage.** 
+The spec was originally `cd: 2`. This fed the crit-damage weakness on Revenant through
+`SELF_CD_EXPOSURE` (`[WEAK-02]`). Moving it to `dmg: 3` put `dmg` in `SELF_BUFF_KEYS`, priced by the
+same `priceDmgBuff` the teammate path now calls. Measured: 719 rows, all Severian teams, mostly
++2; the 43 that fell (by up to 13) are Revenant rows losing that crit credit.
 
 ### [BUFF-10] Anomaly crit is a property of anomaly damage, not a proc-damage buff
 
@@ -416,3 +425,34 @@ her `scaling.buffs: 1` leaves her 0.4 above Yanagi in TEST 90. That rung is frag
 
 A `buffs.luminize` key was considered and rejected. It would render as a Luminize buff, which
 the kit does not have, and would pose as a damage-type buff.
+
+### [BUFF-12] A wind or lumen consumer cannot use a disorder buff; polarity can
+
+`getBuffRelevance('disorders')` is what cohesion asks when it measures whether a disorder buff
+found a user. It returned 1 for every anomaly consumer, so Velina counted as one. She is not:
+a wind proc makes a **vortex** in place of a disorder. The `[BUFF-07]` payment gate already knew
+that, through the reaction set; only the cohesion view did not, so a supplier whose disorder buff
+landed on nobody beside Velina was never charged for it.
+
+**Lumen is excluded the same way** (added later the same day): Remielle procs nothing (`[LUM-02]`),
+so she cannot contribute to a disorder, but her `anomaly` tag fell through to relevance 1. That alone
+held `Kafka/Remielle/Velina` up: Kafka's only damage-dealing consumer beside Velina was Remielle. Measured:
+311 rows, all Remielle teams, all down; `Kafka/Remielle/Velina` lost about 40 on every boss (neutral
+491.1 to 448.5, now level with `Kafka/Remielle/Vivian` at 449.2). `Miyabi/Remielle/Yanagi` did not move,
+because Miyabi still uses the buff. Mechanics TEST 56 pins it.
+
+The check reads the consumer's **native** `wind` tag, not `getElement`, because a lumen unit
+reports its morph target as its element during morph scoring.
+
+**Polarity is the exception, and it is checked first.** A polarity disorder is granted, not
+reacted, so it still happens under a vortex (owner ruling). A consumer that declares
+`damage.polarity` or `damage.disorders` keeps relevance 1 whatever its element.
+
+It only bites where cohesion charges a whiff at all, i.e. a supplier with `scaling.buffs`.
+Measured when it landed: 151 rows moved, every one a Kafka/Velina team, all down (median −14).
+Yanagi's Velina teams did not move at the time, because Yanagi then declared no `scaling.buffs`; she now carries 1, and is charged beside Velina (`[COH-05]`).
+
+It does **not** make Kafka and Velina a bad pair everywhere. The vortex payout still keeps
+Kafka/Velina/Yuzuha ahead of Kafka/Vivian/Yuzuha on wind-favourable and neutral bosses; on the
+disorder-weak Butcher the Vivian line now clears it by 33.7. The cohesion fixture entry
+`kafka-disorder-buff-whiffs-beside-velina` pins that margin.

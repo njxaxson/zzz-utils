@@ -101,7 +101,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[CTR-02]` | `../concepts/counter-assist.md` | Counter Assist is a role default plus an explicit `mechanics.counterAssist` override |
 | `[DEFA-01]` | `../concepts/defensive-assists.md` | Limited units sit out one rotation; requirement is min(R, rotation), count is defensive units in it |
 | `[ARCH-01]` | `../archetypes/README.md` | Stunless shill credit sizing |
-| `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS |
+| `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS; a pseudo-DPS also takes the L3 on-element bonus at the sub-DPS rate, after the native carry |
 | `[ARCH-03]` | `../archetypes/README.md` | The monoshock calibration override |
 | `[ARCH-04]` | `../archetypes/README.md` | Archetype fit calibration (`intended` = 0, `avoid` = -40); notes a stale comment contradiction |
 | `[ARCH-05]` | `../archetypes/README.md` | The titled off-shill bonus is half the shill bonus, and used to be double it |
@@ -117,9 +117,11 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[BUFF-09]` | `../data-model/buffs-and-debuffs.md` | A self-targeted buff (`target: "self"`) is split off on the context and priced like a teammate's — the Severian case |
 | `[BUFF-10]` | `../data-model/buffs-and-debuffs.md` | Anomaly crit (Phoenix, Jane) lands on covered anomaly damage and luminize, is cut by disorders, and is not a proc-damage buff |
 | `[BUFF-11]` | `../data-model/buffs-and-debuffs.md` | Koleda's chain buff reaches a sub-DPS stunner (Norma, Roxy) at the 0.6 sub-DPS share, not as a carry |
+| `[BUFF-12]` | `../data-model/buffs-and-debuffs.md` | A wind (vortexes) or lumen (procs nothing) consumer cannot use a disorder buff; a polarity consumer still can |
 | `[COH-01]` | `../engine/cohesion.md` | A unit PLAYING support is judged as one, even with a DPS tag (Remielle/Orphie/Cissia) |
 | `[COH-02]` | `../engine/cohesion.md` | The element-buff menu, and why only Lighter can be moved by it |
 | `[COH-03]` | `../engine/cohesion.md` | Delivery is priced at the square root of the L4 coefficient |
+| `[COH-05]` | `../engine/cohesion.md` | A DPS supplier's buff: `scaling.buffs` 3 averages every teammate, below 3 takes the max over damage dealers |
 | `[COMP-01]` | `../engine/l4-components.md` | A plain attacker with a fit stunner and support is credited by tier — the Severian case |
 | `[COMP-02]` | `../engine/l4-components.md` | Totalize: recovery no longer double-counts it, and totalize-qty is fitted to 4.2 (Hugo below Sigrid, Good on his ice bosses) |
 | `[TWM-01]` | `../engine/teamwork-multiplier.md` | Why SAnby is not double-charged (the pseudo-role alignment discount it once covered is gone) |
@@ -148,6 +150,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[VTX-04]` | `../concepts/anomaly-reactions.md` | Tier values are compressed at the square root before payout, anchored at 2 |
 | `[VTX-05]` | `../concepts/anomaly-reactions.md` | A vortex event has one damage number; the wind enabler is paid for events, not damage |
 | `[ANOM-01]` | `../concepts/anomaly-reactions.md` | Abloom is damage AND a reaction; `ABLOOM_BONUS` is capped by the Miyabi ladder, not by principle |
+| `[ANOM-02]` | `../concepts/anomaly-reactions.md` | Disorder-damage buffs scale the implicit disorder bonus, mirroring the vortex |
 | `[CODEP-02]` | `../recommendations/codependency-gating.md` | `anomalyProcSupply` mirrors team-scorer's anomaly-quantity rule, not `buffs.buildup` |
 | `[CODEP-03]` | `../recommendations/codependency-gating.md` | A declared partner requirement is read by the pull engine only |
 | `[CODEP-04]` | `../recommendations/codependency-gating.md` | A codependent value is a priority ceiling |
@@ -157,6 +160,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[PRED-02]` | `../data-model/predicates.md` | `allOf`, `othersDisorder`, and two-pass role activation — the Soukaku backfill |
 | `[PRED-03]` | `../data-model/predicates.md` | `hasRole`, the shared evaluator, and the no-team defaults |
 | `[PRED-04]` | `../data-model/predicates.md` | `minRank` and `othersReact` |
+| `[PRED-05]` | `../data-model/predicates.md` | Recipient-scoped `tag`: native class, never a pseudo-role |
 | `[PULL-02]` | `../recommendations/pull-engine.md` | The codependency/ladder penalty is per unit, not per card |
 | `[BUCK-01]` | `../bucketing/deadly-assault.md` | The rank band 0.011/4.5 is derived from one Thrall & Sobek allocation case |
 | `[BUCK-02]` | `../bucketing/deadly-assault.md` | A pinned solve widens the top-20 cut only when the normal cut finds nothing |

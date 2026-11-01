@@ -220,7 +220,7 @@ should get the regular ice-on-ice match." L3's half credit for that case is unch
 | attack / rupture | 1.0 |
 | anomaly | `ANOMALY_CRIT_DMG_EFFICIENCY` (0.3) [BUFF-02] |
 | stunner | `STUN_CRIT_EXPOSURE` (0.5): a stunner's crit rate is lower, so extra crit damage lands less often (owner) |
-| **plus** active self-targeted `cd` | `_resolvedSelfBuffs.cd × SELF_CD_EXPOSURE` (0.25). Owner: Severian's wind-teammate crit damage is something he *has* going into combat, so the boss multiplies it like base crit damage |
+| **plus** active self-targeted `cd` | `_resolvedSelfBuffs.cd × SELF_CD_EXPOSURE` (0.25). Owner: self crit damage is something the unit *has* going into combat, so the boss multiplies it like base crit damage. No unit uses it today: Severian's wind bonus is `dmg` (`[BUFF-09]`) |
 | **times** an active sub-DPS role | `CD_WEAK_SUBDPS_SHARE` (0.6), the L3 on-element sub-DPS ratio (17/28) |
 
 It reads `team.filter(isDamageDealer)` ([FUND-01]), not the L3 `dpsUnits` list, because owner
@@ -260,7 +260,7 @@ L2 and the teamwork multiplier wherever a proc element decides a reaction (a Viv
 loses her reaction partner). Not routed through `procRate`: that curve saturates with 0.20 of
 headroom, so buffs could barely offset it.
 
-**Severian is unaffected by construction.** His crit-damage condition is `countTag: "wind"`,
+**Severian is unaffected by construction.** His wind-teammate condition is `countTag: "wind"`,
 which reads tags; Roxy is wind whether or not she procs.
 
 **Alice is a known limitation.** Her `utility["anomaly:physical"]` comes from polarity, which

@@ -62,10 +62,13 @@ is gated on team context this heuristic does not have.
 
 ### [PULL-04] A carry's self-targeted buff is credited to the teammate who switches it on
 
-Severian gives himself crit damage when another teammate is wind. Asked how well Roxy fits him,
+Severian gives himself +30% DMG when another teammate is wind. Asked how well Roxy fits him,
 the pull engine now counts that passive, because Roxy is what turns it on. Dialyn and Norma do not
-switch it on, and their fit for him is unchanged. It is priced with the same per-point crit
-weights as a teammate's crit buff, resolved against the two-unit team this heuristic already uses.
+switch it on, and their fit for him is unchanged. Crit keys are priced with the same per-point weights as a teammate's crit buff; a self `dmg` at 2
+per point for a DPS. That is the one place `dmg` is scored here: a supplier's `dmg` reaches every
+carry alike and carries no signal, but a self-targeted conditional one is switched on only by
+specific teammates, and that switch is the signal. Resolved against the two-unit team this
+heuristic already uses.
 
 Every read of a unit's buffs in `pull-engine.js` goes through `getTeammateBuffs`, which leaves the
 self-targeted ones out. Two reads would otherwise have gone wrong:

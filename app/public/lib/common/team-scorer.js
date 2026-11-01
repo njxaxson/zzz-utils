@@ -126,6 +126,8 @@ const MULT = {
     STUN_MULT_BUFF: 2,
     TOTALIZE_PENALTY: 38,
     DISORDER_BONUS: 6,
+    // How much a disorder-damage buff amplifies the implicit disorder bonus; mirrors PROC_BUFF_VORTEX_SCALE. [ANOM-02]
+    DISORDER_BUFF_SCALE: 0.15,
     // `damage.abloom` — bonus damage dealt when this agent hits an enemy already carrying a
     // proc. Not burst: it needs no stun window, so it is priced here beside the disorder
     // bonus rather than in the burst model. Per point of declared abloom. [ANOM-01]
@@ -761,6 +763,8 @@ export function evaluatePredicate(when, ctx) {
         // to the default case by treating role predicates as unmet.
         return ctx.consumer ? getEffectiveRoles(ctx.consumer).includes(when.role) : false;
     }
+    // Recipient-scoped like `role`, but reads NATIVE tags, so a pseudo-role never qualifies. [PRED-05]
+    if (when.tag !== undefined) return ctx.consumer ? ctx.consumer.tags.includes(when.tag) : false;
     if (when.hasRole !== undefined) {
         // Reads RESOLVED roles, so it is deferred to the second activation pass. [PRED-03]
         if (ctx.deferResolved) return false;
@@ -1091,6 +1095,18 @@ function teamProcDamageBuff(team, element, self = null) {
             // for an object, so a raw read would silently drop the whole mechanic here.
             total += share * w(resolveConditionalValue(val, { team, self: u, consumer: null }));
         }
+    }
+    return total;
+}
+
+// Summed `buffs.disorders` on the team; the owner's own counts at the self share. [ANOM-02] [BUFF-08]
+function teamDisorderBuff(team, self) {
+    let total = 0;
+    for (const u of team) {
+        const val = u.mechanics?.buffs?.disorders;
+        if (val === undefined) continue;
+        const share = u === self ? SELF_PROC_BUFF_SHARE : 1;
+        total += share * w(resolveConditionalValue(val, { team, self: u, consumer: null }));
     }
     return total;
 }
@@ -2262,9 +2278,11 @@ function getBuffRelevance(key, consumer, team = null) {
             if (damageOfClass(consumer, 'abloom') > 0) return 1;
             return 0;
         case 'disorders':
-            if (roles.includes('anomaly')) return 1;
+            // Polarity disorders are granted, not reacted, so they survive a vortex.
             if (consumer.mechanics?.damage?.polarity || consumer.mechanics?.damage?.disorders) return 1;
-            return 0;
+            // A wind proc vortexes instead of disordering; lumen procs nothing, so it never disorders. [BUFF-12] [LUM-02]
+            if (consumer.tags.includes('wind') || isNativeLumen(consumer)) return 0;
+            return roles.includes('anomaly') ? 1 : 0;
         default:
             const dmgVal = consumer.mechanics?.damage?.[key];
             if (dmgVal) return w(dmgVal) >= 2 ? 1 : 0.5;
@@ -2529,11 +2547,19 @@ function computeBuffUtilization(supplier, team, out = null) {
         for (const [key, value] of evaluatableBuffs) {
             const bw = w(value) * buffImpact(key);
             totalWeight += bw;
-            let totalRelevance = 0;
-            for (const consumer of consumers) {
-                totalRelevance += getBuffRelevance(key, consumer, team);
+            // Defining (3): every teammate must use it, support slot included. Below that: did any damage dealer? [COH-05]
+            let relevance = 0;
+            if (scalingBuffs >= 3) {
+                for (const consumer of consumers) relevance += getBuffRelevance(key, consumer, team);
+                relevance = nConsumers > 0 ? relevance / nConsumers : 0;
+            } else {
+                for (const consumer of consumers) {
+                    if (isDPS(consumer) || hasSubDPSRole(consumer)) {
+                        relevance = Math.max(relevance, getBuffRelevance(key, consumer, team));
+                    }
+                }
             }
-            effectiveWeight += bw * (nConsumers > 0 ? totalRelevance / nConsumers : 0);
+            effectiveWeight += bw * relevance;
         }
         for (const [key, value] of evaluatableDebuffs) {
             const dw = w(value) * debuffImpact(key);
@@ -3685,13 +3711,17 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
 
     // --- DPS element weakness/resistance ---
     let onElementDPSCount = 0;
-    for (const unit of dpsUnits) {
+    // A pseudo-DPS is never the hub, so a native DPS takes the undiminished slot first. [ARCH-02]
+    const isNativeDPS = u => DPS_ROLES.some(r => u.tags.includes(r));
+    const elementOrder = [...dpsUnits].sort((x, y) => isNativeDPS(y) - isNativeDPS(x));
+    for (const unit of elementOrder) {
         const element = getElement(unit);
 
         const wkFactor = bossWeaknessFactor(bossWeaknesses, unit);
         if (wkFactor > 0) {
             onElementDPSCount++;
-            const isSubDPS = hasSubDPSRole(unit);
+            // ...and is paid at the sub-DPS rate. [ARCH-02]
+            const isSubDPS = hasSubDPSRole(unit) || !isNativeDPS(unit);
             let bonus = isSRank(unit)
                 ? (isSubDPS ? 17 : 28)
                 : (isSubDPS ? 9 : 15);
@@ -3810,11 +3840,17 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
 
 // --- Baseline Affinity ---
 
-// One price for a crit buff, whoever supplies it — a teammate or the unit's own kit. [BUFF-09]
+// One price for a crit or generic-damage buff, whoever supplies it — a teammate or the unit's own kit. [BUFF-09]
 const STAT_BUFF_MULT = { cr: MULT.CR_BUFF, cd: MULT.CD_BUFF };
-const SELF_BUFF_KEYS = new Set(Object.keys(STAT_BUFF_MULT));
+const SELF_BUFF_KEYS = new Set([...Object.keys(STAT_BUFF_MULT), 'dmg']);
+
+// Generic damage lands on any DPS, never misses.
+function priceDmgBuff(weight, consumer) {
+    return isDPSByRoles(getEffectiveRoles(consumer)) ? w(weight) * MULT.DMG_BUFF : 0;
+}
 
 function priceStatBuff(key, weight, consumer) {
+    if (key === 'dmg') return priceDmgBuff(weight, consumer);
     const cw = resolveBaselineWeight(consumer, key);
     return cw > 0 ? w(weight) * cw * STAT_BUFF_MULT[key] : 0;
 }
@@ -4071,7 +4107,7 @@ function scoreBaselineAffinity(supplier, consumer, debug, options = {}) {
     // (single-enemy vs team-wide). This is the whole point of Koleda's rework.
     if (isDPSByRoles(consumerRoles)) {
         if (supplierBuffs.dmg) {
-            const val = w(supplierBuffs.dmg) * MULT.DMG_BUFF;
+            const val = priceDmgBuff(supplierBuffs.dmg, consumer);
             score += val;
             dbg('dmg', val);
         }
@@ -4624,9 +4660,11 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
         if (reaction.hasDisorder) {
             // A disorder's damage comes off the combined damage of the two procs that made it,
             // so it scales with how hard this agent's procs hit. [AP-02]
-            const disorderBonus = MULT.DISORDER_BONUS * procDamageFactor(unit);
+            // ...and with the team's disorder-damage buffs, as a vortex scales with proc buffs. [ANOM-02]
+            const disorderBuffScale = 1 + MULT.DISORDER_BUFF_SCALE * teamDisorderBuff(team, unit);
+            const disorderBonus = MULT.DISORDER_BONUS * procDamageFactor(unit) * disorderBuffScale;
             consumerScores.set(unit.name, (consumerScores.get(unit.name) || 0) + disorderBonus);
-            if (debug) console.log(`    Implicit disorder: ${unit.name} +${disorderBonus.toFixed(1)} (proc dmg x${procDamageFactor(unit).toFixed(2)})`);
+            if (debug) console.log(`    Implicit disorder: ${unit.name} +${disorderBonus.toFixed(1)} (proc dmg x${procDamageFactor(unit).toFixed(2)}, disorder buff x${disorderBuffScale.toFixed(2)})`);
         }
     }
 

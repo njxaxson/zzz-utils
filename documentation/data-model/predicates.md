@@ -17,6 +17,7 @@ the scorer: the pull engine carried a fork that understood three keys and silent
 | `{ "hasUnit": "<ident>" }` | See identifier forms below |
 | `{ "notPresent": "<ident>" }` | The inverse of `hasUnit`, same identifier forms |
 | `{ "role": "<role>" }` | The **consumer receiving the value** has that effective role |
+| `{ "tag": "<tag>" }` | The **consumer receiving the value** carries that **native** tag. Pseudo-roles never qualify — [PRED-05] |
 | `{ "provisions": "<something>" }` | A teammate provisions the designated thing |
 | `{ "othersDisorder": bool }` | The members other than self already disorder with each other (wind excluded) — [PRED-02] |
 | `{ "othersReact": bool }` | The members other than self bring two different proc elements, **wind included** — [PRED-04] |
@@ -76,7 +77,7 @@ disproportionately, which is exactly what pushes Remielle hard toward
 [triple-anomaly](../archetypes/triple-anomaly.md) teams and away from a comfortable
 stunner-plus-support line.
 
-### Recipient-scoped — `role` only
+### Recipient-scoped — `role` and `tag`
 
 Resolved per consumer. This is how **narrow buffs** work: Koleda and Roxy give `laceration` to
 armorers and `cd` to everybody else, expressed as two cases in one kit.
@@ -231,3 +232,17 @@ would count toward a disorder under this rule. If that unit ships, revisit this.
 Measured: neither key moved a score. Only `scaling.codependent` uses them, and the scorer never
 resolves that ([CODEP-04](../recommendations/codependency-gating.md#codep-04-a-codependent-value-is-a-priority-ceiling)).
 Mechanics TEST 53 pins both.
+
+### [PRED-05] `tag` — the recipient's native class, not its effective role
+
+`role` reads **effective** roles, so a pseudo-role qualifies: Caesar is a Defense agent with a
+`stun` pseudo-role, and `{ "role": "stun" }` hands her anything meant for stunners. That is right
+when the engine is asking how a unit *plays*, and wrong when the game text names a class.
+
+Robin's Additional Ability (3.4) gives +800 ATK to "[Stun] Characters", meaning the native
+class. Caesar must not receive it; Nangong, natively Stun, must. `{ "tag": "stun" }` asks exactly
+that, against the consumer's `tags`. Like `role`, it is false with no consumer and falls through
+to the default case.
+
+Measured: 0 rows moved when the predicate was added, before any unit used it. Mechanics TEST 55
+pins it.

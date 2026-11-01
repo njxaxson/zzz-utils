@@ -456,6 +456,30 @@
         "species": "thiren:tiger:half"
     },
     {
+        "id": "kafka",
+        "name": "Kafka",
+        "image": "./assets/characters/kafka.webp",
+        "rank": "S",
+        "limited": true,
+        "released": "3.4",
+        "tier": 0.5,
+        "available": false,
+        "tags": ["anomaly", "electric", "assist:defensive"],
+        "join": ["anomaly", "support"],
+        "synergy": { "units": [], "tags": [], "avoid": [] },
+        "mechanics": {
+            "stats": { "am": 2, "ap": 3 },
+            "damage": { "polarity": 3 },
+            "buffs": { "disorders": 3 },
+            "utility": { "disorders": 2 },
+            "scaling": { "er": 2, "buffs": 2 }
+        },
+        "faction": "Unknown Realm",
+        "displayText": "Honkai Star Rail's electric nihility unit comes to ZZZ as an electric anomaly unit. Big surprise, huh?  Kafka is all about disorder-damage electric arcs that fly from enemy to enemy. She pairs well with Vivian and clashes with Velina in most cases.",
+        "gender": "female",
+        "species": "human"
+    },
+    {
         "id": "koleda",
         "name": "Koleda",
         "image": "./assets/characters/koleda.webp",
@@ -965,10 +989,15 @@
         "mechanics": {
             "counterAssist": true,
             "archetypes" : { "intended" : ["armorer"], "avoid": ["attack", "anomaly", "rupture"] },
-            "damage": { "aftershock": 2 },
-            "buffs": { "dmg": 2, "def": 3 },
+            "stats": { "atk": 1, "hp": 3 },
+            "damage": { "aftershock": 3 },
+            "buffs": {
+                "dmg": 2,
+                "def": 3,
+                "atk": { "cases": [ { "when": { "tag": "stun" }, "value": 2 }, { "value": 0 } ] }
+            },
             "utility": { "shields": 3, "heal:team": 1, "rotations": "limited" },
-            "scaling": { "maim": 1 }
+            "scaling": { "maim": 1, "hp": 3 }
         },
         "faction": "Unknown Realm",
         "displayText": "Honkai Star Rail bleeds into New Eridu and this singer shows up. The 'Astra for Armorers'.",
@@ -1081,7 +1110,7 @@
         "mechanics": {
             "damage": { "ultimate:strong": 2, "chain": 3 },
             "buffs": {
-                "cd": { "target": "self", "cases": [ { "when": { "countTag": "wind", "minCount": 2 }, "value": 2 }, { "value": 0 } ] }
+                "dmg": { "target": "self", "cases": [ { "when": { "countTag": "wind", "minCount": 2 }, "value": 3 }, { "value": 0 } ] }
             }
         },
         "faction": "PubSec",
@@ -1299,7 +1328,7 @@
             "damage": { "polarity": 2 },
             "buffs": { "disorders": 2 },
             "utility": { "disorders": 2 },
-            "scaling": { "pen": true }
+            "scaling": { "pen": true, "buffs": 1 }
         },
         "faction": "Section 6",
         "displayText": "Although an electric anomaly agent, this disorder-generation queen is still good and is a great teammate for Miyabi. Suitable both as a primary and secondary DPS.",
