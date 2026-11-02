@@ -54,6 +54,21 @@ assists.
 
 See the [boss object](../data-model/boss-object.md) for where these fields live.
 
+## A unit that keeps the whole chain: `"selfish"`
+
+`utility.rotations: "selfish"` is the opposite of `"limited"`: instead of leaving the rotation,
+the unit **takes every assist in it**. Only Sunbringer has it. She is three characters in one
+slot, and beta testing showed she defensive-assists into herself (Eldreda → Dracaene, and
+Dracaene keeps the chain) ahead of her teammates. On a chain parry she brings in whichever two of
+her three are not already on field. See `[DEFA-02]`.
+
+So beside a selfish unit, **only its own assist type counts**:
+
+| Selfish unit's assist | Teammates | Result |
+|---|---|---|
+| Defensive (Sunbringer) | anything, both evasive included | every requirement met, chain parry included |
+| Evasive (hypothetical) | anything, both defensive included | **zero** defensive assists |
+
 ## FYI: why assist types are tags, and Counter Assist is not
 
 Defensive and evasive assist conceptually belong in the `mechanics` block. They sit in `tags`
@@ -92,3 +107,21 @@ the disqualification is pinned.
 A synthetic `assists` above 3 is capped at the rotation size, so a 3-unit team can never be
 "two short of 4". Mechanics TEST 37's 2-of-4 lenient case was dropped for that reason. The same
 test still pins "two short" with a bare team (0 of 2).
+
+### [DEFA-02] A selfish unit's assist type decides the whole chain
+
+`getDefensiveAssistRotation` checks for a `rotations: "selfish"` unit before building the
+rotation. If there is one, the rotation is irrelevant: `required` is `min(boss assists, team size)`
+as usual, and both `defensive` and `reliable` equal `required` when the selfish unit has a
+defensive assist, or 0 when it does not. Chain parry changes nothing, because she supplies the
+parrying characters herself.
+
+Teammates' assists never count beside her, in either direction. That also means a Sunbringer
+team earns no extra-defensive-assist bonus from a defensive teammate (owner: she takes all the
+assists).
+
+Measured: 716 rows, all Sunbringer teams, 0 exceptions. 94 became viable on assist-demanding
+bosses — 28 on Kusarikku, 31 each on Blasphemer and Revenant, and one weak line on four others —
+including `Roxy/Sunbringer/Rina` (490.3 on Kusarikku, with Rina as the flex third). The other 622
+lost up to 3 points of extra-assist bonus. Mechanics TEST 58 pins both directions; rankings TEST
+103 pins `Roxy/Sunbringer/Rina` on Kusarikku.

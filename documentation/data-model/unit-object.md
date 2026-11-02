@@ -119,7 +119,7 @@ pin rather than a real failure.
 
 ### The other two
 
-* `synergy.tags` survives only on Ju Fufu (`["rupture"]`), also as a stopgap.
+* `synergy.tags` is unused. Ju Fufu's `["rupture"]` stopgap was removed when her chain and ultimate buffs were modelled (`[BUFF-13]`).
 * `synergy.avoid` is a near-disqualification for anti-synergy too awkward to model
   mechanically — a hard disqualification in strict mode, a large penalty in
   [lenient mode](../engine/element-resistance.md). Currently unused by any unit.

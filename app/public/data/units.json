@@ -442,11 +442,11 @@
         "tier": 1.5,
         "tags": ["stun", "fire", "assist:defensive"],
         "join": ["attack", "rupture"],
-        "synergy": { "units": [], "tags": ["rupture"], "avoid": [] },
+        "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "onfield": false,
-            "damage": { "aftershock": true },
-            "buffs": { "cd": 4 },
+            "damage": { "aftershock": true, "chain:extra": 1 },
+            "buffs": { "cd": 4, "chains": 1, "ultimates": 2 },
             "utility": { "ultimates": 1 },
             "scaling": { "buffs": 2 }
         },
@@ -1196,6 +1196,7 @@
             "elementalVariant": "genesisFlare",
             "damage": { "enhanced": 3, "ultimate:double": 3, "chain:extra": 1 },
             "buffs": { "laceration": 2 },
+            "utility": { "rotations": "selfish" },
             "scaling": { "maim": 1 }
         },
         "faction": "Roscaelifer",

@@ -174,13 +174,27 @@ An anomaly agent that annotates `scaling.cd` short-circuits to full value before
 
 ### [BUFF-03] Chain damage buff is priced on its own dial, not the provision rate
 
-Koleda's `buffs.chains: 1` multiplies the chains a carry already has, so unlike a chain
+Koleda's and Ju Fufu's `buffs.chains` multiplies the chains a carry already has, so unlike a chain
 *provision* (Astra, Norma handing out extra chain attacks) it lands on EVERY DPS —
 `getChainMagnitude`'s unannotated baseline is 1.0, rising to 1.45 for the hardest-hitting carries.
 
 It has its own `MULT.CHAINS_BUFF` dial. `MULT.CHAINS_PROVISION` is deliberately tiny (0.4) because
 gifting one extra chain is small; multiplying every chain the carry throws is not, and pricing it
 at the provision rate would undervalue Koleda badly.
+
+**Priced by percentage, not linearly in weight.** The weights are an ordinal scale for Chain DMG
+percentages: 1 = 20% (Ju Fufu), 2 = 25% (Koleda P0), 3 = 30% (Koleda P1+). `CHAIN_BUFF_WORTH`
+maps them to 1.0 / 1.25 / 1.5, relative to 20%. Paying the raw weight made Koleda's 30% worth
+3× Ju Fufu's 20% instead of 1.5×, which is what kept Koleda above Ju Fufu for Evelyn.
+
+`MULT.CHAINS_BUFF` moved from 8 to **10** with it. Koleda's chain credit fell by 6.25 per unit of
+chain magnitude (her largest drop is −22.9, on `Koleda/Norma/Pyrois`, where two consumers
+carry `damage.chain: 3`), and Ju Fufu's rose by 2. Owner rulings on the fallout: Ju Fufu now
+beats Koleda for Evelyn on Pompey and the neutral boss. Koleda > Trigger for Evelyn holds on
+Pompey and Blasphemer, where Trigger is resisted or off-element, and may flip on the neutral boss
+and Kusarikku: Trigger was recently dropped to T1 and Koleda gained a potential unlock. Holding
+Koleda > Trigger on the neutral boss would need a price of about 14.6, which breaks the YSG and
+SAnby ladders. Pinned by mechanics TEST 59 and rankings TEST 7.
 
 ### [BUFF-11] A chain buff reaches a sub-DPS stunner at the sub-DPS share
 
@@ -368,3 +382,45 @@ It does **not** make Kafka and Velina a bad pair everywhere: the vortex payout k
 Kafka/Velina/Yuzuha ahead of Kafka/Vivian/Yuzuha on wind-favourable and neutral bosses, while on
 the disorder-weak Butcher the Vivian line leads. The cohesion fixture entry
 `kafka-disorder-buff-whiffs-beside-velina` pins that margin.
+
+### [BUFF-13] Ultimate-damage buff (`buffs.ultimates`), priced by frequency and role
+
+Ju Fufu's Tiger's Roar gives every teammate Ultimate DMG +40% (her live Core; P6 adds more). It
+was never modelled — nor her Chain DMG +20% — and `synergy.tags: ["rupture"]` (+15 per rupture
+teammate) had been standing in for the missing credit. Both buffs are now real and the tag is gone.
+
+`buffs.ultimates` is a **buff on ultimates the carry already throws**, like Koleda's
+`buffs.chains` (`[BUFF-03]`), never an ultimate *provision* — it is in
+`PROVISION_KEYS_BUFFED_AS_DAMAGE`, and the pull engine excludes it from need supply.
+
+`value = weight × worth × MULT.ULTIMATES_BUFF × share`, per consumer:
+
+* **worth** — by **frequency, not size**: `ULT_BUFF_WORTH` 1.0 for any damaging ultimate whatever
+  its `ultimate:strong` level, 0.25 for a weak-only ultimate (owner: something, but very small),
+  ×`ULT_BUFF_DOUBLE_FACTOR` (2) for `ultimate:double`. The buff adds a fixed percentage on top of an
+  ultimate whose size the carry's own burst score already pays for. Scaling the buff by that size
+  credited the partner for the carry's own strength (owner: YSG's double ultimate is strong with
+  or without Ju Fufu). More ultimates mean more times the buff lands, so the double still pays ×2.
+  The ×2 mirrors `getMaxBurstWeight`'s flag reading; ENG-011 stays deferred.
+  The earlier magnitude table (strong 3 → 1.5) is gone.
+* **share** (owner rule, `ultimateBuffShare`): 1.0 DPS or sub-DPS · 0.85 an effective stunner
+  (Caesar included) · 0.5 a support or defense unit with `ultimate:strong ≥ 2` (Rina) · 0.35 one
+  with a declared `stats.atk` or basic damage (Lucia, Robin, Soukaku, Sunna, Yuzuha, Zhao) · 0
+  otherwise. The same share is its cohesion relevance.
+* **`MULT.ULTIMATES_BUFF` = 1**. Ju Fufu's weight is 2, for the pre-P6 +40%. The binding ladder is
+  TEST 4 on Nightmare: Ju Fufu/YSG/Sunna must stay under YSG/Astra/Sunna and Ju Fufu/YSG/Zhao
+  under YSG/Zhao/Astra, even with [PIPE-05](../engine/layers.md#pipe-05-a-stunner-beside-a-stunless-carry-holds-a-second-supports-slot)
+  in place. At 1.5 Ju Fufu/YSG/Zhao ties YSG/Zhao/Astra. The 3 first proposed broke TESTs 3, 4
+  and 7.
+* **Deferred, still failing:** TEST 3 (Dialyn over Ju Fufu on SAnby/Orphie; the buff lands on two
+  carries there) and TEST 105's "level with Roxy for Yixuan" clause.
+
+Like `chains`, it carries no `BUFF_IMPACT` entry, so cohesion prices it at `IMPACT_UNIT`.
+
+Measured (at the original magnitude pricing), step by step, each with zero exceptions: removing the tag moved 1,919 Ju Fufu rows
+(down, up to 15); `chains: 1` and `chain:extra: 1` moved 7,157 (up, median +6.8; `chain:extra` on
+its own moves nothing, since a stunner's own burst is not priced); `ultimates: 2` moved 7,191
+(up, median +7.2). Across every boss and attack/rupture carry, only four best teams changed, each
+by under 1 point except Pyrois on Horizon (+5, where the wind state switches on her strong double
+ultimate). Mechanics TEST 59 pins the pricing; rankings TEST 105 pins the YSG and Yixuan positions.
+The Roxy-beside-rupture inversion this exposed predates it: SCORE-149.

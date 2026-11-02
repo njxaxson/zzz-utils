@@ -17,6 +17,10 @@ a window, which is the opposite of how it works for everyone else.
 Dialyn's free ultimates feed YSG's double-ultimate, the highest burst in the game. She is
 worth a slot despite the stun being irrelevant.
 
+Any stunner here diverges from the stunless shape, so the team takes a structure factor just
+under conventional; the stunner's buffs stay fully priced. See
+[PIPE-05](../engine/layers.md#pipe-05-a-stunner-beside-a-stunless-carry-holds-a-second-supports-slot).
+
 ## The stun-shill boss interaction
 
 Some bosses set a `shill` for stun, a hard requirement that normally forces a stunner into

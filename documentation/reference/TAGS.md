@@ -100,6 +100,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[CTR-01]` | `../concepts/counter-assist.md` | `CONTROL_QUICKTIME` is 17, just above the rest of its family (formerly `[ARM-02]`, retired) |
 | `[CTR-02]` | `../concepts/counter-assist.md` | Counter Assist is a role default plus an explicit `mechanics.counterAssist` override |
 | `[DEFA-01]` | `../concepts/defensive-assists.md` | Limited units sit out one rotation; requirement is min(R, rotation), count is defensive units in it |
+| `[DEFA-02]` | `../concepts/defensive-assists.md` | A `rotations: "selfish"` unit takes every assist; only its own assist type counts |
 | `[ARCH-01]` | `../archetypes/README.md` | Stunless shill credit sizing |
 | `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS; a pseudo-DPS also takes the L3 on-element bonus at the sub-DPS rate, after the native carry |
 | `[ARCH-03]` | `../archetypes/README.md` | The monoshock calibration override |
@@ -108,7 +109,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[ARCH-06]` | `../data-model/declared-archetypes.md` | Archetype declarations can be narrowed by the carry's element or variant (`rupture:!ice`) |
 | `[BUFF-01]` | `../data-model/buffs-and-debuffs.md` | Supplier buffs a damage type the consumer deals — not a need/provision channel |
 | `[BUFF-02]` | `../data-model/buffs-and-debuffs.md` | Anomaly crit-damage efficiency is 30%, not 0% |
-| `[BUFF-03]` | `../data-model/buffs-and-debuffs.md` | Chain damage buff priced on its own dial, not the provision rate |
+| `[BUFF-03]` | `../data-model/buffs-and-debuffs.md` | Chain damage buff priced on its own dial, not the provision rate, by percentage (1/2/3 → 1.0/1.25/1.5) |
 | `[BUFF-04]` | `../data-model/buffs-and-debuffs.md` | `BUFF_IMPACT` is one table sourced from `MULT`, so L4 and cohesion cannot disagree |
 | `[BUFF-05]` | `../data-model/buffs-and-debuffs.md` | The three senses of an anomaly buff, and the traps on the bare `anomaly` key |
 | `[BUFF-06]` | `../data-model/buffs-and-debuffs.md` | A damage-type buff is rated by how central the type is to its kit |
@@ -118,6 +119,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[BUFF-10]` | `../data-model/buffs-and-debuffs.md` | Anomaly crit (Phoenix, Jane) lands on covered anomaly damage and luminize, is cut by disorders, and is not a proc-damage buff |
 | `[BUFF-11]` | `../data-model/buffs-and-debuffs.md` | Koleda's chain buff reaches a sub-DPS stunner (Norma, Roxy) at the 0.6 sub-DPS share, not as a carry |
 | `[BUFF-12]` | `../data-model/buffs-and-debuffs.md` | A wind (vortexes) or lumen (procs nothing) consumer cannot use a disorder buff; a polarity consumer still can |
+| `[BUFF-13]` | `../data-model/buffs-and-debuffs.md` | `buffs.ultimates` is an ultimate-damage buff, priced by frequency (not size) and role share; never a provision |
 | `[COH-01]` | `../engine/cohesion.md` | A unit PLAYING support is judged as one, even with a DPS tag (Remielle/Orphie/Cissia) |
 | `[COH-02]` | `../engine/cohesion.md` | The element-buff menu, and why only Lighter can be moved by it |
 | `[COH-03]` | `../engine/cohesion.md` | Delivery is priced at the square root of the L4 coefficient |
@@ -172,6 +174,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[PIPE-02]` | `../engine/layers.md` | The supportless structure factor is the whole judgement now the L4 cap is gone |
 | `[PIPE-03]` | `../engine/layers.md` | A `join` that mandates a second carry — why it waives rather than grants |
 | `[PIPE-04]` | `../engine/layers.md` | A team with no on-field carry has no primary and is not CONVENTIONAL; totalize ≥ 2 exempt |
+| `[PIPE-05]` | `../engine/layers.md` | A stunner beside a stunless carry is its own structure (×0.965); replaces the L2 40% tier/rank cut |
 | `[AOD-01]` | `../data-model/unit-object.md` | Angels of Delusion are declared, not modelled; `CONJUNCTIVE_SYNERGY_BONUS` re-derived 55 → 45 against them |
 | `[PULL-03]` | `../recommendations/mechanics-fit-score.md` | The recovery debuff reads the scorer's burst model, not a MAX over `damage` values |
 | `[PULL-04]` | `../recommendations/mechanics-fit-score.md` | A carry's self-targeted buff is credited to the teammate who switches it on |

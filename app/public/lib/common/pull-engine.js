@@ -328,7 +328,9 @@ export function mechanicsFitScore(supplier, consumer) {
     for (const key of NEED_KEYS) {
         const scalingW = w(cScaling[key]);
         if (scalingW === 0) continue;
-        const supplyW = Math.max(w(sBuf[key]), w(sDebuf[key]), w(sUtil[key]));
+        // An ultimate-damage buff is not an ultimate provision. [BUFF-13]
+        const buffW = key === 'ultimates' ? 0 : w(sBuf[key]);
+        const supplyW = Math.max(buffW, w(sDebuf[key]), w(sUtil[key]));
         if (supplyW > 0) {
             const fulfillment = Math.min(1, supplyW / scalingW);
             score += supplyW * scalingW * fulfillment * 3;

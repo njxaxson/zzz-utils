@@ -160,23 +160,24 @@ async function main() {
         
     });
 
-    // TEST 4: YSG + support ordering on Nightmare
+    // TEST 4: YSG + support ladder on Nightmare. Dialyn teams lead, double-support teams follow,
+    // and Ju Fufu sits just under Astra/Sunna: her buffs are real, but a stunner beside a stunless
+    // carry holds a second support's slot. [PIPE-05]
     run('TEST 4: YSG support ordering (Nightmare)', () => {
-        const t =
-            'Dialyn/Ye Shunguang/Sunna,Dialyn/Ye Shunguang/Zhao,Dialyn/Ye Shunguang/Astra,Ju Fufu/Ye Shunguang/Sunna,Ye Shunguang/Zhao/Sunna,Ye Shunguang/Astra/Sunna,Trigger/Ye Shunguang/Sunna,Qingyi/Ye Shunguang/Sunna,Ju Fufu/Ye Shunguang/Zhao,Ye Shunguang/Zhao/Astra,Trigger/Ye Shunguang/Zhao';
-        const teamList = scoreForTeamString(t, allUnits);
+        const Y = 'Ye Shunguang';
+        const ladder = [`Dialyn/${Y}/Sunna`, `Dialyn/${Y}/Zhao`, `Dialyn/${Y}/Astra`, `${Y}/Zhao/Sunna`,
+            `${Y}/Astra/Sunna`, `Ju Fufu/${Y}/Sunna`, `Trigger/${Y}/Sunna`, `${Y}/Zhao/Astra`,
+            `Ju Fufu/${Y}/Zhao`, `Trigger/${Y}/Zhao`, `Qingyi/${Y}/Sunna`, `Ju Fufu/${Y}/Astra`, `Lycaon/${Y}/Sunna`];
         const b = withBosses(bosses, 'Nightmare').find(Boolean);
-        const map = scoreMapForBoss(teamList, b);
-        const bestLabel = 'Dialyn / Ye Shunguang / Sunna';
-        assert(map.get(bestLabel) === Math.max(...map.values()), 'Dialyn/YSG/Sunna should be best on Nightmare among listed teams');
-        assert(
-            map.get('Ye Shunguang / Zhao / Sunna') > map.get('Ju Fufu / Ye Shunguang / Sunna'),
-            'YSG/Zhao/Sunna should beat JF/YSG/Sunna on Nightmare'
-        );
-        assert(
-            map.get('Ye Shunguang / Astra / Sunna') > map.get('Ju Fufu / Ye Shunguang / Sunna'),
-            'YSG/Astra/Sunna should beat JF/YSG/Sunna on Nightmare'
-        );
+        const scored = ladder.map(spec => {
+            const parsed = scoreForTeamString(spec, allUnits)[0];
+            assert(parsed, `fixture must parse to a legal team: ${spec}`);
+            return { label: parsed.label, score: scoreTeamForBoss(parsed.team, b, {}) };
+        });
+        for (let i = 0; i + 1 < scored.length; i++) {
+            const hi = scored[i], lo = scored[i + 1];
+            assert(hi.score > lo.score, `Nightmare ladder: want ${hi.label} (${hi.score}) > ${lo.label} (${lo.score})`);
+        }
     });
 
     // TEST 5: Lucia on YSG (rupture-irrelevant 3rd) — every Lucia line must score strictly less
@@ -213,7 +214,8 @@ async function main() {
     });
 
     // TEST 7: Evelyn stunner ordering — Pompey (fire-weak) ladder Norma > Dialyn > Lighter >
-    // Koleda > Ju Fufu, rest unordered but below Ju Fufu. On Neutral: Koleda > Trigger > Ju Fufu.
+    // Ju Fufu > Koleda, rest unordered but below Koleda. On Neutral: Ju Fufu > Koleda. Koleda >
+    // Trigger holds where Trigger is resisted or off-element (Pompey, Blasphemer). [BUFF-03]
     run('TEST 7: Evelyn stunner ordering (Pompey, Neutral)', () => {
         for (const b of withBosses(bosses, 'Pompey')) {
             const spec =
@@ -223,32 +225,37 @@ async function main() {
             const m = scoreMapForBoss(scoreForTeamString(spec, allUnits), b);
 
             const ladder = ['Norma / Evelyn / Astra', 'Dialyn / Evelyn / Astra',
-                'Lighter / Evelyn / Astra', 'Koleda / Evelyn / Astra',
-                'Ju Fufu / Evelyn / Astra'];
+                'Lighter / Evelyn / Astra', 'Ju Fufu / Evelyn / Astra',
+                'Koleda / Evelyn / Astra'];
             for (let i = 0; i + 1 < ladder.length; i++) {
                 const hi = m.get(ladder[i]), lo = m.get(ladder[i + 1]);
                 assert(hi !== undefined && lo !== undefined && hi > lo,
                     `${b.name}: fire-weak stunner ladder: want ${ladder[i]} (${hi}) > ${ladder[i + 1]} (${lo})`);
             }
 
-            const juFufu = m.get('Ju Fufu / Evelyn / Astra');
+            const koleda = m.get('Koleda / Evelyn / Astra');
             const tail = ['Trigger / Evelyn / Astra', 'Evelyn / Caesar / Astra',
                 'Pulchra / Evelyn / Astra', 'Qingyi / Evelyn / Astra'];
             for (const t of tail) {
                 const v = m.get(t);
-                assert(v !== undefined && v < juFufu,
-                    `${b.name}: ${t} (${v}) must sit below Ju Fufu (${juFufu})`);
+                assert(v !== undefined && v < koleda,
+                    `${b.name}: ${t} (${v}) must sit below Koleda (${koleda})`);
             }
         }
 
         for (const b of withBosses(bosses, 'Neutral')) {
-            const spec = 'Trigger/Evelyn/Astra,Ju Fufu/Evelyn/Astra,Koleda/Evelyn/Astra';
+            const spec = 'Ju Fufu/Evelyn/Astra,Koleda/Evelyn/Astra';
             const m = scoreMapForBoss(scoreForTeamString(spec, allUnits), b);
-            const trigger = m.get('Trigger / Evelyn / Astra');
             const koleda = m.get('Koleda / Evelyn / Astra');
             const juFufu = m.get('Ju Fufu / Evelyn / Astra');
-            assert(koleda > trigger && trigger > juFufu,
-                `${b.name}: want Koleda (${koleda}) > Trigger (${trigger}) > Ju Fufu (${juFufu})`);
+            assert(juFufu > koleda, `${b.name}: want Ju Fufu (${juFufu}) > Koleda (${koleda})`);
+        }
+
+        // Koleda over Trigger where Trigger is resisted or off-element. Sunna, since Astra is barred on Blasphemer.
+        for (const b of withBosses(bosses, 'Pompey,Blasphemer')) {
+            const m = scoreMapForBoss(scoreForTeamString('Koleda/Evelyn/Sunna,Trigger/Evelyn/Sunna', allUnits), b);
+            const koleda = m.get('Koleda / Evelyn / Sunna'), trigger = m.get('Trigger / Evelyn / Sunna');
+            assert(koleda > 0 && koleda > trigger, `${b.name}: want Koleda (${koleda}) > Trigger (${trigger}) for Evelyn/Sunna`);
         }
     });
 
@@ -2570,6 +2577,10 @@ async function main() {
         const kusa = rankedOn('kusa');
         assert(has(kusa[0], 'Sunbringer'), `kusa: the #1 team must contain Sunbringer, got ${kusa[0].label}`);
         assert(teamOf(kusa, ['Norma', 'Sunbringer', 'Robin']), 'kusa: Norma/Sunbringer/Robin must be viable (Roscaelifer join)');
+        // Her selfish rotation covers all three assists, so evasive Rina (as the flex third) is viable. [DEFA-02]
+        const rsrina = scoreForTeamString('Roxy/Sunbringer/Rina', allUnits, { preview: true })[0];
+        const kusaBoss = bosses.find(b => b.id === 'kusa');
+        assert(rsrina && scoreTeamForBoss(rsrina.team, kusaBoss, {}) > 0, 'kusa: Roxy/Sunbringer/Rina must be viable despite Rina\'s evasive assist');
         // Across archetypes, so ranked as the product shows it: calibrated, not raw.
         assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
         const truvia = rankedOn('truvia').sort((a, b) => b.cal - a.cal);
@@ -2607,6 +2618,28 @@ async function main() {
         const nicole = teamOf(kusa, ['Roxy', 'Claret', 'Nicole']);
         assert(robin && nicole, 'kusa: expected viable Roxy/Claret/Robin and Roxy/Claret/Nicole');
         assert(robin.raw > nicole.raw, `kusa: Roxy/Claret/Robin (${robin.raw.toFixed(1)}) must beat Roxy/Claret/Nicole (${nicole.raw.toFixed(1)})`);
+    });
+
+    // TEST 105: Ju Fufu's pre-P6 baseline (Tiger's Roar chain and ultimate buffs). Nobody runs her
+    // for YSG, so YSG/Zhao/Sunna stays above her; for Yixuan she was the best stunner before Dialyn
+    // and Norma, so she sits level with Roxy and above Koleda. [BUFF-13]
+    run('TEST 105: Ju Fufu baseline — below YSG/Zhao/Sunna for YSG; level with Roxy for Yixuan', () => {
+        const b = withBosses(bosses, 'Neutral').find(Boolean);
+        const specs = 'Ju Fufu/Ye Shunguang/Sunna,Ye Shunguang/Zhao/Sunna,Ye Shunguang/Astra/Sunna,Dialyn/Ye Shunguang/Sunna,'
+            + 'Ju Fufu/Yixuan/Lucia,Roxy/Yixuan/Lucia,Koleda/Yixuan/Lucia,Norma/Yixuan/Lucia,Dialyn/Yixuan/Lucia';
+        const m = scoreMapForBoss(scoreForTeamString(specs, allUnits), b);
+        const s = label => { const v = m.get(label); assert(v > 0, `${label} must be viable`); return v; };
+        const jfYsg = s('Ju Fufu / Ye Shunguang / Sunna'), zhao = s('Ye Shunguang / Zhao / Sunna'), dialynYsg = s('Dialyn / Ye Shunguang / Sunna');
+        assert(jfYsg < zhao && zhao < dialynYsg, `YSG: Dialyn (${dialynYsg.toFixed(1)}) > Zhao/Sunna (${zhao.toFixed(1)}) > Ju Fufu (${jfYsg.toFixed(1)})`);
+        const astra = s('Ye Shunguang / Astra / Sunna');
+        assert(jfYsg < astra, `YSG: Astra/Sunna (${astra.toFixed(1)}) > Ju Fufu (${jfYsg.toFixed(1)})`);
+        const jf = s('Ju Fufu / Yixuan / Lucia'), roxy = s('Roxy / Yixuan / Lucia'), koleda = s('Koleda / Yixuan / Lucia');
+        const norma = s('Norma / Yixuan / Lucia'), dialyn = s('Dialyn / Yixuan / Lucia');
+        assert(jf > koleda, `Yixuan: Ju Fufu (${jf.toFixed(1)}) above Koleda (${koleda.toFixed(1)})`);
+        assert(jf < norma && jf < dialyn, `Yixuan: Ju Fufu (${jf.toFixed(1)}) below Norma (${norma.toFixed(1)}) and Dialyn (${dialyn.toFixed(1)})`);
+        // Deferred, not dropped: Ju Fufu level with Roxy for Yixuan.
+        const band = rankBandEpsilon(Math.max(jf, roxy));
+        assert(Math.abs(jf - roxy) <= band, `Yixuan: Ju Fufu (${jf.toFixed(1)}) and Roxy (${roxy.toFixed(1)}) within one band (${band.toFixed(1)})`);
     });
     // Summary
     console.log('');

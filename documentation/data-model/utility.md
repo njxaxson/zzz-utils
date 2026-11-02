@@ -9,6 +9,8 @@ supplies, which some other unit may or may not need.
 `shields`, `interrupt-resistance`, `kaleidoscope`, `daze`, `stunless`, `rotations`,
 `anomaly:<element>`.
 
+`rotations` is not a provision but a statement about the assist chain: `"limited"` (the unit sits out) or `"selfish"` (the unit takes every assist). See [defensive assists](../concepts/defensive-assists.md).
+
 ## `anomaly:<element>` is the odd one out
 
 It is not consumed by a matching `scaling` key of the same name. Instead it feeds the

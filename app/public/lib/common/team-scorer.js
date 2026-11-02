@@ -119,10 +119,10 @@ const MULT = {
     // than ULTIMATES_PROVISION because a chain attack is a fraction of an ultimate, and
     // because chains are unlimited rather than one-per-window.
     CHAINS_PROVISION: 0.4,
-    // Rate for a chain-damage BUFF (`buffs.chains`), as opposed to the provision above.
-    // Deliberately its own dial rather than borrowing DAMAGE_TYPE_BUFF: Koleda is the only unit
-    // that buffs chain attacks, so this constant moves her and nobody else. [BUFF-03]
-    CHAINS_BUFF: 8,
+    // Rate for a chain-damage BUFF (`buffs.chains`), per CHAIN_BUFF_WORTH. Its own dial, not DAMAGE_TYPE_BUFF. [BUFF-03]
+    CHAINS_BUFF: 10,
+    // Rate for an ultimate-damage BUFF (`buffs.ultimates`, Ju Fufu's Tiger's Roar). [BUFF-13]
+    ULTIMATES_BUFF: 1,
     STUN_MULT_BUFF: 2,
     TOTALIZE_PENALTY: 38,
     DISORDER_BONUS: 6,
@@ -280,6 +280,12 @@ const BURST_NORM = 3.05;
 // 2=4500%+, 1=4200%+, unannotated ~3000-3600%; the 1.0->1.1 step is what separates Evelyn from
 // Ellen for a free ultimate.
 const ULTIMATE_MAGNITUDE = { 0: 1.0, 1: 1.1, 2: 1.25, 3: 2.0 };
+// What an ultimate-damage buff is worth per ultimate: by frequency, not by the ultimate's size. [BUFF-13]
+const ULT_BUFF_WORTH = 1.0;
+const ULT_BUFF_WEAK_WORTH = 0.25;
+const ULT_BUFF_DOUBLE_FACTOR = 2;
+// What a chain-damage buff is worth by weight: 20% / 25% / 30%, relative to 20%. [BUFF-03]
+const CHAIN_BUFF_WORTH = { 1: 1.0, 2: 1.25, 3: 1.5 };
 
 // CHAIN MAGNITUDE: the chain analogue of ULTIMATE_MAGNITUDE — how big this unit's own chain
 // attack is, and what a FREE chain is worth to them (provision channel only). Steps are
@@ -370,7 +376,7 @@ const POLARITY_VORTEX_DISCOUNT = 0.35;
 const NATURALLY_AVAILABLE_NEEDS = new Set(['ultimates', 'chains']);
 // Provision keys whose `buffs.<key>` form means "multiply this damage", NOT "provide this".
 // Only the buff form is redirected; `utility.<key>` and `debuffs.<key>` stay provisions.
-const PROVISION_KEYS_BUFFED_AS_DAMAGE = new Set(['chains']);
+const PROVISION_KEYS_BUFFED_AS_DAMAGE = new Set(['chains', 'ultimates']);
 // HOW MUCH AN UNMET NEED COSTS, as a function of the declared weight — convex, so weight 1-2
 // is not penalized nearly as much as weight 3 (0.11 / 0.44 / 1.00). Reads the coerced weight,
 // so `true` behaves as weight 1 per the data model's convention. [SCAL-02]
@@ -534,6 +540,13 @@ function hasLimitedRotations(unit) {
 // The defensive-assist rotation: how many must be defensive, and how many are. [DEFA-01]
 function getDefensiveAssistRotation(boss, team) {
     const bossAssists = getBossAssists(boss);
+    // A selfish unit takes every assist in the chain, so only ITS assist type counts. [DEFA-02]
+    const selfish = team.find(u => u.mechanics?.utility?.rotations === 'selfish');
+    if (selfish) {
+        const required = Math.min(bossAssists, team.length);
+        const count = hasDefensiveAssist(selfish) ? required : 0;
+        return { required, defensive: count, reliable: count };
+    }
     // Limited units sit out; chain parry needs everyone, so nobody does.
     const rotation = getBossChainParry(boss) ? team : team.filter(u => !hasLimitedRotations(u));
     const defensive = rotation.filter(hasDefensiveAssist);
@@ -1604,8 +1617,7 @@ const STAT_BASELINE_BY_CLASS = {
  * This unit's level in one base stat, inherited from its class unless the unit declares
  * `mechanics.stats[key]`. Normally 0-3; higher is legal for an off-scale unit.
  *
- * NOTE: nothing consumes this yet. It is authored ahead of the scoring work that reads it so
- * that adding the data and reading the data are two separately measurable changes.
+ * Read by the anomaly model: `am` and `ap` feed computeEffectiveAP and procRate.
  */
 export function getStat(unit, key) {
     const declared = unit.mechanics?.stats?.[key];
@@ -2150,6 +2162,26 @@ export function getChainMagnitude(unit) {
  * unit's ultimate is not a real burst (`ultimate:weak` with no `ultimate:strong`) — LOAD-
  * BEARING for Sigrid and Pyrois. [ULT-02]
  */
+// An ultimate-damage buff's worth to this unit: a weak ultimate counts a little, a double ultimate twice. [BUFF-13]
+function ultimateBuffWorth(unit) {
+    const damage = unit._resolvedDamage || unit.mechanics?.damage || {};
+    const base = (w(damage['ultimate:strong']) === 0 && w(damage['ultimate:weak']) > 0)
+        ? ULT_BUFF_WEAK_WORTH
+        : ULT_BUFF_WORTH;
+    return base * (w(damage['ultimate:double']) > 0 ? ULT_BUFF_DOUBLE_FACTOR : 1);
+}
+
+// How much of an ultimate-damage buff reaches this unit, by the part it plays. [BUFF-13]
+function ultimateBuffShare(unit) {
+    const roles = getEffectiveRoles(unit);
+    if (isDPSByRoles(roles) || hasSubDPSRole(unit)) return 1;
+    if (roles.includes('stun')) return 0.85;
+    const damage = unit._resolvedDamage || unit.mechanics?.damage || {};
+    if (w(damage['ultimate:strong']) >= 2) return 0.5;
+    if (w(unit.mechanics?.stats?.atk) > 0 || getBasicDamage(unit) > 0) return 0.35;
+    return 0;
+}
+
 function getUltimateMagnitude(unit) {
     const damage = unit._resolvedDamage || unit.mechanics?.damage || {};
     const strong = w(damage['ultimate:strong']);
@@ -2273,6 +2305,8 @@ function getBuffRelevance(key, consumer, team = null) {
             return dps ? 1 : 0; // generic damage: never misses on any DPS
         case 'chains':
             return 1;
+        case 'ultimates':
+            return ultimateBuffShare(consumer);
         case 'abloom':
             if (roles.includes('anomaly')) return 1;
             if (damageOfClass(consumer, 'abloom') > 0) return 1;
@@ -2944,6 +2978,8 @@ function checkDisqualifications(team, boss, debug, lenient = false) {
 
 const STRUCTURE = {
     CONVENTIONAL_BONUS: 35,
+    // A stunless carry with a stunner and a support: the stunner holds a second support's slot. A map key only. [PIPE-05]
+    STUNLESS_WITH_STUNNER: 30,
     UNCONVENTIONAL_VIABLE: 0,
     // A team with NO support/defense agent at all — a different, worse failure than merely
     // being unconventional. A MAP KEY only: structureScore feeds the teamwork multiplier and is
@@ -2973,7 +3009,7 @@ const FIELD_TIME = {
 function scoreTeamStructure(team, debug) {
     let classified = classifyTeamStructure(team, debug);
     // No carry holds the field, so there is no primary. [PIPE-04]
-    if (classified === STRUCTURE.CONVENTIONAL_BONUS && !hasOnFieldPrimary(team)) {
+    if ((classified === STRUCTURE.CONVENTIONAL_BONUS || classified === STRUCTURE.STUNLESS_WITH_STUNNER) && !hasOnFieldPrimary(team)) {
         if (debug) console.log('    Structure: ^ DEMOTED to UNCONVENTIONAL viable — no on-field primary carry');
         classified = STRUCTURE.UNCONVENTIONAL_VIABLE;
     }
@@ -3071,7 +3107,12 @@ function classifyTeamStructure(team, debug) {
     // --- CONVENTIONAL COMPOSITIONS ---
 
     // Attacker + Stunner + Support/Defense
-    if (conventionalAttackParts(team)) {
+    const attackParts = conventionalAttackParts(team);
+    if (attackParts) {
+        if (isStunlessUnit(attackParts.carry)) {
+            if (debug) console.log('    Structure: STUNLESS WITH STUNNER (stunless attacker + stunner + support)');
+            return STRUCTURE.STUNLESS_WITH_STUNNER;
+        }
         if (debug) console.log('    Structure: CONVENTIONAL (attacker + stunner + support)');
         return STRUCTURE.CONVENTIONAL_BONUS;
     }
@@ -3389,14 +3430,6 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
 
         if (tier >= 2 && tierBonus < 0 && rankBonus > 0) {
             rankBonus = Math.min(rankBonus, Math.floor(Math.abs(tierBonus) / 2));
-        }
-
-        if (isStun(unit)) {
-            const allDPSStunless = team.filter(isDPS).every(isStunlessUnit);
-            if (allDPSStunless) {
-                tierBonus = Math.round(tierBonus * 0.4);
-                rankBonus = Math.round(rankBonus * 0.4);
-            }
         }
 
         const utilization = computeBuffUtilization(unit, team);
@@ -4210,17 +4243,28 @@ function scoreBaselineAffinity(supplier, consumer, debug, options = {}) {
         }
     }
 
-    // Chain damage BUFF (Koleda's `buffs.chains`) -> any DPS, priced by chain MAGNITUDE. Unlike
+    // Chain damage BUFF (Koleda, Ju Fufu) -> any DPS, priced by buff percentage and chain MAGNITUDE. Unlike
     // the provision above this lands on every DPS, since it multiplies chains the carry already
     // has. Rated at its own MULT.CHAINS_BUFF dial, not the provision rate. [BUFF-03]
     // A sub-DPS stunner (Norma) takes it at the sub-DPS damage share, not as a carry. [BUFF-11]
     const chainBuffWeight = w(supplierBuffs.chains);
     if (chainBuffWeight > 0) {
         const share = isDPSByRoles(consumerRoles) ? 1 : CD_WEAK_SUBDPS_SHARE;
-        const val = chainBuffWeight * getChainMagnitude(consumer) * MULT.CHAINS_BUFF * share;
+        const val = (CHAIN_BUFF_WORTH[Math.min(3, chainBuffWeight)] ?? chainBuffWeight) * getChainMagnitude(consumer) * MULT.CHAINS_BUFF * share;
         if (val > 0) {
             score += val;
             dbg('chain-buff', val);
+        }
+    }
+
+    // Ultimate damage BUFF (Ju Fufu's `buffs.ultimates`) -> anyone with an ultimate worth buffing,
+    // priced by frequency, at the consumer's share. [BUFF-13]
+    const ultBuffWeight = w(supplierBuffs.ultimates);
+    if (ultBuffWeight > 0) {
+        const val = ultBuffWeight * ultimateBuffWorth(consumer) * MULT.ULTIMATES_BUFF * ultimateBuffShare(consumer);
+        if (val > 0) {
+            score += val;
+            dbg('ultimate-buff', val);
         }
     }
 
@@ -4897,7 +4941,7 @@ function scoreAdditionalSynergies(team, debug) {
         }
     }
 
-    // Tag synergy (currently only Ju Fufu → rupture)
+    // Tag synergy (no unit declares one today)
     for (const unit of team) {
         const synergyTags = unit.synergy?.tags || [];
         if (synergyTags.length === 0) continue;
@@ -4921,6 +4965,8 @@ function scoreAdditionalSynergies(team, debug) {
 
 const STRUCTURE_FACTOR = new Map([
     [STRUCTURE.CONVENTIONAL_BONUS, 1.0],
+    // Sized against the TEST 4 Nightmare ladder. [PIPE-05]
+    [STRUCTURE.STUNLESS_WITH_STUNNER, 0.965],
     [STRUCTURE.UNCONVENTIONAL_VIABLE, 0.85],
     // Harsher than merely-unconventional, and the ONLY thing holding the supportless judgement
     // now that L4 is uncompressed. Sized against the Miyabi ladder: `Nangong/Miyabi/Vivian` has

@@ -231,3 +231,26 @@ whose damage is stun time. Pyrois (1) does not qualify, and is on-field by defau
 **Order.** Runs right after classification and before the no-support gate, so a supportless team
 still takes the harsher 0.75 (e.g. `Nangong/Velina/Vivian`). Only ever demotes, only from
 CONVENTIONAL. Pinned by mechanics TEST 42 and rankings TEST 97 (the Vesper ordering).
+
+### [PIPE-05] A stunner beside a stunless carry holds a second support's slot
+
+The attacker + stunner + support shape with a **stunless** carry is classified
+`STUNLESS_WITH_STUNNER` (factor **0.965**) rather than CONVENTIONAL. The carry's natural shape is
+[stunless](../archetypes/stunless.md) + double support; a stunner there diverges from it, because
+the stun window gives her nothing and the slot could hold a second support.
+
+**The stunner's buffs stay fully priced.** They are the only reason a stunner is considered for
+such a team at all (owner). Only the composition is marked down.
+
+**It replaces the L2 cut.** Before this, a stunner beside an all-stunless team had its tier and
+rank credit cut to 40%. That was a one-off stand-in for the same structural divergence and has
+been removed, so the adjustment lives in one place. Removing it also restored full tier
+*penalties* for poorly rated stunners, which the 40% had softened: `Pulchra/YSG/Caesar` lost up to
+38. Teams already demoted to unconventional-viable by the mismatched-support override (e.g.
+`Trigger/YSG/Lucia`) keep the harsher factor and gained back their stunner's tier and rank (+8.6).
+
+**Sizing.** Measured on the TEST 4 Nightmare ladder. From below: Dialyn/YSG/Astra must stay above
+YSG/Zhao/Sunna, about 0.959. From above: Ju Fufu/YSG/Sunna under YSG/Astra/Sunna and Ju
+Fufu/YSG/Zhao under YSG/Zhao/Astra. 0.965 leaves at least 2.6 on every rung at
+`MULT.ULTIMATES_BUFF` 1 ([BUFF-13](../data-model/buffs-and-debuffs.md#buff-13-ultimate-damage-buff-buffsultimates-priced-by-frequency-and-role)).
+Pinned by mechanics TEST 60 and rankings TEST 4.

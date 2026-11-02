@@ -2248,7 +2248,8 @@ async function main() {
         const full = chainBuff([koleda, asCarry, sunna], 'NormaCarry');
         const sub = chainBuff([koleda, norma, find('Hugo')], 'Norma');
         assert(full > 0, `a carry with Norma's chains must take Koleda's chain buff, got ${full}`);
-        assert(Math.abs(sub - full * 0.6) < 0.06, `Norma as a sub-DPS stunner must take 0.6 of ${full}, got ${sub}`);
+        // Both values are read from a trace printed to 0.1, so the tolerance covers two roundings.
+        assert(Math.abs(sub - full * 0.6) < 0.11, `Norma as a sub-DPS stunner must take 0.6 of ${full}, got ${sub}`);
     });
 
     // Shared by TESTs 49-50: debug lines from one scored team, and synthetic clones.
@@ -2459,6 +2460,101 @@ async function main() {
             assert(onElement(order, 'Miyabi') === 28, `${order.join('/')}: Miyabi, the carry, takes the full 28`);
             assert(onElement(order, 'Nangong') === 10, `${order.join('/')}: Nangong is paid as a diminished sub-DPS (17 x 0.6)`);
         }
+    });
+
+    // TEST 58: a `rotations: "selfish"` unit takes every assist in the chain, so only ITS assist
+    // type counts — the teammates' never do. [DEFA-02]
+    run('TEST 58: selfish rotation — the selfish unit\'s own assist type decides the whole chain', () => {
+        const kusa = bosses.find(b => b.id === 'kusa');
+        assert(kusa && kusa.mechanics.assists === 3 && kusa.mechanics.chainParry === true, 'fixture: Kusarikku asks 3 assists with chain parry');
+        // Synthetic: a unit re-tagged to the given assist type, and optionally re-ruled on rotations.
+        const variant = (name, suffix, assist, rotations) => {
+            const c = structuredClone(unitNamed(name));
+            c.id = `${c.id}-${suffix}`; c.name = `${c.name}${suffix}`;
+            c.tags = c.tags.filter(t => !t.startsWith('assist:')).concat(`assist:${assist}`);
+            const { rotations: _drop, ...utility } = c.mechanics.utility ?? {};
+            c.mechanics.utility = rotations ? { ...utility, rotations } : utility;
+            return c;
+        };
+        const sun = unitNamed('Sunbringer');
+        assert(sun.mechanics.utility?.rotations === 'selfish' && sun.tags.includes('assist:defensive'),
+            'fixture: Sunbringer is a defensive-assist selfish unit');
+        const roxyEv = variant('Roxy', 'Ev', 'evasive'), claretEv = variant('Claret', 'Ev', 'evasive');
+
+        // (a) Two evasive teammates still meet a 3-assist chain-parry boss beside her.
+        assert(scoreTeamForBoss([roxyEv, sun, claretEv], kusa, {}) > 0, 'Sunbringer covers all three assists, chain parry included');
+        // (b) The rotation is what carries it: without `selfish` the same team is disqualified.
+        const sunPlain = variant('Sunbringer', 'Plain', 'defensive');
+        assert(scoreTeamForBoss([roxyEv, sunPlain, claretEv], kusa, {}) <= 0, 'without selfish, 1 of 3 defensive is disqualified');
+        // (c) A selfish EVASIVE unit leaves the team with zero defensive assists, whatever the teammates bring.
+        const twoAssists = { ...kusa, mechanics: { ...kusa.mechanics, assists: 2 } };
+        const roxy = unitNamed('Roxy'), nicole = unitNamed('Nicole');
+        const sunEvSelfish = variant('Sunbringer', 'EvSelfish', 'evasive', 'selfish');
+        const sunEvPlain = variant('Sunbringer', 'EvPlain', 'evasive');
+        assert(scoreTeamForBoss([roxy, sunEvPlain, nicole], twoAssists, {}) > 0, 'control: Roxy and Nicole meet 2 assists on their own');
+        assert(scoreTeamForBoss([roxy, sunEvSelfish, nicole], twoAssists, {}) <= 0,
+            'a selfish evasive unit takes every assist, so two defensive teammates count for nothing');
+    });
+
+    // TEST 59: an ultimate-damage buff (Ju Fufu's `buffs.ultimates: 2`) is priced by the
+    // consumer's ultimate frequency, not its size, at a share set by the part it plays, and is
+    // never read as an ultimate provision. [BUFF-13] A chain-damage buff pays by percentage. [BUFF-03]
+    run('TEST 59: ultimate-damage buff — worth, double factor, role shares, not a provision', () => {
+        const pair = (names, to, key, from = 'Ju Fufu') => {
+            const lines = traceLines(names.map(unitNamed), NEUTRAL_BOSS);
+            const start = lines.findIndex(l => l.trim() === `${from} → ${to}:`);
+            if (start < 0) return 0;
+            for (let i = start + 1; i < lines.length && !lines[i].includes('pair total'); i++) {
+                const m = new RegExp(`^\\s*${key.replace(/[()]/g, '\\$&')}: ([\\d.]+)`).exec(lines[i]);
+                if (m) return Number(m[1]);
+            }
+            return 0;
+        };
+        const ub = (names, to) => pair(names, to, 'ultimate-buff');
+        // Frequency, not size: Evelyn (strong 1) and Harumasa pay alike; Yixuan's double pays twice.
+        const evelyn = ub(['Ju Fufu', 'Evelyn', 'Astra'], 'Evelyn'), yixuan = ub(['Ju Fufu', 'Yixuan', 'Lucia'], 'Yixuan');
+        assert(Math.abs(yixuan - 2 * evelyn) < 0.11, `a double ultimate pays twice a single one: ${yixuan} vs 2 x ${evelyn}`);
+        const sigrid = ub(['Ju Fufu', 'Sigrid', 'Astra'], 'Sigrid'), harumasa = ub(['Ju Fufu', 'Harumasa', 'Rina'], 'Harumasa');
+        assert(Math.abs(evelyn - harumasa) < 0.11, `the ultimate's size does not change the worth: Evelyn ${evelyn} vs Harumasa ${harumasa}`);
+        assert(sigrid > 0 && sigrid < harumasa / 2, `a weak ultimate earns a little, not nothing: ${sigrid}`);
+        // Shares: DPS 1, (pseudo-)stunner 0.85, strong-ultimate support 0.5, damage-dealing support 0.35, other 0.
+        assert(Math.abs(ub(['Ju Fufu', 'Caesar', 'Harumasa'], 'Caesar') - 0.85 * harumasa) < 0.11, 'Caesar, a pseudo-stunner, takes 0.85');
+        assert(Math.abs(ub(['Ju Fufu', 'Harumasa', 'Rina'], 'Rina') - 0.5 * harumasa) < 0.11, 'Rina (strong 2) takes 0.5');
+        assert(Math.abs(ub(['Ju Fufu', 'Yixuan', 'Lucia'], 'Lucia') - 0.35 * harumasa) < 0.11, 'Lucia (declared ATK) takes 0.35');
+        assert(ub(['Ju Fufu', 'Evelyn', 'Astra'], 'Astra') === 0, 'Astra (no declared ATK or basic damage) takes nothing');
+        // Not a provision: the ultimate need is fed by utility.ultimates alone, so stripping the buff leaves it unchanged.
+        const need = ju => {
+            const lines = traceLines([ju, unitNamed('Yixuan'), unitNamed('Lucia')], NEUTRAL_BOSS);
+            const l = lines.find(x => x.includes('need(ultimates)'));
+            return l ? Number(/need\(ultimates\): ([\d.]+)/.exec(l)[1]) : 0;
+        };
+        const ju = unitNamed('Ju Fufu');
+        const { ultimates: _drop, ...noUlt } = ju.mechanics.buffs;
+        const juBare = { ...structuredClone(ju), mechanics: { ...structuredClone(ju.mechanics), buffs: noUlt } };
+        assert(need(ju) > 0 && need(ju) === need(juBare), 'buffs.ultimates must not feed the ultimate need channel');
+        // Chain buff by percentage: Koleda's weight 3 (30%) pays 1.5x Ju Fufu's weight 1 (20%) into the same carry. [BUFF-03]
+        const juChain = pair(['Ju Fufu', 'Evelyn', 'Astra'], 'Evelyn', 'chain-buff');
+        const koChain = pair(['Koleda', 'Evelyn', 'Astra'], 'Evelyn', 'chain-buff', 'Koleda');
+        assert(juChain > 0 && Math.abs(koChain - 1.5 * juChain) < 0.11, `chain buff weights pay by percentage: Koleda ${koChain} vs 1.5 x Ju Fufu ${juChain}`);
+    });
+
+    // TEST 60: a stunless carry beside a stunner and a support is its own structure, below the
+    // double-support one; the stunner keeps full tier and rank. [PIPE-05]
+    run('TEST 60: stunless carry with a stunner takes the stunless-with-stunner structure', () => {
+        const structureOf = (team) => {
+            const trace = {};
+            scoreTeamForBoss(team, NEUTRAL_BOSS, { trace });
+            return trace;
+        };
+        const ellen = unitNamed('Ellen');
+        const stunlessEllen = { ...structuredClone(ellen), name: 'Ellen (stunless)',
+            mechanics: { ...structuredClone(ellen.mechanics), utility: { ...(ellen.mechanics.utility || {}), stunless: true } } };
+        const dialyn = unitNamed('Dialyn'), sunna = unitNamed('Sunna');
+        const plain = structureOf([dialyn, ellen, sunna]), stunless = structureOf([dialyn, stunlessEllen, sunna]);
+        assert(plain.structure === 35, `control: Dialyn/Ellen/Sunna is CONVENTIONAL (35), got ${plain.structure}`);
+        assert(stunless.structure === 30, `Dialyn beside a stunless Ellen is STUNLESS_WITH_STUNNER (30), got ${stunless.structure}`);
+        assert(stunless.teamwork < plain.teamwork, `the structure costs teamwork: ${stunless.teamwork} vs ${plain.teamwork}`);
+        assert(stunless.l2 >= plain.l2, `the stunner's tier and rank are not cut beside a stunless carry: L2 ${stunless.l2} vs ${plain.l2}`);
     });
 
     // Summary

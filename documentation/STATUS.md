@@ -33,7 +33,9 @@ why an empty map still matters, and why a green suite is not evidence on its own
 
 ## Open
 
-None.
+| Issue | Priority |
+|----|----|
+| [Roxy trails Ju Fufu as a stunner for every rupture carry except Yixuan](issues/open/high-roxy-trails-ju-fufu-beside-rupture-carries.md) | high |
 
 ## Deferred
 
