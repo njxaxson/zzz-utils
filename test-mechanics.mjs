@@ -2537,10 +2537,10 @@ async function main() {
         const { ultimates: _drop, ...noUlt } = ju.mechanics.buffs;
         const juBare = { ...structuredClone(ju), mechanics: { ...structuredClone(ju.mechanics), buffs: noUlt } };
         assert(need(ju) > 0 && need(ju) === need(juBare), 'buffs.ultimates must not feed the ultimate need channel');
-        // Chain buff by percentage: Koleda's weight 3 (30%) pays 1.5x Ju Fufu's weight 1 (20%) into the same carry. [BUFF-03]
+        // Chain buff by percentage: Koleda's weight 3 (35%) pays 1.75x Ju Fufu's weight 1 (20%) into the same carry. [BUFF-03]
         const juChain = pair(['Ju Fufu', 'Evelyn', 'Astra'], 'Evelyn', 'chain-buff');
         const koChain = pair(['Koleda', 'Evelyn', 'Astra'], 'Evelyn', 'chain-buff', 'Koleda');
-        assert(juChain > 0 && Math.abs(koChain - 1.5 * juChain) < 0.11, `chain buff weights pay by percentage: Koleda ${koChain} vs 1.5 x Ju Fufu ${juChain}`);
+        assert(juChain > 0 && Math.abs(koChain - 1.75 * juChain) < 0.11, `chain buff weights pay by percentage: Koleda ${koChain} vs 1.75 x Ju Fufu ${juChain}`);
     });
 
     // TEST 60: a stunless carry beside a stunner and a support is its own structure, below the

@@ -105,7 +105,8 @@ const MULT = {
     // Primary calibration dial for the armorer rework.
     LACERATION_BUFF: 6,
     PEN_BUFF: 2,
-    ATK_BUFF: 0.7,
+    // Flat ATK is its own multiplier: +1000–1200 is roughly +35% damage on a typical carry. [BUFF-16]
+    ATK_BUFF: 1.4,
     CR_BUFF: 0.7,
     CD_BUFF: 0.7,
     DEFENSE_DEBUFF: 1.5,
@@ -284,8 +285,14 @@ const ULTIMATE_MAGNITUDE = { 0: 1.0, 1: 1.1, 2: 1.25, 3: 2.0 };
 const ULT_BUFF_WORTH = 1.0;
 const ULT_BUFF_WEAK_WORTH = 0.25;
 const ULT_BUFF_DOUBLE_FACTOR = 2;
-// What a chain-damage buff is worth by weight: 20% / 25% / 30%, relative to 20%. [BUFF-03]
-const CHAIN_BUFF_WORTH = { 1: 1.0, 2: 1.25, 3: 1.5 };
+// What a chain-damage buff is worth by weight: 20% / 25% / 35%, relative to 20%. [BUFF-03]
+const CHAIN_BUFF_WORTH = { 1: 1.0, 2: 1.25, 3: 1.75 };
+// A stun multiplier's effective weight: 25 / 30 / 35 / ~42.5% over 15, so weight 2 (30%) stays 2. [BUFF-15]
+const STUN_MULT_WORTH = { 1: 25 / 15, 2: 2, 3: 35 / 15, 4: 42.5 / 15 };
+export function stunMultiplierWeight(value) {
+    const v = w(value);
+    return v > 0 ? (STUN_MULT_WORTH[Math.min(4, v)] ?? v) : 0;
+}
 
 // CHAIN MAGNITUDE: the chain analogue of ULTIMATE_MAGNITUDE — how big this unit's own chain
 // attack is, and what a FREE chain is worth to them (provision channel only). Steps are
@@ -1513,7 +1520,7 @@ function getSupplierDaze(supplier) {
 
 function getStunInfraWeight(supplier) {
     const buffs = supplier.mechanics?.buffs || {};
-    const raw = w(buffs['stun-multiplier']) + getSupplierDaze(supplier);
+    const raw = stunMultiplierWeight(buffs['stun-multiplier']) + getSupplierDaze(supplier);
     if (raw === 0) return 0;
     const isStunRole = getEffectiveRoles(supplier).includes('stun');
     return isStunRole ? raw : raw * 0.5;
@@ -4131,7 +4138,7 @@ function scoreBaselineAffinity(supplier, consumer, debug, options = {}) {
     if (supplierBuffs['stun-multiplier']) {
         const cw = isDPSByRoles(consumerRoles) ? 1 : 0;
         if (cw > 0) {
-            const val = w(supplierBuffs['stun-multiplier']) * cw * MULT.STUN_MULT_BUFF;
+            const val = stunMultiplierWeight(supplierBuffs['stun-multiplier']) * cw * MULT.STUN_MULT_BUFF;
             score += val;
             dbg('stun-multiplier', val);
         }
@@ -4967,7 +4974,7 @@ function scoreAdditionalSynergies(team, debug) {
 const STRUCTURE_FACTOR = new Map([
     [STRUCTURE.CONVENTIONAL_BONUS, 1.0],
     // Sized against the TEST 4 Nightmare ladder. [PIPE-05]
-    [STRUCTURE.STUNLESS_WITH_STUNNER, 0.965],
+    [STRUCTURE.STUNLESS_WITH_STUNNER, 0.959],
     [STRUCTURE.UNCONVENTIONAL_VIABLE, 0.85],
     // Harsher than merely-unconventional, and the ONLY thing holding the supportless judgement
     // now that L4 is uncompressed. Sized against the Miyabi ladder: `Nangong/Miyabi/Vivian` has

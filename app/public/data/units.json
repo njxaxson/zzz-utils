@@ -90,7 +90,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "archetypes" : { "intended" : ["attack"], "avoid": ["armorer"] },
-            "buffs": { "atk": 3, "cd": 3, "dmg": 3 },
+            "buffs": { "atk": 3, "cd": 2, "dmg": 2 },
             "utility": { "quick-assists": 3, "chains": 2, "heal:team": true, "rotations": "limited" }
         },
         "faction": "Stars of Lyra",
@@ -209,7 +209,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "pseudoRole": ["stun"],
-            "buffs": { "atk": 2 },
+            "buffs": { "atk": 3 },
             "debuffs": { "dmg": 3 },
             "utility": { "shields": 2, "interrupt-resistance": 2 },
             "scaling": { "buffs": 2 }
@@ -236,7 +236,7 @@
                 { "role": "support", "when":{"hasRole":"attack:electric","minCount":2} }
             ],
             "archetypes" : { "intended" : ["attack"] },
-            "buffs": { "cr": 1, "cd": 3 },
+            "buffs": { "cr": 1, "cd": 4 },
             "debuffs": { "electric": 2 },
             "utility": { "daze": 1, "veils": 1 },
             "scaling": { "buffs": 2 }
@@ -258,7 +258,7 @@
         "join": ["stun", "support", "armorer"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "buffs" : { "laceration": 3 },
+            "buffs" : { "laceration": 2 },
             "scaling": { "buffs" : 0 }
         },
         "faction": "Flint Workshop",
@@ -446,7 +446,7 @@
         "mechanics": {
             "onfield": false,
             "damage": { "aftershock": true, "chain:extra": 1 },
-            "buffs": { "cd": 4, "chains": 1, "ultimates": 2 },
+            "buffs": { "cd": 5, "chains": 1, "ultimates": 2 },
             "utility": { "ultimates": 1 },
             "scaling": { "buffs": 2 }
         },
@@ -493,7 +493,7 @@
         "mechanics": {
             "buffs": {
                 "chains": 3,
-                "dmg": 4,
+                "dmg": 3,
                 "laceration": { "cases": [ { "when": { "role": "armorer" }, "value": 1 }, { "value": 0 } ] },
                 "cd":         { "cases": [ { "when": { "role": "armorer" }, "value": 0 }, { "value": 3 } ] }
             },
@@ -535,8 +535,8 @@
         "join": ["attack", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "buffs": { "fire": 2, "ice": 2 },
-            "debuffs": { "recovery": 3 },
+            "buffs": { "fire": 3, "ice": 3 },
+            "debuffs": { "recovery": 3, "fire": 1, "ice": 1 },
             "scaling": { "buffs": 1 }
         },
         "faction": "Sons of Calydon",
@@ -559,7 +559,7 @@
             "stats": { "atk": 1, "hp": 3 },
             "archetypes" : { "intended" : ["rupture"], "avoid": ["attack", "anomaly", "armorer"] },
             "damage": { "aftershock": true },
-            "buffs": { "sheer": 3, "cd": 3, "dmg": 3 },
+            "buffs": { "sheer": 3, "cd": 3, "dmg": 2 },
             "utility": { "veils": true, "heal:team": 1 },
             "scaling": { "hp": 3 }
         },
@@ -600,7 +600,7 @@
         "join": ["ice", "faction", "anomaly"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "buffs": { "stun-multiplier": 2 },
+            "buffs": { "stun-multiplier": 3 },
             "debuffs": { "ice": 2 },
             "scaling": { "buffs": 0 }
         },
@@ -687,8 +687,8 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "archetypes" : { "avoid": ["rupture"] },
-            "buffs": { "ether": 1, "cr" : 1 },
-            "debuffs": { "defense": 3 },
+            "buffs": { "ether": 2, "cr" : 1 },
+            "debuffs": { "defense": 4 },
             "utility": { "quick-assists": true }
         },
         "faction": "Cunning Hares",
@@ -854,7 +854,7 @@
         "mechanics": {
             "onfield": false,
             "damage": { "aftershock": 2 },
-            "buffs": { "dmg": 2 },
+            "buffs": { "dmg": 3 },
             "utility": { "quick-assists": true }
         },
         "faction": "Sons of Calydon",
@@ -900,7 +900,7 @@
         "join": ["attack", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "buffs": { "stun-multiplier": 2 }
+            "buffs": { "stun-multiplier": 4 }
         },
         "faction": "PubSec",
         "displayText": "Older on-field electric stun agent is surprisingly good for Yixuan, even though they have no natural team alliance.",
@@ -926,7 +926,7 @@
             "damage": { "ultimate:double": 3, "luminize": 3 },
             "buffs": {
                 "buildup": 2,
-                "dmg": 3,
+                "dmg": 1,
                 "atk": { "cases": [
                     { "when": { "countTag": "anomaly", "minCount": 3 }, "value": 4 },
                     { "when": { "countTag": "anomaly", "minCount": 2 }, "value": 2 },
@@ -1020,7 +1020,7 @@
             "buffs": {
                 "stun-multiplier": 2,
                 "laceration": { "cases": [ { "when": { "role": "armorer" }, "value": 2 }, { "value": 0 } ] },
-                "cd":         { "cases": [ { "when": { "role": "armorer" }, "value": 0 }, { "value": 3 } ] },
+                "cd":         { "cases": [ { "when": { "role": "armorer" }, "value": 0 }, { "value": 4 } ] },
                 "dmg": 1
             },
             "debuffs": { "recovery": 2 },
@@ -1172,7 +1172,8 @@
             "damage": { "basic": { "cases": [ { "when": { "allOf": [{ "hasUnit": "miyabi" }, { "othersDisorder": false }] }, "value": 1 }, { "value": 0 } ] } },
             "pseudoRole": [{"role":"anomaly","when":{ "allOf": [{ "hasUnit": "miyabi" }, { "othersDisorder": false }] }}],
             "archetypes" : { "intended" : ["attack", "anomaly"], "avoid": ["armorer", "rupture:!ice"] },
-            "buffs": { "atk": 3, "ice": 3 },
+            "buffs": { "atk": 3, "ice": 2 },
+            "debuffs": { "ice": 1 },
             "utility": { "quick-assists": true }
         },
         "faction": "Section 6",
@@ -1250,7 +1251,7 @@
         "mechanics": {
             "onfield": false,
             "damage": { "aftershock": 3 },
-            "buffs": { "stun-multiplier": 2 },
+            "buffs": { "stun-multiplier": 3 },
             "debuffs": { "defense": 2 },
             "scaling": { "cr": 3 },
             "utility": { "quick-assists": true }

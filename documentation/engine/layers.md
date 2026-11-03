@@ -235,7 +235,7 @@ CONVENTIONAL. Pinned by mechanics TEST 42 and rankings TEST 97 (the Vesper order
 ### [PIPE-05] A stunner beside a stunless carry holds a second support's slot
 
 The attacker + stunner + support shape with a **stunless** carry is classified
-`STUNLESS_WITH_STUNNER` (factor **0.965**) rather than CONVENTIONAL. The carry's natural shape is
+`STUNLESS_WITH_STUNNER` (factor **0.959**) rather than CONVENTIONAL. The carry's natural shape is
 [stunless](../archetypes/stunless.md) + double support; a stunner there diverges from it, because
 the stun window gives her nothing and the slot could hold a second support.
 
@@ -249,8 +249,11 @@ been removed, so the adjustment lives in one place. Removing it also restored fu
 38. Teams already demoted to unconventional-viable by the mismatched-support override (e.g.
 `Trigger/YSG/Lucia`) keep the harsher factor and gained back their stunner's tier and rank (+8.6).
 
-**Sizing.** Measured on the TEST 4 Nightmare ladder. From below: Dialyn/YSG/Astra must stay above
-YSG/Zhao/Sunna, about 0.959. From above: Ju Fufu/YSG/Sunna under YSG/Astra/Sunna and Ju
-Fufu/YSG/Zhao under YSG/Zhao/Astra. 0.965 leaves at least 2.6 on every rung at
+**Sizing** (re-sized 2026-11-03, after the buff-weight corrections and ATK at 1.4 [BUFF-16]).
+The TEST 4 Nightmare ladder bounds it from below at about 0.948 (Trigger/YSG/Sunna above
+YSG/Zhao/Astra) and from above at about 0.964 (Ju Fufu/YSG/Zhao under YSG/Zhao/Astra). Bucketing
+TEST 5 needs Dialyn/YSG/Sunna and YSG/Zhao/Sunna within one band on Thrall, which needs at least
+about 0.957. Either may lead there; Thrall is ice-weak (owner). 0.959 leaves about 2.2 on the
+ladder and 1.5 inside the band, at
 `MULT.ULTIMATES_BUFF` 1 ([BUFF-13](../data-model/buffs-and-debuffs.md#buff-13-ultimate-damage-buff-buffsultimates-priced-by-frequency-and-role)).
 Pinned by mechanics TEST 60 and rankings TEST 4.

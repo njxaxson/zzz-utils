@@ -1,6 +1,7 @@
 # `buffs` and `debuffs`
 
-What a unit does for its teammates, and what it does to the enemy.
+What a unit does for its teammates, and what it does to the enemy. For which weight a given
+in-game value should get, see [buff weights](buff-weights.md).
 
 **Buff keys:** `atk`, `buildup`, `anomaly:<element>`, `anomaly-crit:<element>`, `aftershock`, `abloom`, `chain`, `chains`, `sheer`,
 `laceration`, `pen`, `def`, `stun-multiplier`, `cr`, `cd`, `dmg`, `disorders`, `vortex`, plus
@@ -183,9 +184,11 @@ gifting one extra chain is small; multiplying every chain the carry throws is no
 at the provision rate would undervalue Koleda badly.
 
 **Priced by percentage, not linearly in weight.** The weights are an ordinal scale for Chain DMG
-percentages: 1 = 20% (Ju Fufu), 2 = 25% (Koleda P0), 3 = 30% (Koleda P1+). `CHAIN_BUFF_WORTH`
-maps them to 1.0 / 1.25 / 1.5, relative to 20%. Paying the raw weight made Koleda's 30% worth
-3× Ju Fufu's 20% instead of 1.5×, which is what kept Koleda above Ju Fufu for Evelyn.
+percentages: 1 = 20% (Ju Fufu), 2 = 25% (no supplier today), 3 = 35% (Koleda, at every potential;
+see [buff weights](buff-weights.md)). `CHAIN_BUFF_WORTH` maps them to 1.0 / 1.25 / 1.75, relative to
+20%. Paying the raw weight made Koleda worth 3× Ju Fufu instead of 1.75×, which is what kept Koleda
+above Ju Fufu for Evelyn. (Weight 3 was first taken as 30%, worth 1.5; the owner's lookup on
+2026-11-03 corrected it to 35%, which moved 5,739 Koleda rows up and no others.)
 
 `MULT.CHAINS_BUFF` moved from 8 to **10** with it. Koleda's chain credit fell by 6.25 per unit of
 chain magnitude (her largest drop is −22.9, on `Koleda/Norma/Pyrois`, where two consumers
@@ -446,3 +449,34 @@ was the margin by which Ju Fufu/SAnby/Orphie beat Dialyn/SAnby/Orphie (rankings 
   Promeia's buff into Burnice and Grace does not move.
 
 TEST 3 holds by 0.6 (Dialyn 368.8, Ju Fufu 368.2 on UCC). Pinned by mechanics TEST 56 (d).
+
+### [BUFF-15] A stun multiplier is priced by its percentage, not its weight
+
+Stun-multiplier weights step 5% each: 1 = 25%, 2 = 30%, 3 = 35%, 4 = about 42.5% (Qingyi; see
+[buff weights](buff-weights.md)). `stunMultiplierWeight` converts the declared weight to an
+effective weight of percentage / 15, so weight 2 (30%) stays exactly 2 and every 30% stunner is
+unchanged. Paying the raw weight would make Trigger's 35% worth 50% more than a 30% stunner, when
+it is about 17% more.
+
+The effective weight feeds the L4 stun-multiplier credit, `getStunInfraWeight` (and so stun-infra
+and stun-emergence), and the pull engine's stunner fit. Cohesion still reads the raw weight,
+because there it only ranks a supplier's own offerings against each other.
+
+Measured with zero exceptions: 18,905 rows moved, all containing Trigger, Lycaon or Qingyi, the
+three suppliers above 30%.
+
+### [BUFF-16] Flat ATK is priced as its own damage multiplier
+
+`MULT.ATK_BUFF` moved from 0.7 to **1.4** (2026-11-03). Flat ATK multiplies everything a carry
+does: +1000–1200 on a typical carry (around 3,400 ATK) is roughly +35% damage. At 0.7 a weight-3
+ATK buff earned 2.1 into an attacker, less than a +20% general damage buff (3.0) and half a
++30–35% crit damage buff (4.2), which inverted the real order. Owner: go bold while the weights
+are being corrected anyway.
+
+Measured: 43,879 of 197,186 rows moved, as expected for the most common buff in the game. Price
+2.1 was also tried and broke TESTs 18, 74 and 95.
+
+**Open: crit damage looks overpriced.** Per weight, crit damage pays 0.7 × relevance 2 = 1.4 into
+an attacker, against 1.5 for general damage. But +30% crit damage on a carry at around 70–75% crit
+rate and 180–200% crit damage is only about +10% damage. General damage is a true final multiplier
+(owner: "+20% is +20%"). Deferred as [SCORE-150](../issues/deferred/medium-crit-damage-buff-looks-overpriced.md).

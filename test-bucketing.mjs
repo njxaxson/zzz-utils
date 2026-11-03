@@ -346,14 +346,11 @@ await runTest(5, 'Stunless stun-shill credit is gated on a stunless carry, not o
     assert(lenientNoStun < lenientTeam(['Dialyn', 'Yixuan', 'Lucia']),
         'The stunnerless team should still score below the same carry with a stunner');
 
-    // The two archetypes are on par — within one rank band of each other.
+    // The two archetypes are on par — within one rank band of each other. Either may lead: Thrall
+    // is ice-weak, so YSG/Zhao/Sunna can edge Dialyn/YSG/Sunna here (owner).
     const eps = rankBandEpsilon(withStunner);
     assert(Math.abs(withStunner - stunless) < eps,
         `YSG/Zhao/Sunna (${stunless.toFixed(1)}) and Dialyn/YSG/Sunna (${withStunner.toFixed(1)}) should be within one rank band (${eps.toFixed(1)}) on Thrall`);
-
-    // But not overshot: the dedicated stunner line is still the better of the two.
-    assert(withStunner > stunless,
-        `Dialyn/YSG/Sunna (${withStunner.toFixed(1)}) should still edge out YSG/Zhao/Sunna (${stunless.toFixed(1)})`);
 });
 
 // TEST 6: allocations must never share a unit across bosses.

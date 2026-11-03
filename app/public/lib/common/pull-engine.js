@@ -19,7 +19,8 @@ import {
     getMaxBurstWeight,
     getTeammateBuffs,
     getSelfBuffSpecs,
-    archetypeSpecMatches
+    archetypeSpecMatches,
+    stunMultiplierWeight
 } from './team-scorer.js';
 import { getTeams, isValidTeam } from './team-builder.js';
 
@@ -313,7 +314,7 @@ export function mechanicsFitScore(supplier, consumer) {
     const isStunless = cMech.utility?.stunless === true;
     if (!isStunless && (isAtkDPS || isRupDPS || isArmDPS)) {
         const sDaze = supplier.tags.includes('stun') ? 1 : w(sUtil.daze) * 0.5;
-        const sStunMult = w(sBuf['stun-multiplier']);
+        const sStunMult = stunMultiplierWeight(sBuf['stun-multiplier']);
         score += (sDaze + sStunMult) * 2;
     }
     if (cElement && cElement !== 'unknown') {

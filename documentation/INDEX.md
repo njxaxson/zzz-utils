@@ -12,6 +12,7 @@ thing that will make the rest make sense, and [GLOSSARY.md](GLOSSARY.md) defines
 | If you are... | Read |
 |----|----|
 | Adding or editing a unit's `mechanics` | [mechanics-overview](data-model/mechanics-overview.md), then the specific field's page |
+| Choosing the **weight** for a buff or debuff from its in-game value | [buff weights](data-model/buff-weights.md) |
 | Editing a unit's **stat line** (`ap`, `am`, ATK…) | [stats](data-model/stats.md) — and note it is *not* `damage.basic` |
 | Writing a conditional (`when`, `cases`) | [predicates](data-model/predicates.md) |
 | Adding or editing a boss | [boss-object](data-model/boss-object.md) |
@@ -80,6 +81,7 @@ defined by slot count rather than by carry:
 [pseudoRole](data-model/pseudorole.md) ·
 [damage and burst](data-model/damage-and-burst.md) ·
 [buffs and debuffs](data-model/buffs-and-debuffs.md) ·
+[buff weights](data-model/buff-weights.md) ·
 [utility](data-model/utility.md) ·
 [scaling](data-model/scaling.md) ·
 [declared archetypes](data-model/declared-archetypes.md) ·

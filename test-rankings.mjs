@@ -131,7 +131,7 @@ async function main() {
         const b = withBosses(bosses, 'Corruption').find(Boolean);
         const allT =
             'Trigger/Orphie/SAnby,Trigger/Cissia/SAnby,Trigger/SAnby/Astra,Trigger/SAnby/Seed,Trigger/SAnby/Zhao,' +
-            'Dialyn/Orphie/SAnby,Ju Fufu/Orphie/SAnby';
+            'Ju Fufu/Orphie/SAnby';
         const m = scoreMapForBoss(scoreForTeamString(allT, allUnits), b);
 
         const tOrphie = m.get('Trigger / Orphie / SAnby');
@@ -145,29 +145,41 @@ async function main() {
         assert(tCissia >= 340, `Trigger+SAnby: Cissia (${tCissia}) >= 340`);
         assert(tAstra  >= 300, `Trigger+SAnby: Orphie (${tAstra }) >= 300`);
         // Trigger/SAnby/Seed's floor lives in TEST 88. Split out so the rest of TEST 3 keeps
-        // guarding its five other floors and four orderings independently of it.
+        // guarding its other floors and three orderings independently of it.
         assert(tZhao   >= 290, `Trigger+SAnby: Zhao   (${tZhao  }) >= 290`);
 
         assert(tOrphie > tCissia, `Trigger+SAnby: Orphie (${tOrphie}) > Cissia (${tCissia})`);
         assert(tOrphie > tAstra, `Trigger+SAnby: Orphie (${tOrphie}) > Astra (${tAstra})`);
 
+        // Only Trigger over Ju Fufu is pinned; Dialyn vs Ju Fufu on SAnby lacks playtest data to settle (owner).
         const oTrigger = m.get('Trigger / Orphie / SAnby');
         const oJuFufu = m.get('Ju Fufu / Orphie / SAnby');
-        const oDialyn = m.get('Dialyn / Orphie / SAnby');
         assert(oTrigger > oJuFufu, `SAnby+Orphie: Trigger (${oTrigger}) > Ju Fufu (${oJuFufu})`);
-        assert(oJuFufu < oDialyn, `SAnby+Orphie: Ju Fufu (${oJuFufu}) < Dialyn (${oDialyn})`);
 
         
     });
 
-    // TEST 4: YSG + support ladder on Nightmare. Dialyn teams lead, double-support teams follow,
+    // TEST 4: YSG + support ladder on Nightmare. Dialyn teams lead, except that Dialyn/Astra (no ether
+    // veils, so YSG is stunted) sits under Zhao/Sunna; double-support teams follow,
     // and Ju Fufu sits just under Astra/Sunna: her buffs are real, but a stunner beside a stunless
     // carry holds a second support's slot. [PIPE-05]
     run('TEST 4: YSG support ordering (Nightmare)', () => {
-        const Y = 'Ye Shunguang';
-        const ladder = [`Dialyn/${Y}/Sunna`, `Dialyn/${Y}/Zhao`, `Dialyn/${Y}/Astra`, `${Y}/Zhao/Sunna`,
-            `${Y}/Astra/Sunna`, `Ju Fufu/${Y}/Sunna`, `Trigger/${Y}/Sunna`, `${Y}/Zhao/Astra`,
-            `Ju Fufu/${Y}/Zhao`, `Trigger/${Y}/Zhao`, `Qingyi/${Y}/Sunna`, `Ju Fufu/${Y}/Astra`, `Lycaon/${Y}/Sunna`];
+        const YSG = 'Ye Shunguang';
+        const ladder = [
+            `Dialyn/${YSG}/Sunna`, 
+            `Dialyn/${YSG}/Zhao`, 
+            `${YSG}/Zhao/Sunna`, 
+            `Dialyn/${YSG}/Astra`,
+            `${YSG}/Astra/Sunna`, 
+            `Ju Fufu/${YSG}/Sunna`, 
+            `Trigger/${YSG}/Sunna`, 
+            `${YSG}/Zhao/Astra`,
+            `Ju Fufu/${YSG}/Zhao`, 
+            `Trigger/${YSG}/Zhao`, 
+            `Qingyi/${YSG}/Sunna`, 
+            `Ju Fufu/${YSG}/Astra`, 
+            `Lycaon/${YSG}/Sunna`
+        ];
         const b = withBosses(bosses, 'Nightmare').find(Boolean);
         const scored = ladder.map(spec => {
             const parsed = scoreForTeamString(spec, allUnits)[0];
@@ -1634,8 +1646,8 @@ async function main() {
         // asserts only where the pair sits relative to its neighbours, not which of the two wins.
         const ladder = [
             ['Nangong/Miyabi/Yuzuha'],
-            ['Miyabi/Vivian/Remielle'],
-            ['Nangong/Miyabi/Sunna'],
+            // Owner: close, and Nangong/Sunna may lead in today's metagame. Unordered.
+            ['Miyabi/Vivian/Remielle', 'Nangong/Miyabi/Sunna'],
             ['Nangong/Miyabi/Astra', 'Miyabi/Vivian/Yuzuha'],
             // Owner: these two are super-close and the order between them is not a claim.
             // Banded, so the test asserts what it means — both below the top five, both above
@@ -1646,22 +1658,26 @@ async function main() {
         ];
         const violations = [];
 
-        // PART 1 — holds on EVERY boss: the top two Miyabi teams are Nangong/Miyabi/Yuzuha then
-        // Miyabi/Vivian/Remielle. Owner: "As long as NMY and MVR are the top 2 in all cases, I can
-        // accept this." Asserted across the WHOLE corpus of Miyabi teams, not just the ladder
-        // fixture, which is a stronger claim than the ladder alone and is what actually protects
-        // the two wheelchairs.
+        // PART 1 — holds on EVERY boss: Nangong/Miyabi/Yuzuha is Miyabi's #1; #2 is Miyabi/Vivian/
+        // Remielle or Nangong/Miyabi/Sunna (owner, 2026-11-03: the two are close, and Nangong/Sunna may
+        // lead in today's metagame); and Miyabi/Vivian/Remielle is never below #3. Asserted across the
+        // WHOLE corpus of Miyabi teams, not just the ladder fixture, which is what protects the
+        // wheelchairs.
+        const SECOND_AND_THIRD = new Set(['Miyabi / Remielle / Vivian', 'Nangong / Miyabi / Sunna']);
         for (const boss of LADDER_BOSSES) {
-            const top = getTopViableTeams(allTeamEntries, boss, 2, ['Miyabi']);
-            if (top.length < 2) {
+            const top = getTopViableTeams(allTeamEntries, boss, 3, ['Miyabi']);
+            if (top.length < 3) {
                 violations.push(`${boss.name}: only ${top.length} viable Miyabi team(s) — fixture broken`);
                 continue;
             }
             if (top[0].label !== 'Nangong / Miyabi / Yuzuha') {
                 violations.push(`${boss.name}: Miyabi's #1 must be Nangong/Miyabi/Yuzuha, got ${top[0].label} (${top[0].score.toFixed(1)})`);
             }
-            if (top[1].label !== 'Miyabi / Remielle / Vivian') {
-                violations.push(`${boss.name}: Miyabi's #2 must be Miyabi/Vivian/Remielle, got ${top[1].label} (${top[1].score.toFixed(1)})`);
+            if (!SECOND_AND_THIRD.has(top[1].label)) {
+                violations.push(`${boss.name}: Miyabi's #2 must be Miyabi/Vivian/Remielle or Nangong/Miyabi/Sunna, got ${top[1].label} (${top[1].score.toFixed(1)})`);
+            }
+            if (!top.slice(1, 3).some(t => t.label === 'Miyabi / Remielle / Vivian')) {
+                violations.push(`${boss.name}: Miyabi/Vivian/Remielle must be Miyabi's #2 or #3, got ${top.map(t => t.label).join(', ')}`);
             }
         }
 
