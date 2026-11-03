@@ -120,6 +120,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[BUFF-11]` | `../data-model/buffs-and-debuffs.md` | Koleda's chain buff reaches a sub-DPS stunner (Norma, Roxy) at the 0.6 sub-DPS share, not as a carry |
 | `[BUFF-12]` | `../data-model/buffs-and-debuffs.md` | A wind (vortexes) or lumen (procs nothing) consumer cannot use a disorder buff; a polarity consumer still can |
 | `[BUFF-13]` | `../data-model/buffs-and-debuffs.md` | `buffs.ultimates` is an ultimate-damage buff, priced by frequency (not size) and role share; never a provision |
+| `[BUFF-14]` | `../data-model/buffs-and-debuffs.md` | A weight-1 damage tag is a third of a recipient for a matching damage-type buff, as L4 prices it |
 | `[COH-01]` | `../engine/cohesion.md` | A unit PLAYING support is judged as one, even with a DPS tag (Remielle/Orphie/Cissia) |
 | `[COH-02]` | `../engine/cohesion.md` | The element-buff menu, and why only Lighter can be moved by it |
 | `[COH-03]` | `../engine/cohesion.md` | Delivery is priced at the square root of the L4 coefficient |

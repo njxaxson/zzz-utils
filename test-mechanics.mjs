@@ -2445,6 +2445,11 @@ async function main() {
         // (c) A disorder-damage buff on the team scales a disorder participant's bonus.
         assert(scale('Kafka/Vivian/Yuzuha', 'Vivian') > scale('Kafka/Vivian/Astra', 'Vivian'),
             "Yuzuha's disorder buff raises Vivian's implicit disorder over Astra's none");
+        // (d) A weight-1 damage tag is a third of a recipient: Ju Fufu's aftershock beside Orphie's
+        // full one reads (1 + 1/3) / 2, so SAnby sits at 0.65 + 0.35 x 2/3. [BUFF-14]
+        const sanbyJf = Number(/→ ([\d.]+)/.exec(at('Ju Fufu/SAnby/Orphie', /SAnby buffs: util/))[1]);
+        assert(Math.abs(sanbyJf - (0.65 + 0.35 * 2 / 3)) < 0.002,
+            `SAnby beside Ju Fufu (aftershock 1) and Orphie: want util 0.883, got ${sanbyJf}`);
     });
 
     // TEST 57: the L3 on-element DPS bonus — a native carry takes the undiminished slot, and a

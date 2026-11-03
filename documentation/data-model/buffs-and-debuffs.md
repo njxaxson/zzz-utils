@@ -412,8 +412,8 @@ teammate) had been standing in for the missing credit. Both buffs are now real a
   under YSG/Zhao/Astra, even with [PIPE-05](../engine/layers.md#pipe-05-a-stunner-beside-a-stunless-carry-holds-a-second-supports-slot)
   in place. At 1.5 Ju Fufu/YSG/Zhao ties YSG/Zhao/Astra. The 3 first proposed broke TESTs 3, 4
   and 7.
-* **Deferred, still failing:** TEST 3 (Dialyn over Ju Fufu on SAnby/Orphie; the buff lands on two
-  carries there) and TEST 105's "level with Roxy for Yixuan" clause.
+* **Deferred, still failing:** TEST 105's "level with Roxy for Yixuan" clause. TEST 3 (Dialyn
+  over Ju Fufu on SAnby/Orphie) was settled by [BUFF-14](#buff-14-a-weight-1-damage-tag-is-a-third-of-a-recipient).
 
 Like `chains`, it carries no `BUFF_IMPACT` entry, so cohesion prices it at `IMPACT_UNIT`.
 
@@ -424,3 +424,25 @@ its own moves nothing, since a stunner's own burst is not priced); `ultimates: 2
 by under 1 point except Pyrois on Horizon (+5, where the wind state switches on her strong double
 ultimate). Mechanics TEST 59 pins the pricing; rankings TEST 105 pins the YSG and Yixuan positions.
 The Roxy-beside-rupture inversion this exposed predates it: SCORE-149.
+
+### [BUFF-14] A weight-1 damage tag is a third of a recipient
+
+In `getBuffRelevance`, a teammate's damage-type buff (aftershock, etc.) lands fully on a consumer
+whose matching `damage` tag is weight 2 or more, and at **1/3** on a weight-1 (`true`) tag. L4
+already prices the same fact linearly (`buffWeight × dw × rate`), so a weight-1 recipient earns a
+third of a weight-3 one there; utilization and cohesion now read it the same way. It was 0.5.
+
+**Why it surfaced.** Ju Fufu's token `aftershock: true` lifted SAnby's defining aftershock buff
+from 0.82 to 0.91 utilization beside Orphie, worth about 7.5 through cohesion and 4 in L2. That
+was the margin by which Ju Fufu/SAnby/Orphie beat Dialyn/SAnby/Orphie (rankings TEST 3).
+
+**Measured**, zero exceptions, 1,089 rows, none up:
+* **Orphie + Harumasa, up to −55** (151 rows). Orphie's flagship aftershock buff reaches only
+  Harumasa's weight-1 aftershock, now under `FLAGSHIP_LAND_THRESHOLD`, so it no longer counts as
+  landed. Owner: a correction of an earlier overprice; Trigger/Harumasa/Orphie at 276 on UCC sits
+  in the OK band, where it belongs.
+* SAnby beside Ju Fufu, Harumasa, Lucia, Yuzuha or Grace: under 5.
+* Abloom is unaffected: `abloom` has its own branch (any abloom damage is a full recipient), so
+  Promeia's buff into Burnice and Grace does not move.
+
+TEST 3 holds by 0.6 (Dialyn 368.8, Ju Fufu 368.2 on UCC). Pinned by mechanics TEST 56 (d).

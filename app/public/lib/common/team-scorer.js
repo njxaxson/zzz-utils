@@ -2319,7 +2319,8 @@ function getBuffRelevance(key, consumer, team = null) {
             return roles.includes('anomaly') ? 1 : 0;
         default:
             const dmgVal = consumer.mechanics?.damage?.[key];
-            if (dmgVal) return w(dmgVal) >= 2 ? 1 : 0.5;
+            // A token damage tag (weight 1) is a third of a recipient, as L4 prices it. [BUFF-14]
+            if (dmgVal) return w(dmgVal) >= 2 ? 1 : 1 / 3;
             if (ELEMENTS.includes(key) && element === key && (dps || roles.includes('stun'))) return 1;
             return 0;
     }

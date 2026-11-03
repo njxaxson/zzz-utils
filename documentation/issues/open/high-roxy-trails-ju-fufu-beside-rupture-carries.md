@@ -10,7 +10,7 @@ tags: []
 
 ## Symptom
 
-Owner: for rupture carries other than Yixuan, Roxy should clearly be the better stunner than Ju
+Owner: for rupture carries other than Yixuan, Roxy may seemingly be the better stunner than Ju
 Fufu. The engine has it the other way round by 12–15 points on the neutral boss (each beside
 Lucia, measured after Ju Fufu's pre-P6 baseline, `[BUFF-13]`):
 
@@ -23,6 +23,10 @@ Lucia, measured after Ju Fufu's pre-P6 baseline, `[BUFF-13]`):
 | Yixuan | 455.2 | 454.6 | 492.8 |
 
 Yixuan is the one where they are level, which the owner accepts.
+
+This may very well be a case where emergent behavior proves to be right and Ju Fufu is indeed better than Roxy based on her mechanics, 
+although that would still need to explain why they are closer for Yixuan than for the others. A full breakdown is likely required that 
+can then be analyzed by the owner to assess what may be correct or incorrect. 
 
 ## Not caused by the Ju Fufu baseline
 
