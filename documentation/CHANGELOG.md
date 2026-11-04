@@ -19,7 +19,7 @@ runs the page's pipeline: calibrated scores and the default flex unit (Nicole).
 (SCORE-151, SCORE-152). Pin, plan-module and share-link tests moved to a new `test-plan.mjs`,
 which joins the verification loop (now six suites). Bucketing is renumbered: contended units
 Dialyn (1), Remielle (2: Promeia/Velina over Miyabi/Vivian), Sunna (3: Ye Shunguang against
-Nangong/Miyabi), then solver rules (4-6).
+Nangong/Miyabi), Velina/Remielle across Promeia, Phoenix and Aria (4), then solver rules (5-7).
 
 **`?preview=true` works on every roster page**, 2026-10-29. One module, `lib/common/preview.js`:
 unreleased units and bosses are selectable and scored with `calibration.preview.json`, Share is

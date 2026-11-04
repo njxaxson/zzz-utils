@@ -151,7 +151,7 @@ export function extendTeamsWithUniversalUnits(twoCharTeams, threeCharTeams, univ
 // point, not a tenth of one. Ratio-based so it keeps
 // its meaning as scores drift upward; the floor stops it collapsing on low-scoring matchups.
 // Calibrated-scale values, derived from a real Thrall & Sobek case — re-check that case before
-// re-tuning, not just bucketing TEST 4's shape assertions. [BUCK-01]
+// re-tuning, not just bucketing TEST 5's shape assertions. [BUCK-01]
 export const RANK_BAND_RATIO = 0.011;
 export const RANK_BAND_FLOOR = 4.5;
 

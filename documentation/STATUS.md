@@ -17,7 +17,7 @@ in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 | rankings | **109 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
-| bucketing | **6 pass, 0 fail** |
+| bucketing | **7 pass, 0 fail** |
 | cohesion fixture | **12/12** owner judgements hold |
 | calibration freshness | both files match the current engine/data fingerprint **and** the current `pools` map |
 | calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 67 (boss × archetype) groups and 78,045 teams |

@@ -117,7 +117,7 @@ candidate teams, not a second allocation path:
   structural change that had inverted an allocation. See
   [the verification loop](../tooling/verification-loop.md). Contended units each get one test
   of roster variants, with at least one variant that sends the unit the other way: Dialyn (TEST
-  1), Remielle (2) and Sunna (3).
+  1), Remielle (2), Sunna (3), and the Velina/Remielle duo across three carries (4).
 * `test-plan.mjs` — the custom plan: pins and fixed teams through the solver, plan validation,
   and the share-link encoding.
 
@@ -148,7 +148,7 @@ Since [BUCK-03] this matters far less: allocations are ordered by total, so the 
 ranks and breaks exact ties. It mattered when `priority` (which weights `maxRank` by 100) decided
 the order, because noise that opened a rank step could evict a strictly better allocation.
 
-**If this ever needs re-tuning, re-check this exact Thrall pair** — bucketing TEST 4 asserts the
+**If this ever needs re-tuning, re-check this exact Thrall pair** — bucketing TEST 5 asserts the
 shape of the band, not this case, so it will stay green while the behaviour it protects has
 drifted.
 
