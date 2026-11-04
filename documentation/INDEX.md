@@ -150,7 +150,8 @@ One spec per feature. An idea with no spec here has likely been considered and r
 [Accessibility pass](features/accessibility.md) ·
 [boss mechanics on Deadly Assault](features/da-show-weakness-resistance-shill.md) ·
 [first-visit roster setup](features/first-visit-roster-setup.md) ·
-[flex compatibility](features/flex-compatibility.md)
+[flex compatibility](features/flex-compatibility.md) ·
+[upcoming 3.4 unit changes](features/upcoming-3-4-unit-changes.md)
 
 ### `reference/`
 

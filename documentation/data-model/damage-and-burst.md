@@ -14,7 +14,7 @@ them leak into another's channel. That leak was a long-standing engine defect.
 
 | Axis | Where it lives | What it means | Scored by |
 |----|----|----|----|
-| **Magnitude** | `damage['ultimate:strong' | 'ultimate:weak']` | How big the in-game modifier is | The **provision** channel |
+| **Magnitude** | `damage['ultimate:strong'] | ['ultimate:weak']` | How big the in-game modifier is | The **provision** channel |
 | **Frequency** | `damage['ultimate:double']` | How many ultimates per window | Burst throughput, and nothing else |
 | **Unique benefit** | `scaling.ultimates` — *not* a `damage` key | Whether the unit gets something *beyond* the ultimate's own damage | The **need** channel, annotated values only |
 

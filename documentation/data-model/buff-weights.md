@@ -75,7 +75,7 @@ Lengthens the stun window.
 | +15% | 1 | Yuzuha |
 | +18% | 1 | Remielle |
 | +20% | 2 | Lucia, Norma, Astra |
-| +25% | 2 | Nangong, Seed |
+| +25% | 2 | Nangong, Seed, Robin |
 | +30% | 3 | Pulchra |
 | +30% | 3 | Severian (only to self) |
 | +35% | 3 | Koleda |
@@ -85,7 +85,7 @@ Lengthens the stun window.
 
 | In-game | Weight | Units |
 |----|----|----|
-| +576 to +700 | 2 | Rina (576, **P6 only**), Lucy (600), Orphie (700, the cap on her Zeroed In ATK) |
+| +576 to +800 | 2 | Rina (576, **P6 only**), Lucy (600), Orphie (700), Robin (800 to stun agents) |
 | +1000 to +1200 | 3 | Zhao, Seed, Soukaku, Caesar (1000); Sunna (1050); Astra, Yuzuha (1200) |
 | +1600 | 4 | Remielle (at full condition; her `atk` is conditional) |
 
@@ -237,9 +237,8 @@ counts at its effective rate: through the damage formula a 20% RES cut is worth 
 
 | In-game | Weight | Units |
 |----|----|----|
-| +468 DEF for the squad (P6 Awakened Potential) | 2 | Rina |
-
-(Robin is left out until her numbers are final but will probably be weight 3.)
+| +468 | 2 | Rina P6 |
+| +800 to +1000 | 3 | Robin |
 
 ### Element resistance debuff — `debuffs.<element>`
 
