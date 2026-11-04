@@ -239,7 +239,7 @@
             "buffs": { "cr": 1, "cd": 4 },
             "debuffs": { "electric": 2 },
             "utility": { "daze": 1, "veils": 1 },
-            "scaling": { "buffs": 2 }
+            "scaling": { "buffs": { "cases": [ { "when": {"hasRole":"attack","minCount":2}, "value": 2 }, { "value": 0 } ] } }
         },
         "faction": "PubSec",
         "displayText": "Snake girl is a surprisingly versatile electric DPS or sub-DPS who can hypercarry or work alongside Seed.",

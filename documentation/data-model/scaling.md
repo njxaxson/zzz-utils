@@ -122,7 +122,7 @@ universally usable, so the key needs no [utility](utility.md) carve-out. See `[S
 
 ## Two `scaling` keys are meta-flags, not game mechanics
 
-### `scaling.buffs` (0–3)
+### `scaling.buffs` (0–3, or a `{ cases }` spec)
 
 How badly this unit suffers when its **own** buffs and debuffs go unconsumed. Not every buff
 provider is equally dependent on landing:
@@ -133,6 +133,10 @@ provider is equally dependent on landing:
 | Nangong | 2 | Needs at least one anomaly teammate |
 | Promeia | 1 | Her abloom buff is nice but not critical |
 | Lycaon | 0 | His ice debuff is irrelevant to his job as a generic anomaly stunner. A scarcity call too: he is one of only two anomaly stunners, so owner: "he is what there is" |
+| Cissia | `{ cases }`: 2 with a second attacker, else 0 | As the only carry her electric debuff feeds her own damage, so it is never wasted (SCORE-154) |
+
+A `{ cases }` spec resolves against the team. Readers that need one team-independent number,
+such as the declared-need load, take the largest case.
 
 Defaults come from the unit's **native role tags**; a pseudo-role does *not* override them.
 Support and defense default to 3, stun to 2, the carry roles to 0. At 0 the penalty is skipped

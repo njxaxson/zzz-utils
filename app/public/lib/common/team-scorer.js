@@ -2485,9 +2485,10 @@ for (const key of STAT_BUFF_KEYS) {
 // documentation/data-model/buffs-and-debuffs.md ("`dmg` used to be excluded and no longer is").
 const COHESION_EXCLUDED_BUFFS = new Set(['vortex']);
 
-function getScalingBuffs(unit) {
+// A `{ cases }` spec resolves against the team (Cissia: 0 as the only attacker).
+function getScalingBuffs(unit, team) {
     const explicit = unit.mechanics?.scaling?.buffs;
-    if (explicit !== undefined) return w(explicit);
+    if (explicit !== undefined) return resolveConditionalValue(explicit, { team, self: unit, consumer: null });
     if (unit.tags.includes('support') || unit.tags.includes('defense')) return 3;
     if (unit.tags.includes('stun')) return 2;
     return 0;
@@ -2560,7 +2561,7 @@ export function cohesionBreakdown(supplier, team) {
 }
 
 function computeBuffUtilization(supplier, team, out = null) {
-    const scalingBuffs = getScalingBuffs(supplier);
+    const scalingBuffs = getScalingBuffs(supplier, team);
     if (scalingBuffs === 0) return 1.0;
 
     const consumers = team.filter(t => t !== supplier);
@@ -5153,7 +5154,7 @@ function computeTeamworkMultiplier(team, structureScore, debug, diametricPairs =
         // supplies nothing at all is on the wrong team entirely. Keyed off scaling.buffs
         // rather than role so the data stays the single source of truth.
         if (!hasBuffContributions) {
-            if (getScalingBuffs(unit) > 0) {
+            if (getScalingBuffs(unit, team) > 0) {
                 addTerm(unit, 'buffs', 'expected to supply buffs, supplies none', 0.01, 1.0);
             }
             continue;
@@ -5161,7 +5162,7 @@ function computeTeamworkMultiplier(team, structureScore, debug, diametricPairs =
         // scaling.buffs === 0 means whether this unit's buffs land is not part of its job
         // (Lycaon's ice debuff, Claret's own buff) — computeBuffUtilization returns a flat 1.0,
         // which must not wash out this same unit's needs penalty above.
-        if (getScalingBuffs(unit) === 0) {
+        if (getScalingBuffs(unit, team) === 0) {
             if (!chargedForNeeds) {
                 addTerm(unit, 'buffs', 'not part of its job', 1.0, isDPS(unit) ? 0.5 : 1.0);
             }

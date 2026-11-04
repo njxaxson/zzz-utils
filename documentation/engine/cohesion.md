@@ -27,6 +27,13 @@ When a carry provides buffs — SAnby's aftershock, Cissia's electric debuff —
 consumes them, that carry was fielded on the wrong team. Severity is controlled by
 `scaling.buffs`.
 
+An enemy debuff of the carry's own element is the exception when that carry is the only
+attacker: the debuff feeds its own damage. Cissia's `scaling.buffs` is therefore a `{ cases }`
+spec, 2 beside a second attacker and 0 alone (SCORE-154). A solo-carry wheelchair team such as
+Dialyn/Cissia/Sunna is a legitimate composition, not a wrong team.  In these cases, it is generally 
+assumed that the debuff is factored into the kit's quality as a solo carry and so scaling.buffs can 
+be disabled (i.e. set to zero) when the unit is a solo carry. 
+
 ### Buff utilisation gates support quality
 
 A support's tier and rank only matter to the extent their buffs are actually used. The gating
