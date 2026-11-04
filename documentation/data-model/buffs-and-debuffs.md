@@ -415,8 +415,9 @@ teammate) had been standing in for the missing credit. Both buffs are now real a
   under YSG/Zhao/Astra, even with [PIPE-05](../engine/layers.md#pipe-05-a-stunner-beside-a-stunless-carry-holds-a-second-supports-slot)
   in place. At 1.5 Ju Fufu/YSG/Zhao ties YSG/Zhao/Astra. The 3 first proposed broke TESTs 3, 4
   and 7.
-* **Deferred, still failing:** TEST 105's "level with Roxy for Yixuan" clause. TEST 3 (Dialyn
-  over Ju Fufu on SAnby/Orphie) was settled by [BUFF-14](#buff-14-a-weight-1-damage-tag-is-a-third-of-a-recipient).
+* **Settled (2026-11-03):** TEST 3 no longer compares Dialyn with Ju Fufu on SAnby/Orphie (owner:
+  too little playtest data); only Trigger above Ju Fufu is pinned. Ju Fufu's rupture positions moved
+  from TEST 105 to the per-carry ladders, TESTs 107–110, which the owner accepted as measured.
 
 Like `chains`, it carries no `BUFF_IMPACT` entry, so cohesion prices it at `IMPACT_UNIT`.
 
@@ -425,8 +426,9 @@ Measured (at the original magnitude pricing), step by step, each with zero excep
 its own moves nothing, since a stunner's own burst is not priced); `ultimates: 2` moved 7,191
 (up, median +7.2). Across every boss and attack/rupture carry, only four best teams changed, each
 by under 1 point except Pyrois on Horizon (+5, where the wind state switches on her strong double
-ultimate). Mechanics TEST 59 pins the pricing; rankings TEST 105 pins the YSG and Yixuan positions.
-The Roxy-beside-rupture inversion this exposed predates it: SCORE-149.
+ultimate). Mechanics TEST 59 pins the pricing; rankings TEST 105 pins the YSG position and TESTs 107–110 the
+rupture ladders. The Roxy-beside-rupture question this raised was resolved as working as intended:
+[SCORE-149](../issues/resolved/high-roxy-trails-ju-fufu-beside-rupture-carries.md).
 
 ### [BUFF-14] A weight-1 damage tag is a third of a recipient
 

@@ -14,12 +14,12 @@ in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 | Suite | State |
 |----|----|
 | mechanics | **60 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **103 pass, 1 fail** (TEST 105, owner-deferred under SCORE-149), exits 1. `KNOWN_RED` empty |
+| rankings | **109 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| bucketing | **14 pass, 0 fail** |
+| bucketing | **13 pass, 0 fail** (TEST 5 moved to rankings TEST 106) |
 | cohesion fixture | **12/12** owner judgements hold |
 | calibration freshness | both files match the current engine/data fingerprint **and** the current `pools` map |
-| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 67 (boss × archetype) groups and 78,047 teams |
+| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 67 (boss × archetype) groups and 78,045 teams |
 
 ```bash
 node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-bucketing.mjs && node test-cohesion.mjs
@@ -27,26 +27,26 @@ node generate-calibration.mjs --check && node generate-calibration.mjs --check -
 node calibration-check.mjs
 ```
 
-All three `KNOWN_RED` maps are empty. The one failure, TEST 105, is deliberately not listed there:
-it is under investigation as SCORE-149. See [the verification loop](tooling/verification-loop.md) for
+All three `KNOWN_RED` maps are empty — there are no known disagreements between the engine and
+the owner's playtested orderings. See [the verification loop](tooling/verification-loop.md) for
 why an empty map still matters, and why a green suite is not evidence on its own.
 
 ## Open
 
 | Issue | Priority |
 |----|----|
-| [Roxy trails Ju Fufu as a stunner for every rupture carry except Yixuan](issues/open/high-roxy-trails-ju-fufu-beside-rupture-carries.md) | high |
 | [No bucketing test pins Remielle routing to Velina over Miyabi](issues/open/high-remielle-should-route-to-velina-over-miyabi.md) | high |
 
 ## Deferred
 
-Eleven. Known, understood, and deliberately not being chased.
+Twelve. Known, understood, and deliberately not being chased.
 
 | Issue | Priority | Why it is parked |
 |----|----|----|
 | [Sub-DPS tier halved beside a same-type carry](issues/deferred/high-sub-dps-tier-is-halved-beside-a-same-type-carry.md) | high | Wide blast radius; post-release |
 | [Crit damage buffs look overpriced](issues/deferred/medium-crit-damage-buff-looks-overpriced.md) | medium | Owner: not now; a candidate reprice and possibly a foundational correction lever |
 | [Neutral and avoided verdicts use different mechanisms](issues/deferred/medium-intended-neutral-avoided-use-different-mechanisms.md) | medium | A cohesion ceiling for one, a flat −40 for the other; explained in [TWM-03] but not yet justified |
+| [The bucketing suite holds non-allocation tests](issues/deferred/low-bucketing-suite-holds-non-allocation-tests.md) | low | Owner: not now. TESTs 12 (plan module) and 13 (share link) |
 | [Alice's polarity surplus is cut by buildup debuffs](issues/deferred/low-alice-polarity-surplus-is-cut-by-buildup-debuffs.md) | low | Revenant resists physical, so strict mode never reaches it |
 | [Velina and Vivian unnamed beside a T1 partner off banner](issues/deferred/low-velina-and-vivian-hidden-beside-a-t1-partner-off-banner.md) | low | Banner-T0 covers Velina today; the [GAP-06] threshold touches every anomaly roster |
 | [Velina listed only as a Wind fallback](issues/deferred/low-velina-listed-only-as-a-wind-fallback.md) | low | No verdict depends on it now |

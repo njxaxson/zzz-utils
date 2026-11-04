@@ -2174,8 +2174,8 @@ async function main() {
     //   Miyabi's frost procs vortex badly (`VORTEX_TIERS['ice:frost']` is 0.8 — see TEST 62 and
     //   the wasted-vortex charge). Vivian is ether, so the pair makes DISORDERS instead, and
     //   disorder damage reads proc damage rather than Proficiency — which is the one channel
-    //   Miyabi's crit-driven procs dominate. `[AP-02]`. She is the ONLY carry on the roster who
-    //   prefers the Vivian seat: +78.0, against -94 to -216 for everyone else.
+    //   Miyabi's crit-driven procs dominate. `[AP-02]`. She clearly prefers the Vivian seat. Alice
+    //   also prefers Vivian, narrowly (owner, 2026-11-04); every other carry prefers Velina.
     //
     // * ARIA COLLAPSES to sixth, from second on the Velina ladder. She is ether and so is
     //   Vivian, and Remielle's lumen morphs to ether to follow them, so the team lands three
@@ -2242,16 +2242,16 @@ async function main() {
                     `no disorder, and that is what demotes her here`);
             }
 
-            // MIYABI'S PREFERENCE, as a universal over the whole ladder: she is the ONLY carry
-            // who does better beside Vivian than beside Velina. Live margins are +78.0 for her
-            // against -94 to -216 for everyone else, so this is a statement about the roster and
-            // not a coin flip.
+            // MIYABI'S PREFERENCE, as a universal over the whole ladder: she must do better beside
+            // Vivian than beside Velina, and no one else may, except Alice. Alice herself prefers
+            // Vivian, narrowly (owner, 2026-11-04: 0.5 on Stagnant Aberrant once Velina's self-only
+            // vortex buff was removed), so she is exempt either way.
             //
             // Asserted this way ON PURPOSE. The obvious version — "Miyabi leads this ladder by
             // more than a rank band" — cannot fail: her lead over Promeia is 89.6 against a band
             // of 5.3, and stripping her crit-driven proc declaration entirely moved her only 5.1
             // points. An assertion with a 17x margin is not encoding anything. This one breaks in
-            // both directions: if Miyabi stops preferring Vivian, or if anyone else starts to.
+            // both directions: if Miyabi stops preferring Vivian, or if anyone but Alice starts to.
             for (const spec of LADDER) {
                 const carry = spec.slice(0, spec.indexOf('/'));
                 const beside = scoreSpec(`${carry}/Remielle/Velina`, boss);
@@ -2262,10 +2262,10 @@ async function main() {
                     violations.push(`${boss.name}: ${here.label} (${here.score.toFixed(1)}) must ` +
                         `beat ${beside.label} (${beside.score.toFixed(1)}) — frost vortexes badly, ` +
                         `so Miyabi wants a disorder partner, not a wind one`);
-                } else if (carry !== 'Miyabi' && prefersVivian) {
+                } else if (carry !== 'Miyabi' && carry !== 'Alice' && prefersVivian) {
                     violations.push(`${boss.name}: ${here.label} (${here.score.toFixed(1)}) beats ` +
-                        `${beside.label} (${beside.score.toFixed(1)}), but Miyabi is supposed to ` +
-                        `be the only carry who prefers the Vivian seat`);
+                        `${beside.label} (${beside.score.toFixed(1)}), but Miyabi and Alice are supposed to ` +
+                        `be the only carries who prefer the Vivian seat (with Alice)`);
                 }
             }
         }
@@ -2636,27 +2636,192 @@ async function main() {
         assert(robin.raw > nicole.raw, `kusa: Roxy/Claret/Robin (${robin.raw.toFixed(1)}) must beat Roxy/Claret/Nicole (${nicole.raw.toFixed(1)})`);
     });
 
-    // TEST 105: Ju Fufu's pre-P6 baseline (Tiger's Roar chain and ultimate buffs). Nobody runs her
-    // for YSG, so YSG/Zhao/Sunna stays above her; for Yixuan she was the best stunner before Dialyn
-    // and Norma, so she sits level with Roxy and above Koleda. [BUFF-13]
-    run('TEST 105: Ju Fufu baseline — below YSG/Zhao/Sunna for YSG; level with Roxy for Yixuan', () => {
+    // TEST 105: Ju Fufu's pre-P6 baseline beside YSG. Nobody runs her for YSG, so the double-support
+    // lines stay above her. [BUFF-13] Her rupture positions moved to the per-carry ladders,
+    // TESTs 107–110 (owner, 2026-11-03: the two halves are different classes of ladder check).
+    run('TEST 105: Ju Fufu baseline for YSG — below YSG/Zhao/Sunna and YSG/Astra/Sunna', () => {
         const b = withBosses(bosses, 'Neutral').find(Boolean);
-        const specs = 'Ju Fufu/Ye Shunguang/Sunna,Ye Shunguang/Zhao/Sunna,Ye Shunguang/Astra/Sunna,Dialyn/Ye Shunguang/Sunna,'
-            + 'Ju Fufu/Yixuan/Lucia,Roxy/Yixuan/Lucia,Koleda/Yixuan/Lucia,Norma/Yixuan/Lucia,Dialyn/Yixuan/Lucia';
+        const specs = 'Ju Fufu/Ye Shunguang/Sunna,Ye Shunguang/Zhao/Sunna,Ye Shunguang/Astra/Sunna,Dialyn/Ye Shunguang/Sunna';
         const m = scoreMapForBoss(scoreForTeamString(specs, allUnits), b);
         const s = label => { const v = m.get(label); assert(v > 0, `${label} must be viable`); return v; };
         const jfYsg = s('Ju Fufu / Ye Shunguang / Sunna'), zhao = s('Ye Shunguang / Zhao / Sunna'), dialynYsg = s('Dialyn / Ye Shunguang / Sunna');
         assert(jfYsg < zhao && zhao < dialynYsg, `YSG: Dialyn (${dialynYsg.toFixed(1)}) > Zhao/Sunna (${zhao.toFixed(1)}) > Ju Fufu (${jfYsg.toFixed(1)})`);
         const astra = s('Ye Shunguang / Astra / Sunna');
         assert(jfYsg < astra, `YSG: Astra/Sunna (${astra.toFixed(1)}) > Ju Fufu (${jfYsg.toFixed(1)})`);
-        const jf = s('Ju Fufu / Yixuan / Lucia'), roxy = s('Roxy / Yixuan / Lucia'), koleda = s('Koleda / Yixuan / Lucia');
-        const norma = s('Norma / Yixuan / Lucia'), dialyn = s('Dialyn / Yixuan / Lucia');
-        assert(jf > koleda, `Yixuan: Ju Fufu (${jf.toFixed(1)}) above Koleda (${koleda.toFixed(1)})`);
-        assert(jf < norma && jf < dialyn, `Yixuan: Ju Fufu (${jf.toFixed(1)}) below Norma (${norma.toFixed(1)}) and Dialyn (${dialyn.toFixed(1)})`);
-        // Deferred, not dropped: Ju Fufu level with Roxy for Yixuan.
-        const band = rankBandEpsilon(Math.max(jf, roxy));
-        assert(Math.abs(jf - roxy) <= band, `Yixuan: Ju Fufu (${jf.toFixed(1)}) and Roxy (${roxy.toFixed(1)}) within one band (${band.toFixed(1)})`);
     });
+
+    // TEST 106: the stunless stun-shill credit on Thrall (see documentation/archetypes/stunless.md).
+    // A stunless carry clears a stun shill without spending a slot on a stunner, and the engine
+    // prices that freed slot (STUNLESS_SHILL_CREDIT); the size of that credit is what lets bucketing
+    // TESTs 1–2 send Dialyn to Priest. Moved from bucketing TEST 5. Strict disqualification of a
+    // stunnerless team is covered by TESTs 50 and 75.
+    run('TEST 106: stunless stun-shill credit — YSG double support on par with Dialyn/YSG on Thrall; lenient stunnerless below a stunner', () => {
+        const thrall = withBosses(bosses, 'Thrall').find(Boolean);
+        const score = (spec, opts = {}) => scoreTeamForBoss(scoreForTeamString(spec, allUnits)[0].team, thrall, opts);
+
+        // Lenient mode keeps a stunnerless rupture team in play, scored below the same carry with a
+        // stunner. A rupture carry with a double-rupture support clears Thrall in the real game. [LEN-01]
+        const lenientNoStun = score('Yixuan/Pan Yinhu/Lucia', { lenient: true });
+        assert(lenientNoStun > 0, `Lenient mode must not disqualify a team merely lacking a stunner, got ${lenientNoStun}`);
+        const lenientWithStun = score('Dialyn/Yixuan/Lucia', { lenient: true });
+        assert(lenientNoStun < lenientWithStun,
+            `The stunnerless team (${lenientNoStun.toFixed(1)}) should score below the same carry with a stunner (${lenientWithStun.toFixed(1)})`);
+
+        // The two YSG archetypes are on par, within one rank band. Either may lead: Thrall is
+        // ice-weak, so YSG/Zhao/Sunna can edge Dialyn/YSG/Sunna here (owner).
+        const stunless = score('Ye Shunguang/Zhao/Sunna');
+        const withStunner = score('Dialyn/Ye Shunguang/Sunna');
+        const eps = rankBandEpsilon(withStunner);
+        assert(Math.abs(withStunner - stunless) < eps,
+            `YSG/Zhao/Sunna (${stunless.toFixed(1)}) and Dialyn/YSG/Sunna (${withStunner.toFixed(1)}) should be within one rank band (${eps.toFixed(1)}) on Thrall`);
+    });
+    // Rupture stunner ladders, TESTs 107–110 (owner, 2026-11-03). One test per rupture carry, each
+    // beside Lucia, on two real bosses that are archetypal fights for that carry; a neutral boss
+    // says little about a ladder. Each boss has its own ladder, because the boss's element moves
+    // the stunners a long way (Dialyn falls near the bottom on physical-resistant Wandering Hunter).
+    // Only rupture-compatible stunners are laddered: Dialyn, Norma, Roxy, Ju Fufu and Koleda, plus
+    // Qingyi for Yixuan and Lycaon for Yidhari, with Pulchra at the bottom. Ju Fufu is at P0.
+    //
+    // A rung is an unordered group: every team in it must outrank every team in the next rung.
+    // Every ladder is a measured order the owner ruled correct (2026-11-03); teams under 2 points
+    // apart share a rung so a rounding wobble cannot fail them. All violations are reported
+    // together, with the measured order, so a ladder can be re-adjudicated in one read.
+    const rungViolations = (carry, ladders) => {
+        const violations = [];
+        for (const [bf, ladder] of ladders) {
+            const boss = withBosses(bosses, bf).find(Boolean);
+            assert(boss, `no boss matches ${bf}`);
+            const rungs = ladder.map(rung => rung.map(st => {
+                const parsed = scoreForTeamString(`${st}/${carry}/Lucia`, allUnits)[0];
+                assert(parsed, `fixture must parse to a legal team: ${st}/${carry}/Lucia`);
+                return { name: st, score: scoreTeamForBoss(parsed.team, boss, {}) };
+            }));
+            const before = violations.length;
+            for (const t of rungs.flat()) {
+                if (!(t.score > 0)) violations.push(`${boss.name}: ${t.name}/${carry}/Lucia must be viable, got ${t.score}`);
+            }
+            for (let i = 0; i + 1 < rungs.length; i++) {
+                const floor = rungs[i].reduce((m, t) => (t.score < m.score ? t : m));
+                const ceiling = rungs[i + 1].reduce((m, t) => (t.score > m.score ? t : m));
+                if (!(floor.score > ceiling.score)) {
+                    violations.push(`${boss.name}: ${floor.name} (${floor.score.toFixed(1)}) should outrank ${ceiling.name} (${ceiling.score.toFixed(1)})`);
+                }
+            }
+            if (violations.length > before) {
+                const measured = rungs.flat().sort((x, y) => y.score - x.score).map(t => `${t.name} ${t.score.toFixed(1)}`);
+                violations.push(`${boss.name}: measured order — ${measured.join(', ')}`);
+            }
+        }
+        return violations;
+    };
+    const reportLadder = violations => assert(violations.length === 0,
+        `${violations.length} ladder line(s):\n      - ` + violations.join('\n      - '));
+
+    // TEST 107: Yixuan's stunner ladder, on Miasma Priest and Unknown Corruption Complex.
+    run('TEST 107: Yixuan stunner ladder beside Lucia (Priest, UCC)', () => {
+        const violations = rungViolations('Yixuan', [
+            // Owner-accepted.
+            ['Priest', [
+                ['Dialyn'],
+                ['Norma'],
+                ['Roxy'],
+                ['Ju Fufu'],
+                ['Koleda'],
+                ['Qingyi'],
+                ['Pulchra'],
+            ]],
+            // Owner-accepted. Qingyi edges Koleda here (3.7), the reverse of Priest.
+            ['Corruption', [
+                ['Dialyn'],
+                ['Norma'],
+                ['Roxy'],
+                ['Ju Fufu'],
+                ['Qingyi'],
+                ['Koleda'],
+                ['Pulchra'],
+            ]],
+        ]);
+        // Owner: Pan Yinhu in Pulchra's place is the better team.
+        for (const bf of ['Priest', 'Corruption']) {
+            const boss = withBosses(bosses, bf).find(Boolean);
+            const pan = scoreTeamForBoss(scoreForTeamString('Yixuan/Pan Yinhu/Lucia', allUnits)[0].team, boss, {});
+            const pulchra = scoreTeamForBoss(scoreForTeamString('Pulchra/Yixuan/Lucia', allUnits)[0].team, boss, {});
+            if (!(pan > pulchra)) violations.push(`${boss.name}: Yixuan/Pan Yinhu/Lucia (${pan.toFixed(1)}) should outrank Pulchra/Yixuan/Lucia (${pulchra.toFixed(1)})`);
+        }
+        reportLadder(violations);
+    });
+
+    // TEST 108: Starlight Billy's stunner ladder, on The Defiler and Thrall & Sobek.
+    run('TEST 108: Starlight Billy stunner ladder beside Lucia (Defiler, Thrall)', () => {
+        reportLadder(rungViolations('Starlight Billy', [
+            // Owner-accepted. Roxy and Koleda are 0.5 apart.
+            ['Defiler', [
+                ['Dialyn'],
+                ['Norma'],
+                ['Ju Fufu'],
+                ['Roxy', 'Koleda'],
+                ['Pulchra'],
+            ]],
+            // Owner-accepted. Roxy and Ju Fufu are 1.7 apart.
+            ['Thrall', [
+                ['Dialyn'],
+                ['Norma'],
+                ['Roxy', 'Ju Fufu'],
+                ['Koleda'],
+                ['Pulchra'],
+            ]],
+        ]));
+    });
+
+    // TEST 109: Yidhari's stunner ladder, on Thrall & Sobek and Wandering Hunter.
+    run('TEST 109: Yidhari stunner ladder beside Lucia (Thrall, Hunter)', () => {
+        reportLadder(rungViolations('Yidhari', [
+            // Owner-accepted. Lycaon and Koleda are 2.2 apart.
+            ['Thrall', [
+                ['Dialyn'],
+                ['Norma'],
+                ['Roxy'],
+                ['Ju Fufu'],
+                ['Lycaon'],
+                ['Koleda'],
+                ['Pulchra'],
+            ]],
+            // Owner-accepted. Hunter resists physical, so Dialyn drops near the bottom.
+            ['Hunter', [
+                ['Norma'],
+                ['Ju Fufu'],
+                ['Koleda'],
+                ['Roxy'],
+                ['Lycaon'],
+                ['Dialyn'],
+                ['Pulchra'],
+            ]],
+        ]));
+    });
+
+    // TEST 110: Banyue's stunner ladder, on Notorious Pompey and Wandering Hunter.
+    run('TEST 110: Banyue stunner ladder beside Lucia (Pompey, Hunter)', () => {
+        reportLadder(rungViolations('Banyue', [
+            // Owner-accepted. Dialyn and Ju Fufu are 1.0 apart.
+            ['Pompey', [
+                ['Norma'],
+                ['Dialyn', 'Ju Fufu'],
+                ['Koleda'],
+                ['Roxy'],
+                ['Pulchra'],
+            ]],
+            // Owner-accepted. Hunter resists physical, so Dialyn drops near the bottom.
+            ['Hunter', [
+                ['Norma'],
+                ['Ju Fufu'],
+                ['Koleda'],
+                ['Roxy'],
+                ['Dialyn'],
+                ['Pulchra'],
+            ]],
+        ]));
+    });
+
     // Summary
     console.log('');
 

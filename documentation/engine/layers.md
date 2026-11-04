@@ -174,7 +174,7 @@ Two orderings lean on mechanics that sit beside this bonus, and are priced there
 
 * A stunless team collects the bonus **by construction** (one carry, two supports), so the
   archetype's level is dialled by `STUNLESS_SHILL_CREDIT` — see
-  [ARCH-01](../archetypes/README.md#arch-01-stunless-shill-credit-sizing). Pinned by bucketing TEST 5.
+  [ARCH-01](../archetypes/README.md#arch-01-stunless-shill-credit-sizing). Pinned by rankings TEST 106.
 * Trigger over Roxy behind Claret on electric-weak UCC rests on defense shred against an armorer —
   see [ARM-01](../concepts/armorer-laceration-gash-maim.md#arm-01-defense-shred-is-a-full-value-armorer-lever).
   Pinned by rankings TEST 71.
@@ -251,8 +251,8 @@ been removed, so the adjustment lives in one place. Removing it also restored fu
 
 **Sizing** (re-sized 2026-11-03, after the buff-weight corrections and ATK at 1.4 [BUFF-16]).
 The TEST 4 Nightmare ladder bounds it from below at about 0.948 (Trigger/YSG/Sunna above
-YSG/Zhao/Astra) and from above at about 0.964 (Ju Fufu/YSG/Zhao under YSG/Zhao/Astra). Bucketing
-TEST 5 needs Dialyn/YSG/Sunna and YSG/Zhao/Sunna within one band on Thrall, which needs at least
+YSG/Zhao/Astra) and from above at about 0.964 (Ju Fufu/YSG/Zhao under YSG/Zhao/Astra). Rankings
+TEST 106 needs Dialyn/YSG/Sunna and YSG/Zhao/Sunna within one band on Thrall, which needs at least
 about 0.957. Either may lead there; Thrall is ice-weak (owner). 0.959 leaves about 2.2 on the
 ladder and 1.5 inside the band, at
 `MULT.ULTIMATES_BUFF` 1 ([BUFF-13](../data-model/buffs-and-debuffs.md#buff-13-ultimate-damage-buff-buffsultimates-priced-by-frequency-and-role)).

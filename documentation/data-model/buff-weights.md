@@ -4,8 +4,11 @@ What weight a `buffs` / `debuffs` entry **should** carry, given the in-game valu
 modelling a new unit, and when checking an existing one. The keys themselves are defined in
 [buffs and debuffs](buffs-and-debuffs.md).
 
-The owner looked the values up on 2026-11-03. Units with the same value share a row. Values are for
-the potential the data models. Ju Fufu's P6 is out of scope until her baseline is settled.
+Values are read at the investment the model assumes: P6 where a potential vision exists, S-ranks at
+M0, A-ranks at M6W5. See [investment assumptions](../concepts/investment-assumptions.md).
+
+The owner looked the values up on 2026-11-03. Units with the same value share a row. Ju Fufu's P6 is
+out of scope until her baseline is settled.
 
 ## How weights are set
 
@@ -27,6 +30,11 @@ So read the category's table, not the generic ladder.
 
 A weight is only an ordinal label; how much it is worth is the engine's business. For example,
 `CHAIN_BUFF_WORTH` prices chain buffs by percentage ([BUFF-03]).
+
+For narrow, specialized mechanics where modeling the nuance would overcomplicate the implementation, 
+the model deliberately folds some narrow near-equivalent mechanics into one key rather than add a key per mechanic. 
+For example, a buildup-RES debuff counts as a buildup buff; an abloom DEF-ignore that rides with a damage buff
+counts toward that abloom buff's weight. 
 
 ## Crit damage — `buffs.cd`
 
@@ -69,6 +77,7 @@ Lengthens the stun window.
 | +20% | 2 | Lucia, Norma, Astra |
 | +25% | 2 | Nangong, Seed |
 | +30% | 3 | Pulchra |
+| +30% | 3 | Severian (only to self) |
 | +35% | 3 | Koleda |
 | +40% | 4 | Dialyn, Zhao |
 
@@ -76,7 +85,7 @@ Lengthens the stun window.
 
 | In-game | Weight | Units |
 |----|----|----|
-| +576 to +700 | 2 | Rina (576), Lucy (600), Orphie (700) |
+| +576 to +700 | 2 | Rina (576, **P6 only**), Lucy (600), Orphie (700, the cap on her Zeroed In ATK) |
 | +1000 to +1200 | 3 | Zhao, Seed, Soukaku, Caesar (1000); Sunna (1050); Astra, Yuzuha (1200) |
 | +1600 | 4 | Remielle (at full condition; her `atk` is conditional) |
 
@@ -152,6 +161,96 @@ Roxy's and Koleda's apply only beside an armorer (conditional `cases`).
 | −15% | 1 | Lighter (fire/ice) |
 | −25% | 2 | Cissia (electric), Lycaon (ice) |
 
-## Not yet looked up
+## Ultimate provision — `utility.ultimates`
 
-Anomaly buildup (`buildup`) and proc damage (`anomaly:<element>`).
+How much of a free ultimate a unit gives a teammate. Weight counts thirds of one: an ultimate costs
+3000 decibels, so a 1000-decibel refund is a third. The engine prices it linearly in weight, so
+Ju Fufu earns exactly a third of Dialyn's credit into the same carry.
+
+| In-game | Weight | Units |
+|----|----|----|
+| 1000-decibel refund (⅓ of an ultimate) | 1 | Ju Fufu |
+| A free ultimate, granted directly | 3 | Dialyn |
+
+
+### General damage debuff — `debuffs.dmg`
+
+Increases the damage the enemy takes from the whole squad.
+
+| In-game | Weight | Units |
+|----|----|----|
+| +20% damage taken  | 2 | Pan Yinhu |
+| +25% damage taken | 2 | Caesar |
+
+### Anomaly buildup — `buffs.buildup`
+
+Its own scale: **w1 = 10%, w2 = 15%, w3 = 20%** of Anomaly Buildup Rate (owner). A buildup-RES debuff
+counts at its effective rate: through the damage formula a 20% RES cut is worth about a 12% rate buff.
+
+| In-game | Weight | Units |
+|----|----|----|
+| −20% (≈ +12% rate) | 1 | Seth (owner: undercredited on purpose; matches playtesting) |
+| −14% (≈ +9% rate)| 1 | Velina |
+| +15% | 2 | Remielle |
+| 18% - 20% | 3 | Yuzuha |
+| +30% | 3 | Nangong (deliberately undercredited at w3 because it is limited to certain kinds of attacks) |
+
+### Proc damage — `buffs.anomaly:<element>` and `buffs.anomaly`
+
+| In-game | Weight | Units |
+|----|----|----|
+| +10% | 1 | Rina (not precisely a proc damage buff but close enough to be modeled as one) |
+| 36%  | 3 | Grace (two stacks of 18%) |
+| Cat's Gaze | 2 | Sunna (alongside anomaly; not precisely a proc damage buff but close enough to be modeled as one) |
+
+### Anomaly crit — `buffs.anomaly-crit` and `buffs.anomaly-crit:<element>`
+
+| In-game | Weight | Units |
+|----|----|----|
+|  40% crit rate, 50% crit damage | 3 | Jane Doe (physical only) |
+|  30-100%+ crit rate, 40% crit damage | 4 | Phoenix (every element; rate depends on her AM but is typically 55% or higher) |
+|  100% crit rate at +150% crit damage | 1 | Sunna (alongside anomaly; weighted at 1 because it is an anomaly crit from *Sunna* who is not a DPS, so deliberately underweighted ) |
+
+### Disorder damage — `buffs.disorders`
+
+| In-game | Weight | Units |
+|----|----|----|
+| +12% direct disorder buff | 1 | Vivian |
+| +250% disorder multiplier increase; effectively a disorder buff | 2 | Yanagi |
+| 18%–20% | 3 | Yuzuha (depends on build) |
+| +35% direct disorder buff | 3 | Kafka (may need w4, to be determined, still too early to know) |
+
+### Abloom — `buffs.abloom`
+
+| In-game | Weight | Units |
+|----|----|----|
+| +12% buff combined with -40% debuff; around +30–35% net damage increase | 3 | Promeia |
+
+### Aftershock — `buffs.aftershock`
+
+| In-game | Weight | Units |
+|----|----|----|
+| -25% debuff | 2 | Orphie |
+| +25% buff plus aftershock crit damage buff (percentage based on build) | 3 | SAnby |
+
+### DEF buff — `buffs.def`
+
+| In-game | Weight | Units |
+|----|----|----|
+| +468 DEF for the squad (P6 Awakened Potential) | 2 | Rina |
+
+(Robin is left out until her numbers are final but will probably be weight 3.)
+
+### Element resistance debuff — `debuffs.<element>`
+
+| In-game | Weight | Units |
+|----|----|----|
+| Physical RES −0.5% per stack, up to −10% (M2; A-ranks are modelled at M6) | 1 | Corin |
+
+### Chain provision — `utility.chains`
+
+| In-game | Weight | Units |
+|----|----|----|
+| After her Ultimate, the next two Quick Assists become Chain Attacks | 2 | Astra |
+| At 80% Preheated Chamber, her next Hat Trick's Quick Assist becomes a Chain Attack | 2 | Norma |
+

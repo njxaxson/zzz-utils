@@ -210,7 +210,7 @@
         "mechanics": {
             "pseudoRole": ["stun"],
             "buffs": { "atk": 3 },
-            "debuffs": { "dmg": 3 },
+            "debuffs": { "dmg": 2 },
             "utility": { "shields": 2, "interrupt-resistance": 2 },
             "scaling": { "buffs": 2 }
         },
@@ -360,7 +360,7 @@
             "stats": { "am": 2, "ap": 2.5 },
             "pseudoRole": [{ "role": "subdps", "when": { "notPresent": "velina" } }],
             "damage": { "abloom": 1 },
-            "buffs": { "anomaly:electric" : 1 },
+            "buffs": { "anomaly:electric" : 3 },
             "scaling": { "pen": true, "anomaly:electric" : 1 }
         },
         "faction": "Belobog Heavy Industries",
@@ -760,7 +760,7 @@
         "mechanics": {
             "archetypes" : { "intended" : ["rupture"], "avoid": ["attack", "anomaly", "armorer"] },
             "buffs": { "sheer": 2 },
-            "debuffs": { "dmg": 3 },
+            "debuffs": { "dmg": 2 },
             "utility": { "quick-assists": true, "heal:team": true }
         },
         "faction": "Yunkui Summit",
@@ -1228,6 +1228,13 @@
                         { "when": { "countTag": "anomaly", "minCount": 1 }, "value": 2 },
                         { "value": 0 }
                     ]
+                },
+                "anomaly-crit": {
+                    "optional": true,
+                    "cases": [
+                        { "when": { "countTag": "anomaly", "minCount": 1 }, "value": 1 },
+                        { "value": 0 }
+                    ]
                 }
             },
             "utility": { "veils": 3, "daze": 2, "quick-assists" : true, "heal:team": true }
@@ -1278,7 +1285,7 @@
             "stats": { "am": 2.5, "ap": 2.5 },
             "pseudoRole": ["subdps"],
             "damage": { "abloom:free": 2 },
-            "buffs": { "buildup": 1, "vortex" : 1 },
+            "buffs": { "buildup": 1 },
             "utility": { "daze": 2 ,"quick-assists": true },
             "scaling": { "er": 3 }
         },

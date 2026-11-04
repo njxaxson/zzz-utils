@@ -71,7 +71,7 @@ cannot score is shown as Abysmal; see [bucketing/deadly-assault](../bucketing/de
 
 A stun-shill boss only takes real damage inside stun windows, so strict mode treats a stunner (or
 a stunless carry) as a hard requirement. That is the right call for ranking a roster, and
-test-bucketing TEST 5 pins it.
+rankings TESTs 50 and 75 pin it.
 
 Lenient mode exists to keep teams in play, and this requirement is not a verdict on whether the
 team can clear. `Yixuan / Pan Yinhu / Lucia` has no stunner and clears Thrall in the real game: a

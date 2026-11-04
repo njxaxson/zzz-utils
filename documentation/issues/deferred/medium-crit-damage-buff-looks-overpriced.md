@@ -7,7 +7,6 @@ status: open
 opened: 2026-11-03
 deferred-reason: Owner, 2026-11-03 — not now; noted as a candidate reprice and possibly a foundational correction lever
 tags: [BUFF-16]
-related: [../open/high-roxy-trails-ju-fufu-beside-rupture-carries.md]
 ---
 
 ## Symptom
@@ -35,7 +34,7 @@ behind some razor margins, for example Ju Fufu beside YSG in rankings TEST 4.
 Tried on 2026-11-03 with `CD_BUFF` 0.25 (about the formula estimate) and the
 [PIPE-05] factor at 0.969:
 
-* It opened the then-closed TEST 4 window and passed bucketing TEST 5.
+* It opened the then-closed TEST 4 window and passed the Thrall band check (then bucketing TEST 5, now rankings TEST 106).
 * It broke rankings **TEST 95**: Roxy/Severian/Sunna 436.5 vs Norma/Severian/Sunna 438.3 on
   Thrall. The owner holds that Roxy should still win there, because she is a strong sub-DPS and a
   wind-weak boss amplifies her own damage. So a crit-damage reprice must come with whatever credits

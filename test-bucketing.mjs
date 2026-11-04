@@ -324,34 +324,7 @@ await runTest(4, 'A sub-epsilon rank step cannot evict the higher-total allocati
         `Boss A's three near-equal lines should share rank 1, got ${bossA.map(t => t.rank).join('/')}`);
 });
 
-// TEST 5: scope of the stunless stun-shill credit (see documentation/archetypes/stunless.md).
-// A stunless carry clears a stun shill without spending a slot on a stunner, and the engine
-// prices that freed slot — but the credit must not leak to teams that simply lack a stunner.
-await runTest(5, 'Stunless stun-shill credit is gated on a stunless carry, not on lacking a stunner', () => {
-    const stunless = scoreTeam(allUnits, allBosses, ['Ye Shunguang', 'Zhao', 'Sunna'], 'Thrall');
-    const withStunner = scoreTeam(allUnits, allBosses, ['Dialyn', 'Ye Shunguang', 'Sunna'], 'Thrall');
-
-    // Gated: no stun role AND no stunless carry -> still disqualified (strict only). [LEN-01]
-    const noStunNoStunless = scoreTeam(allUnits, allBosses, ['Yixuan', 'Pan Yinhu', 'Lucia'], 'Thrall');
-    assert(noStunNoStunless <= 0,
-        `A team with neither a stunner nor a stunless carry must be disqualified on a stun-shill boss, got ${noStunNoStunless}`);
-
-    // ...but lenient mode keeps it in play, scored without the shill credit. A rupture carry with
-    // a double-rupture support clears Thrall in the real game, so lenient must score it, and
-    // below the same team given a stunner.
-    const thrall = filterBosses(allBosses, 'Thrall')[0];
-    const lenientTeam = names => scoreTeamForBoss(buildSyntheticRoster(allUnits, names), thrall, { lenient: true });
-    const lenientNoStun = lenientTeam(['Yixuan', 'Pan Yinhu', 'Lucia']);
-    assert(lenientNoStun > 0, `Lenient mode must not disqualify a team merely lacking a stunner, got ${lenientNoStun}`);
-    assert(lenientNoStun < lenientTeam(['Dialyn', 'Yixuan', 'Lucia']),
-        'The stunnerless team should still score below the same carry with a stunner');
-
-    // The two archetypes are on par — within one rank band of each other. Either may lead: Thrall
-    // is ice-weak, so YSG/Zhao/Sunna can edge Dialyn/YSG/Sunna here (owner).
-    const eps = rankBandEpsilon(withStunner);
-    assert(Math.abs(withStunner - stunless) < eps,
-        `YSG/Zhao/Sunna (${stunless.toFixed(1)}) and Dialyn/YSG/Sunna (${withStunner.toFixed(1)}) should be within one rank band (${eps.toFixed(1)}) on Thrall`);
-});
+// TEST 5 moved to rankings TEST 106: it checked scores, not allocations.
 
 // TEST 6: allocations must never share a unit across bosses.
 await runTest(6, 'No unit is allocated to two bosses in the same combination', () => {
