@@ -114,7 +114,7 @@ change usually moves the score for several reasons at once.
 
 ## After the change
 
-Run all five suites and then regenerate calibration — a change to the scorer or the data
+Run all six suites and then regenerate calibration — a change to the scorer or the data
 invalidates the per-archetype anchors, and the suites cannot catch that because they all assert
 against raw scores. The exact commands are in CLAUDE.md. Never hand-edit
 `app/public/data/calibration.json`.

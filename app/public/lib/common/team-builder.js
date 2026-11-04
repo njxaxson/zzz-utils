@@ -146,11 +146,12 @@ export function extendTeamsWithUniversalUnits(twoCharTeams, threeCharTeams, univ
     return extendedCount;
 }
 
-// Rank band tolerance: two teams closer than this are treated as equally good for allocation,
-// because the engine is calibrated to about a point, not a tenth of one. Ratio-based so it keeps
+// Rank band tolerance: two teams closer than this share a rank (display and exact-tie order;
+// allocations are ordered by total [BUCK-03]), because the engine is calibrated to about a
+// point, not a tenth of one. Ratio-based so it keeps
 // its meaning as scores drift upward; the floor stops it collapsing on low-scoring matchups.
 // Calibrated-scale values, derived from a real Thrall & Sobek case — re-check that case before
-// re-tuning, not just TEST 3's shape assertions. [BUCK-01]
+// re-tuning, not just bucketing TEST 4's shape assertions. [BUCK-01]
 export const RANK_BAND_RATIO = 0.011;
 export const RANK_BAND_FLOOR = 4.5;
 
@@ -180,8 +181,8 @@ export function assignBandedRanks(teams) {
 }
 
 /**
- * Finds valid combinations of 3 teams (one per boss) with no shared units.
- * Uses a priority-based approach where teams are ranked per boss.
+ * Finds valid combinations of 3 teams (one per boss) with no shared units, highest calibrated
+ * total first. [BUCK-03]
  * 
  * @param {Object} viableTeamsByBoss - Map of boss name -> array of {label, team, score}
  * @param {Array} bossNames - Array of 3 boss names in order
@@ -194,9 +195,8 @@ export function findExclusiveCombinations(viableTeamsByBoss, bossNames, topN = 2
     const teams1 = viableTeamsByBoss[bossNames[1]] || [];
     const teams2 = viableTeamsByBoss[bossNames[2]] || [];
     
-    // Assign ranks as epsilon-banded equivalence classes (1 = best band), not raw list
-    // indices. Teams that score within noise of each other share a rank, so a fractional
-    // score difference can no longer inflate maxRank and evict a better allocation.
+    // Ranks are epsilon-banded equivalence classes (1 = best band), not raw list indices: teams
+    // within noise of each other share a rank. Shown in output; breaks exact total ties.
     assignBandedRanks(teams0);
     assignBandedRanks(teams1);
     assignBandedRanks(teams2);
@@ -237,12 +237,12 @@ export function findExclusiveCombinations(viableTeamsByBoss, bossNames, topN = 2
         }
     }
     
-    // Sort by priority (lower = better), then by total score (higher = better)
+    // Highest calibrated total first; rank priority only breaks exact ties. [BUCK-03]
     combinations.sort((a, b) => {
-        if (a.priority !== b.priority) {
-            return a.priority - b.priority;
+        if (a.totalScore !== b.totalScore) {
+            return b.totalScore - a.totalScore;
         }
-        return b.totalScore - a.totalScore;
+        return a.priority - b.priority;
     });
     
     return combinations;

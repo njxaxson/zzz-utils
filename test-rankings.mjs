@@ -2653,8 +2653,7 @@ async function main() {
     // TEST 106: the stunless stun-shill credit on Thrall (see documentation/archetypes/stunless.md).
     // A stunless carry clears a stun shill without spending a slot on a stunner, and the engine
     // prices that freed slot (STUNLESS_SHILL_CREDIT); the size of that credit is what lets bucketing
-    // TESTs 1–2 send Dialyn to Priest. Moved from bucketing TEST 5. Strict disqualification of a
-    // stunnerless team is covered by TESTs 50 and 75.
+    // TEST 1 send Dialyn to Priest. Strict disqualification of a stunnerless team is covered by TESTs 50 and 75.
     run('TEST 106: stunless stun-shill credit — YSG double support on par with Dialyn/YSG on Thrall; lenient stunnerless below a stunner', () => {
         const thrall = withBosses(bosses, 'Thrall').find(Boolean);
         const score = (spec, opts = {}) => scoreTeamForBoss(scoreForTeamString(spec, allUnits)[0].team, thrall, opts);

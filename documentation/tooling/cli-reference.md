@@ -65,7 +65,8 @@ Each script enables a subset. Two scripts — `pulled.js` and `tiers.js` — ena
 | `test-mechanics.mjs` | Engine-mechanics assertion suite (isolated rules, not roster rankings). Accepts a `-N` test filter |
 | `test-rankings.mjs` | Roster-ranking assertion suite (score floors/orderings/ladders). Accepts a `-N` test filter |
 | `test-recommendations.mjs` | Pull engine assertion suite |
-| `test-bucketing.mjs` | Deadly Assault allocation suite — marginal value, rank bands, and custom-plan pins (fixed/pinned/unowned teams, plan validation, share-link encoding) |
+| `test-bucketing.mjs` | Deadly Assault allocation suite — contended units (Dialyn, Remielle, Sunna) and solver rules (rank bands, no shared units). Accepts a `-N` test filter |
+| `test-plan.mjs` | Deadly Assault custom plan — pins, fixed teams and unowned pinned agents through the solver, plan validation, share-link encoding. Accepts a `-N` test filter |
 
 ### The corpus flag on `score-dump.mjs`
 

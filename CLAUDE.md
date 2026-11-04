@@ -33,24 +33,21 @@ Three shortcuts worth knowing:
 
 ## Verification loop
 
-After any change to `team-scorer.js`, `pull-engine.js`, or the data files, run **all five**:
+After any change to `team-scorer.js`, `pull-engine.js`, or the data files, run **all six**:
 
 ```bash
-node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-bucketing.mjs && node test-cohesion.mjs
+node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-plan.mjs && node test-bucketing.mjs && node test-cohesion.mjs
 ```
 
-`test-mechanics.mjs` and `test-rankings.mjs` split what used to be one file
-(`test-scoring.mjs`): mechanics tests pin isolated engine rules independent of roster content;
+`test-mechanics.mjs` and `test-rankings.mjs` are the most important ones: mechanics tests pin isolated engine rules independent of roster content;
 ranking tests pin score floors/orderings/ladders for real units and are the ones that need new
-entries when a unit or boss ships.
+entries when a unit or boss ships. `test-plan.mjs` covers the Deadly Assault custom plan (pins,
+fixed teams, share links), which mostly lives outside the core engine scope; `test-bucketing.mjs` covers allocation optimization across multiple bosses. `test-cohesion.mjs` verifies fit-for-purpose checks. 
 
-The last two are not optional extras. `test-bucketing.mjs` caught a structural change that had
-inverted a Deadly Assault allocation, and `test-cohesion.mjs` is the objective function for
-support fit. Neither has a `KNOWN_RED` map — they exit non-zero on any failure at all.
 
 ### How to REPORT a suite run
 
-**Never say "all suites green", "everything passes", or "all five exit 0" while anything is in
+**Never say "all suites green", "everything passes", or "all six exit 0" while anything is in
 `KNOWN_RED`.** Those sentences are read as "there is nothing wrong", and that is false whenever a
 map has entries — the exit code only means *the failures are the ones we already knew about*.
 

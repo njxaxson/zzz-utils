@@ -15,7 +15,7 @@ function getDefaultOwned(unit) {
 }
 
 // Nicole defaults to universal (flex); all others default to false.
-function getDefaultUniversal(unit) {
+export function getDefaultUniversal(unit) {
     return unit.id === 'nicole';
 }
 

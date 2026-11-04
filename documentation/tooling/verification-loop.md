@@ -1,10 +1,10 @@
 # The Verification Loop
 
-After any change to `team-scorer.js`, `pull-engine.js` or the data files, run **all five**
+After any change to `team-scorer.js`, `pull-engine.js` or the data files, run **all six**
 suites, then regenerate and re-certify calibration.
 
 ```bash
-node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-bucketing.mjs && node test-cohesion.mjs
+node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-plan.mjs && node test-bucketing.mjs && node test-cohesion.mjs
 ```
 
 ```bash
@@ -17,6 +17,10 @@ node calibration-check.mjs           # must report 0 within-archetype rank inver
 `test-bucketing.mjs` caught a structural change that had inverted a
 [Deadly Assault allocation](../bucketing/deadly-assault.md) — nothing in the scoring suite saw
 it, because every individual team still scored correctly.
+
+`test-plan.mjs` covers the custom plan: pins, fixed teams and unowned pinned agents through the
+solver, plus plan validation and share-link encoding. It scores real teams, so it belongs in the
+loop; run it on its own too when `custom-plan.js` or `roster-share.js` changes.
 
 `test-cohesion.mjs` is the **objective function for support fit**. A cohesion change that
 leaves it green is the only kind worth keeping.

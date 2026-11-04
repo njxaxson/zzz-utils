@@ -23,15 +23,19 @@ more. See [stunless](../archetypes/stunless.md) for the case where that bites ha
 
 ## Two mechanics guard this
 
+### Highest calibrated total first
+
+`findExclusiveCombinations` orders allocations by **total calibrated score**, highest first.
+Calibration puts every archetype on one scale, so totals compare directly across bosses
+([BUCK-03]). The "Diverse" view (`dps-buckets.js`) already ranked this way.
+
 ### Rank bands
 
 Each boss's teams are ranked as **epsilon-banded equivalence classes**, not by raw list index.
-Teams scoring within a band of each other share a rank.
-
-This exists because the solver's priority formula weights the worst rank across the three bosses
-so heavily that a single extra rank step outranks *any* total-score advantage. Without banding, a
-fractional score difference — well inside the engine's precision — could bury a strictly better
-allocation below a worse one.
+Teams scoring within a band of each other share a rank. The rank is shown in CLI output, and the
+priority built from it (`maxRank * 100 + rankSum`) breaks **exact** total ties. It no longer
+decides an allocation: before [BUCK-03] it did, and a single extra rank step outranked any
+total-score advantage.
 
 The band is ratio-based with an absolute floor, so it keeps its meaning as scores drift upward
 across patches and stays meaningful on low-scoring matchups. The constants live in
@@ -101,7 +105,7 @@ candidate teams, not a second allocation path:
 * The unit pool is the owned roster plus any pinned agent, so an unowned agent works only where
   the player pinned them.
 * With no pins every path is the original one. CLI output was byte-identical before and after the
-  change; TEST 7 pins that.
+  change; plan TEST 3 pins that.
 * A pinned solve never returns nothing: if even the lenient retry finds no non-overlapping
   triple, one allocation is built boss by boss, most-pinned first.
 
@@ -111,7 +115,12 @@ candidate teams, not a second allocation path:
   downstream of allocation.
 * `test-bucketing.mjs` — the suite that guards marginal value and rank bands. It once caught a
   structural change that had inverted an allocation. See
-  [the verification loop](../tooling/verification-loop.md).
+  [the verification loop](../tooling/verification-loop.md). Contended units each get one test
+  of roster variants, with at least one variant that sends the unit the other way: Dialyn (TEST
+  1), Remielle (2) and Sunna (3).
+* `test-plan.mjs` — the custom plan: pins and fixed teams through the solver, plan validation,
+  and the share-link encoding.
+
 ## Code notes
 
 ### [BUCK-01] Why the rank band is 0.011 with a floor of 4.5
@@ -135,10 +144,11 @@ exactly the unit other bosses compete for.
 4.5 matches it, so a low-scoring matchup does not get a disproportionately wide band. It was 5,
 tuned against the older 0.02 ratio.
 
-Why it matters more than it looks: `priority` weights `maxRank` by 100, so letting noise open a
-rank step can evict a strictly better allocation from the results entirely.
+Since [BUCK-03] this matters far less: allocations are ordered by total, so the band only labels
+ranks and breaks exact ties. It mattered when `priority` (which weights `maxRank` by 100) decided
+the order, because noise that opened a rank step could evict a strictly better allocation.
 
-**If this ever needs re-tuning, re-check this exact Thrall pair** — rankings TEST 3 asserts the
+**If this ever needs re-tuning, re-check this exact Thrall pair** — bucketing TEST 4 asserts the
 shape of the band, not this case, so it will stay green while the behaviour it protects has
 drifted.
 
@@ -151,3 +161,20 @@ the normal cut; only an empty result retries at `PINNED_TOP_N` (60).
 
 Widening up front was measured and rejected: with a single pin it built 132,619 combinations
 instead of 4,221 for the same answer. Widening is a rescue, not a default.
+
+### [BUCK-03] Why allocations are ordered by total, not by rank
+
+Combinations used to sort by `priority = maxRank * 100 + rankSum`: a minimax over per-boss rank
+bands, with total score only as a tiebreak. That made sense when raw scores could not be compared
+across archetypes, especially on anomaly-shill bosses, so only per-boss ordinals were safe to
+compare. Calibration has since put every archetype on one scale (owner, 2026-11-04), so the
+total is the right objective and the ordinal sort only got in its way.
+
+What it cost, measured on calibrated scores (SCORE-153): with Sunna contended between Ye Shunguang
+and Cissia, 36 of 41 rosters put a combination first that was up to 217 points below the best
+total, and 30 of those sent Sunna to the wrong carry. A rank step only 7 points wide was enough
+to cost 30-plus points of total.
+
+Known trade-off: near-equal totals are now separated by small differences. Three Remielle rosters
+flipped on gaps under 7 points. Bucketing tests use rosters with clearer margins, and every
+contention part checks that the top combination is the highest total.

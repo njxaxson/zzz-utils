@@ -169,6 +169,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[PULL-02]` | `../recommendations/pull-engine.md` | The codependency/ladder penalty is per unit, not per card |
 | `[BUCK-01]` | `../bucketing/deadly-assault.md` | The rank band 0.011/4.5 is derived from one Thrall & Sobek allocation case |
 | `[BUCK-02]` | `../bucketing/deadly-assault.md` | A pinned solve widens the top-20 cut only when the normal cut finds nothing |
+| `[BUCK-03]` | `../bucketing/deadly-assault.md` | Allocations are ordered by total calibrated score; rank priority only breaks exact ties |
 | `[LEN-01]` | `../engine/element-resistance.md` | Lenient mode keeps a stunnerless team on a stun-shill boss, at a flat -8 |
 | `[LEN-02]` | `../engine/element-resistance.md` | Lenient mode allows one missing reliable defensive assist |
 | `[LEN-03]` | `../engine/element-resistance.md` | Lenient mode prices a resisted or anti-typed DPS at -40 instead of disqualifying it |

@@ -9,6 +9,18 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Deadly Assault allocations are ordered by total calibrated score (SCORE-153)**, 2026-11-04
+[BUCK-03]. The rank-band minimax (`maxRank * 100 + rankSum`) predates calibration and often put
+an allocation first that was well below the best total: 30 of 41 Ye Shunguang/Cissia rosters
+sent Sunna to the wrong carry. Rank priority now breaks only exact ties. The test harness now
+runs the page's pipeline: calibrated scores and the default flex unit (Nicole).
+
+**Bucketing suite tests only allocation; Remielle and Sunna contention pinned**, 2026-11-04
+(SCORE-151, SCORE-152). Pin, plan-module and share-link tests moved to a new `test-plan.mjs`,
+which joins the verification loop (now six suites). Bucketing is renumbered: contended units
+Dialyn (1), Remielle (2: Promeia/Velina over Miyabi/Vivian), Sunna (3: Ye Shunguang against
+Nangong/Miyabi), then solver rules (4-6).
+
 **`?preview=true` works on every roster page**, 2026-10-29. One module, `lib/common/preview.js`:
 unreleased units and bosses are selectable and scored with `calibration.preview.json`, Share is
 hidden, and storage is read-only. Display only. See [preview mode](ux/pages.md#preview-mode).

@@ -59,7 +59,7 @@ If the developers go on to give every defense agent a Counter Assist, as they ha
 
 1. One unit per step. Before each step, run `node score-dump.mjs --preview`. After it, run
    `node score-delta.mjs before after --predict "<unit>"`, which must show zero exceptions.
-2. After all four units, run all five suites, reporting both halves.
+2. After all four units, run all six suites, reporting both halves.
 3. Regenerate both calibrations (`generate-calibration.mjs`, then the same with `-p`) and run
    `calibration-check.mjs`.
 4. Take every moved ladder to the owner for adjudication.
