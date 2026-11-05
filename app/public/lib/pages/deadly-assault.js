@@ -4,7 +4,7 @@
  */
 
 import { writeStorage, isShown } from '../common/preview.js';
-import { scoreTeamForBoss, getBossWeaknesses, getBossShill, resolveBossVariation } from '../common/team-scorer.js';
+import { getBossWeaknesses, getBossShill, resolveBossVariation } from '../common/team-scorer.js';
 import { createStrengthLabelHtml, getStrengthRating } from '../common/strength-rating.js';
 import { getRosterUnits, buildRosterTeams, scoreCalibrated, scoreTeamsForBoss, requireCalibration } from '../common/team-pool.js';
 import { createAgentPicker } from '../common/agent-picker.js';
@@ -23,7 +23,7 @@ import {
     initRoster, getUnitStates, getAllUnits, getCalibration,
     getInitials, getUniversalUnitNames
 } from '../common/roster-ui.js';
-import { isPrimaryDps, unitFingerprint, teamDpsFingerprint } from '../common/dps-buckets.js';
+import { isPrimaryDps, unitFingerprint } from '../common/dps-buckets.js';
 import { solveDeadlyAssault, getCandidateTeamsForBoss } from '../common/deadly-assault-solver.js';
 
 // Constants
@@ -640,6 +640,27 @@ function getAvailableUnits(pinsByBoss = null) {
     return getRosterUnits(getAllUnits(), getEffectiveUnitStates(getUnitStates(), pinsByBoss));
 }
 
+// In-memory cache of the roster's legal teams and their per-boss scores. Keyed on the inputs
+// themselves (available unit ids, flex names, calibration), so any roster change misses it.
+let teamPoolCache = null;
+
+function getTeamPool(availableUnits, universalUnitNames, calibration) {
+    const rosterKey = availableUnits.map(u => u.id).sort().join(',') + '|' + [...universalUnitNames].sort().join(',');
+    if (teamPoolCache?.rosterKey === rosterKey && teamPoolCache.calibration === calibration) {
+        return teamPoolCache;
+    }
+    const threeCharTeams = buildRosterTeams(availableUnits, universalUnitNames);
+    teamPoolCache = {
+        rosterKey,
+        calibration,
+        availableUnits,
+        threeCharTeams,
+        teamLabels: Object.keys(threeCharTeams),
+        scoredByBoss: new Map()
+    };
+    return teamPoolCache;
+}
+
 function getSelectedBossObjects() {
     return selectedBosses
         .map(id => {
@@ -667,9 +688,9 @@ function runOptimization() {
     const btn = document.getElementById('run-btn');
     btn.disabled = true;
     btn.textContent = 'CALCULATING...';
-    
-    // Run in next tick for UI update
-    setTimeout(() => {
+    showLoading(true);
+
+    afterPaint(() => {
         try {
             const results = calculateOptimalTeams();
             displayResults(results);
@@ -677,78 +698,53 @@ function runOptimization() {
             console.error('Optimization failed:', error);
             showError('Failed to calculate optimal teams. Try adjusting your selections.');
         } finally {
+            showLoading(false);
             btn.disabled = false;
             btn.textContent = 'Find Optimal Teams';
         }
-    }, 50);
+    });
+}
+
+// Runs `fn` once the overlay has painted. Frames stall in a hidden tab, so a timeout backs it up.
+function afterPaint(fn) {
+    let done = false;
+    const run = () => { if (!done) { done = true; fn(); } };
+    requestAnimationFrame(() => setTimeout(run, 0));
+    setTimeout(run, 50);
+}
+
+function showLoading(show) {
+    document.getElementById('loading-overlay').style.display = show ? 'flex' : 'none';
 }
 
 function calculateOptimalTeams() {
     const selectedBossObjects = getSelectedBossObjects();
     const pinsByBoss = planToPins(plan, selectedBossObjects);
-    const availableUnits = getAvailableUnits(pinsByBoss);
-    const universalUnitNames = getUniversalUnitNames();
     // Deadly Assault compares teams of DIFFERENT archetypes across 3 bosses at once (banding,
     // totalScore sum, perBossFloor), so every `.score` here must be CALIBRATED, not raw.
     const calibration = requireCalibration(getCalibration());
     const selectedBossNames = selectedBossObjects.map(b => b.name);
-    
-    //TODO Decide if this should remain
-    console.group('🎮 Deadly Assault Debug Info');
-    console.log('📋 Available Units:', availableUnits.length);
-    console.table(availableUnits.map(u => ({
-        name: u.name,
-        tier: u.tier,
-        tags: u.tags.join(', '),
-        synergy: u.synergy ? JSON.stringify(u.synergy) : 'none'
-    })));
-    console.log('🌟 Universal Units:', universalUnitNames);
-    console.log('👹 Selected Bosses:', selectedBossObjects.map(b => b.name));
-    
-    const threeCharTeams = buildRosterTeams(availableUnits, universalUnitNames);
-    const teamLabels = Object.keys(threeCharTeams);
-    
-    console.log('🔢 Teams after universal extension:');
-    console.log(`   3-person teams: ${teamLabels.length}`);
-    console.log('📝 All 3-person team labels:', teamLabels);
-    
+
+    const pool = getTeamPool(getAvailableUnits(pinsByBoss), getUniversalUnitNames(), calibration);
+    const { availableUnits, threeCharTeams, teamLabels } = pool;
+    const pinsKey = JSON.stringify(pinsByBoss);
+
     const viableTeamsByBoss = {};
-    
     for (const boss of selectedBossObjects) {
-        console.group(`👹 Scoring teams for: ${boss.name}`);
-        console.log('   Weaknesses:', getBossWeaknesses(boss));
-        console.log('   Resistances:', boss.mechanics?.resistances ?? []);
-        console.log('   Shill:', boss.mechanics?.shill || 'none');
-        console.log('   Anti:', boss.mechanics?.anti || 'none');
-        
-        // A pinned boss scores only the teams its pins allow, not the whole roster.
-        const candidates = pinsByBoss
-            ? getCandidateTeamsForBoss({ bossName: boss.name, pinsByBoss, threeCharTeams, unitPool: availableUnits })
-            : threeCharTeams;
-        const { viable, disqualified: disqualifiedTeams, usedLenient } =
-            scoreTeamsForBoss(candidates, boss, calibration);
-        viableTeamsByBoss[boss.name] = viable;
-        
-        console.log(`   ✅ Viable teams: ${usedLenient ? 0 : viable.length}`);
-        console.log(`   ❌ Disqualified teams: ${disqualifiedTeams.length}`);
-        
-        if (usedLenient && disqualifiedTeams.length > 0) {
-            console.log('   🔍 Debugging disqualified teams:');
-            for (const dt of disqualifiedTeams.slice(0, 5)) {
-                const debugResult = scoreTeamForBoss(dt.team, boss, { debug: true });
-                console.log(`      ${dt.label}:`, debugResult);
-            }
-            console.log('   All teams were disqualified. Sample disqualified teams:');
-            console.table(disqualifiedTeams.slice(0, 10).map(t => ({ label: t.label, score: t.score })));
-            console.log(`   ⚠️ No viable teams - lenient mode viable teams: ${viable.length}`);
-        } else if (viable.length > 0) {
-            console.log('   Top viable teams:');
-            console.table(viable.slice(0, 5).map(t => ({ label: t.label, score: t.score.toFixed(1), raw: t.raw.toFixed(1), archetype: t.archetype })));
+        const bossKey = JSON.stringify(boss) + '|' + pinsKey;
+        let viable = pool.scoredByBoss.get(bossKey);
+        if (!viable) {
+            // A pinned boss scores only the teams its pins allow, not the whole roster.
+            const candidates = pinsByBoss
+                ? getCandidateTeamsForBoss({ bossName: boss.name, pinsByBoss, threeCharTeams, unitPool: availableUnits })
+                : threeCharTeams;
+            viable = scoreTeamsForBoss(candidates, boss, calibration).viable;
+            pool.scoredByBoss.set(bossKey, viable);
         }
-        
-        console.groupEnd();
+        // The solver mutates these lists on lenient fallback; hand it copies so the cache stays clean.
+        viableTeamsByBoss[boss.name] = viable.map(entry => ({ ...entry }));
     }
-    
+
     // Variations mode (standard score-sorted combinations) and Diverse mode
     // (DPS assignment as the first-class decision) share one solver so the
     // webapp and the deadly-assault CLI can never drift apart.
@@ -765,21 +761,11 @@ function calculateOptimalTeams() {
             return scored ? scored.score : null;
         },
         diverseLimit: DISPLAY_LIMIT,
-        log: console.log,
+        log: () => {},
         pinsByBoss,
         unitPool: availableUnits
     });
 
-    console.log(`Combinations: ${combinations.length}, Diverse strategies: ${diverseResults.length}`);
-    diverseResults.forEach((combo, i) => {
-        const detail = combo.assignments.map(a => {
-            const fp = teamDpsFingerprint(a.team);
-            return `${a.boss}: ${a.label} (${a.score.toFixed(0)}) [${fp}]`;
-        }).join(', ');
-        console.log(`  #${i + 1} (total: ${combo.totalScore.toFixed(0)}): ${detail}`);
-    });
-    console.groupEnd();
-    
     const lenientBosses = selectedBossObjects
         .filter(b => viableTeamsByBoss[b.name].some(t => t.lenient))
         .map(b => b.shortName || b.name);
