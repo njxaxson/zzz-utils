@@ -15,27 +15,141 @@ exception, at P0 until her baseline was settled. At 3.4 she moves to P6.
 | Buff | P0 (today) | P6 | Data change |
 |----|----|----|----|
 | Crit damage | 50% | 50% | none (`cd: 5`) |
-| Stun multiplier | none | 25% | add `stun-multiplier: 1`. On the 5%-step scale 25% is w1 ([BUFF-15]) |
-| Chain-attack damage | 20% | 30% | **[CONFIRM]** see below |
-| Ultimate damage | 40% | 70% | **[CONFIRM]** see below |
+| Stun multiplier | none | 25% | add `stun-multiplier: 1`; 25% is w1 on the 5%-step scale ([BUFF-15]) |
+| Chain-attack damage | 20% | 30% | `chains` 1 → **3** (owner) |
+| Ultimate damage | 40% | 70% | `ultimates` 2 → **4**, super-defining (owner) |
 
-Decisions needed before release:
+Pricing notes:
 
-* **Chain buff, 30%.** The chain scale (`CHAIN_BUFF_WORTH`, [BUFF-03]) has w1 = 20% (Ju Fufu today),
-  w2 = 25% (no supplier) and w3 = 35% (Koleda). 30% has no slot. Either repurpose w2 as 30% (no
-  other unit uses it), or add a slot and re-space the scale.
-* **Ultimate buff, 70%.** The ultimate-buff scale ([BUFF-13]) has a single point, 40% = w2. Either
-  pick a weight for 70%, or price it by percentage the way chain buffs are.
-* **Pull tip.** Ju Fufu at P6 is worth recommending for a high-power ultimate engine only, such as
-  Yixuan or Seed (owner ruling), not as a general stunner.
+* **Chain buff.** Weight 3 is priced at Koleda's 35% (`CHAIN_BUFF_WORTH[3]` = 1.75), slightly above the
+  real 30%. That's the owner's ruling, and accepted.
+* **Ultimate buff.** It is priced linearly in weight ([BUFF-13]), so weight 4 pays twice what today's
+  40% does, where the real ratio is 70/40 = 1.75. The owner rated it super-defining, so the extra is
+  accepted.
 
-Expected to move: her rungs in rankings TESTs 4 (YSG, Nightmare), 7 (Evelyn), 105 (YSG) and 107–110
-(rupture ladders), and mechanics TEST 59. Re-adjudicate the ladders; don't tune to fit.
+**Tier.** Owner's expectation: Ju Fufu is reclassified **T1.5 → T0.5**, as a good general stunner
+for players without Norma, not only as an ultimate buffer. Early playtesting suggests she may be the
+best stunner for Sunbringer. She would have to be FLEX there, because her `join` has no armorer
+option; see [flex compatibility](flex-compatibility.md).
+
+**Pull engine.** Ju Fufu at P6 is worth pulling as a general stunner. Her ultimate buff is still
+the thing that sets her apart, so the pull engine should weigh a huge ultimate buffer (`buffs.ultimates`
+4) in its recommendations for rosters that own a high-power ultimate engine (Yixuan, Seed, and
+YSG's double ultimate), not merely surface it as a tip. [CONFIRM: the shape of that credit when
+this is implemented]
+
+### Projected impact
+
+This is what the engine predicts, so early playtesting can confirm or contradict it. It was
+projected on 2026-11-05 on an in-memory copy of the units, before any data change. Each team is a
+stunner, the carry and the named partner. Each P6 column applies the P6 data at a different tier:
+today's T1.5, then T1, then the expected T0.5.
+
+**Ju Fufu's rank among the carry's stunners:**
+
+| Carry, partner | Boss | P0 | P6, T1.5 | P6, T1 | P6, T0.5 |
+|----|----|----|----|----|----|
+| Yixuan, Lucia | Miasma Priest | #4 | #3 | #3 | #3 |
+| Yixuan, Lucia | UCC | #4 | #3 | #3 | #3 |
+| Starlight Billy, Lucia | The Defiler | #3 | #3 | #2 | **#1** |
+| Starlight Billy, Lucia | Thrall & Sobek | #4 | #3 | #2 | **#1** |
+| Yidhari, Lucia | Thrall & Sobek | #4 | #3 | #3 | #2 |
+| Yidhari, Lucia | Wandering Hunter | #2 | #2 | #2 | **#1** |
+| Banyue, Lucia | Notorious Pompey | #3 | #2 | #2 | **#1** |
+| Banyue, Lucia | Wandering Hunter | #2 | #2 | #2 | **#1** |
+| Sunbringer, Robin (FLEX) | Kusarikku | #6 | #3 | #2 | **#1** |
+| Sunbringer, Robin (FLEX) | Blasphemer | #5 | #3 | #2 | **#1** |
+| Evelyn, Astra | Notorious Pompey | #4 | #4 | #3 | #2 |
+| Evelyn, Sunna | Blasphemer | #4 | #4 | #3 | #2 |
+| Seed, Orphie | The Defiler | #4 | #2 | #2 | #2 |
+| Seed, Orphie | UCC | #4 | #2 | **#1** | **#1** |
+
+**Top of each ladder at P6, T0.5:**
+
+| Carry, partner | Boss | Scores |
+|----|----|----|
+| Yixuan, Lucia | Miasma Priest | Dialyn 565.3, Norma 550.1, **Ju Fufu 536.4**, Roxy 514.2 |
+| Yixuan, Lucia | UCC | Dialyn 554.3, Norma 539.1, **Ju Fufu 525.4**, Roxy 503.2 |
+| Starlight Billy, Lucia | The Defiler | **Ju Fufu 486.8**, Dialyn 484.9, Norma 479.7 |
+| Starlight Billy, Lucia | Thrall & Sobek | **Ju Fufu 494.8**, Dialyn 492.9, Norma 487.7 |
+| Yidhari, Lucia | Thrall & Sobek | Dialyn 492.3, **Ju Fufu 488.5**, Norma 486.9 |
+| Yidhari, Lucia | Wandering Hunter | **Ju Fufu 503.5**, Norma 501.9, Koleda 459.9 |
+| Banyue, Lucia | Notorious Pompey | **Ju Fufu 490.5**, Norma 488.9, Dialyn 464.3 |
+| Banyue, Lucia | Wandering Hunter | **Ju Fufu 486.5**, Norma 484.9, Koleda 442.9 |
+| Sunbringer, Robin (FLEX) | Kusarikku | **Ju Fufu 508.5**, Roxy 507.7, Norma 502.2 |
+| Sunbringer, Robin (FLEX) | Blasphemer | **Ju Fufu 526.5**, Roxy 525.7, Norma 520.2 |
+| Evelyn, Astra | Notorious Pompey | Norma 470.0, **Ju Fufu 439.6**, Dialyn 439.3 |
+| Evelyn, Sunna | Blasphemer | Norma 443.1, **Ju Fufu 413.0**, Dialyn 411.3 |
+| Seed, Orphie | The Defiler | Dialyn 430.3, **Ju Fufu 422.7**, Trigger 400.1 |
+| Seed, Orphie | UCC | **Ju Fufu 411.7**, Dialyn 404.3, Trigger 389.1 |
+
+For YSG (stunner, YSG and partner):
+
+| Boss | Ju Fufu teams, P0 → P6 T0.5 | What changes |
+|----|----|----|
+| Primordial Nightmare | Ju Fufu/YSG/Sunna 450.3 → **475.0**; Ju Fufu/YSG/Zhao 424.6 → **449.3** | Both pass the double-support lines below Zhao/Sunna (476.5): YSG/Astra/Sunna 453.6 and YSG/Zhao/Astra 426.8. Ju Fufu/YSG/Sunna ends 1.5 under Zhao/Sunna |
+| Thrall & Sobek | Ju Fufu/YSG/Sunna 453.2 → 477.9 | Still under every double-support line (YSG/Zhao/Astra 485.8) |
+
+**What to watch in playtesting:**
+
+* **Yixuan:** the engine keeps Ju Fufu third at every tier, about 14 under Norma and 29 under Dialyn
+  at T0.5. If playtests put her level with or above Dialyn for Yixuan, the engine is undercrediting
+  her ultimate buff on a double-ultimate carry.
+* **Plain rupture carries (Starlight Billy, Yidhari, Banyue):** at T0.5 she edges Dialyn or Norma
+  for #1 by under 2 points, a tie in practice. The tier settles it: she is #2–#3 at T1.5 and T1.
+* **Sunbringer:** she climbs from #5–6 to #3 on P6 alone, #2 at T1 and #1 at T0.5, where she edges
+  Roxy by under 1 point. That matches early playtest reports. It needs her to be FLEX, since her
+  `join` has no armorer option, and the suites score only legal teams; see TEST 103 below.
+* **Evelyn and Seed:** she reaches #2 for Evelyn at T0.5, 0.3 ahead of Dialyn, and #1–#2 for Seed.
+  Seed is an ultimate engine, so this is her ultimate buff working as intended.
+* **YSG:** a predicted **meta shift**, not an engine fault. Nobody runs Ju Fufu for YSG today. At
+  P6 her +70% ultimate damage lands on both of YSG's ultimates, on top of +50% crit damage. On
+  Nightmare her teams pass YSG/Astra/Sunna and YSG/Zhao/Astra, and Ju Fufu/YSG/Sunna sits 1.5 under
+  YSG/Zhao/Sunna. Watch whether players start running her for YSG.
+
+**Tests that fail with her P6 data.** Measured on 2026-11-05: her P6 data and T0.5 were written into
+`units.json` temporarily, all six suites were run, and the file was restored. Calibration was not
+regenerated.
+
+Mechanics: **no failures.** TEST 59's chain-buff part used to fail here. It used Ju Fufu's live data as its
+"weight 1" fixture, so her P6 weight 3 broke a ratio the pricing rule never changed. Fixed on
+2026-11-05: the test now uses synthetic copies of Ju Fufu with pinned weights (`chains: 1,
+ultimates: 2` and `chains: 3`), so no roster change can break it. Rechecked with her P6 data applied:
+mechanics passes.
+
+Rankings (meta shifts to re-adjudicate):
+
+* **TEST 4** (YSG on Nightmare). The ladder puts Ju Fufu/YSG/Sunna under YSG/Astra/Sunna; at P6 it
+  scores 475.0 against 453.6. This is the predicted YSG meta shift above.
+* **TEST 7** (Evelyn on Pompey). The accepted ladder is Norma > Dialyn > Lighter > Ju Fufu > Koleda.
+  At P6 she passes Lighter (439.6 vs 433.3) and Dialyn by 0.3.
+* **TEST 14** (Banyue's support ladder). Norma/Banyue/Lucia must lead; Ju Fufu edges it by 1.6 on
+  Pompey and on Wandering Hunter.
+* **TEST 101** (Hugo). Ju Fufu/Roxy/Hugo rises above Promeia/Remielle/Velina on Infernal Revenant
+  (342.3 vs 322.5). The test compares calibrated scores and calibration was not regenerated for this
+  run, so recheck it after regenerating before treating it as real.
+* **TEST 105** (Ju Fufu under the YSG double-support lines on the neutral boss). It fails for the
+  same reason as TEST 4.
+* **TESTs 107–110** (rupture stunner ladders). She passes Roxy for Yixuan on both bosses, and leads
+  or ties for #1 on Starlight Billy, Yidhari and Banyue, as in the tables above.
+
+Cohesion fixture (one judgement):
+
+* **evelyn-stunner-ladder-pompey.** This is the same Evelyn ladder as rankings TEST 7, and fails for
+  the same reason.
+
+Still passing:
+
+* **TEST 103** (Sunbringer's best team is Roxy/Robin) still passes. The suites score only legal
+  teams, and without FLEX Ju Fufu cannot join Sunbringer. If FLEX teams are ever scored there, the
+  projection above says she would edge Roxy.
+* Recommendations, plan and bucketing pass.
 
 Doc follow-ups once it lands:
 
 * remove the "Ju Fufu at P0" exception from [unit-object](../data-model/unit-object.md) and
-  [buff weights](../data-model/buff-weights.md);
+  [buff weights](../data-model/buff-weights.md), and add her P6 rows to the chain, ultimate and
+  stun-multiplier tables;
 * update the [BUFF-13] notes in [buffs and debuffs](../data-model/buffs-and-debuffs.md).
 
 ### Vivian: P6 unlock

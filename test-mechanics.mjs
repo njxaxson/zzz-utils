@@ -2501,12 +2501,20 @@ async function main() {
             'a selfish evasive unit takes every assist, so two defensive teammates count for nothing');
     });
 
-    // TEST 59: an ultimate-damage buff (Ju Fufu's `buffs.ultimates: 2`) is priced by the
-    // consumer's ultimate frequency, not its size, at a share set by the part it plays, and is
-    // never read as an ultimate provision. [BUFF-13] A chain-damage buff pays by percentage. [BUFF-03]
+    // TEST 59: an ultimate-damage buff (`buffs.ultimates`) is priced by the consumer's ultimate
+    // frequency, not its size, at a share set by the part it plays, and is never read as an
+    // ultimate provision. [BUFF-13] A chain-damage buff pays by percentage. [BUFF-03]
+    // The suppliers are synthetic copies of Ju Fufu with pinned weights, so a roster change cannot break the rule.
     run('TEST 59: ultimate-damage buff — worth, double factor, role shares, not a provision', () => {
-        const pair = (names, to, key, from = 'Ju Fufu') => {
-            const lines = traceLines(names.map(unitNamed), NEUTRAL_BOSS);
+        const buffer = (name, buffs) => {
+            const u = structuredClone(unitNamed('Ju Fufu'));
+            return { ...u, id: name.toLowerCase().replace(/\W+/g, '-'), name, mechanics: { ...u.mechanics, buffs, utility: { ultimates: 1 } } };
+        };
+        const B1 = buffer('Test Buffer', { ultimates: 2, chains: 1 });
+        const B3 = buffer('Test Buffer Chains 3', { chains: 3 });
+        const resolve = n => (typeof n === 'string' ? unitNamed(n) : n);
+        const pair = (members, to, key, from = B1.name) => {
+            const lines = traceLines(members.map(resolve), NEUTRAL_BOSS);
             const start = lines.findIndex(l => l.trim() === `${from} → ${to}:`);
             if (start < 0) return 0;
             for (let i = start + 1; i < lines.length && !lines[i].includes('pair total'); i++) {
@@ -2515,32 +2523,31 @@ async function main() {
             }
             return 0;
         };
-        const ub = (names, to) => pair(names, to, 'ultimate-buff');
+        const ub = (names, to) => pair([B1, ...names], to, 'ultimate-buff');
         // Frequency, not size: Evelyn (strong 1) and Harumasa pay alike; Yixuan's double pays twice.
-        const evelyn = ub(['Ju Fufu', 'Evelyn', 'Astra'], 'Evelyn'), yixuan = ub(['Ju Fufu', 'Yixuan', 'Lucia'], 'Yixuan');
+        const evelyn = ub(['Evelyn', 'Astra'], 'Evelyn'), yixuan = ub(['Yixuan', 'Lucia'], 'Yixuan');
+        assert(evelyn > 0, 'fixture: the weight-2 ultimate buff must reach Evelyn');
         assert(Math.abs(yixuan - 2 * evelyn) < 0.11, `a double ultimate pays twice a single one: ${yixuan} vs 2 x ${evelyn}`);
-        const sigrid = ub(['Ju Fufu', 'Sigrid', 'Astra'], 'Sigrid'), harumasa = ub(['Ju Fufu', 'Harumasa', 'Rina'], 'Harumasa');
+        const sigrid = ub(['Sigrid', 'Astra'], 'Sigrid'), harumasa = ub(['Harumasa', 'Rina'], 'Harumasa');
         assert(Math.abs(evelyn - harumasa) < 0.11, `the ultimate's size does not change the worth: Evelyn ${evelyn} vs Harumasa ${harumasa}`);
         assert(sigrid > 0 && sigrid < harumasa / 2, `a weak ultimate earns a little, not nothing: ${sigrid}`);
         // Shares: DPS 1, (pseudo-)stunner 0.85, strong-ultimate support 0.5, damage-dealing support 0.35, other 0.
-        assert(Math.abs(ub(['Ju Fufu', 'Caesar', 'Harumasa'], 'Caesar') - 0.85 * harumasa) < 0.11, 'Caesar, a pseudo-stunner, takes 0.85');
-        assert(Math.abs(ub(['Ju Fufu', 'Harumasa', 'Rina'], 'Rina') - 0.5 * harumasa) < 0.11, 'Rina (strong 2) takes 0.5');
-        assert(Math.abs(ub(['Ju Fufu', 'Yixuan', 'Lucia'], 'Lucia') - 0.35 * harumasa) < 0.11, 'Lucia (declared ATK) takes 0.35');
-        assert(ub(['Ju Fufu', 'Evelyn', 'Astra'], 'Astra') === 0, 'Astra (no declared ATK or basic damage) takes nothing');
+        assert(Math.abs(ub(['Caesar', 'Harumasa'], 'Caesar') - 0.85 * harumasa) < 0.11, 'Caesar, a pseudo-stunner, takes 0.85');
+        assert(Math.abs(ub(['Harumasa', 'Rina'], 'Rina') - 0.5 * harumasa) < 0.11, 'Rina (strong 2) takes 0.5');
+        assert(Math.abs(ub(['Yixuan', 'Lucia'], 'Lucia') - 0.35 * harumasa) < 0.11, 'Lucia (declared ATK) takes 0.35');
+        assert(ub(['Evelyn', 'Astra'], 'Astra') === 0, 'Astra (no declared ATK or basic damage) takes nothing');
         // Not a provision: the ultimate need is fed by utility.ultimates alone, so stripping the buff leaves it unchanged.
-        const need = ju => {
-            const lines = traceLines([ju, unitNamed('Yixuan'), unitNamed('Lucia')], NEUTRAL_BOSS);
+        const need = supplier => {
+            const lines = traceLines([supplier, unitNamed('Yixuan'), unitNamed('Lucia')], NEUTRAL_BOSS);
             const l = lines.find(x => x.includes('need(ultimates)'));
             return l ? Number(/need\(ultimates\): ([\d.]+)/.exec(l)[1]) : 0;
         };
-        const ju = unitNamed('Ju Fufu');
-        const { ultimates: _drop, ...noUlt } = ju.mechanics.buffs;
-        const juBare = { ...structuredClone(ju), mechanics: { ...structuredClone(ju.mechanics), buffs: noUlt } };
-        assert(need(ju) > 0 && need(ju) === need(juBare), 'buffs.ultimates must not feed the ultimate need channel');
-        // Chain buff by percentage: Koleda's weight 3 (35%) pays 1.75x Ju Fufu's weight 1 (20%) into the same carry. [BUFF-03]
-        const juChain = pair(['Ju Fufu', 'Evelyn', 'Astra'], 'Evelyn', 'chain-buff');
-        const koChain = pair(['Koleda', 'Evelyn', 'Astra'], 'Evelyn', 'chain-buff', 'Koleda');
-        assert(juChain > 0 && Math.abs(koChain - 1.75 * juChain) < 0.11, `chain buff weights pay by percentage: Koleda ${koChain} vs 1.75 x Ju Fufu ${juChain}`);
+        const bare = buffer('Test Buffer', { chains: 1 });
+        assert(need(B1) > 0 && need(B1) === need(bare), 'buffs.ultimates must not feed the ultimate need channel');
+        // Chain buff by percentage: weight 3 (35%) pays 1.75x weight 1 (20%) into the same carry. [BUFF-03]
+        const w1 = pair([B1, 'Evelyn', 'Astra'], 'Evelyn', 'chain-buff');
+        const w3 = pair([B3, 'Evelyn', 'Astra'], 'Evelyn', 'chain-buff', B3.name);
+        assert(w1 > 0 && Math.abs(w3 - 1.75 * w1) < 0.11, `chain buff weights pay by percentage: weight 3 ${w3} vs 1.75 x weight 1 ${w1}`);
     });
 
     // TEST 60: a stunless carry beside a stunner and a support is its own structure, below the
