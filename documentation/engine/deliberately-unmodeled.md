@@ -50,6 +50,14 @@ Give it a dedicated key only when one of these happens:
 * Sunbringer's ladders show she over-demands stun, because the release lands outside the window.
 
 
+## Small flat resource bonuses
+
+Flat grants of a resource, such as Energy, Decibels, Adrenaline or Sharpness, are not modelled
+(owner, 2026-11-08). Their effect on outcomes is too small to price. Examples: Robin's one-time 3000
+decibels on entering battle, which (as a supportive unit) only lets her start her buffs early, and the 20 Sharpness her
+Ultimate refunds to armorers. Ultimate **provision** (`utility.ultimates`) is different and is
+modelled: it is a repeatable, carry-facing share of an ultimate, not a one-off top-up.
+
 ## Mindscape and Potential synergies
 
 The engine assumes one fixed investment level for every unit, so anything that only exists

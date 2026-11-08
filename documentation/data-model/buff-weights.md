@@ -218,7 +218,7 @@ counts at its effective rate: through the damage formula a 20% RES cut is worth 
 | +12% direct disorder buff | 1 | Vivian |
 | +250% disorder multiplier increase; effectively a disorder buff | 2 | Yanagi |
 | 18%–20% | 3 | Yuzuha (depends on build) |
-| +35% direct disorder buff | 3 | Kafka (may need w4, to be determined, still too early to know) |
+| 100% crit rate, +35% crit damage | 3 | Kafka (may need w4, to be determined, still too early to know) |
 
 ### Abloom — `buffs.abloom`
 

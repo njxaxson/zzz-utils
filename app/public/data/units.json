@@ -996,7 +996,7 @@
                 "def": 3,
                 "atk": { "cases": [ { "when": { "tag": "stun" }, "value": 2 }, { "value": 0 } ] }
             },
-            "utility": { "shields": 3, "heal:team": 1, "rotations": "limited" },
+            "utility": { "shields": 3, "rotations": "limited" },
             "scaling": { "maim": 1, "hp": 3 }
         },
         "faction": "Unknown Realm",

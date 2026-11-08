@@ -15,11 +15,18 @@ exception, at P0 until her baseline was settled. At 3.4 she moves to P6.
 | Buff | P0 (today) | P6 | Data change |
 |----|----|----|----|
 | Crit damage | 50% | 50% | none (`cd: 5`) |
-| Stun multiplier | none | 25% | add `stun-multiplier: 1`; 25% is w1 on the 5%-step scale ([BUFF-15]) |
+| Stun multiplier | none | 25% | add `stun-multiplier: 1` |
 | Chain-attack damage | 20% | 30% | `chains` 1 → **3** (owner) |
 | Ultimate damage | 40% | 70% | `ultimates` 2 → **4**, super-defining (owner) |
 
 Pricing notes:
+
+* **The 25% stun modifier (beta 3.4.3).** The English text calls it "Daze Vulnerability". That is a
+  poor translation: the original Chinese makes it the stun modifier (owner, 2026-11-08). In rev 20053876
+  it sat in her P6. In 3.4.3 it moved to her **Additional Ability**, which needs an Attack or Rupture
+  teammate, so it is base kit from 3.4 on. A plain `stun-multiplier: 1` is right: like every
+  Additional Ability it is assumed active, because a team that breaks her join is illegal and never
+  scored ([investment assumptions](../concepts/investment-assumptions.md)).
 
 * **Chain buff.** Weight 3 is priced at Koleda's 35% (`CHAIN_BUFF_WORTH[3]` = 1.75), slightly above the
   real 30%. That's the owner's ruling, and accepted.
@@ -28,9 +35,10 @@ Pricing notes:
   accepted.
 
 **Tier.** Owner's expectation: Ju Fufu is reclassified **T1.5 → T0.5**, as a good general stunner
-for players without Norma, not only as an ultimate buffer. Early playtesting suggests she may be the
-best stunner for Sunbringer. She would have to be FLEX there, because her `join` has no armorer
-option; see [flex compatibility](flex-compatibility.md).
+for players without Norma, not only as an ultimate buffer. Early playtesting on the pre-3.4.3 build
+suggested she was the best stunner for Sunbringer; since 3.4.3 she isn't (owner). Her `join` has no
+armorer option, so she could only run beside Sunbringer as FLEX, without her stun modifier. Sunbringer
+still values her other buffs, but Roxy is the best stunner for her.
 
 **Pull engine.** Ju Fufu at P6 is worth pulling as a general stunner. Her ultimate buff is still
 the thing that sets her apart, so the pull engine should weigh a huge ultimate buffer (`buffs.ultimates`
@@ -57,8 +65,8 @@ today's T1.5, then T1, then the expected T0.5.
 | Yidhari, Lucia | Wandering Hunter | #2 | #2 | #2 | **#1** |
 | Banyue, Lucia | Notorious Pompey | #3 | #2 | #2 | **#1** |
 | Banyue, Lucia | Wandering Hunter | #2 | #2 | #2 | **#1** |
-| Sunbringer, Robin (FLEX) | Kusarikku | #6 | #3 | #2 | **#1** |
-| Sunbringer, Robin (FLEX) | Blasphemer | #5 | #3 | #2 | **#1** |
+| Sunbringer, Robin (FLEX) | Kusarikku | #6 | #4 | #4 | #4 |
+| Sunbringer, Robin (FLEX) | Blasphemer | #5 | #4 | #4 | #4 |
 | Evelyn, Astra | Notorious Pompey | #4 | #4 | #3 | #2 |
 | Evelyn, Sunna | Blasphemer | #4 | #4 | #3 | #2 |
 | Seed, Orphie | The Defiler | #4 | #2 | #2 | #2 |
@@ -76,8 +84,8 @@ today's T1.5, then T1, then the expected T0.5.
 | Yidhari, Lucia | Wandering Hunter | **Ju Fufu 503.5**, Norma 501.9, Koleda 459.9 |
 | Banyue, Lucia | Notorious Pompey | **Ju Fufu 490.5**, Norma 488.9, Dialyn 464.3 |
 | Banyue, Lucia | Wandering Hunter | **Ju Fufu 486.5**, Norma 484.9, Koleda 442.9 |
-| Sunbringer, Robin (FLEX) | Kusarikku | **Ju Fufu 508.5**, Roxy 507.7, Norma 502.2 |
-| Sunbringer, Robin (FLEX) | Blasphemer | **Ju Fufu 526.5**, Roxy 525.7, Norma 520.2 |
+| Sunbringer, Robin (FLEX) | Kusarikku | Roxy 507.7, Norma 502.2, Dialyn 498.1, **Ju Fufu 496.1** |
+| Sunbringer, Robin (FLEX) | Blasphemer | Roxy 525.7, Norma 520.2, Dialyn 516.1, **Ju Fufu 514.1** |
 | Evelyn, Astra | Notorious Pompey | Norma 470.0, **Ju Fufu 439.6**, Dialyn 439.3 |
 | Evelyn, Sunna | Blasphemer | Norma 443.1, **Ju Fufu 413.0**, Dialyn 411.3 |
 | Seed, Orphie | The Defiler | Dialyn 430.3, **Ju Fufu 422.7**, Trigger 400.1 |
@@ -97,9 +105,13 @@ For YSG (stunner, YSG and partner):
   her ultimate buff on a double-ultimate carry.
 * **Plain rupture carries (Starlight Billy, Yidhari, Banyue):** at T0.5 she edges Dialyn or Norma
   for #1 by under 2 points, a tie in practice. The tier settles it: she is #2–#3 at T1.5 and T1.
-* **Sunbringer:** she climbs from #5–6 to #3 on P6 alone, #2 at T1 and #1 at T0.5, where she edges
-  Roxy by under 1 point. That matches early playtest reports. It needs her to be FLEX, since her
-  `join` has no armorer option, and the suites score only legal teams; see TEST 103 below.
+* **Sunbringer (informational only).** Ju Fufu can't legally join Sunbringer, so the engine never
+  scores this pairing. FLEX is a rare outlier that isn't modelled precisely (in practice only Nicole,
+  and increasingly Rina, are run off their joins). The Sunbringer rows are a hand projection of the
+  real game: as a FLEX stunner her Additional Ability, and so her stun modifier, doesn't apply, so the
+  rows leave it out. She lands #4 at every P6 tier, about 12 under Roxy at T0.5. Roxy stays Sunbringer's
+  best stunner (owner). Before 3.4.3 the modifier sat in her P6 and so applied anywhere, which is why
+  early playtests on that build put her first.
 * **Evelyn and Seed:** she reaches #2 for Evelyn at T0.5, 0.3 ahead of Dialyn, and #1–#2 for Seed.
   Seed is an ultimate engine, so this is her ultimate buff working as intended.
 * **YSG:** a predicted **meta shift**, not an engine fault. Nobody runs Ju Fufu for YSG today. At
@@ -141,9 +153,11 @@ Cohesion fixture (one judgement):
 Still passing:
 
 * **TEST 103** (Sunbringer's best team is Roxy/Robin) still passes. The suites score only legal
-  teams, and without FLEX Ju Fufu cannot join Sunbringer. If FLEX teams are ever scored there, the
-  projection above says she would edge Roxy.
+  teams, and Ju Fufu cannot join Sunbringer.
 * Recommendations, plan and bucketing pass.
+
+Her P6 chain and ultimate numbers (+10% / +30% final damage on top of the core 20% / 40%) did not change
+in beta 3.4.3, so the projections above still stand.
 
 Doc follow-ups once it lands:
 
@@ -154,10 +168,22 @@ Doc follow-ups once it lands:
 
 ### Vivian: P6 unlock
 
-`stats.am` 2.5 → **3**. Nothing else changes in her data.
+Updated for beta 3.4.3 (2026-11-07). Rev 20053876's P6 gave only Anomaly Mastery +30, Abloom DMG +50%
+and Featherbloom buildup +50%. In 3.4.3 the awakened potential (Starmoon Sonnet) grew:
 
-Expected to move the anomaly ladders, in particular rankings TESTs 82 (Miyabi), 90 and 93
-(Remielle's third slot) and 97 (Vesper).
+| P6 effect (3.4.3) | Data change |
+|----|----|
+| Each Featherbloom: Anomaly Mastery +30, up to 3 stacks (+90), 30s | `stats.am` 2.5 → **3** |
+| Each Featherbloom: whole squad's DMG +8%, up to 3 stacks (+24%), 30s | add `buffs.dmg: 2` (24% is w2 on the general-damage scale) |
+| Whole squad's Disorder DMG +15% | `buffs.disorders` 1 → **2**: her +12% Corruption-only buff plus a flat +15% sits between Vivian's old 12% (w1) and Kafka's 35% (w3) |
+| Vivian's Abloom DMG +50%; Featherbloom buildup +50% | none: `damage.abloom` is already 3 (may need to be recalibrated at w4 after further playtesting) | 
+
+Featherbloom fires whenever a teammate applies an Attribute Anomaly (her Additional Ability), so the
+stacks are easy to hold on an anomaly team. Weights agreed by the owner (2026-11-08).
+
+Expected to move the anomaly ladders, in particular rankings TESTs 82 (Miyabi), 90 and 93 (Remielle's
+third slot) and 97 (Vesper). The squad damage and disorder buffs make her a stronger partner for any non-wind
+anomaly carry, not just a better sub-DPS.
 
 ### Caesar and Seth: Counter Assist
 

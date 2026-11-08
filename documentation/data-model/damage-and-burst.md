@@ -4,6 +4,12 @@
 `aftershock`, `abloom`, `polarity`, `totalize`, `luminize`, `laceration`, `maim`, and the
 ultimate variants.
 
+A `damage` weight says how much of the kit delivers that kind of damage: its share of the unit's
+output and significance, **not** its modifier (owner, 2026-11-08). Kafka keeps `polarity: 3` after
+her 3.4.3 polarity disorder dropped from 90% to 60% of a disorder, because her kit is still built
+around polarity and disorder damage. Buff weights are the opposite: they track the modifier; see
+[buff weights](buff-weights.md).
+
 This page covers what those keys mean, why the ultimate keys are three separate things, and
 how the engine turns them into a burst number.
 
