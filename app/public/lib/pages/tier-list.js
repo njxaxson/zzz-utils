@@ -6,7 +6,7 @@
  */
 
 import { ELEMENTS } from '../common/constants.js';
-import { isShown } from '../common/preview.js';
+import { isShown, PREVIEW } from '../common/preview.js';
 
 const TIERS = ['0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4'];
 
@@ -22,7 +22,26 @@ const PHASE_LABELS = { 1: 'first banner', 2: 'second banner' };
 // Matches the 768px phone breakpoint: the note panel is a bottom sheet at or below it.
 const SHEET_QUERY = window.matchMedia('(max-width: 768px)');
 
-let notes = { recentSince: null, bands: {}, agents: {} };
+let notes = { bands: {}, agents: {} };
+
+// `X[.Y[.B]]` → { version: 'X.Y', phase: B }. A missing Y is 0; a missing or 0 B means the whole patch.
+function parseVersionParam(value) {
+    const m = /^(\d+)(?:\.(\d+))?(?:\.(\d+))?$/.exec(value ?? '');
+    return m ? { version: `${+m[1]}.${+(m[2] ?? 0)}`, phase: +(m[3] ?? 0) } : null;
+}
+
+// A release is an upper bound, so a patch with no banner means the end of the patch.
+function asUpperBound(r) {
+    return r && (r.phase ? r : { ...r, phase: Infinity });
+}
+
+const PARAMS = new URLSearchParams(location.search);
+// The page shows `since`..`release`, both inclusive; set in init(). The URL's `?release` / `?since`
+// override tier-notes.json's. `?release` overrides `?preview`; the file's default yields to it.
+let RELEASE = null;
+let SINCE = null;
+
+let unitByName = new Map();
 
 function hasRole(unit, roles) {
     return unit.tags.some(tag => roles.includes(tag));
@@ -44,7 +63,8 @@ function escapeHtml(text) {
 // --- History ---
 
 function versionKey(entry) {
-    return [...String(entry.version).split('.').map(Number), entry.phase ?? 0];
+    const [major, minor = 0] = String(entry.version).split('.').map(Number);
+    return [major, minor, entry.phase ?? 0];
 }
 
 function compareVersions(a, b) {
@@ -61,12 +81,53 @@ function versionLabel(entry) {
     return phase ? `${entry.version}, ${phase}` : String(entry.version);
 }
 
-// Every dated history entry, with the tier it moved from (null = debut).
-function datedMoves(name) {
+// Patch-level comparison; an entry with no banner matches either banner of its patch.
+function comparePatch(a, b) {
+    const [a1, a2] = versionKey(a), [b1, b2] = versionKey(b);
+    return a1 - b1 || a2 - b2;
+}
+
+// Undated (baseline) entries always count; dated ones only up to the release.
+function isReleased(entry, bound = RELEASE) {
+    if (!bound || entry.version == null) return true;
+    const d = comparePatch(entry, bound);
+    return d < 0 || (d === 0 && (entry.phase == null || entry.phase <= bound.phase));
+}
+
+function isSince(entry, since) {
+    const d = comparePatch(entry, since);
+    return d > 0 || (d === 0 && (entry.phase == null || entry.phase >= (since.phase ?? 0)));
+}
+
+// Every dated history entry, with the tier it moved from (null = debut). With no dated debut in
+// the notes, the debut comes from units.json `released`, at the oldest known tier.
+function allMoves(name) {
     const history = notes.agents[name]?.history ?? [];
-    return history
+    const moves = history
         .map((entry, i) => ({ name, entry, from: history[i + 1]?.tier ?? null }))
         .filter(m => m.entry.version != null);
+    const unit = unitByName.get(name);
+    const oldest = history[history.length - 1];
+    if (unit?.released != null && (!oldest || oldest.version == null)) {
+        moves.push({ name, entry: { version: String(unit.released), tier: oldest?.tier ?? unit.tier }, from: null });
+    }
+    return moves;
+}
+
+// The moves up to the release.
+function datedMoves(name) {
+    return allMoves(name).filter(m => isReleased(m.entry));
+}
+
+// The units on the page, at their tier as of the release. With none (a preview), `isShown` decides.
+function unitsAsOf(units) {
+    if (!RELEASE) return units.filter(isShown);
+    return units.flatMap(unit => {
+        const debut = allMoves(unit.name).at(-1);
+        if (debut ? !isReleased(debut.entry) : unit.available === false) return [];
+        const current = (notes.agents[unit.name]?.history ?? []).find(isReleased);
+        return [{ ...unit, tier: current?.tier ?? unit.tier }];
+    });
 }
 
 function moveDirection(move) {
@@ -172,14 +233,9 @@ function renderRecentChanges(shownNames) {
                 ${escapeHtml(m.entry.note ?? '')}</li>`).join('')}
         </ul>`;
 
-    // Versions from `recentSince` on (inclusive) show; older ones fold into a <details>.
-    const since = notes.recentSince != null ? { version: notes.recentSince } : null;
-    const isRecent = group => !since || compareVersions(group.version, since) >= 0;
-    const recent = groups.filter(isRecent).map(groupHtml).join('');
-    const older = groups.filter(g => !isRecent(g));
-    section.innerHTML = '<h2>Recent Changes</h2>' + recent + (older.length
-        ? `<details class="tier-list-more"><summary>Earlier changes</summary>${older.map(groupHtml).join('')}</details>`
-        : '');
+    // Only versions from `SINCE` on, inclusive. Nothing earlier shows.
+    const shown = groups.filter(group => !SINCE || isSince(group.version, SINCE));
+    section.innerHTML = '<h2>Recent Changes</h2>' + (shown.map(groupHtml).join('') || '<p>No tier changes in this range.</p>');
 }
 
 // --- Note panel ---
@@ -334,21 +390,41 @@ function checkNotes(units) {
     }
 }
 
+// Warns when an agent's debut and its `available` flag disagree about the default release.
+function checkRelease(units, defaultRelease) {
+    if (!defaultRelease) return;
+    for (const unit of units) {
+        const debut = allMoves(unit.name).at(-1);
+        if (!debut) continue;
+        const out = isReleased(debut.entry, defaultRelease);
+        if (out === (unit.available === false)) {
+            console.warn(`tier-notes.json: ${unit.name} debuts in ${versionLabel(debut.entry)}, but units.json says available: ${unit.available !== false}`);
+        }
+    }
+}
+
 async function init() {
     const [units, loadedNotes] = await Promise.all([
         fetch('./data/units.json').then(r => r.json()),
         fetch('./data/tier-notes.json').then(r => r.json()).catch(() => null)
     ]);
     if (loadedNotes) {
-        notes = { recentSince: loadedNotes.recentSince ?? null, bands: loadedNotes.bands ?? {}, agents: loadedNotes.agents ?? {} };
+        notes = { bands: loadedNotes.bands ?? {}, agents: loadedNotes.agents ?? {} };
     }
 
-    // `?preview=true` also shows unreleased units and their notes, for debugging.
-    const available = units.filter(isShown);
+    unitByName = new Map(units.map(u => [u.name, u]));
+
+    const defaultRelease = asUpperBound(parseVersionParam(loadedNotes?.release));
+    RELEASE = asUpperBound(parseVersionParam(PARAMS.get('release'))) ?? (PREVIEW ? null : defaultRelease);
+    SINCE = parseVersionParam(PARAMS.get('since')) ?? parseVersionParam(loadedNotes?.since);
+    checkRelease(units, defaultRelease);
+
+    // `?preview=true` also shows unreleased units and their notes; a URL `?release` overrides it.
+    const available = unitsAsOf(units);
     checkNotes(units);
 
-    // Only notes for units on the page count, so a preview's history stays hidden with it.
-    const shownNames = Object.keys(notes.agents).filter(name => available.some(u => u.name === name));
+    // Only units on the page count, so a hidden unit's history stays hidden with it.
+    const shownNames = available.map(u => u.name);
     const newestVersion = newestEntry(shownNames.flatMap(datedMoves))?.entry ?? null;
     renderTierList(available, newestVersion);
     renderBands();

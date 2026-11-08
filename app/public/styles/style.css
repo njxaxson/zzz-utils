@@ -4508,6 +4508,10 @@ a.rec-unit:hover {
     margin: 0;
 }
 
+.tier-list-intro p + p {
+    margin-top: 0.6rem;
+}
+
 .recent-changes h2 {
     margin: 0 0 0.5rem;
     font-size: 1rem;

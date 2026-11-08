@@ -125,6 +125,9 @@ Content comes from `units.json` (tiers) and `tier-notes.json` (the reasoning). S
   (`--warning`), not the accent orange, so it never reads as chrome or blends into a fire border.
 * **Preview:** `tier-list.html?preview=true` also shows `available: false` units and their notes, for
   debugging. Without it, a preview unit's history stays out of Recent Changes and the badges too.
+* **As-of view:** `?release=3.3.2` shows the list as of that release and overrides `preview`.
+  `?since=2.0.1` is the hard start of Recent Changes; nothing earlier shows. The full rules are in the
+  [tier-notes spec](../issues/resolved/tier-notes.md).
 * **Shareable links:** the open note is mirrored in the URL hash (`tier-list.html#remielle`,
   `#T1.5`), so the address bar can be copied as-is.
 * **Intro and Recent Changes:** "What the tiers mean" and "Where this list differs from

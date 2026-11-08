@@ -1,5 +1,6 @@
 {
-    "recentSince": "3.0",
+    "since": "3.0",
+    "release": "3.3.1",
     "bands": {
         "0": {
             "label": "Meta-defining",
@@ -106,7 +107,7 @@
                 "Cissia can hypercarry or work alongside Seed, and she is great against electric-weak bosses (UCC, Typhon, Defiler, Kusarikku). On those bosses, though, Claret is likely the better carry. From a boss's point of view, attack and armorer compete for the same electric slot."
             ],
             "history": [
-                { "version": "3.3", "phase": 2, "order": 5, "tier": 1, "note": "Claret emerges as the clear front-runner for electric teams, overshadowing the teams that Cissia would best run on." },
+                { "version": "3.3", "phase": 1, "order": 5, "tier": 1, "note": "Claret emerges as the clear front-runner for electric teams, overshadowing the teams that Cissia would best run on." },
                 { "tier": 0.5 }
             ]
         },
@@ -175,6 +176,16 @@
                 "Ju Fufu does her job for attack and rupture teams. Stronger stunners usually fill her slot."
             ]
         },
+        "Kafka": {
+            "summary": "A disorder-focused electric anomaly agent: Yanagi's job, done harder.",
+            "detail": [
+                "Kafka builds her damage around disorders rather than vortex. She buffs the whole team's disorder damage and adds a defensive assist, so she wants anomaly partners who keep disorders coming - Vivian above all.",
+                "That focus cuts both ways. Next to Velina, many of the disorders her buffs are meant for become vortexes instead, so the two clash on most bosses. Kafka's ceiling depends on how far disorder teams can close the gap to vortex teams."
+            ],
+            "history": [
+                { "version": "3.4", "tier": 0.5, "order": 3, "note": "The strongest disorder anomaly agent yet. Whether disorder teams can keep up with Velina's vortex teams will decide if she climbs any higher." }
+            ]
+        },
         "Koleda": {
             "summary": "The fastest stun rate in the game, and one of the few stunners fit for armorers.",
             "detail": [
@@ -213,11 +224,11 @@
             ]
         },
         "Miyabi": {
-            "summary": "Still unstoppable: new bosses are designed around her, and she still wins.",
+            "summary": "Anomaly and crit damage in one agent, still winning new matchups long after release.",
             "detail": [
-                "Other lists have downgraded Miyabi for one reason or another. Nonetheless, she still dominates new anti-anomaly bosses like Infernal Revenant. The game had to add a new element and a new kind of anomaly reaction (wind and vortex) to build anomaly matchups she couldn't crush.",
-                "Despite the hate, she still packs a punch, and she is one of the best speedsters in Operation Bagel, able to cover more ground than anyone else.",
-                "This list measures an agent's value to your account over time. On that measure, Miyabi is still T0."
+                "Miyabi brings both anomaly and crit-style damage, so she covers matchups that would otherwise take two different carries. New bosses keep being built to slow her down, and she still clears them; Infernal Revenant is the latest. The game even added a new element and reaction (wind and vortex) to build anomaly matchups she couldn't dominate.",
+                "She's also one of the best agents in Operation Bagel: the fastest, most mobile unit, able to cover more ground than anyone else.",
+                "Content that shills Sigrid may post bigger numbers, but that gap is a few thousand points at the top of the scoreboard. Miyabi's breadth is worth more to your account than that."
             ]
         },
         "Nangong": {
@@ -239,7 +250,7 @@
                 "A dedicated S-rank armorer support is due in 3.4, but for now Nicole is a top-tier pick, even as an A-rank."
             ],
             "history": [
-                { "version": "3.3", "phase": 2, "order": 2, "tier": 0.5, "note": "Season 3's defensive-assist requirements and her role as one of the few supports with armorer compatibility make her hard to replace on Claret teams. Her increasing relevance to the endgame elevates her to T0.5." },
+                { "version": "3.3", "phase": 1, "order": 2, "tier": 0.5, "note": "Season 3's defensive-assist requirements and her role as one of the few supports with armorer compatibility make her hard to replace on Claret teams. Her increasing relevance to the endgame elevates her to T0.5." },
                 { "tier": 1 }
             ]
         },
@@ -250,7 +261,7 @@
                 "She deals a lot of damage for a stunner, and gifts chain attacks to teammates. The evidence is in, and it's clear that she sets the new bar for an elite stun agent."
             ],
             "history": [
-                { "version": "3.3", "phase": 2, "order": 1, "tier": 0, "note": "Evidence shows that in many cases, Norma is even better for Claret than Roxy, the dedicated armorer stunner. Having long been considered eligible for T0, Norma finally earns her place." },
+                { "version": "3.3", "phase": 1, "order": 1, "tier": 0, "note": "Evidence shows that in many cases, Norma is even better for Claret than Roxy, the dedicated armorer stunner. Having long been considered eligible for T0, Norma finally earns her place." },
                 { "version": "3.0", "tier": 0.5, "note": "Uniquely compatible with Lucia and Pan Yinhu, she's the alternative to the heavily contested Dialyn on rupture teams. Her focus on chain attacks makes her the new best stunner for Evelyn and Starlight Billy." }
             ]
         },
@@ -273,7 +284,7 @@
                 "Without them her potential falls dramatically. That much dependence on specific teammates keeps her out of T0."
             ],
             "history": [
-                { "version": "3.3", "phase": 1, "tier": 0.5, "note": "The highest damage ceiling of any unit so far, but only on a team with Velina and Remielle. That limit on team construction keeps her from T0." }
+                { "version": "3.3", "phase": 1, "order": 0, "tier": 0.5, "note": "The highest damage ceiling of any unit so far, but only on a team with Velina and Remielle. That limit on team construction keeps her from T0." }
             ]
         },
         "Piper": {
@@ -298,6 +309,9 @@
             "summary": "The story's own attacker, strong but never quite the best possible choice.",
             "detail": [
                 "Pyrois comes free with the story and holds up well. They're a strong option, but the top attackers outperform them."
+            ],
+            "history": [
+                { "version": "3.0", "tier": 1, "note": "A free story agent who turned out surprisingly strong, and far ahead of Zhu Yuan. A miniature totalize lets them run with one stunner or two. Most ether-weak bosses are also ice-weak, so Pyrois largely supplants Ellen and Hugo as well." }
             ]
         },
         "Qingyi": {
@@ -357,7 +371,7 @@
                 "Seed needs a second attack agent beside her and works well on low-investment teams. She's great against electric-weak bosses, but Claret is likely the better carry on each of them."
             ],
             "history": [
-                { "version": "3.3", "phase": 2, "order": 4, "tier": 1, "note": "Claret sets the new bar for electric DPS agents, and while Seed is still strong, she is no longer the top choice. Combined with her uniquely restrictive team composition requirements, she falls to T1." },
+                { "version": "3.3", "phase": 1, "order": 4, "tier": 1, "note": "Claret sets the new bar for electric DPS agents, and while Seed is still strong, she is no longer the top choice. Combined with her uniquely restrictive team composition requirements, she falls to T1." },
                 { "tier": 0.5 }
             ]
         },
@@ -370,10 +384,11 @@
         "Severian": {
             "summary": "Very strong attack agent.",
             "detail": [
-                "Severian has shown to be a conventional-but-field-hungry attack agent with a high damage ceiling."
+                "Severian has shown to be a conventional-but-field-hungry attack agent with a high damage ceiling.",
+                "Pre-release playtesting puts Severian a clear step above the season 2 attackers at T0.5. Against wind-weak content he outperforms Sigrid; on neutral and ice-weak bosses she stays ahead."
             ],
             "history": [
-                { "version": "3.3", "phase": 2, "order": 0, "tier": 0.5, "note": "Like Sigrid, there is a possibility that Severian could earn a T0 slot - although season 3 is raising the bar and he may be overshadowed by other, even more powerful DPS agents." }
+                { "version": "3.3", "phase": 2, "order": 0, "tier": 0.5, "note": "He is a very strong attack agent - close in output to Sigrid (outside of wind-weak bosses where he tops her) - but season 3 is raising the bar and he may be overshadowed by other, even more powerful DPS agents." }
             ]
         },
         "Sigrid": {
@@ -426,7 +441,7 @@
                 "Before Roxy arrived, Trigger was still a top stun option for Claret. Roxy and Norma have since set a new standard for stunners who double as sub-DPS, and both carry more buffs than she does. Her aftershock-centric kit makes her a particular favorite for SAnby."
             ],
             "history": [
-                { "version": "3.3", "phase": 2, "order": 3, "tier": 1, "note": "Season 3 has set a new standard for stunners, and even in niche cases Trigger can no longer match them. She drops to T1 and sits comfortably on par with Lighter." },
+                { "version": "3.3", "phase": 1, "order": 3, "tier": 1, "note": "Season 3 has set a new standard for stunners, and even in niche cases Trigger can no longer match them. She drops to T1 and sits comfortably on par with Lighter." },
                 { "tier": 0.5 }
             ]
         },
@@ -469,7 +484,7 @@
             "summary": "If you can only have one rupture agent, you want grandmaster Yixuan.",
             "detail": [
                 "The only agent to officially hold a title other than void hunters, Yixuan dominated nearly every season 1 and season 2 boss and is still excellent against some season 3 bosses. Even the ether-weak, anti-rupture bosses like Vesper and Sweeper are within her reach for full clears.",
-                "She is also one of the best agents in Operation Bagel: high mobility, very frequent parries and generous invulnerability frames make her survivability exceptional. Other lists have moved her down, but on reliability and account value she remains T0."
+                "She is also one of the best agents in Operation Bagel: high mobility, very frequent parries and generous invulnerability frames make her survivability exceptional. On reliability and account value, she remains T0."
             ]
         },
         "Yuzuha": {
