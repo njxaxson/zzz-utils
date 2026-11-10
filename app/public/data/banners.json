@@ -1,12 +1,11 @@
 {
     "active" : [
-        "phoenix",
-        "velina"
+        "severian",
+        "norma"
     ],
     "upcoming": [
-        "severian",
-        "norma",
         "sunbringer",
-        "robin"
+        "robin",
+        "kafka"
     ]
 }

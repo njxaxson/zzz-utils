@@ -1103,7 +1103,6 @@
         "limited": true,
         "released": "3.3",
         "tier": 0.5,
-        "available": false,
         "tags": ["attack", "wind", "assist:defensive"],
         "join": ["stun", "support", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
