@@ -125,7 +125,7 @@ function unitsAsOf(units) {
     return units.flatMap(unit => {
         const debut = allMoves(unit.name).at(-1);
         if (debut ? !isReleased(debut.entry) : unit.available === false) return [];
-        const current = (notes.agents[unit.name]?.history ?? []).find(isReleased);
+        const current = (notes.agents[unit.name]?.history ?? []).find(entry => isReleased(entry));
         return [{ ...unit, tier: current?.tier ?? unit.tier }];
     });
 }
@@ -183,8 +183,8 @@ function renderTierList(units, newestVersion) {
     `;
 
     const rows = TIERS.map(tier => {
+        // Every band shows, even empty, so as-of views keep the full scale.
         const tierUnits = units.filter(u => String(u.tier) === tier);
-        if (tierUnits.length === 0) return '';
 
         const band = notes.bands[tier];
         const tierLabel = `<div class="tier-label-cell"><button type="button" class="tier-label" data-tier="${tier}" aria-haspopup="dialog"
@@ -218,8 +218,12 @@ function renderRecentChanges(shownNames) {
     const moves = shownNames.flatMap(datedMoves);
 
     const groups = [];
-    // Within a version: `order` first (entries without one go last), then by name.
-    const byOrder = (a, b) => (a.entry.order ?? Infinity) - (b.entry.order ?? Infinity) || a.name.localeCompare(b.name);
+    // Within a version: debuts (best tier first), then promotions, then demotions; then `order`
+    // (unset goes last), then name.
+    const KIND = { new: 0, up: 1, down: 2 };
+    const byOrder = (a, b) => KIND[moveDirection(a)] - KIND[moveDirection(b)]
+        || (a.from == null && b.from == null ? a.entry.tier - b.entry.tier : 0)
+        || (a.entry.order ?? Infinity) - (b.entry.order ?? Infinity) || a.name.localeCompare(b.name);
     for (const move of [...moves].sort((a, b) => compareVersions(b.entry, a.entry) || byOrder(a, b))) {
         const last = groups[groups.length - 1];
         if (last && compareVersions(last.version, move.entry) === 0) last.moves.push(move);

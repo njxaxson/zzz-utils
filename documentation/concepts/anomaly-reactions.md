@@ -172,12 +172,25 @@ A polarity **assault** is an extra physical anomaly proc. Alice's polarity assau
 *physical* anomaly procs — nothing more. They are not disorders: they generate none, satisfy
 no `scaling.disorders`, and are not what `utility.disorders` means.
 
-Only **Nangong** and **Yanagi** generate polarity disorders solo. Alice does not; annotating
-her as though she did produces a phantom "Alice exception" in the scoring.
+Only **Nangong**, **Yanagi** and **Kafka** generate polarity disorders solo. Alice does not;
+annotating her as though she did produces a phantom "Alice exception" in the scoring.
 
 What assaults *do* affect is the team's anomaly proc count, which anomaly-quantity scalers
 cash in. That is modelled as `utility["anomaly:<element>"]` — see
 [utility](../data-model/utility.md).
+
+### Disorder-class damage is a different thing too
+
+Some damage is *counted as* Disorder damage without being a Disorder. Kafka's **Lightning Lash**
+arcs are the case (beta 3.4.3: "All DMG dealt by Kafka's [Lightning Lash] is considered [Disorder]
+DMG"). Disorder-damage buffs (`buffs.disorders`) amplify them, but they are not Disorder
+occurrences, so they feed no `scaling.disorders`: they do not build Miyabi's or Alice's stacks
+(owner, 2026-11-08).
+
+Kafka's **Polarity Disorder** is a real Disorder. Her text calls it "a special [Disorder] effect"
+that "does not remove the target's Attribute Anomaly", which is word for word Yanagi's Polarity
+Disorder. So her `utility.disorders: 2` stands: it represents her polarity disorders, not her arcs.
+Her arcs are part of her `damage.polarity` delivery and supply nothing.
 
 In theory, future units could create uniquely create different element procs, such as polarity shocks, which
 

@@ -168,18 +168,24 @@ Doc follow-ups once it lands:
 
 ### Vivian: P6 unlock
 
-Updated for beta 3.4.3 (2026-11-07). Rev 20053876's P6 gave only Anomaly Mastery +30, Abloom DMG +50%
-and Featherbloom buildup +50%. In 3.4.3 the awakened potential (Starmoon Sonnet) grew:
+Updated for beta 3.4.3 Rev 20291004 (2026-11-08). Rev 20053876's P6 gave only Anomaly Mastery +30,
+Abloom DMG +50% and Featherbloom buildup +50%. In 3.4.3 the awakened potential (Starmoon Sonnet)
+grew. Earlier 3.4.3 revisions (through at least Rev 20266797) had +30 Anomaly Mastery per stack (+90). Rev 20291004 cut it to +10 per
+stack, which brings the total back to the original +30.
 
-| P6 effect (3.4.3) | Data change |
+| P6 effect (3.4.3 Rev 20291004) | Data change |
 |----|----|
-| Each Featherbloom: Anomaly Mastery +30, up to 3 stacks (+90), 30s | `stats.am` 2.5 → **3** |
+| Each Featherbloom: Anomaly Mastery +10, up to 3 stacks (+30), 30s | none: `stats.am` stays 2.5 for now (owner, 2026-11-08); revisit as playtesting deepens |
 | Each Featherbloom: whole squad's DMG +8%, up to 3 stacks (+24%), 30s | add `buffs.dmg: 2` (24% is w2 on the general-damage scale) |
 | Whole squad's Disorder DMG +15% | `buffs.disorders` 1 → **2**: her +12% Corruption-only buff plus a flat +15% sits between Vivian's old 12% (w1) and Kafka's 35% (w3) |
 | Vivian's Abloom DMG +50%; Featherbloom buildup +50% | none: `damage.abloom` is already 3 (may need to be recalibrated at w4 after further playtesting) | 
 
 Featherbloom fires whenever a teammate applies an Attribute Anomaly (her Additional Ability), so the
-stacks are easy to hold on an anomaly team. Weights agreed by the owner (2026-11-08).
+stacks are easy to hold on an anomaly team. Weights agreed by the owner (2026-11-08), before the
+Anomaly Mastery cut.
+
+Rev 20291004 also turns her P6 extra hits on EX Special Attack: Violet Requiem from buildup-only
+hits into full-damage hits. That is her own delivery and changes no weight.
 
 Expected to move the anomaly ladders, in particular rankings TESTs 82 (Miyabi), 90 and 93 (Remielle's
 third slot) and 97 (Vesper). The squad damage and disorder buffs make her a stronger partner for any non-wind
