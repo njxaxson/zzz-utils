@@ -49,6 +49,8 @@ This matters for element resistance. A stunner whose element is resisted is *pen
     not last.
 * 2.4
   * **Dialyn outclasses every stunner in the game** and becomes best-in-slot for every attack and rupture team at once, supplanting Ju Fufu everywhere except fire-weak bosses. Her free ultimates will also make her the one stunner worth bringing to future stunless teams.
+* 2.5
+  * An exchange shop opens that allows players to exchange unit credits for standard units and either Burnice, Jane, or Qingyi; and puzzle pieces for their signature weapons. The only way to get unit credits is from the standard banner when you pull an agent you already have at M6. This means that for most players, using the shop to get Qingyi is unlikley - but the signature weapons (for Qingyi, Koleda, Lycaon, etc.) are relatively easy to purchase as enough puzzle pieces can be accrued over time. Many perceive this as an indication that Qingyi is unlikely to receive the spotlight in the future. This makes it considerably easier for players to get a copy of Koleda's signature weapon as a decent alternative weapon for stunners (some stunners will prefer Qingyi's signature; same idea).  
 * 2.6
   * Lycaon's potential vision unlock lets him stun for anomaly agents other than Miyabi, and
     incidentally improves him on attack and rupture teams.
@@ -64,5 +66,6 @@ This matters for element resistance. A stunner whose element is resisted is *pen
 * 3.2
   * Roxy releases as an armorer-centric stunner who also works well for attack agents that benefit from wind anomaly procs.  She also joins with rupture agents, making her the only other stunner besides Koleda who can be slotted into three DPS archetypes. Like Norma, she also deals enough damage to constitute as a sub-DPS. 
   * Koleda is retrofitted to join with armorers and receives a potential vision unlock with buffs that increase her wider relevance, but mostly classify her as an standard alternative to Roxy for armorer teams. 
-
+* 3.4
+  * Although still in flux, beta testing shows that Ju Fufu is slated to receive a very powerful potential unlock that realigns her either in or close to the T0.5 stunner tier. Early playtesting shows that even while she doesn't join with armorers, she would be a strong alternative to Roxy and Norma for Sunbringer. 
 

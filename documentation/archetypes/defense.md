@@ -62,6 +62,5 @@ carry.
 * 3.4
   * Robin from Honkai Star Rail is added as an ether defense unit, clearly intended as an armorer support. She has a counter-assist skill like Claret and Sunbringer. 
   * As was indicated by the developers, they start to add counter-assists to the defense class. Surprisingly, Caesar and Seth are the first to have their kits retrofitted. 
-  
 
 

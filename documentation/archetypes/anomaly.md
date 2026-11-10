@@ -71,6 +71,7 @@ compositions.
   * Burnice receives a potential vision unlock and it significantly improves her damage output.
   * Grace receives a potential vision unlock. She is no longer considered awful and is instead considered passable.
   * For both Burnice and Grace, their unlock gives them abloom damage.
+  * An exchange shop opens that allows players to exchange unit credits for standard units and either Burnice, Jane, or Qingyi; and puzzle pieces for their signature weapons. The only way to get unit credits is from the standard banner when you pull an agent you already have at M6. This means that for most players, using the shop to get Burnice or Jane is unlikley - but their signature weapons (or Grace's signature weapon) are relatively easy to purchase as enough puzzle pieces can be accrued over time. Many perceive this as an indication that Jane and Burnice are unlikely to receive the spotlight in the future, but that will be disproven in season 3. 
 * 2.6
   * Sunna and Aria from Angels of Delusion are released. Aria is an onfield ether hypercarry that moves away from disorder-centric play.  This is because Aria only triggers ablooms when an anomaly proc is already present - and disorders remove anomaly procs, limiting abloom damage. Nonetheless, Aria can play nicely both solo (or with Vivian) in abloom teams, or in traditional disorder teams.
   * Sunna is primarily for attackers but can also switch to anomaly support when she shares a team with another AoD member. 
@@ -95,6 +96,8 @@ compositions.
   * Miyabi and Aria’s team join options are extended; they now join on any anomaly teammate. This helps them become compatible with Remielle. Despite the new flexibility, Miyabi's preferred team is still Nangong/Miyabi/Yuzuha. 
   * Yanagi is added to the 50/50 loss pool, cementing her as no longer likely to receive any buffs. She is a particularly strong agent for the loss pool and many players rejoice that she is now more easily accessible.
   * This leaves anomaly with three distinctly strong team compositions: Velina/Remielle variants, AoD, and NMY.
+* 3.2
+  * To make the game more attractive to new players, players who join the game after the 3.2 patch launch have the option to pick either Jane, Hugo, or SAnby for free as an initial S-rank agent to join their roster. This indicates that Jane is highly unlikely to receive further buffs.   
 * 3.3
   * Phoenix is released as an on-field fire anomaly agent with an extraordinarily high damage ceiling. Phoenix/Velina/Remielle becomes the strongest damage output team in the game by a fairly large margin; considerably stronger than other anomaly teams and even more than the strongest rupture and attack teams, exceeding outputs of Starlight Billy, Sigrid, and even Yixuan, YSG, and Miyabi. However, Phoenix is highly dependent on Velina and Remielle (particularly Velina), and without them, her damage output falls considerably lower than comparable upper tier DPS agents. 
 * 3.4

@@ -68,6 +68,8 @@ buffs route through a dedicated higher-multiplier path.
     holds that position for roughly a year. **Miyabi/Vivian/Yuzuha** dominates for a long stretch.
 * 2.3
   * Lucia releases and becomes the premier rupture support, a position she still holds.
+* 2.5
+  * An exchange shop opens that allows players to exchange unit credits for standard units and either Burnice, Jane, or Qingyi; and puzzle pieces for their signature weapons. The only way to get unit credits is from the standard banner when you pull an agent you already have at M6. This means that for most players, using the shop to get units is unlikley - but the signature weapons are relatively easy to purchase as enough puzzle pieces can be accrued over time. This makes it considerably easier for players to get a copy of Rina's signature weapon as a decent alternative weapon for support agents.   
 * 2.6
   * Sunna releases with Angels of Delusion. She is primarily an attack support but switches to
     anomaly support alongside another AoD member, and she is best-in-slot for Ye Shunguang's
@@ -75,5 +77,7 @@ buffs route through a dedicated higher-multiplier path.
   * Later playtesting shows she is generally better than Astra for attack teams outright, on higher personal damage and daze output but primarily because unlike Astra, Sunna has a defensive assist rather than evasive.
 * 3.1
   * Although not a native support unit, Remielle takes over Yuzuha's slot in premium anomaly teamn. See [triple anomaly](triple-anomaly.md).
+* 3.4
+  * The disorder-centric Kafka becomes available, putting aside any concerns that Yuzuha's time in the sun is over. Yuzuha's disorder buff makes her a preferred support for Kafka over Remielle, showing that Remielle hasn't totally pushed Yuzuha aside and there is still room for Yuzuha in T0.  
 
 
