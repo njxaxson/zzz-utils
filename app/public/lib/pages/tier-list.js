@@ -130,9 +130,16 @@ function unitsAsOf(units) {
     });
 }
 
+// A hold is an entry at the same tier as the one before it: "X remains at T#".
 function moveDirection(move) {
     if (move.from == null) return 'new';
+    if (move.entry.tier === move.from) return 'hold';
     return move.entry.tier < move.from ? 'up' : 'down';
+}
+
+// Dated moves that change a tier (debuts included). Holds never earn a badge.
+function tierMoves(name) {
+    return datedMoves(name).filter(m => moveDirection(m) !== 'hold');
 }
 
 function moveSymbol(move) {
@@ -142,6 +149,16 @@ function moveSymbol(move) {
 function moveText(move) {
     if (move.from == null) return `Debuted at T${move.entry.tier} in ${versionLabel(move.entry)}`;
     return `${moveSymbol(move)} from T${move.from} in ${versionLabel(move.entry)}`;
+}
+
+// The bold Recent Changes phrase after the agent's name.
+function moveLine(move) {
+    const tier = `T${move.entry.tier}`;
+    switch (moveDirection(move)) {
+        case 'new': return `debuts at ${tier}`;
+        case 'hold': return `<span class="tier-move hold">remains at ${tier}</span>`;
+        default: return `<span class="tier-move ${moveDirection(move)}">T${move.from} → ${tier}</span>`;
+    }
 }
 
 function newestEntry(moves) {
@@ -154,7 +171,7 @@ function createTierCard(unit, newestVersion) {
     const element = getUnitElement(unit);
     const initials = getInitials(unit.name);
     const note = notes.agents[unit.name];
-    const latest = datedMoves(unit.name)[0];
+    const latest = tierMoves(unit.name)[0];
     const isFresh = latest && newestVersion && compareVersions(latest.entry, newestVersion) === 0;
     const summary = note?.summary ?? notes.bands[String(unit.tier)]?.text ?? '';
 
@@ -218,9 +235,9 @@ function renderRecentChanges(shownNames) {
     const moves = shownNames.flatMap(datedMoves);
 
     const groups = [];
-    // Within a version: debuts (best tier first), then promotions, then demotions; then `order`
+    // Within a version: debuts (best tier first), then promotions, demotions and holds; then `order`
     // (unset goes last), then name.
-    const KIND = { new: 0, up: 1, down: 2 };
+    const KIND = { new: 0, up: 1, down: 2, hold: 3 };
     const byOrder = (a, b) => KIND[moveDirection(a)] - KIND[moveDirection(b)]
         || (a.from == null && b.from == null ? a.entry.tier - b.entry.tier : 0)
         || (a.entry.order ?? Infinity) - (b.entry.order ?? Infinity) || a.name.localeCompare(b.name);
@@ -233,7 +250,7 @@ function renderRecentChanges(shownNames) {
     const groupHtml = group => `
         <h3>${escapeHtml(versionLabel(group.version))}</h3>
         <ul>${group.moves.map(m => `
-            <li><b>${escapeHtml(m.name)} ${m.from == null ? `debuts at T${m.entry.tier}` : `<span class="tier-move ${moveDirection(m)}">T${m.from} → T${m.entry.tier}</span>`}.</b>
+            <li><b>${escapeHtml(m.name)} ${moveLine(m)}.</b>
                 ${escapeHtml(m.entry.note ?? '')}</li>`).join('')}
         </ul>`;
 
@@ -429,7 +446,7 @@ async function init() {
 
     // Only units on the page count, so a hidden unit's history stays hidden with it.
     const shownNames = available.map(u => u.name);
-    const newestVersion = newestEntry(shownNames.flatMap(datedMoves))?.entry ?? null;
+    const newestVersion = newestEntry(shownNames.flatMap(tierMoves))?.entry ?? null;
     renderTierList(available, newestVersion);
     renderBands();
     renderRecentChanges(shownNames);

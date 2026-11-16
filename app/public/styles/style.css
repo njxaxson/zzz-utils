@@ -4686,6 +4686,7 @@ button.tier-label {
 
 .tier-move.up   { color: var(--tier-up); }
 .tier-move.down { color: var(--tier-down); }
+.tier-move.hold { color: var(--text-secondary); }
 
 .tier-list-more {
     margin-top: 0.75rem;

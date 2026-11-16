@@ -132,6 +132,8 @@ Content comes from `units.json` (tiers) and `tier-notes.json` (the reasoning). S
   `#T1.5`), so the address bar can be copied as-is.
 * **Intro and Recent Changes:** "What the tiers mean" and "Where this list differs from
   consensus" are collapsible. Recent Changes shows the two newest versions, with older ones folded.
+  Inside each banner, debuts come first, then promotions, demotions, and **holds** ("X remains at
+  T#", in muted text, no tile badge).
 
 ## Pull Recommendations
 
