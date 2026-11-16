@@ -446,7 +446,7 @@ await runTest(24, 'Candidate ranking by element match', () => {
 
 // TEST 25 pins two things on one loaded roster:
 // Bug 1 — Burnice (T1.5) owned means subdps-anomaly must not fire, and Vivian must not surface
-//         via that gap.
+//         via that gap. She may surface for other reasons (mechanical synergy with Miyabi).
 // Bug 2 — Trigger (T0.5, electric off-field aftershock stunner) already owned means the
 //         mech-synergy-sanby gap must not exist, since he beats Ju Fufu for that role; Ju
 //         Fufu's only remaining signal is the lower-weight rupture-tag affinity gap.
@@ -468,9 +468,13 @@ await runTest(25, 'Loaded roster: subdps-anomaly and mech-synergy-sanby bugs fix
     assert(!hasGap(result, 'subdps-anomaly'),
         'subdps-anomaly gap should not fire when Burnice (T1.5) is owned');
 
-    const top10UnitIds = new Set(result.recommendations.flatMap(r => r.units.map(u => u.id)));
-    assert(!top10UnitIds.has('vivian'),
-        'Vivian should not appear in top-10 recommendations — Burnice already covers anomaly sub-DPS');
+    // Since her P6 Vivian may surface through mechanical synergy with Miyabi, but never as the
+    // answer to a missing anomaly sub-DPS (owner, 2026-11-15).
+    for (const rec of result.recommendations.filter(r => r.units.some(u => u.id === 'vivian'))) {
+        const gapId = rec._card?.gap?.id;
+        assert(gapId && gapId !== 'subdps-anomaly' && !/sub-?dps/i.test(rec.reason ?? ''),
+            `Vivian surfaced via ${gapId} ("${rec.reason}") — Burnice already covers anomaly sub-DPS`);
+    }
 
     assert(!hasGap(result, 'mech-synergy-sanby'),
         'mech-synergy-sanby gap should not exist — Trigger already covers this mechanical role');

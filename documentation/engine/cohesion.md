@@ -197,5 +197,6 @@ weight 2):
   Marionettes (rankings TEST 82): the rise is correct; the ordering holds because the L3 on-element
   bonus no longer pays the pseudo-DPS Nangong as the carry — see `[ARCH-02]`
   ([archetypes](../archetypes/README.md)).
-* `Nangong/Promeia/Yuzuha` against `Promeia/Vivian/Yuzuha` (TEST 48). Owner: their ordering is not a
-  claim; the two sit within one rank band, both above `Nangong/Vivian/Yuzuha`.
+* `Nangong/Promeia/Yuzuha` against `Promeia/Vivian/Yuzuha` (TEST 48). Before Vivian's P6 the order
+  was not a claim (one rank band apart). Since her P6, PVY leads: her buffs combine with Promeia's
+  abloom buff (owner, 2026-11-11). Both stay above `Nangong/Vivian/Yuzuha`.

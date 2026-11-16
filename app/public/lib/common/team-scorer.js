@@ -3479,7 +3479,7 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
         let rankBonus = 0;
         if (isSRank(unit)) {
             rankBonus += 12;
-            if (isTitled(unit)) rankBonus += 15;
+            // The title is paid once, in the tier block above, not again here. [PIPE-06]
             if (isLimited(unit)) rankBonus += 10;
         } else if (isARank(unit)) {
             const tier = unit.tier ?? 2.5;
@@ -3914,12 +3914,13 @@ function fitTierCredit(tier) {
     return Math.max(0, 18 - 9 * (tier - 1));
 }
 
-// Declared scaling weights only, meta-flags included; `codependent` is not a weight. [COMP-01]
+// Declared scaling weights only, meta-flags included; `codependent` is not a weight, and
+// `quick-assists` is a small always-landing need, not an appetite. [COMP-01]
 const CONVENTIONAL_FIT_NEED_FULL = 2;
 function declaredNeedLoad(unit) {
     let load = 0;
     for (const [key, spec] of Object.entries(unit.mechanics?.scaling || {})) {
-        if (key === 'codependent') continue;
+        if (key === 'codependent' || key === 'quick-assists') continue;
         load += maxConditionalValue(spec);
     }
     return load;
@@ -4328,6 +4329,14 @@ function scoreNeedFulfillment(supplier, consumer, debug, options = {}) {
             }
         }
 
+        // A declared quick-assist need is met once, by the best supplier, up to what it asks. [COMP-03]
+        if (key === 'quick-assists' && supplyWeight > 0 && consumer.mechanics?.scaling?.['quick-assists'] != null) {
+            const qa = u => w(resolveValueMap(u.mechanics?.utility, { team: options.team || [], self: u, consumer })['quick-assists']);
+            const others = (options.team || []).filter(u => u !== consumer);
+            const top = Math.max(...others.map(qa));
+            const best = others.find(u => qa(u) === top);
+            supplyWeight = best === supplier ? Math.min(supplyWeight, scalingWeight) : 0;
+        }
         if (supplyWeight > 0) {
             const coverage = Math.min(1, supplyWeight / scalingWeight);
             let fulfillment = coverage;

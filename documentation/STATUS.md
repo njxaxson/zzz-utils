@@ -7,20 +7,20 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-04.
+**Last verified:** 2026-11-16, after [PIPE-06] (title paid once).
 
 ## Test status
 
 | Suite | State |
 |----|----|
 | mechanics | **60 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **109 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
+| rankings | **108 pass, 1 fail**, exits 0. `KNOWN_RED`: **TEST 94** (Angels of Delusion gap, moved by [PIPE-06](engine/layers.md#pipe-06-the-title-is-paid-once); owner fix pending in a separate thread) |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
 | bucketing | **7 pass, 0 fail** |
 | cohesion fixture | **12/12** owner judgements hold |
 | calibration freshness | both files match the current engine/data fingerprint **and** the current `pools` map |
-| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 67 (boss × archetype) groups and 78,045 teams |
+| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 67 (boss × archetype) groups and 84,162 teams |
 
 ```bash
 node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-plan.mjs && node test-bucketing.mjs && node test-cohesion.mjs
@@ -28,19 +28,20 @@ node generate-calibration.mjs --check && node generate-calibration.mjs --check -
 node calibration-check.mjs
 ```
 
-All three `KNOWN_RED` maps are empty — there are no known disagreements between the engine and
-the owner's playtested orderings. See [the verification loop](tooling/verification-loop.md) for
+Rankings `KNOWN_RED` holds TEST 94 (owner's call); the mechanics and recommendations maps are empty. See [the verification loop](tooling/verification-loop.md) for
 why an empty map still matters, and why a green suite is not evidence on its own.
 
 ## Open
 
 | Issue | Priority |
 |----|----|
-| [Solo-carry Cissia is charged about 32 raw points because her own electric debuff counts as wasted](issues/open/high-cissia-charged-for-her-own-electric-debuff-as-solo-carry.md) | high |
+| [Free chains pay almost nothing unless the carry declares `scaling.chains`](issues/open/high-free-chains-undercredited-without-declared-chain-scaling.md) | high |
+| [Ju Fufu beats Norma and Dialyn on almost every modern conventional attacker](issues/open/high-ju-fufu-may-be-overcredited-on-conventional-attackers.md) | high |
+| [Norma's own chain damage is never credited as sub-DPS output](issues/open/medium-norma-chain-damage-not-credited-as-sub-dps-output.md) | medium |
 
 ## Deferred
 
-Eleven. Known, understood, and deliberately not being chased.
+Twelve. Known, understood, and deliberately not being chased.
 
 | Issue | Priority | Why it is parked |
 |----|----|----|
@@ -55,6 +56,7 @@ Eleven. Known, understood, and deliberately not being chased.
 | [`utility.kaleidoscope` is read only by the UI](issues/deferred/low-kaleidoscope-is-read-only-by-the-ui.md) | low | Only a support declares it, so no fixture could tell a fix from a no-op |
 | [Zhao avoids every rupture carry](issues/deferred/low-zhao-avoids-every-rupture-carry.md) | low | Owner-deferred, not yet measured; probably should not avoid them, and follows the Soukaku `rupture:!ice` change |
 | [The `ultimate:double` weight is discarded](issues/deferred/low-ultimate-double-weight-is-discarded.md) | low | Every declarer means the same thing, so grading it would move nothing |
+| [Enhanced credit ignores unmet scaling](issues/deferred/low-enhanced-credit-ignores-unmet-scaling.md) | low | Owner: likely too big an impact for now (nine carries); reassess after the next release |
 
 `issues/resolved/` is **gitignored**: closing an issue means moving its file there for the owner
 to read and delete when ready, not deleting it yourself. See [the issue system](issues/README.md).

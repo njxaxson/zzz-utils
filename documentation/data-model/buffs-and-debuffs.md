@@ -410,7 +410,8 @@ teammate) had been standing in for the missing credit. Both buffs are now real a
   (Caesar included) · 0.5 a support or defense unit with `ultimate:strong ≥ 2` (Rina) · 0.35 one
   with a declared `stats.atk` or basic damage (Lucia, Robin, Soukaku, Sunna, Yuzuha, Zhao) · 0
   otherwise. The same share is its cohesion relevance.
-* **`MULT.ULTIMATES_BUFF` = 1**. Ju Fufu's weight is 2, for the pre-P6 +40%. The binding ladder is
+* **`MULT.ULTIMATES_BUFF` = 1**. Ju Fufu's weight was 2 for the pre-P6 +40%; at P6 (3.4) it is 4 for
+  +65%. The ladders it moved are awaiting the owner's ruling (see the 3.4 spec). The binding ladder was
   TEST 4 on Nightmare: Ju Fufu/YSG/Sunna must stay under YSG/Astra/Sunna and Ju Fufu/YSG/Zhao
   under YSG/Zhao/Astra, even with [PIPE-05](../engine/layers.md#pipe-05-a-stunner-beside-a-stunless-carry-holds-a-second-supports-slot)
   in place. At 1.5 Ju Fufu/YSG/Zhao ties YSG/Zhao/Astra. The 3 first proposed broke TESTs 3, 4
@@ -426,7 +427,7 @@ Measured (at the original magnitude pricing), step by step, each with zero excep
 its own moves nothing, since a stunner's own burst is not priced); `ultimates: 2` moved 7,191
 (up, median +7.2). Across every boss and attack/rupture carry, only four best teams changed, each
 by under 1 point except Pyrois on Horizon (+5, where the wind state switches on her strong double
-ultimate). Mechanics TEST 59 pins the pricing; rankings TEST 105 pins the YSG position and TESTs 107–110 the
+ultimate). Mechanics TEST 59 pins the pricing; rankings TEST 105 pins the YSG position across YSG bosses and TESTs 107–110 the
 rupture ladders. The Roxy-beside-rupture question this raised was resolved as working as intended:
 [SCORE-149](../issues/resolved/high-roxy-trails-ju-fufu-beside-rupture-carries.md).
 

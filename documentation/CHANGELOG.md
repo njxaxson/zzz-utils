@@ -9,6 +9,11 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**A titled carry is paid its title once**, 2026-11-16 [PIPE-06]. The +15 title bonus was paid in
+both the L2 tier block and the DPS rank block. Removing the second fixes Miyabi/Remielle/Vivian
+topping Stagnant Aberrant (rankings TEST 90). Titled carries (Miyabi, Ye Shunguang, Yixuan,
+Sunbringer) drop 15 raw; after calibration only Miyabi loses ranks (Aberrant, Marionettes).
+
 **Deadly Assault allocations are ordered by total calibrated score (SCORE-153)**, 2026-11-04
 [BUCK-03]. The rank-band minimax (`maxRank * 100 + rankSum`) predates calibration and often put
 an allocation first that was well below the best total: 30 of 41 Ye Shunguang/Cissia rosters

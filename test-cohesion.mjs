@@ -104,16 +104,20 @@ function checkEntry(entry, bosses, allUnits) {
             lines.push(`  ${t.label} (${t.score.toFixed(1)}) in ${range}`);
         }
     } else if (entry.type === 'ladder') {
-        const scored = entry.teams.map(s);
-        const bad = scored.find(x => x.score === null);
+        // An array entry is an unordered rung: every team in it beats every team in the next rung.
+        const rungs = entry.teams.map(t => (Array.isArray(t) ? t : [t]).map(s));
+        const bad = rungs.flat().find(x => x.score === null);
         if (bad) {
             ok = false;
             lines.push(`  UNRESOLVED: ${bad.label} — ${bad.error}`);
         } else {
-            for (let i = 0; i + 1 < scored.length; i++) {
-                if (!(scored[i].score > scored[i + 1].score)) ok = false;
+            for (let i = 0; i + 1 < rungs.length; i++) {
+                const low = Math.min(...rungs[i].map(x => x.score));
+                const high = Math.max(...rungs[i + 1].map(x => x.score));
+                if (!(low > high)) ok = false;
             }
-            lines.push('  ' + scored.map(x => `${x.label.split(' / ')[0]} ${x.score.toFixed(1)}`).join(' > '));
+            const show = x => `${x.label.split(' / ')[0]} ${x.score.toFixed(1)}`;
+            lines.push('  ' + rungs.map(r => r.length > 1 ? `{${r.map(show).join(', ')}}` : show(r[0])).join(' > '));
         }
     } else {
         ok = false;

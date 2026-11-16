@@ -103,13 +103,12 @@
       "type": "ladder",
       "teams": [
         "Norma/Evelyn/Astra",
-        "Dialyn/Evelyn/Astra",
-        "Lighter/Evelyn/Astra",
-        "Ju Fufu/Evelyn/Astra"
+        ["Ju Fufu/Evelyn/Astra", "Dialyn/Evelyn/Astra"],
+        "Lighter/Evelyn/Astra"
       ],
       "boss": "Pompey",
       "provenance": "stated",
-      "note": "TEST 7. Corrected 2026-09-01 against aggregated player statistics: Norma > Dialyn > Lighter > Ju Fufu, with Norma/Dialyn close and Lighter a step below. The ORIGINAL nine-rung version of this ladder was 'confirmed' from engine output and turned out wrong -- hence only the verified top four are pinned."
+      "note": "TEST 7. Corrected 2026-09-01 against aggregated player statistics: Norma > Dialyn > Lighter > Ju Fufu, with Norma/Dialyn close and Lighter a step below. The ORIGINAL nine-rung version of this ladder was 'confirmed' from engine output and turned out wrong -- hence only the verified top four are pinned. 2026-11-11 (owner): Ju Fufu's P6 lifts her level with Dialyn, so the two form an unordered rung (measured 439.6 vs 439.3); her post-P6 position is not yet player-verified."
     },
     {
       "id": "burnice-over-yanagi-neutral-third",

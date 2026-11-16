@@ -120,7 +120,8 @@ as feeding him. Owner: it scored a bazooka below a handgun because the handgun t
    Lucy. An unannotated support is neutral and qualifies.
 4. The kit is plain:
    * nothing declared in `scaling` (a weight-1 appetite halves the credit, 2 or more removes it,
-     and the `buffs` and `greedy` meta-flags count);
+     and the `buffs` and `greedy` meta-flags count). `quick-assists` does not count: it is a
+     small always-landing need, not an appetite (see [COMP-03](#comp-03-a-declared-quick-assist-need-is-met-once));
    * no team-scoped conditional in `damage`;
    * no `totalize`;
    * no `join` that mandates a second carry.
@@ -140,7 +141,7 @@ which is why need load switches the credit off rather than stacking on it.
 |----|----|
 | Seed | Her `join` is `["attack"]`. With Cissia or Orphie resolving as the support, `Trigger/Cissia/Seed` *is* the conventional shape, so the shape gate alone would let her through |
 | Cissia | `scaling.buffs: 2` |
-| Pyrois | Their strong ultimate turns on only beside a wind provisioner, and s/he is totalize |
+| Pyrois | Their strong ultimate turns on only beside a wind provisioner, and they are totalize |
 | Hugo | Totalize. His real team is totalize plus double stun anyway |
 | Sigrid, Evelyn, YSG | Declared needs, paid by the need channel |
 
@@ -176,3 +177,22 @@ was rejected: Hugo's best Marionettes team drops to OK. The rate is tight at bot
 Marionettes clears Good by 0.7 and Revenant sits 0.6 under Great; at 4 Marionettes falls out of
 Good. Sigrid's smallest lead is on Fiend, which resists fire and so disqualifies Norma, her best
 stunner. Pinned by rankings TEST 101 (ice ordering on every boss) and TEST 102 (the Good floor).
+
+### [COMP-03] A declared quick-assist need is met once
+
+A carry that declares `scaling["quick-assists"]` (Severian, Anton) asks for at least one quick
+assist (owner, 2026-11-15). Any teammate with `utility["quick-assists"]` meets it, and a second
+supplier or a heavier one (Astra's 3) adds nothing. So the need is paid once per carry, by the best
+supplier (the first one in team order on a tie), with supply capped at the declared weight. A team
+with no supplier loses nothing in absolute terms; it only misses the credit.
+
+Two earlier behaviours made this wrong for Severian:
+
+* The need was paid per supplier and scaled by supply weight. Norma/Severian/Sunna passed
+  Roxy/Severian/Sunna, and Astra lines gained up to 32.
+* `declaredNeedLoad` counted it as an appetite and halved his conventional-fit credit
+  ([COMP-01]). Every team, supplied or not, came out below where it started.
+
+Only declared needs work this way. The implicit 0.25 quick-assist need that every carry gets is
+still paid per supplier: applying the rule to it moved thousands of rows outside Severian and Anton.
+Pinned by rankings TEST 95 (Roxy over Norma for Severian on wind-weak bosses).

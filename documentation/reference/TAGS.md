@@ -129,6 +129,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[COH-05]` | `../engine/cohesion.md` | A DPS supplier's buff: `scaling.buffs` 3 averages every teammate, below 3 takes the max over damage dealers |
 | `[COMP-01]` | `../engine/l4-components.md` | A plain attacker with a fit stunner and support is credited by tier — the Severian case |
 | `[COMP-02]` | `../engine/l4-components.md` | Totalize: recovery no longer double-counts it, and totalize-qty is fitted to 4.2 (Hugo below Sigrid, Good on his ice bosses) |
+| `[COMP-03]` | `../engine/l4-components.md` | A declared quick-assist need is met once, by the best supplier, capped at the need |
 | `[TWM-01]` | `../engine/teamwork-multiplier.md` | Why SAnby is not double-charged (the pseudo-role alignment discount it once covered is gone) |
 | `[TWM-02]` | `../engine/teamwork-multiplier.md` | Two views of cohesion, so an unmet weight-2 need does not cost the boss matchup |
 | `[TWM-03]` | `../engine/teamwork-multiplier.md` | An idle DPS pseudo-role caps cohesion on a neutral carry only; intended and avoided are exempt |
@@ -179,6 +180,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[PIPE-03]` | `../engine/layers.md` | A `join` that mandates a second carry — why it waives rather than grants |
 | `[PIPE-04]` | `../engine/layers.md` | A team with no on-field carry has no primary and is not CONVENTIONAL; totalize ≥ 2 exempt |
 | `[PIPE-05]` | `../engine/layers.md` | A stunner beside a stunless carry is its own structure (×0.959); replaces the L2 40% tier/rank cut |
+| `[PIPE-06]` | `../engine/layers.md` | The title is paid once, in the L2 tier block, not again in the DPS rank block |
 | `[AOD-01]` | `../data-model/unit-object.md` | Angels of Delusion are declared, not modelled; `CONJUNCTIVE_SYNERGY_BONUS` re-derived 55 → 45 against them |
 | `[PULL-03]` | `../recommendations/mechanics-fit-score.md` | The recovery debuff reads the scorer's burst model, not a MAX over `damage` values |
 | `[PULL-04]` | `../recommendations/mechanics-fit-score.md` | A carry's self-targeted buff is credited to the teammate who switches it on |

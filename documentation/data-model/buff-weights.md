@@ -7,8 +7,8 @@ modelling a new unit, and when checking an existing one. The keys themselves are
 Values are read at the investment the model assumes: P6 where a potential vision exists, S-ranks at
 M0, A-ranks at M6W5. See [investment assumptions](../concepts/investment-assumptions.md).
 
-The owner looked the values up on 2026-11-03. Units with the same value share a row. Ju Fufu's P6 is
-out of scope until her baseline is settled.
+The owner looked the values up on 2026-11-03. Units with the same value share a row. Ju Fufu moved to
+P6 at 3.4 (2026-11-11).
 
 ## How weights are set
 
@@ -53,7 +53,7 @@ A clean 5% step per weight. The engine prices it by percentage ([BUFF-15]).
 
 | In-game | Weight | Units |
 |----|----|----|
-| +25% | 1 | none today |
+| +20–25% | 1 | Ju Fufu (her Additional Ability from 3.4; 20% since beta 3.4.4, still the bottom rung) |
 | +30% | 2 | Dialyn, Roxy, Norma, Nangong, Sunna |
 | +35% | 3 | Trigger, Lycaon |
 | +40–45% in practice | 4 | Qingyi: 4% per stack up to 20 stacks (80%), but her kit rarely reaches the cap |
@@ -74,8 +74,8 @@ Lengthens the stun window.
 | +8% | 1 | Roxy |
 | +15% | 1 | Yuzuha |
 | +18% | 1 | Remielle |
-| +20% | 2 | Lucia, Norma, Astra |
-| +25% | 2 | Nangong, Seed, Robin |
+| +20% | 2 | Lucia, Norma, Astra, Robin (beta 3.4.4; was +25%) |
+| +25% | 2 | Nangong, Seed |
 | +30% | 3 | Pulchra |
 | +30% | 3 | Severian (only to self) |
 | +35% | 3 | Koleda |
@@ -96,8 +96,9 @@ percentage relative to 20%.
 
 | In-game | Weight | Units |
 |----|----|----|
-| +20% | 1 | Ju Fufu |
+| +20% | 1 | none today (Ju Fufu before P6) |
 | +25% | 2 | none today |
+| +30% | 3 | Ju Fufu at P6 (priced at Koleda's 35%, owner) |
 | +35% | 3 | Koleda, at every potential |
 
 ## Ultimate damage — `buffs.ultimates`
@@ -106,7 +107,8 @@ Its own scale, set by its one supplier ([BUFF-13]).
 
 | In-game | Weight | Units |
 |----|----|----|
-| +40% | 2 | Ju Fufu |
+| +40% | 2 | none today (Ju Fufu before P6) |
+| +65% | 4 | Ju Fufu at P6 (70% before beta 3.4.4; super-defining, owner; linear pricing pays 2× the old 40%) |
 
 ## Crit rate — `buffs.cr`
 
@@ -215,10 +217,11 @@ counts at its effective rate: through the damage formula a 20% RES cut is worth 
 
 | In-game | Weight | Units |
 |----|----|----|
-| +12% direct disorder buff | 1 | Vivian |
+| +12% direct disorder buff | 1 | Vivian before her P6 |
 | +250% disorder multiplier increase; effectively a disorder buff | 2 | Yanagi |
 | 18%–20% | 3 | Yuzuha (depends on build) |
-| 100% crit rate, +35% crit damage | 3 | Kafka (may need w4, to be determined, still too early to know) |
+| +12% plus +25% at P6 (37%) | 3 | Vivian at P6 (beta 3.4.4) |
+| Squad Disorder DMG gains a 50% Stun DMG Multiplier on targets that aren't Stunned (floored at 50% on Stunned ones) | 4 | Kafka (beta 3.4.4; replaced a 100% crit rate / +35% crit damage buff that was w3). Nangong's stuns erode it (owner, 2026-11-15). |
 
 ### Abloom — `buffs.abloom`
 

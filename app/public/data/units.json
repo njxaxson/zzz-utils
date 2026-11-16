@@ -208,6 +208,7 @@
         "join": ["faction", "assist:defensive"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "counterAssist": true,
             "pseudoRole": ["stun"],
             "buffs": { "atk": 3 },
             "debuffs": { "dmg": 2 },
@@ -439,14 +440,14 @@
         "rank": "S",
         "limited": true,
         "released": "2.0",
-        "tier": 1.5,
+        "tier": 0.5,
         "tags": ["stun", "fire", "assist:defensive"],
         "join": ["attack", "rupture"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "onfield": false,
             "damage": { "aftershock": true, "chain:extra": 1 },
-            "buffs": { "cd": 5, "chains": 1, "ultimates": 2 },
+            "buffs": { "cd": 5, "stun-multiplier": 1, "chains": 3, "ultimates": 4 },
             "utility": { "ultimates": 1 },
             "scaling": { "buffs": 2 }
         },
@@ -470,7 +471,7 @@
         "mechanics": {
             "stats": { "am": 2, "ap": 3 },
             "damage": { "polarity": 3 },
-            "buffs": { "disorders": 3 },
+            "buffs": { "disorders": 4 },
             "utility": { "disorders": 2 },
             "scaling": { "er": 2, "buffs": 2 }
         },
@@ -1085,6 +1086,7 @@
         "join": ["electric", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "counterAssist": true,
             "archetypes" : { "intended" : ["anomaly"] },
             "buffs": { "buildup": 1 },
             "utility": { "shields": true, "quick-assists": true },
@@ -1107,10 +1109,11 @@
         "join": ["stun", "support", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "damage": { "ultimate:strong": 2, "chain": 3 },
+            "damage": { "enhanced": 2, "ultimate:strong": 2, "chain": 3 },
             "buffs": {
                 "dmg": { "target": "self", "cases": [ { "when": { "countTag": "wind", "minCount": 2 }, "value": 3 }, { "value": 0 } ] }
-            }
+            },
+            "scaling": { "quick-assists": 1 }
         },
         "faction": "PubSec",
         "displayText": "Seth's older brother and Cissia's boss, who frequently refers to him as a demon. He gets boosted when he has a fellow wind-element teammate.",
@@ -1301,7 +1304,7 @@
         "rank": "S",
         "limited": true,
         "released": "1.7",
-        "tier": 1,
+        "tier": 0.5,
         "tags": ["anomaly", "ether", "assist:defensive"],
         "join": ["anomaly", "ether"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
@@ -1310,7 +1313,7 @@
             "pseudoRole": ["subdps"],
             "onfield": false,
             "damage": { "abloom": 3 },
-            "buffs" : { "disorders": 1 },
+            "buffs" : { "dmg": 2, "disorders": 3 },
             "scaling": { "am": 2 }
         },
         "faction": "Mockingbird",

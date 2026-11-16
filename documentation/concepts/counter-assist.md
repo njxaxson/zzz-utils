@@ -13,7 +13,7 @@ sits alongside either one. See the FYI in [defensive assists](defensive-assists.
 | Source | Units |
 |----|----|
 | Role default | Every armorer |
-| Declared | `mechanics.counterAssist: true`: Robin (3.4). Caesar and Seth are expected to get it at 3.4 launch |
+| Declared | `mechanics.counterAssist: true`: Robin, Caesar, Seth (3.4) |
 
 The developers have signalled that Counter Assist will eventually reach every defense agent, a
 few at a time. When that lands, add `defense` to the role default list rather than declaring the

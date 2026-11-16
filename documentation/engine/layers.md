@@ -30,7 +30,7 @@ requirement into a flat penalty, while the other disqualifications stand.
 
 Carries score at full weight. Support, defense and stun units score at reduced weight **gated
 by buff utilisation** — a support at 30% utilisation keeps roughly 9% of their quality bonus,
-because the gate is squared. Plus a titled bonus, a totalize stun-demand penalty and a
+because the gate is squared. Plus a titled bonus (paid once, [PIPE-06](#pipe-06-the-title-is-paid-once)), a totalize stun-demand penalty and a
 wasted-DPS-buff penalty.
 
 ### L3 in detail
@@ -257,3 +257,18 @@ about 0.957. Either may lead there; Thrall is ice-weak (owner). 0.959 leaves abo
 ladder and 1.5 inside the band, at
 `MULT.ULTIMATES_BUFF` 1 ([BUFF-13](../data-model/buffs-and-debuffs.md#buff-13-ultimate-damage-buff-buffsultimates-priced-by-frequency-and-role)).
 Pinned by mechanics TEST 60 and rankings TEST 4.
+
+### [PIPE-06] The title is paid once
+
+A titled DPS (the `title` tag: void hunters and grandmasters) gets +15 in the L2 tier block. It
+used to get a second +15 in the DPS rank block, so a titled carry was paid 30 for one fact. That
+was what put Miyabi/Remielle/Vivian on top of Stagnant Aberrant (615.7), above every
+Remielle/Velina line, against the owner's playtest (rankings TEST 90). Removed 2026-11-16 (owner).
+
+Measured against the 2026-11-15 corpus: 13,203 rows moved, every one containing a titled unit, 0
+exceptions. A titled carry drops 15 raw, less where its rank bonus was already halved. After
+calibration refits, Yixuan barely moves: every top rupture team is hers, so the rupture factor
+rises to compensate. Miyabi moves for real, because many top anomaly teams don't include her. She
+loses #1 on Aberrant (to Phoenix and Aria) and on Marionettes (to Dialyn/Yixuan/Lucia), and keeps
+Butcher, Bringer and Revenant. Ye Shunguang keeps Defiler, Thrall and Nightmare; Sunbringer keeps
+Kusarikku and Blasphemer.

@@ -7,3 +7,5 @@ Roster share mode - quick link to DA and pull recs that transfers the shared ros
 Possible w-engine recommendation page, i.e. return-on-investment for engines (extension of pull recommendations)?
 
 Possible Operation Bagel tier list?
+
+SEE IF ZZZ-TOOLS CAN BECOME AN MCP PLUGIN!

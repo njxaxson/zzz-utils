@@ -38,8 +38,7 @@ contract a human edits by hand.
 
 Every `mechanics` value describes the unit at one fixed investment level: P6 where a potential vision
 exists, S-ranks at M0, A-ranks at M6W5. See [investment assumptions](../concepts/investment-assumptions.md).
-Join conditions are assumed met, so a unit's Additional Ability counts as active. Transitional
-exception: Ju Fufu is at P0 until her baseline is settled.
+Join conditions are assumed met, so a unit's Additional Ability counts as active.
 
 ## `synergy` — largely retired
 

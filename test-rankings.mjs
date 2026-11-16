@@ -37,17 +37,11 @@ import { calibrate } from './lib/calibration.js';
 // for why the exit code depends on the failing set matching this EXACTLY. Every entry needs a
 // reason and the phase expected to clear it. Do NOT add an entry to silence a regression.
 const KNOWN_RED = new Map([
-    // EMPTY, and that is the whole point of it existing.
+    // Owner's call (2026-11-16). [PIPE-06] dropped Nangong/Miyabi/Yuzuha 15, so Angels of
+    // Delusion's median gap is +0.6, not 15-20 below. Cleared by the owner's fix in a separate thread.
+    [94, 'Angels of Delusion gap after PIPE-06; owner fix pending in a separate thread'],
     //
-    // Four entries have passed through here during the anomaly overhaul, every one closed by a
-    // mechanic rather than by moving the assertion to meet the engine:
-    //   TEST  9 — closed when Sunna's anomaly proc-damage buff was modelled (see TEST 92).
-    //   TEST  3 — closed when Cissia started resolving her support pseudo-role from a second
-    //             electric attacker rather than from Seed's id, so Trigger/SAnby/Cissia stopped
-    //             classifying supportless.
-    //   TEST 35 — the one exception: its floor was re-derived 345 -> 320, on the owner's ruling
-    //             that a supportless line should not be pinned to a number that tight.
-    //   TEST 90 — closed by Phoenix's and Aria's stats and Grace's Proficiency.
+    // The map is meant to sit EMPTY; that is the whole point of it existing.
     //
     // Do NOT add an entry to silence a regression. The suite exits 1 both when something
     // unexpected fails AND when a listed test starts passing, so a stale list stops meaning
@@ -160,24 +154,25 @@ async function main() {
     });
 
     // TEST 4: YSG + support ladder on Nightmare. Dialyn teams lead, except that Dialyn/Astra (no ether
-    // veils, so YSG is stunted) sits under Zhao/Sunna; double-support teams follow,
-    // and Ju Fufu sits just under Astra/Sunna: her buffs are real, but a stunner beside a stunless
-    // carry holds a second support's slot. [PIPE-05]
+    // veils, so YSG is stunted) sits under Zhao/Sunna. At P6 (3.4) Ju Fufu's ultimate buff lands on
+    // both of YSG's ultimates, so each Ju Fufu line passes the double-support line beneath it, even
+    // though a stunner beside a stunless carry holds a second support's slot. [PIPE-05]
+    // Measured order accepted by the owner, 2026-11-11.
     run('TEST 4: YSG support ordering (Nightmare)', () => {
         const YSG = 'Ye Shunguang';
         const ladder = [
-            `Dialyn/${YSG}/Sunna`, 
-            `Dialyn/${YSG}/Zhao`, 
-            `${YSG}/Zhao/Sunna`, 
+            `Dialyn/${YSG}/Sunna`,
+            `Dialyn/${YSG}/Zhao`,
+            `${YSG}/Zhao/Sunna`,
+            `Ju Fufu/${YSG}/Sunna`,
             `Dialyn/${YSG}/Astra`,
-            `${YSG}/Astra/Sunna`, 
-            `Ju Fufu/${YSG}/Sunna`, 
-            `Trigger/${YSG}/Sunna`, 
+            `${YSG}/Astra/Sunna`,
+            `Ju Fufu/${YSG}/Zhao`,
+            `Trigger/${YSG}/Sunna`,
             `${YSG}/Zhao/Astra`,
-            `Ju Fufu/${YSG}/Zhao`, 
-            `Trigger/${YSG}/Zhao`, 
-            `Qingyi/${YSG}/Sunna`, 
-            `Ju Fufu/${YSG}/Astra`, 
+            `Ju Fufu/${YSG}/Astra`,
+            `Trigger/${YSG}/Zhao`,
+            `Qingyi/${YSG}/Sunna`,
             `Lycaon/${YSG}/Sunna`
         ];
         const b = withBosses(bosses, 'Nightmare').find(Boolean);
@@ -225,9 +220,10 @@ async function main() {
         }
     });
 
-    // TEST 7: Evelyn stunner ordering — Pompey (fire-weak) ladder Norma > Dialyn > Lighter >
-    // Ju Fufu > Koleda, rest unordered but below Koleda. On Neutral: Ju Fufu > Koleda. Koleda >
-    // Trigger holds where Trigger is resisted or off-element (Pompey, Blasphemer). [BUFF-03]
+    // TEST 7: Evelyn stunner ordering — Pompey (fire-weak) ladder Norma > {Ju Fufu, Dialyn} >
+    // Lighter > Koleda, rest unordered but below Koleda. Ju Fufu and Dialyn are an unordered rung
+    // since her P6 (owner, 2026-11-11). On Neutral: Ju Fufu > Koleda. Koleda > Trigger holds where
+    // Trigger is resisted or off-element (Pompey, Blasphemer). [BUFF-03]
     run('TEST 7: Evelyn stunner ordering (Pompey, Neutral)', () => {
         for (const b of withBosses(bosses, 'Pompey')) {
             const spec =
@@ -236,13 +232,18 @@ async function main() {
                 'Caesar/Evelyn/Astra,Pulchra/Evelyn/Astra,Qingyi/Evelyn/Astra';
             const m = scoreMapForBoss(scoreForTeamString(spec, allUnits), b);
 
-            const ladder = ['Norma / Evelyn / Astra', 'Dialyn / Evelyn / Astra',
-                'Lighter / Evelyn / Astra', 'Ju Fufu / Evelyn / Astra',
-                'Koleda / Evelyn / Astra'];
+            const ladder = [
+                ['Norma / Evelyn / Astra'],
+                ['Ju Fufu / Evelyn / Astra', 'Dialyn / Evelyn / Astra'],
+                ['Lighter / Evelyn / Astra'],
+                ['Koleda / Evelyn / Astra'],
+            ];
             for (let i = 0; i + 1 < ladder.length; i++) {
-                const hi = m.get(ladder[i]), lo = m.get(ladder[i + 1]);
-                assert(hi !== undefined && lo !== undefined && hi > lo,
-                    `${b.name}: fire-weak stunner ladder: want ${ladder[i]} (${hi}) > ${ladder[i + 1]} (${lo})`);
+                for (const upper of ladder[i]) for (const lower of ladder[i + 1]) {
+                    const hi = m.get(upper), lo = m.get(lower);
+                    assert(hi !== undefined && lo !== undefined && hi > lo,
+                        `${b.name}: fire-weak stunner ladder: want ${upper} (${hi}) > ${lower} (${lo})`);
+                }
             }
 
             const koleda = m.get('Koleda / Evelyn / Astra');
@@ -414,9 +415,11 @@ async function main() {
     // more on fire-weak Pompey than on Wandering Hunter, so her rung is genuinely
     // boss-dependent and asserting it either way would be asserting the matchup, not the team.
     run('TEST 14: Banyue support ladder, and every line stays playable (Pompey, Hunter)', () => {
+        // Both bosses are fire-weak, so Banyue is on-element and Ju Fufu edges Norma by 1.6:
+        // see RUPTURE ELEMENT FLIP above TEST 107 (owner, 2026-11-16).
         const LADDER = [
-            'Norma/Banyue/Lucia',
             'Ju Fufu/Banyue/Lucia',
+            'Norma/Banyue/Lucia',
             'Koleda/Banyue/Lucia',
             'Banyue/Pan Yinhu/Lucia',
             'Banyue/Astra/Lucia',
@@ -612,12 +615,13 @@ async function main() {
         }
     });
 
-    // TEST 25: Yuzuha on rupture (low)
+    // TEST 25: Yuzuha on rupture (low). The window dropped 15 when the title stopped being paid
+    // twice. [PIPE-06]
     run('TEST 25: Yuzuha on Yixuan/Lucia low vs baselines (Priest, Hunter)', () => {
         for (const b of withBosses(bosses, 'Priest,Hunter')) {
             const y = scoreForTeamString('Yixuan/Lucia/Yuzuha', allUnits)[0];
             const ys = scoreTeamForBoss(y.team, b, {});
-            assert(ys >= 130 && ys <= 220, `${b.name} Yixuan/Lucia/Yuzuha: got ${ys}, expected ~[150, 200] slacked [130, 220]`);
+            assert(ys >= 115 && ys <= 205, `${b.name} Yixuan/Lucia/Yuzuha: got ${ys}, expected ~[135, 185] slacked [115, 205]`);
             const jf = scoreForTeamString('Ju Fufu/Yixuan/Lucia', allUnits)[0];
             const ast = scoreForTeamString('Yixuan/Astra/Lucia', allUnits)[0];
             assert(ys < scoreTeamForBoss(jf.team, b, {}), `${b.name}: Yuzuha 3rd < JF comp`);
@@ -949,19 +953,17 @@ async function main() {
         }
     });
 
-    // TEST 48: Promeia/Vivian/Yuzuha and Nangong/Promeia/Yuzuha sit within one rank band of each
-    // other (owner: very close, order not a claim, may shift with Vivian's P6), and both beat
-    // Nangong/Vivian/Yuzuha. The old form ordered PVY over NPY and was never an owner claim.
-    run('TEST 48: PVY and NPY within one band of each other; both > Nangong/Vivian/Yuzuha', () => {
+    // TEST 48: Promeia/Vivian/Yuzuha > Nangong/Promeia/Yuzuha > Nangong/Vivian/Yuzuha on Scorched
+    // Horizon. Vivian's P6 combines with Promeia's abloom buff, so she passes Nangong as Promeia's
+    // partner (owner, 2026-11-11). Before her P6 the two were a near-tie with no order claimed.
+    run('TEST 48: PVY > NPY > Nangong/Vivian/Yuzuha (Scorched Horizon)', () => {
         const b = withBosses(bosses, 'horizon').find(Boolean);
         const t = 'Promeia/Vivian/Yuzuha,Nangong/Vivian/Yuzuha,Nangong/Promeia/Yuzuha';
         const m = scoreMapForBoss(scoreForTeamString(t, allUnits), b);
         const pvy = m.get('Promeia / Vivian / Yuzuha');
         const nvy = m.get('Nangong / Vivian / Yuzuha');
         const npy = m.get('Nangong / Promeia / Yuzuha');
-        const band = rankBandEpsilon(Math.max(pvy, npy));
-        assert(Math.abs(pvy - npy) <= band,
-            `PVY ${pvy.toFixed(1)} and NPY ${npy.toFixed(1)} must sit within one rank band (${band.toFixed(1)})`);
+        assert(pvy > npy, `PVY ${pvy.toFixed(1)} should be better than NPY ${npy.toFixed(1)}`);
         assert(pvy > nvy, `PVY ${pvy.toFixed(1)} should be better than NVY ${nvy.toFixed(1)}`);
         assert(npy > nvy, `NPY ${npy.toFixed(1)} should be better than NVY ${nvy.toFixed(1)}`);
     });
@@ -1639,16 +1641,17 @@ async function main() {
         // subdps) and `scoreTeamStructure` demotes that from CONVENTIONAL to
         // UNCONVENTIONAL_VIABLE. `Nangong/Miyabi/Nicole` keeps a real support and stays mid-table.
         //
-        // `Nangong/Miyabi/Sunna` above `Miyabi/Vivian/Yuzuha` is a hard, play-proven assertion —
-        // owner: "the Nangong/Sunna wheelchair for Miyabi is very strong, only surpassed by the
-        // Nangong/Yuzuha wheelchair." `Nangong/Miyabi/Astra` vs `Miyabi/Vivian/Yuzuha` is NOT —
-        // owner called it a close, arguable call — so they share an UNORDERED rung: the ladder
-        // asserts only where the pair sits relative to its neighbours, not which of the two wins.
+        // `Nangong/Miyabi/Sunna` above `Miyabi/Vivian/Yuzuha` was a hard, play-proven assertion
+        // before Vivian's P6 — owner: "the Nangong/Sunna wheelchair for Miyabi is very strong, only
+        // surpassed by the Nangong/Yuzuha wheelchair." Since her P6 the two share an unordered
+        // rung, and both stay under Nangong/Miyabi/Yuzuha (owner, 2026-11-15).
         const ladder = [
             ['Nangong/Miyabi/Yuzuha'],
-            // Owner: close, and Nangong/Sunna may lead in today's metagame. Unordered.
-            ['Miyabi/Vivian/Remielle', 'Nangong/Miyabi/Sunna'],
-            ['Nangong/Miyabi/Astra', 'Miyabi/Vivian/Yuzuha'],
+            // Owner: close, and Nangong/Sunna may lead in today's metagame. Unordered. Since
+            // Vivian's P6, Miyabi/Vivian/Yuzuha joins this rung: Yuzuha's disorder play suits P6
+            // Vivian, putting it level with Nangong/Sunna (owner, 2026-11-15; 0.7 apart on Butcher).
+            ['Miyabi/Vivian/Remielle', 'Nangong/Miyabi/Sunna', 'Miyabi/Vivian/Yuzuha'],
+            ['Nangong/Miyabi/Astra'],
             // Owner: these two are super-close and the order between them is not a claim.
             // Banded, so the test asserts what it means — both below the top five, both above
             // the bottom two.
@@ -2064,8 +2067,8 @@ async function main() {
             }
 
             // Where the Vivian/Miyabi track sits is BOSS-SPECIFIC, and deliberately so. The
-            // owner's playtest claim was about Girtablullu: there the whole Velina track beats
-            // it. Stagnant Aberrant is the opposite case — Miyabi is close to indifferent to
+            // owner's playtest claim was about Girtablullu: there the whole Velina track beat it
+            // before Vivian's P6 (see the note below for the post-P6 rule). Stagnant Aberrant is the opposite case — Miyabi is close to indifferent to
             // weaknesses, and Aberrant's luminize weakness pays every Remielle team alike, so
             // MRV legitimately climbs past the Alice/Burnice/Jane rungs. What it must NOT do is
             // reach the top of the ladder: "as long as MVR is distinctly behind
@@ -2078,25 +2081,35 @@ async function main() {
             // beating Miyabi/Remielle/VIVIAN (480.2) — that is the wasted-vortex anti-pattern of
             // TEST 62 being right, not the ladder being wrong. Quantifying over the full chain
             // would assert the opposite of a rule the engine already enforces.
-            const PLAYTEST_CORE = LADDER.slice(0, LADDER.indexOf('Jane Doe/Remielle/Velina') + 1);
+            // Since Vivian's P6, MRV on Girtablullu may pass Burnice and Jane Doe but stays under
+            // Alice and the top three (owner, 2026-11-11).
             const mvr = scoreSpec('Miyabi/Remielle/Vivian', boss);
             if (boss.name === 'Girtablullu') {
-                const core = scored.slice(0, PLAYTEST_CORE.length);
-                const worstRV = core.reduce((a, b) => (a.score <= b.score ? a : b));
-                if (mvr.score >= worstRV.score) {
+                const above = scored.slice(0, LADDER.indexOf('Alice/Remielle/Velina') + 1);
+                const weakestAbove = above.reduce((a, b) => (a.score <= b.score ? a : b));
+                if (mvr.score >= weakestAbove.score) {
                     violations.push(`${boss.name}: ${mvr.label} (${mvr.score.toFixed(1)}) must sit ` +
-                        `below every playtested Remielle/Velina rung — weakest is ${worstRV.label} ` +
-                        `(${worstRV.score.toFixed(1)})`);
+                        `below Alice and the top three Remielle/Velina rungs — weakest is ` +
+                        `${weakestAbove.label} (${weakestAbove.score.toFixed(1)})`);
                 }
             } else {
-                const topThree = scored.slice(0, TOP_THREE.length);
-                const weakestTop = topThree.reduce((a, b) => (a.score <= b.score ? a : b));
-                const floor = weakestTop.score - rankBandEpsilon(weakestTop.score);
-                if (mvr.score >= floor) {
-                    violations.push(`${boss.name}: ${mvr.label} (${mvr.score.toFixed(1)}) must sit ` +
-                        `distinctly below the top of the ladder — ${weakestTop.label} ` +
-                        `(${weakestTop.score.toFixed(1)}) less one rank band ` +
-                        `(${rankBandEpsilon(weakestTop.score).toFixed(1)}) = ${floor.toFixed(1)}`);
+                // Aberrant (owner, 2026-11-16): MRV "definitely" doesn't beat Phoenix, "really
+                // hard to see" it beating Aria, "pretty hard" to see it beating Promeia. So:
+                // distinctly under Phoenix, under Aria, and no more than a tie with Promeia.
+                // Measured after [PIPE-06]: Phoenix 615.2, Aria 608.5, MRV 600.7, Promeia 600.2.
+                const [phoenix, aria, promeia] = scored.slice(0, TOP_THREE.length);
+                const band = s => rankBandEpsilon(s);
+                if (!(mvr.score < phoenix.score - band(phoenix.score))) {
+                    violations.push(`${boss.name}: ${mvr.label} (${mvr.score.toFixed(1)}) must sit distinctly ` +
+                        `below ${phoenix.label} (${phoenix.score.toFixed(1)}), beyond one rank band (${band(phoenix.score).toFixed(1)})`);
+                }
+                if (!(mvr.score < aria.score)) {
+                    violations.push(`${boss.name}: ${mvr.label} (${mvr.score.toFixed(1)}) must sit below ` +
+                        `${aria.label} (${aria.score.toFixed(1)})`);
+                }
+                if (!(mvr.score < promeia.score + band(promeia.score))) {
+                    violations.push(`${boss.name}: ${mvr.label} (${mvr.score.toFixed(1)}) may tie ` +
+                        `${promeia.label} (${promeia.score.toFixed(1)}) but not sit distinctly above it`);
                 }
             }
         }
@@ -2166,7 +2179,7 @@ async function main() {
     // The sister of TEST 90. Same shape — third slot behind Remielle, asserted on the same two
     // element-neutral bosses — but Vivian in the Velina seat, which reorders it substantially:
     //
-    //   Miyabi > Alice > Promeia > Yanagi > Aria > Jane Doe > Piper
+    //   Miyabi > Alice > Promeia > Yanagi > Jane Doe > Aria > Piper
     //
     // TWO REORDERINGS ARE THE POINT OF THE TEST, and both are mechanical:
     //
@@ -2175,7 +2188,9 @@ async function main() {
     //   the wasted-vortex charge). Vivian is ether, so the pair makes DISORDERS instead, and
     //   disorder damage reads proc damage rather than Proficiency — which is the one channel
     //   Miyabi's crit-driven procs dominate. `[AP-02]`. She clearly prefers the Vivian seat. Alice
-    //   also prefers Vivian, narrowly (owner, 2026-11-04); every other carry prefers Velina.
+    //   also prefers Vivian, narrowly (owner, 2026-11-04). Since Vivian's P6, so do the disorder
+    //   carries Yanagi and Kafka, except on wind-weak bosses (owner, 2026-11-11); every other
+    //   carry prefers Velina.
     //
     // * ARIA COLLAPSES to sixth, from second on the Velina ladder. She is ether and so is
     //   Vivian, and Remielle's lumen morphs to ether to follow them, so the team lands three
@@ -2183,7 +2198,10 @@ async function main() {
     //   lines, against six for Alice or Yanagi in the same seat. Her Proficiency, the best on
     //   the roster, is left with nothing to react with.
     //
-    // JANE SITS BELOW YANAGI AND ARIA, re-ruled by the owner with SCORE-146. Her buff is an
+    // JANE SITS BELOW YANAGI BUT ABOVE ARIA. Since Vivian's P6 (owner, 2026-11-11) her squad
+    // Disorder buff lifts Jane's team, which makes disorders, while Aria's three-ether team makes
+    // none and gains only the squad DMG buff. Before that, re-ruled by the owner with SCORE-146,
+    // Jane sat below Aria too. Her buff is an
     // anomaly CRIT [BUFF-10]: it lands only on physical anomaly damage, Vivian's disorders erase
     // the procs it would land on, and Vivian is ether, so it reaches nobody but Remielle's
     // physical morph. Yanagi/Vivian has the better disorder synergy. Playtest sentiment agrees:
@@ -2203,8 +2221,8 @@ async function main() {
             'Alice/Remielle/Vivian',
             'Promeia/Remielle/Vivian',
             'Yanagi/Remielle/Vivian',
-            'Aria/Remielle/Vivian',
             'Jane Doe/Remielle/Vivian',
+            'Aria/Remielle/Vivian',
             'Piper/Remielle/Vivian',
         ];
         const NEUTRAL_TO_THESE = ['Girtablullu', 'Aberrant'];
@@ -2230,6 +2248,8 @@ async function main() {
             // The two claims the ladder is actually FOR, asserted separately from the chain so a
             // failure names the mechanism rather than just a pair.
             const at = name => scored[LADDER.findIndex(s => s.startsWith(`${name}/`))];
+            // Carries allowed to prefer the Vivian seat; Yanagi's preference is checked below.
+            const VIVIAN_SEAT = new Set(['Miyabi', 'Alice', 'Yanagi']);
             const aria = at('Aria'), promeia = at('Promeia');
 
             // ARIA'S ETHER CLASH. A plain `Promeia > Aria` is already in the chain above and is
@@ -2262,15 +2282,35 @@ async function main() {
                     violations.push(`${boss.name}: ${here.label} (${here.score.toFixed(1)}) must ` +
                         `beat ${beside.label} (${beside.score.toFixed(1)}) — frost vortexes badly, ` +
                         `so Miyabi wants a disorder partner, not a wind one`);
-                } else if (carry !== 'Miyabi' && carry !== 'Alice' && prefersVivian) {
+                } else if (!VIVIAN_SEAT.has(carry) && prefersVivian) {
                     violations.push(`${boss.name}: ${here.label} (${here.score.toFixed(1)}) beats ` +
-                        `${beside.label} (${beside.score.toFixed(1)}), but Miyabi and Alice are supposed to ` +
-                        `be the only carries who prefer the Vivian seat (with Alice)`);
+                        `${beside.label} (${beside.score.toFixed(1)}), but only ${[...VIVIAN_SEAT].join(', ')} ` +
+                        `are supposed to prefer the Vivian seat`);
                 }
             }
         }
         assert(checked === 2,
             `only ${checked} of the 2 element-neutral bosses were live - this test has gone vacuous.`);
+
+        // Since Vivian's P6, the disorder carries Kafka and Yanagi prefer Vivian over Velina on
+        // every boss that is not wind-weak (owner, 2026-11-11), beside Remielle or Yuzuha.
+        let seatChecked = 0;
+        for (const boss of bosses) {
+            if (boss.mechanics?.weaknesses?.includes('wind')) continue;
+            for (const carry of ['Kafka', 'Yanagi']) for (const third of ['Remielle', 'Yuzuha']) {
+                const viv = scoreSpec(`${carry}/Vivian/${third}`, boss);
+                const vel = scoreSpec(`${carry}/Velina/${third}`, boss);
+                if (viv.score <= 0 || vel.score <= 0) continue;
+                seatChecked++;
+                if (!(viv.score > vel.score)) {
+                    violations.push(`${boss.name}: ${viv.label} (${viv.score.toFixed(1)}) must beat ` +
+                        `${vel.label} (${vel.score.toFixed(1)}) — off wind-weak bosses, ${carry} ` +
+                        `prefers P6 Vivian`);
+                }
+            }
+        }
+        assert(seatChecked >= 20,
+            `only ${seatChecked} Kafka/Yanagi seat comparison(s) were live - this test has gone vacuous.`);
         assert(violations.length === 0,
             `${violations.length} ladder violation(s):\n      - ` + violations.join('\n      - '));
     });
@@ -2365,13 +2405,14 @@ async function main() {
     //
     // Owner ruling (2026-10-08): at least Good on Bringer, the frost-weak boss built for her, while
     // the disorder lines stay ahead. It read OK because Bringer's `ice:frost` weakness was charged
-    // as off-element in L4. The floor is raw and sits just under 464.7. [WEAK-01]
+    // as off-element in L4. The floor is raw and sits just under 452.0, 15 lower since the title
+    // stopped being paid twice. [WEAK-01] [PIPE-06]
     run('TEST 96: Miyabi/Astra/Yuzuha on Sacrifice Bringer clears its floor and trails the disorder lines', () => {
         const [b] = withBosses(bosses, 'Bringer');
         assert(b, 'Sacrifice Bringer not found');
         const may = 'Miyabi / Astra / Yuzuha', mvy = 'Miyabi / Vivian / Yuzuha';
         const m = scoreMapForBoss(scoreForTeamString('Miyabi/Astra/Yuzuha,Miyabi/Vivian/Yuzuha', allUnits), b);
-        assert(m.get(may) >= 460, `${may} on ${b.name}: ${m.get(may)?.toFixed(1)} must be >= 460`);
+        assert(m.get(may) >= 448, `${may} on ${b.name}: ${m.get(may)?.toFixed(1)} must be >= 448`);
         assert(m.get(mvy) > m.get(may),
             `${mvy} (${m.get(mvy)?.toFixed(1)}) must still beat ${may} (${m.get(may)?.toFixed(1)}) on ${b.name}`);
     });
@@ -2502,7 +2543,13 @@ async function main() {
     // every boss. A unit's team is its best team without a second attacker, which would make it
     // someone else's team (Dialyn/Ellen/Seed is Seed's). Calibrated, because Miyabi, Promeia and
     // Yidhari are other archetypes. [COMP-02]
+    //
+    // ONE EXCEPTION: Promeia on Infernal Revenant. That boss is heavily anti-anomaly (its buildup
+    // debuff is the largest in the game) and heavily favours crits (crit-damage weakness, which
+    // pays Ju Fufu's +50% crit damage beside Hugo). It is the one case where Hugo beats Promeia,
+    // so it is pinned that way round; everywhere else Hugo never beats her (owner, 2026-11-11).
     run('TEST 101: on every boss, every ice DPS but Ellen beats Hugo, and Hugo beats Ellen', () => {
+        const hugoWins = (name, boss) => name === 'Ellen' || (name === 'Promeia' && boss.id === 'revenant');
         assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
         const DPS = ['attack', 'anomaly', 'rupture', 'armorer'];
         const ice = allUnits.filter(u => u.tags.includes('ice') && u.tags.some(t => DPS.includes(t))).map(u => u.name);
@@ -2527,7 +2574,7 @@ async function main() {
             for (const [name, b] of best) {
                 if (name === 'Hugo') continue;
                 compared++;
-                const [hi, lo] = name === 'Ellen' ? [hugo, b] : [b, hugo];
+                const [hi, lo] = hugoWins(name, boss) ? [hugo, b] : [b, hugo];
                 assert(hi.cal > lo.cal, `${boss.name}: ${hi.label} (${hi.cal.toFixed(1)}) must beat ${lo.label} (${lo.cal.toFixed(1)})`);
             }
         }
@@ -2636,18 +2683,38 @@ async function main() {
         assert(robin.raw > nicole.raw, `kusa: Roxy/Claret/Robin (${robin.raw.toFixed(1)}) must beat Roxy/Claret/Nicole (${nicole.raw.toFixed(1)})`);
     });
 
-    // TEST 105: Ju Fufu's pre-P6 baseline beside YSG. Nobody runs her for YSG, so the double-support
-    // lines stay above her. [BUFF-13] Her rupture positions moved to the per-carry ladders,
-    // TESTs 107–110 (owner, 2026-11-03: the two halves are different classes of ladder check).
-    run('TEST 105: Ju Fufu baseline for YSG — below YSG/Zhao/Sunna and YSG/Astra/Sunna', () => {
-        const b = withBosses(bosses, 'Neutral').find(Boolean);
-        const specs = 'Ju Fufu/Ye Shunguang/Sunna,Ye Shunguang/Zhao/Sunna,Ye Shunguang/Astra/Sunna,Dialyn/Ye Shunguang/Sunna';
-        const m = scoreMapForBoss(scoreForTeamString(specs, allUnits), b);
-        const s = label => { const v = m.get(label); assert(v > 0, `${label} must be viable`); return v; };
-        const jfYsg = s('Ju Fufu / Ye Shunguang / Sunna'), zhao = s('Ye Shunguang / Zhao / Sunna'), dialynYsg = s('Dialyn / Ye Shunguang / Sunna');
-        assert(jfYsg < zhao && zhao < dialynYsg, `YSG: Dialyn (${dialynYsg.toFixed(1)}) > Zhao/Sunna (${zhao.toFixed(1)}) > Ju Fufu (${jfYsg.toFixed(1)})`);
-        const astra = s('Ye Shunguang / Astra / Sunna');
-        assert(jfYsg < astra, `YSG: Astra/Sunna (${astra.toFixed(1)}) > Ju Fufu (${jfYsg.toFixed(1)})`);
+    // TEST 105: Ju Fufu beside YSG across the bosses that suit YSG or are neutral to her. TEST 4 pins
+    // the full ladder on one boss; this pins one rule on many. On all but Pompey, the normative YSG
+    // lines beat every Ju Fufu+YSG team. On fire-weak Pompey her element lifts a Ju Fufu team past
+    // YSG/Astra/Sunna. Ju Fufu over Astra/Sunna elsewhere is accepted post-P6, so Astra is not
+    // asserted there. No neutral boss: it says little about a real fight. (Owner, 2026-11-16.)
+    run('TEST 105: Ju Fufu beside YSG — under the normative YSG lines on YSG bosses; above Astra/Sunna on Pompey', () => {
+        const YSG = 'Ye Shunguang';
+        const jfSpecs = allUnits.filter(u => u.name !== 'Ju Fufu' && u.name !== YSG).map(u => `Ju Fufu/${YSG}/${u.name}`).join(',');
+        const normative = [`${YSG}/Zhao/Sunna`, `Dialyn/${YSG}/Sunna`, `Dialyn/${YSG}/Zhao`];
+        const scoreAll = (specs, boss) => scoreForTeamString(specs, allUnits)
+            .map(({ label, team }) => ({ label, score: scoreTeamForBoss(team, boss, {}) }))
+            .filter(t => t.score > 0);
+        const violations = [];
+        for (const bf of ['Defiler', 'Thrall', 'Nightmare', 'ucc', 'Typhon', 'Fiend', 'Pompey']) {
+            const boss = withBosses(bosses, bf).find(Boolean);
+            assert(boss, `no boss matches ${bf}`);
+            const jf = scoreAll(jfSpecs, boss);
+            assert(jf.length > 0, `${boss.name}: expected viable Ju Fufu+YSG teams`);
+            const bestJf = jf.reduce((m, t) => (t.score > m.score ? t : m));
+            if (bf === 'Pompey') {
+                const [astra] = scoreAll(`${YSG}/Astra/Sunna`, boss);
+                assert(astra, `${boss.name}: YSG/Astra/Sunna must be viable`);
+                if (!(bestJf.score > astra.score)) violations.push(`${boss.name}: ${bestJf.label} (${bestJf.score.toFixed(1)}) should beat ${astra.label} (${astra.score.toFixed(1)})`);
+                continue;
+            }
+            const lines = scoreAll(normative.join(','), boss);
+            assert(lines.length === normative.length, `${boss.name}: every normative YSG line must be viable`);
+            for (const line of lines) {
+                if (!(line.score > bestJf.score)) violations.push(`${boss.name}: ${line.label} (${line.score.toFixed(1)}) should beat ${bestJf.label} (${bestJf.score.toFixed(1)})`);
+            }
+        }
+        assert(violations.length === 0, `YSG laddering:\n      ${violations.join('\n      ')}`);
     });
 
     // TEST 106: the stunless stun-shill credit on Thrall (see documentation/archetypes/stunless.md).
@@ -2679,7 +2746,19 @@ async function main() {
     // says little about a ladder. Each boss has its own ladder, because the boss's element moves
     // the stunners a long way (Dialyn falls near the bottom on physical-resistant Wandering Hunter).
     // Only rupture-compatible stunners are laddered: Dialyn, Norma, Roxy, Ju Fufu and Koleda, plus
-    // Qingyi for Yixuan and Lycaon for Yidhari, with Pulchra at the bottom. Ju Fufu is at P0.
+    // Qingyi for Yixuan and Lycaon for Yidhari, with Pulchra at the bottom. Ju Fufu is at P6.
+    //
+    // RUPTURE ELEMENT FLIP (owner, 2026-11-16: correct, pin it). Norma normally beats Ju Fufu
+    // beside a rupture carry and Lucia, because Lucia's sheer buff pays into Norma herself:
+    // Norma is the one stunner who is also a real sub-DPS on a rupture team. Ju Fufu instead
+    // buffs the carry, and her buffs are worth more when the carry is on-element. The carry's
+    // element multiplier (x1.15 on-element, x0.85 off) scales what each stunner gives the carry
+    // (Ju Fufu ~45, Norma ~20) but not what Lucia gives Norma (27). So:
+    //   - carry off-element: Norma leads Ju Fufu by about 6;
+    //   - carry on-element:  Ju Fufu leads Norma by about 1.6.
+    // The flip follows the CARRY's element, not the stunners': Banyue on fire-weak bosses,
+    // Yidhari on ice-weak ones. Yixuan never flips (her burst inflates Norma's recovery
+    // debuff), and Billy is banded instead (TEST 108).
     //
     // A rung is an unordered group: every team in it must outrank every team in the next rung.
     // Every ladder is a measured order the owner ruled correct (2026-11-03); teams under 2 points
@@ -2719,12 +2798,12 @@ async function main() {
     // TEST 107: Yixuan's stunner ladder, on Miasma Priest and Unknown Corruption Complex.
     run('TEST 107: Yixuan stunner ladder beside Lucia (Priest, UCC)', () => {
         const violations = rungViolations('Yixuan', [
-            // Owner-accepted.
+            // Owner-accepted. Ju Fufu over Roxy since her P6 (owner, 2026-11-11).
             ['Priest', [
                 ['Dialyn'],
                 ['Norma'],
-                ['Roxy'],
                 ['Ju Fufu'],
+                ['Roxy'],
                 ['Koleda'],
                 ['Qingyi'],
                 ['Pulchra'],
@@ -2733,8 +2812,8 @@ async function main() {
             ['Corruption', [
                 ['Dialyn'],
                 ['Norma'],
-                ['Roxy'],
                 ['Ju Fufu'],
+                ['Roxy'],
                 ['Qingyi'],
                 ['Koleda'],
                 ['Pulchra'],
@@ -2752,20 +2831,21 @@ async function main() {
 
     // TEST 108: Starlight Billy's stunner ladder, on The Defiler and Thrall & Sobek.
     run('TEST 108: Starlight Billy stunner ladder beside Lucia (Defiler, Thrall)', () => {
+        // Dialyn, Norma and Ju Fufu share the top rung on both physical-weak bosses (owner,
+        // 2026-11-16). Any of the three is a great Billy stunner here, and their order turns on
+        // a few points (Ju Fufu over Dialyn by 1.9, Norma 5.2 under Dialyn) that a tier move
+        // can flip. Billy's chain damage lifts Ju Fufu's chain buff, so Norma vs Ju Fufu is a
+        // genuine toss-up for him, unlike the other rupture carries.
         reportLadder(rungViolations('Starlight Billy', [
-            // Owner-accepted. Roxy and Koleda are 0.5 apart.
+            // Roxy and Koleda are 0.5 apart.
             ['Defiler', [
-                ['Dialyn'],
-                ['Norma'],
-                ['Ju Fufu'],
+                ['Dialyn', 'Norma', 'Ju Fufu'],
                 ['Roxy', 'Koleda'],
                 ['Pulchra'],
             ]],
-            // Owner-accepted. Roxy and Ju Fufu are 1.7 apart.
             ['Thrall', [
-                ['Dialyn'],
-                ['Norma'],
-                ['Roxy', 'Ju Fufu'],
+                ['Dialyn', 'Norma', 'Ju Fufu'],
+                ['Roxy'],
                 ['Koleda'],
                 ['Pulchra'],
             ]],
@@ -2775,20 +2855,22 @@ async function main() {
     // TEST 109: Yidhari's stunner ladder, on Thrall & Sobek and Wandering Hunter.
     run('TEST 109: Yidhari stunner ladder beside Lucia (Thrall, Hunter)', () => {
         reportLadder(rungViolations('Yidhari', [
-            // Owner-accepted. Lycaon and Koleda are 2.2 apart.
+            // Owner-accepted. Thrall is ice-weak, so Yidhari is on-element and Ju Fufu edges
+            // Norma by 1.6 (see RUPTURE ELEMENT FLIP above). Lycaon and Koleda are 2.2 apart.
             ['Thrall', [
                 ['Dialyn'],
+                ['Ju Fufu'],
                 ['Norma'],
                 ['Roxy'],
-                ['Ju Fufu'],
                 ['Lycaon'],
                 ['Koleda'],
                 ['Pulchra'],
             ]],
-            // Owner-accepted. Hunter resists physical, so Dialyn drops near the bottom.
+            // Owner-accepted. Hunter resists physical, so Dialyn drops near the bottom. Hunter is
+            // ice-weak, so Yidhari is on-element and Ju Fufu edges Norma by 1.6 (RUPTURE ELEMENT FLIP).
             ['Hunter', [
-                ['Norma'],
                 ['Ju Fufu'],
+                ['Norma'],
                 ['Koleda'],
                 ['Roxy'],
                 ['Lycaon'],
@@ -2801,18 +2883,20 @@ async function main() {
     // TEST 110: Banyue's stunner ladder, on Notorious Pompey and Wandering Hunter.
     run('TEST 110: Banyue stunner ladder beside Lucia (Pompey, Hunter)', () => {
         reportLadder(rungViolations('Banyue', [
-            // Owner-accepted. Dialyn and Ju Fufu are 1.0 apart.
+            // Owner-accepted. Both bosses are fire-weak, so Banyue is on-element and Ju Fufu edges
+            // Norma by 1.6 on each (see RUPTURE ELEMENT FLIP above).
             ['Pompey', [
+                ['Ju Fufu'],
                 ['Norma'],
-                ['Dialyn', 'Ju Fufu'],
+                ['Dialyn'],
                 ['Koleda'],
                 ['Roxy'],
                 ['Pulchra'],
             ]],
-            // Owner-accepted. Hunter resists physical, so Dialyn drops near the bottom.
+            // Hunter resists physical, so Dialyn drops near the bottom.
             ['Hunter', [
-                ['Norma'],
                 ['Ju Fufu'],
+                ['Norma'],
                 ['Koleda'],
                 ['Roxy'],
                 ['Dialyn'],

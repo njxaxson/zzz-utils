@@ -258,11 +258,12 @@
             ]
         },
         "Ju Fufu": {
-            "summary": "An off-field stunner who refunds decibels and boosts crit damage.",
+            "summary": "An off-field stunner who boosts crit damage, chain attacks and ultimates.",
             "detail": [
-                "Ju Fufu does her job for attack and rupture teams. Stronger stunners usually fill her slot."
+                "Her potential vision makes Ju Fufu a strong general stunner for attack and rupture teams, and the strongest ultimate buffer in the game, a natural fit for ultimate-heavy carries like Yixuan, Seed and Ye Shunguang."
             ],
             "history": [
+                { "version": "3.4", "order": 4, "tier": 0.5, "note": "Her potential vision unlock catapults her ahead with very large ultimate and chain buffs and a new stun multiplier increase that significantly boost DPS damage." },
                 { "version": "3.0", "phase": 2, "tier": 1.5, "note": "Norma gives rupture another stunner, and she is a fire stunner who outclasses Ju Fufu almost everywhere. SAnby teams are the exception, and they matter little." },
                 { "version": "2.4", "phase": 1, "tier": 1, "note": "Dialyn completely overtakes Ju Fufu on nearly every team." },
                 { "version": "2.0", "phase": 2, "tier": 0.5, "note": "Built as Yixuan's best-in-class stunner." }
@@ -666,11 +667,12 @@
             ]
         },
         "Vivian": {
-            "summary": "A great ether anomaly sub-DPS from the pre-Nangong era.",
+            "summary": "An ether anomaly sub-DPS and disorder engine, revived by her potential vision.",
             "detail": [
-                "Vivian was a staple of anomaly teams until Nangong and Velina moved modern teams away from her. She's still good, just rarely optimal."
+                "Vivian was a staple of anomaly teams until Nangong and Velina moved modern teams away from her. Her potential vision adds squad-wide damage and disorder buffs, which make her a strong partner for disorder teams again, Kafka's in particular."
             ],
             "history": [
+                { "version": "3.4", "order": 5, "tier": 0.5, "note": "Her potential vision realigns her as an alternate anomaly subDPS for Remielle, with Vivian lines focused on disorders instead of vortex. She will likely be Kafka's best-in-slot partner." },
                 { "version": "3.0", "phase": 1, "tier": 1, "note": "Clearly overtaken by Nangong; no longer optimal." },
                 { "version": "2.8", "phase": 1, "tier": 0.5, "note": "Nangong's impact sinks in; Vivian is no longer essential." },
                 { "version": "1.7", "phase": 2, "tier": 0, "note": "Miyabi/Vivian/Astra proves to be the most dominant team in the game." },
