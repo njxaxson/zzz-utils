@@ -154,6 +154,8 @@ only one boss against each.
 * `Lighter/Severian/Astra` trails `Lighter/Evelyn/Astra` on Butcher. Owner ruling: correct —
   Severian can't use Lighter's buffs and Evelyn can, and Evelyn gains far more from Astra.
 * Sigrid outranks Severian on ice-weak bosses such as Butcher and Marionettes: she is ice.
+  The full rule (owner, 2026-11-16): ice-only-weak → Sigrid; wind-only-weak → Severian; weak to
+  both (Revenant, Thrall) → about even; neutral to both → Sigrid.
 * Rupture (Yidhari, Starlight Billy) and armorer (Claret) are untouched by design. Rupture is
   already fed by its baseline, and Claret has no peer to measure against.
 

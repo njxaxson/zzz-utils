@@ -154,7 +154,7 @@ the scoring code.
 
 | Boss | Why it is interesting |
 |----|----|
-| **Infernal Revenant** | The inverse of Scorched Horizon. Weak to crit damage (a bonus) where Horizon debuffs it, and debuffs anomaly buildup where Horizon shills anomaly. Favors attack and rupture; `Nangong/Miyabi/Yuzuha` is the one anomaly answer, because it offsets the debuff and Miyabi scales on crit damage |
+| **Infernal Revenant** | The inverse of Scorched Horizon. Weak to crit damage (a bonus) where Horizon debuffs it, and debuffs anomaly buildup where Horizon shills anomaly. `shill: "attack"`, `favored: ["Sigrid", "Severian"]`: built as their season-3 home, while the other season-3 bosses shill anomaly or armorer. Neutral to rupture, which gains naturally from the crit weakness. `Nangong/Miyabi/Yuzuha` is the one anomaly answer: Nangong and Yuzuha only return Miyabi to baseline, and she works because she scales on crit damage. She should not beat the best Sigrid or Severian team |
 | **Scorched Horizon** | The wind `anomaly:state` boss. Team-side reactions suppressed, disorders replaced by vortex, polarity damage gutted, plus a CD debuff. Designed to favour Promeia (pure ice vortex) over Miyabi (frost, a much weaker multiplier) |
 | **Thrall & Sobek** | `shill: stun`, a hard requirement. No stunner is a disqualification unless the team fields a stunless carry |
 | **Notorious Dead End Butcher** | The first boss with a variation, one that favors non-anomaly stun-based teams and another that favors anomaly-based disorder teams |

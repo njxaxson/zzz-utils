@@ -105,7 +105,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS; a pseudo-DPS also takes the L3 on-element bonus at the sub-DPS rate, after the native carry |
 | `[ARCH-03]` | `../archetypes/README.md` | The monoshock calibration override |
 | `[ARCH-04]` | `../archetypes/README.md` | Archetype fit calibration (`intended` = 0, `avoid` = -40); notes a stale comment contradiction |
-| `[ARCH-05]` | `../archetypes/README.md` | The titled off-shill bonus is half the shill bonus, and used to be double it |
+| `[ARCH-05]` | `../archetypes/README.md` | The titled off-shill bonus is half the shill bonus, used to be double it, and is paid only to a titled T0 |
 | `[ARCH-06]` | `../data-model/declared-archetypes.md` | Archetype declarations can be narrowed by the carry's element or variant (`rupture:!ice`) |
 | `[BUFF-01]` | `../data-model/buffs-and-debuffs.md` | Supplier buffs a damage type the consumer deals — not a need/provision channel |
 | `[BUFF-02]` | `../data-model/buffs-and-debuffs.md` | Anomaly crit-damage efficiency is 30%, not 0% |

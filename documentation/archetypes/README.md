@@ -124,6 +124,11 @@ still worth bringing, where an ordinary carry gets nothing. It is **derived** fr
 constant; as a bare `15` against 8 it once made Ye Shunguang and Yixuan prefer Miasmic Fiend over
 bosses shilling their own archetype.
 
+**Only a titled T0 collects it** (owner, 2026-11-17). The bonus says a titled T0 outclasses an
+ordinary T0; a titled unit below T0 no longer excels beyond the norm, so it gets nothing. Since
+3.4 that excludes Miyabi (T0.5), whose lines lost it on Infernal Revenant, the one boss where she
+is on-element under another archetype's shill.
+
 **Remielle triggers this rule**, which is not obvious — she is lumen and no boss is lumen-weak.
 `getElement` reads `_morphedElement` first, so Attribute Mutation makes her read as a teammate's
 element, and beside Nangong she is on-element on every ether-weak boss; Miasma Priest is the only

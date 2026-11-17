@@ -269,8 +269,9 @@ await runTest(11, 'Anomaly-loaded roster', () => {
         allUnits, ['Miyabi', 'Nangong', 'Yuzuha', 'Vivian', 'Nicole', 'Anby', 'Billy']
     );
     const result = analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 20 });
-    assert(result.coverage.dpsQuality.anomaly >= 95, `anomaly quality expected Elite, got ${result.coverage.dpsQuality.anomaly}`);
-    assert(qualityLabel(result.coverage.dpsQuality.anomaly) === 'Elite', 'anomaly should be Elite');
+    // Strong, not Elite, from 3.4: the roster's best anomaly carry is now T0.5 (owner).
+    assert(result.coverage.dpsQuality.anomaly >= 75, `anomaly quality expected Strong, got ${result.coverage.dpsQuality.anomaly}`);
+    assert(qualityLabel(result.coverage.dpsQuality.anomaly) === 'Strong', 'anomaly should be Strong');
     assert(!hasGap(result, 'subdps-anomaly'), 'anomaly sub-DPS gap should not fire when Vivian owned');
     assert(!hasGap(result, 'anomaly-partner'), 'anomaly partner gap should not fire with Vivian+Nangong');
     const hasAttackOrRuptureRec = result.recommendations.some(r =>
@@ -356,7 +357,8 @@ await runTest(17, 'Calibration does not flatten loaded rosters', () => {
     ];
     const { unitStates, ownedUnits } = buildSyntheticRoster(allUnits, loadedNames);
     const result = analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 20 });
-    assert(result.compositeScore > 70, `expected loaded composite > 70, got ${result.compositeScore}`);
+    // 70 before 3.4; Miyabi, Nangong and Yuzuha moving to T0.5 took the roster to 69.2 (owner: lower it).
+    assert(result.compositeScore > 65, `expected loaded composite > 65, got ${result.compositeScore}`);
     const scores = result.allGaps.map(g => g.score).filter(s => s > 0);
     assert(scores.length >= 2, 'need at least 2 scored gaps');
     const spread = Math.max(...scores) - Math.min(...scores);
@@ -1222,8 +1224,14 @@ await runTest(55, 'Phoenix is Low beside Burnice/Velina/Remielle, High without B
     assert(noVelina && /no primary anomaly DPS/.test(noVelina.reason),
         `(b) Burnice without Velina is a sub-DPS: ${noVelina?.reason}`);
 
-    // (c) Miyabi's titled bypass is hers alone: the Depth card does not carry Phoenix at 70.
-    const depth = findGap(full, 'depth-anomaly');
+    // (c) The titled bypass belongs to the titled unit: the Depth card does not carry Phoenix at 70.
+    // Miyabi is T0.5 from 3.4, so a T0 copy of her plays the titled carry. [GAP-08]
+    const titledPool = allUnits.map(u => u.id === 'miyabi' ? { ...u, tier: 0 } : u);
+    const titled = (() => {
+        const { unitStates, ownedUnits } = buildSyntheticRoster(titledPool, ['Burnice', 'Velina', 'Remielle', ...filler]);
+        return analyze(titledPool, unitStates, ownedUnits, { maxRecommendations: 20 });
+    })();
+    const depth = findGap(titled, 'depth-anomaly');
     assert(depth && depth.units.some(u => u.id === 'miyabi'), '(c) fixture: Miyabi should hold the anomaly Depth card');
     assert(!depth.units.some(u => u.id === 'phoenix'), '(c) Phoenix must not ride Miyabi\'s titled-T0 bypass');
     // (d) A promoted carry stands in only for candidates whose assist is no better than its own;

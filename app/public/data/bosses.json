@@ -315,11 +315,11 @@
         "shortName": "Infernal Revenant",
         "image": "./assets/bosses/revenant.webp",
         "released": 3.2,
-        "favored": [],
+        "favored": ["Sigrid", "Severian"],
         "mechanics": {
             "weaknesses": ["wind", "ice"],
             "resistances": ["physical"],
-            "shill": null,
+            "shill": "attack",
             "anti": [],
             "assists": 3,
             "weak": ["cd"],

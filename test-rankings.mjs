@@ -2405,14 +2405,20 @@ async function main() {
     //
     // Owner ruling (2026-10-08): at least Good on Bringer, the frost-weak boss built for her, while
     // the disorder lines stay ahead. It read OK because Bringer's `ice:frost` weakness was charged
-    // as off-element in L4. The floor is raw and sits just under 452.0, 15 lower since the title
-    // stopped being paid twice. [WEAK-01] [PIPE-06]
-    run('TEST 96: Miyabi/Astra/Yuzuha on Sacrifice Bringer clears its floor and trails the disorder lines', () => {
+    // as off-element in L4. Asserted on the calibrated rating itself: the raw floor it used to be
+    // stopped tracking the ruling when calibration moved. Red pending SCORE-160. [WEAK-01] [PIPE-06]
+    run('TEST 96: Miyabi/Astra/Yuzuha on Sacrifice Bringer rates Good+ and trails the disorder lines', () => {
         const [b] = withBosses(bosses, 'Bringer');
         assert(b, 'Sacrifice Bringer not found');
         const may = 'Miyabi / Astra / Yuzuha', mvy = 'Miyabi / Vivian / Yuzuha';
         const m = scoreMapForBoss(scoreForTeamString('Miyabi/Astra/Yuzuha,Miyabi/Vivian/Yuzuha', allUnits), b);
-        assert(m.get(may) >= 448, `${may} on ${b.name}: ${m.get(may)?.toFixed(1)} must be >= 448`);
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const team = may.split(' / ').map(n => allUnits.find(u => u.name === n));
+        const trace = {};
+        const cal = calibrate(scoreTeamForBoss(team, b, { trace }), trace.carryArchetype, calibration);
+        const rating = getStrengthRating(cal, team).label;
+        assert(['Excellent', 'Great', 'Good'].includes(rating),
+            `${may} on ${b.name} must rate Good or better, got ${rating} at ${cal.toFixed(1)} calibrated`);
         assert(m.get(mvy) > m.get(may),
             `${mvy} (${m.get(mvy)?.toFixed(1)}) must still beat ${may} (${m.get(may)?.toFixed(1)}) on ${b.name}`);
     });

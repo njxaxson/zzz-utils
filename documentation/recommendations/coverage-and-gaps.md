@@ -154,7 +154,9 @@ unit changes what teams are possible. The bypass lists titled T0s only, and does
 codependency gating removed the titled unit. Other candidates join the card only if the normal
 gate passes (quality ≥ 75 and a single premium carry), at that gate's score of 30, through
 `unitGapScoreOverrides` — otherwise Phoenix and Aria ride Miyabi's bypass, and Harumasa and Zhu
-Yuan ride Ye Shunguang's. Pinned by recommendations TEST 55, with GAP-07.
+Yuan ride Ye Shunguang's. Pinned by recommendations TEST 55, with GAP-07. Since 3.4 Miyabi is
+T0.5 and no longer qualifies, so no titled-T0 anomaly carry exists; TEST 55(c) uses a T0 copy of
+her to keep pinning the rule.
 
 ### [GAP-09] A promoted carry only stands in for a candidate it could replace
 

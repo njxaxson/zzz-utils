@@ -7,17 +7,17 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-16, after [PIPE-06] (title paid once).
+**Last verified:** 2026-11-16, after the 3.4 tier moves and the Revenant attack shill.
 
 ## Test status
 
 | Suite | State |
 |----|----|
 | mechanics | **60 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **108 pass, 1 fail**, exits 0. `KNOWN_RED`: **TEST 94** (Angels of Delusion gap, moved by [PIPE-06](engine/layers.md#pipe-06-the-title-is-paid-once); owner fix pending in a separate thread) |
+| rankings | **107 pass, 2 fail**, exits 1. `KNOWN_RED`: **TEST 94** (Angels of Delusion gap, moved by [PIPE-06](engine/layers.md#pipe-06-the-title-is-paid-once); owner fix pending in a separate thread; the 3.4 tiers push its gap from +0.6 to +6.4). **TEST 96** red pending [SCORE-160](issues/open/medium-miyabi-astra-yuzuha-rates-ok-on-bringer.md) |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
-| bucketing | **7 pass, 0 fail** |
+| bucketing | **6 pass, 1 fail**. TEST 4 (`[+Lycaon +Yuzuha +Astra]` part) red pending [SCORE-159](issues/open/high-bucketing-top-20-cut-strands-aria-beside-nicole.md) |
 | cohesion fixture | **12/12** owner judgements hold |
 | calibration freshness | both files match the current engine/data fingerprint **and** the current `pools` map |
 | calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 67 (boss × archetype) groups and 84,162 teams |
@@ -37,7 +37,9 @@ why an empty map still matters, and why a green suite is not evidence on its own
 |----|----|
 | [Free chains pay almost nothing unless the carry declares `scaling.chains`](issues/open/high-free-chains-undercredited-without-declared-chain-scaling.md) | high |
 | [Ju Fufu beats Norma and Dialyn on almost every modern conventional attacker](issues/open/high-ju-fufu-may-be-overcredited-on-conventional-attackers.md) | high |
+| [The top-20 team cut prunes the best Deadly Assault allocation](issues/open/high-bucketing-top-20-cut-strands-aria-beside-nicole.md) | high |
 | [Norma's own chain damage is never credited as sub-DPS output](issues/open/medium-norma-chain-damage-not-credited-as-sub-dps-output.md) | medium |
+| [Miyabi/Astra/Yuzuha rates OK on Bringer, against the "at least Good" ruling](issues/open/medium-miyabi-astra-yuzuha-rates-ok-on-bringer.md) | medium |
 
 ## Deferred
 

@@ -9,6 +9,13 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**3.4 tier moves and Revenant as the attack-shill boss**, 2026-11-16. Miyabi, Nangong and Yuzuha
+move to T0.5 (Velina/Remielle triple anomaly boxes them out), Sigrid to T0, Komano to T2.5, and
+Robin debuts at T0 (an armorer auto-include), with 3.4 tier notes and holds. The titled off-shill
+bonus is now paid only to a titled T0 [ARCH-05]. Infernal Revenant gains `shill: "attack"` and `favored: ["Sigrid",
+"Severian"]`, its season-3 role. Exposed two issues: SCORE-159 (bucketing top-20 cut) and
+SCORE-160 (Miyabi/Astra/Yuzuha rates OK on Bringer).
+
 **A titled carry is paid its title once**, 2026-11-16 [PIPE-06]. The +15 title bonus was paid in
 both the L2 tier block and the DPS rank block. Removing the second fixes Miyabi/Remielle/Vivian
 topping Stagnant Aberrant (rankings TEST 90). Titled carries (Miyabi, Ye Shunguang, Yixuan,

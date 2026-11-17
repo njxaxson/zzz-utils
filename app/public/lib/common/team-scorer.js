@@ -3776,7 +3776,8 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
             score += bonus;
             if (debug) console.log(`    ${unit.name} on-element (${getElementVariant(unit)}): +${bonus}${wkFactor < 1 ? ` (partial ×${wkFactor})` : ''}${variantMatch ? ` (variant ×${VARIANT_WEAKNESS_PREMIUM})` : ''}${onElementDPSCount > 1 ? ' (diminished)' : ''}`);
 
-            if (isTitled(unit) && bossShill && DPS_ROLES.includes(bossShill) && !unit.tags.includes(bossShill)) {
+            // Only a titled T0 earns it: a titled unit below T0 no longer excels beyond the norm. [ARCH-05]
+            if (isTitled(unit) && unit.tier === 0 && bossShill && DPS_ROLES.includes(bossShill) && !unit.tags.includes(bossShill)) {
                 score += TITLED_OFF_SHILL_BONUS;
                 if (debug) console.log(`    ${unit.name} titled on-element vs shill mismatch: +${TITLED_OFF_SHILL_BONUS}`);
             }
