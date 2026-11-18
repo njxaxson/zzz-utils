@@ -7,14 +7,14 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-18, after the stunner sub-DPS own-output credit ([COMP-04]) and the greedy ultimate-scaler factor ([ULT-03]).
+**Last verified:** 2026-11-18, after the frost-variant premium refit to 3 ([WEAK-01], SCORE-160).
 
 ## Test status
 
 | Suite | State |
 |----|----|
 | mechanics | **60 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **108 pass, 2 fail**, exits 1. TEST 111 (SCORE-158 acceptance) passes. **TEST 96** red pending [SCORE-160](issues/open/medium-miyabi-astra-yuzuha-rates-ok-on-bringer.md). `KNOWN_RED`: **TEST 94** (Angels of Delusion margin, owned by **this** 3.4 work; to be re-aligned after SCORE-160 and probably SCORE-159 are settled (SCORE-156, 157 and 158 are resolved), owner 2026-11-17) |
+| rankings | **109 pass, 1 fail**, exits **0**: the only failure is TEST 94, exactly the `KNOWN_RED` map. TEST 96 passes since the variant premium was refitted to 3 ([WEAK-01], SCORE-160). `KNOWN_RED`: **TEST 94** (Angels of Delusion margin, owned by **this** 3.4 work; to be re-aligned after probably SCORE-159 is settled; SCORE-156 to 158 and 160 are resolved) |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
 | bucketing | **7 pass, 2 fail**. **TEST 9** (new, owner spec) is red: Astra does go to Lighter/Evelyn, but YSG backfills with Nicole (raw 420.2) rather than Trigger (417.6), because the stunner-beside-stunless slot cost (×0.959) outweighs Trigger's tier and stun edge; awaits the owner. TEST 4 red again: the top-20 cut bug ([SCORE-159](issues/open/high-bucketing-top-20-cut-strands-aria-beside-nicole.md)) resurfaced as Aria's and Phoenix's scores rose. TEST 8 pins Norma's routing [SCAL-07] |
@@ -42,7 +42,6 @@ why an empty map still matters, and why a green suite is not evidence on its own
 | Issue | Priority |
 |----|----|
 | [The top-20 team cut prunes the best Deadly Assault allocation](issues/open/high-bucketing-top-20-cut-strands-aria-beside-nicole.md) | high |
-| [Miyabi/Astra/Yuzuha rates OK on Bringer, against the "at least Good" ruling](issues/open/medium-miyabi-astra-yuzuha-rates-ok-on-bringer.md) | medium |
 
 ## Deferred
 

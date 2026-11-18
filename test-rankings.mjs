@@ -2442,7 +2442,8 @@ async function main() {
     // Owner ruling (2026-10-08): at least Good on Bringer, the frost-weak boss built for her, while
     // the disorder lines stay ahead. It read OK because Bringer's `ice:frost` weakness was charged
     // as off-element in L4. Asserted on the calibrated rating itself: the raw floor it used to be
-    // stopped tracking the ruling when calibration moved. Red pending SCORE-160. [WEAK-01] [PIPE-06]
+    // stopped tracking the ruling when calibration moved. The variant premium was refitted to 3 for
+    // this (SCORE-160, 2026-11-18). [WEAK-01] [PIPE-06]
     run('TEST 96: Miyabi/Astra/Yuzuha on Sacrifice Bringer rates Good+ and trails the disorder lines', () => {
         const [b] = withBosses(bosses, 'Bringer');
         assert(b, 'Sacrifice Bringer not found');

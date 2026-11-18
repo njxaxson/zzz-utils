@@ -9,6 +9,10 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Frost-variant premium refitted to 3 (SCORE-160)**, 2026-11-18 [WEAK-01]. Miyabi/Astra/Yuzuha on
+Sacrifice Bringer rates Good again (293.9 calibrated); rankings TEST 96 passes and rankings exits 0
+with only its known red, TEST 94.
+
 **Stunner sub-DPS own output; greedy ultimate-scalers favour free ultimates (SCORE-157, SCORE-158)**,
 2026-11-18. Norma and Roxy earn 16 × their burst weight for their own damage [COMP-04], which lets Roxy
 beat Ju Fufu beside Severian. Yixuan (and in principle Miyabi), who scale on ultimates and are greedy,

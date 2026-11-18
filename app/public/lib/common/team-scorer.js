@@ -675,7 +675,7 @@ export function getBossWeaknesses(boss) { return boss.mechanics?.weaknesses ?? [
 // through `shillIntensity`, which is what it replaced there. [WEAK-01]
 const VARIANT_WEAKNESS_PARTIAL = 0.5;
 // L3 on-element bonus multiplier for a full variant match. [WEAK-01]
-const VARIANT_WEAKNESS_PREMIUM = 2.25;
+const VARIANT_WEAKNESS_PREMIUM = 3;
 export function bossWeaknessFactor(weaknesses, unit) {
     const base = getElement(unit);
     const variant = getElementVariant(unit);

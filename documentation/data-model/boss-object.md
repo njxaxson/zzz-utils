@@ -189,14 +189,16 @@ variant:
 
 | | L4 element multiplier | L3 DPS on-element bonus |
 |----|----|----|
-| full variant match (Miyabi vs `ice:frost`) | `VARIANT_ELEMENT_L4` ×1.30 | full × `VARIANT_WEAKNESS_PREMIUM` (2.25) |
+| full variant match (Miyabi vs `ice:frost`) | `VARIANT_ELEMENT_L4` ×1.30 | full × `VARIANT_WEAKNESS_PREMIUM` (3) |
 | plain match, including plain ice vs `ice:frost` | `ON_ELEMENT_L4` ×1.15 | full, or ×0.5 for the plain-vs-variant case |
 | no match | `OFF_ELEMENT_L4` ×0.85 | none |
 
 L4 deliberately pays a plain-ice unit on Bringer the **regular** ×1.15. Owner: "Promeia on Bringer
-should get the regular ice-on-ice match." `VARIANT_WEAKNESS_PREMIUM` is fitted: 2.25 is the
+should get the regular ice-on-ice match." `VARIANT_WEAKNESS_PREMIUM` is fitted: 3 is the
 smallest round value that lifts `Miyabi/Astra/Yuzuha` on Bringer to **Good** with a few points of
-margin. Pinned by mechanics TEST 41 and rankings TEST 96.
+margin (293.9 calibrated against Good at 291.3; 2.75 gave 289.8). It was 2.25 until the 3.4 work
+moved the anomaly calibration under it (SCORE-160, 2026-11-18). Pinned by mechanics TEST 41 and
+rankings TEST 96.
 
 ### [WEAK-02] The crit-damage weakness pays every damage dealer by crit exposure
 
