@@ -7,14 +7,14 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-18, after the frost-variant premium refit to 3 ([WEAK-01], SCORE-160).
+**Last verified:** 2026-11-18, after the mitigable anti-shill layer on content debuffs ([WEAK-04]).
 
 ## Test status
 
 | Suite | State |
 |----|----|
 | mechanics | **60 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **109 pass, 1 fail**, exits **0**: the only failure is TEST 94, exactly the `KNOWN_RED` map. TEST 96 passes since the variant premium was refitted to 3 ([WEAK-01], SCORE-160). `KNOWN_RED`: **TEST 94** (Angels of Delusion margin, owned by **this** 3.4 work; to be re-aligned after probably SCORE-159 is settled; SCORE-156 to 158 and 160 are resolved) |
+| rankings | **112 pass, 0 fail**, exits 0. **No failures; `KNOWN_RED` is empty.** TEST 94 re-specified on AoD's band gaps to the Remielle, Miyabi and Alice lines. TEST 100 pins the Revenant ladder (Yidhari ≥ Miyabi since [WEAK-04]); TEST 112 the Thrall carry ladder; TEST 113 Sigrid's stunner and support ladders |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
 | bucketing | **7 pass, 2 fail**. **TEST 9** (new, owner spec) is red: Astra does go to Lighter/Evelyn, but YSG backfills with Nicole (raw 420.2) rather than Trigger (417.6), because the stunner-beside-stunless slot cost (×0.959) outweighs Trigger's tier and stun edge; awaits the owner. TEST 4 red again: the top-20 cut bug ([SCORE-159](issues/open/high-bucketing-top-20-cut-strands-aria-beside-nicole.md)) resurfaced as Aria's and Phoenix's scores rose. TEST 8 pins Norma's routing [SCAL-07] |
@@ -28,7 +28,7 @@ node generate-calibration.mjs --check && node generate-calibration.mjs --check -
 node calibration-check.mjs
 ```
 
-Rankings `KNOWN_RED` holds TEST 94 (the AoD margin, fixed last in the 3.4 sequence); the mechanics and recommendations maps are empty. See [the verification loop](tooling/verification-loop.md) for
+All three `KNOWN_RED` maps (mechanics, rankings, recommendations) are empty. See [the verification loop](tooling/verification-loop.md) for
 why an empty map still matters, and why a green suite is not evidence on its own.
 
 ## Before the 3.4 release

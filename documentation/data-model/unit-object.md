@@ -114,12 +114,22 @@ The references are `Nangong/Miyabi/Yuzuha` and `Aria/Remielle/Velina`, and the a
 over the 14 bosses where AoD and at least one reference are both viable. The owner's target was
 15–20 points back; 45 is the only half-step value inside it.
 
-**Sized against a ladder, not derived from a mechanic** — say so whenever it moves. Rankings
-TEST 94 guards it from both sides: AoD's **median** gap must stay at least 10 points behind,
-because a declaration-carried team outscoring the modelled ones means the declaration has been
-oversized, and no further back than 25. It was the mean until the frost fix ([WEAK-01]) lifted
-Nangong/Miyabi/Yuzuha by 110.7 on Bringer alone and dragged the mean from −22.2 to −30.1, with
-AoD itself unchanged on every boss. The median is −19.0 before and after. Mechanics TEST 32 pins the *gating* and deliberately knows nothing
+**Sized against a ladder, not derived from a mechanic** — say so whenever it moves. The table
+above is the original 3.3 fit. Rankings TEST 94 guards the sizing from both sides, re-specified by
+the owner on 2026-11-18 after 3.4 turned the old test red without AoD moving (its two fixed
+references were 3.3's premier teams). It now compares AoD on every real boss with three references
+defined by who is on the team: the best team with Remielle, the best with Miyabi but not Remielle,
+and the best with Alice but neither. Gaps are in rank bands, asserted on the median:
+
+| Reference | Measured median | Allowed |
+|----|----|----|
+| best Remielle team | −2.4 bands | −5 to −1 |
+| best Miyabi team (no Remielle) | +0.9 bands | −2 to +2 |
+| best Alice team (no Remielle, no Miyabi) | +12.9 bands | +5 or more |
+
+Too high means the declaration is oversized, too low undersized: a bonus of 20 or 75 fails both the
+Remielle and the Miyabi bounds. The median, not the mean, because matchup swings single bosses by 15
+bands either way; the synthetic neutral boss is excluded because it is not a fight. Mechanics TEST 32 pins the *gating* and deliberately knows nothing
 about the amount; it used to assert `>= 55` and broke on this re-derivation, which was a hidden
 pin rather than a real failure.
 

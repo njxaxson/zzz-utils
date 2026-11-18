@@ -64,9 +64,9 @@ team is still disqualified.
 | `anomaly:state` | The boss permanently carries this element's anomaly. See [anomaly reactions](../concepts/anomaly-reactions.md) |
 | `freezable` | Ice anomaly agents get a large bonus; pseudo-anomaly agents get half |
 | `chainParry` | Blocks the limited-rotation reduction to the assist requirement |
-| `debuffs.cd` | Penalises crit-damage-scaling carries when the debuff exceeds the team's CD supply |
+| `debuffs.cd` | Penalises crit-damage-scaling carries when the debuff exceeds the team's CD supply; every attack- or rupture-carry team also pays a blanket anti-shill share [WEAK-04] |
 | `debuffs.daze` | Slows daze accumulation |
-| `debuffs.buildup` | Slows anomaly buildup. Charges proccing anomaly carries, offset by teammates' `buffs.buildup`. Proc surpluses (Roxy's stat-driven wind, Alice's polarity procs) are untouched. See `[WEAK-03]` |
+| `debuffs.buildup` | Slows anomaly buildup. Every anomaly-carry team pays a blanket anti-shill share [WEAK-04]; proccing anomaly carries also pay the shortfall, offset by teammates' `buffs.buildup`. Proc surpluses (Roxy's stat-driven wind, Alice's polarity procs) are untouched. See `[WEAK-03]` |
 | `control` | Number of control skills over the fight |
 | `shillIntensity` | Multiplies the `favored` bonus. See below |
 
@@ -154,7 +154,7 @@ the scoring code.
 
 | Boss | Why it is interesting |
 |----|----|
-| **Infernal Revenant** | The inverse of Scorched Horizon. Weak to crit damage (a bonus) where Horizon debuffs it, and debuffs anomaly buildup where Horizon shills anomaly. `shill: "attack"`, `favored: ["Sigrid", "Severian"]`: built as their season-3 home, while the other season-3 bosses shill anomaly or armorer. Neutral to rupture, which gains naturally from the crit weakness. `Nangong/Miyabi/Yuzuha` is the one anomaly answer: Nangong and Yuzuha only return Miyabi to baseline, and she works because she scales on crit damage. She should not beat the best Sigrid or Severian team |
+| **Infernal Revenant** | The inverse of Scorched Horizon. Weak to crit damage (a bonus) where Horizon debuffs it, and debuffs anomaly buildup where Horizon shills anomaly. `shill: "attack"`, `favored: ["Sigrid", "Severian"]`: built as their season-3 home, while the other season-3 bosses shill anomaly or armorer. Neutral to rupture, which gains naturally from the crit weakness. `Nangong/Miyabi/Yuzuha` is the one anomaly answer: Nangong and Yuzuha only return Miyabi to baseline, and she works because she scales on crit damage. She should not beat the best Sigrid or Severian team, and since [WEAK-04] Yidhari's best is level with hers or above |
 | **Scorched Horizon** | The wind `anomaly:state` boss. Team-side reactions suppressed, disorders replaced by vortex, polarity damage gutted, plus a CD debuff. Designed to favour Promeia (pure ice vortex) over Miyabi (frost, a much weaker multiplier) |
 | **Thrall & Sobek** | `shill: stun`, a hard requirement. No stunner is a disqualification unless the team fields a stunless carry |
 | **Notorious Dead End Butcher** | The first boss with a variation, one that favors non-anomaly stun-based teams and another that favors anomaly-based disorder teams |
@@ -248,3 +248,38 @@ It also resolves the deferred Alice limitation (ENG-012). Mechanics TEST 46 part
 
 **Severian is unaffected by construction.** His wind-teammate condition is `countTag: "wind"`,
 which reads tags.
+
+### [WEAK-04] A content debuff is a mitigable anti-shill: the targeted archetype always pays part of it
+
+Owner (2026-11-18). Scorched Horizon and Infernal Revenant are inverses. Horizon's crit-damage debuff
+is aimed at attack and rupture; Revenant's buildup debuff is aimed at anomaly. Neither is a strict
+`anti` label, because each boss is deliberately left open to a carry that can mitigate it: Horizon is
+wind- and ice-weak so Sigrid and Severian can still take it with crit-damage support, and Miyabi
+straddles the line on Revenant. A strict label would disqualify exactly those teams.
+
+So the debuff is charged in **two layers**:
+
+1. **The shortfall charge** (unchanged; [WEAK-03] for buildup, the CD-debuff block for Horizon): what
+   the team's supports fail to offset.
+2. **A blanket share**, on top: every team whose **primary carry** is of the targeted archetype pays
+   `ANTI_SHILL_SHARE` (**0.4**) × the full, unmitigated cost (debuff × its per-unit rate). Revenant:
+   anomaly teams pay 0.4 × 6 × 16 = 38. Horizon: attack and rupture teams pay 0.4 × 2 × 16 = 13;
+   armorers are exempt (they do not scale on crit damage).
+
+Supports can cancel the shortfall but never the blanket, so only a carry with its own edge on the
+boss climbs back into contention. Miyabi pays the anomaly price on Revenant and still digs out on the
+crit-damage weakness; Promeia stays buried.
+
+| Revenant, calibrated | Before | After |
+|----|----|----|
+| Roxy / Severian / Sunna | 423.2 | 423.2 |
+| Norma / Sigrid / Sunna | 417.1 | 417.1 |
+| Norma / Yidhari / Lucia | 380.0 | 380.0 |
+| Nangong / Miyabi / Yuzuha | 396.8 | 373.8 |
+| Promeia / Remielle / Velina | 341.9 | 318.8 |
+
+0.4 is "heavy enough to be honestly anti, not so heavy it is unmitigable" (owner). At 0.25 Miyabi still
+led Yidhari by 2.6. On Horizon, rupture's best (345.4) now sits 1.6 under the exempt armorer line.
+4,349 rows moved, all down: Revenant anomaly-carry teams and Horizon attack/rupture-carry teams (44
+monoshock teams on Revenant are calibrated as attack but led by an anomaly carry, and pay). Pinned
+by rankings TEST 100 (e) and (f).

@@ -15,6 +15,25 @@ it scores well because of the buffs those two supply, and would stop scoring wel
 Now that there are more supports and stronger stunners, this wheelchair is not as dominant as it was,
 with many attackers preferring a strong stunner like Dialyn or Norma (etc.) and Sunna as the support agent.
 
+## Sigrid against Severian
+
+The two season-3 attackers are close, and which one leads is decided by the boss's element
+(owner, 2026-11-16). Compared on each one's best team:
+
+| Boss weakness | Leads | Why |
+|----|----|----|
+| neither ice nor wind (neutral) | Sigrid | her kit is the stronger one when neither carry is on-element |
+| ice only | Sigrid | on-element |
+| wind only | Severian | on-element |
+| both ice and wind | even (one rank band) | Thrall & Sobek, Scorched Horizon, Infernal Revenant |
+
+Measured 2026-11-18, it holds on every boss where both are viable except **Miasmic Fiend
+Unfathomable**, where Severian leads by about two bands. That is expected (owner): Fiend resists fire,
+which benches Norma, Sigrid's best stunner, while Severian's best stunners are unaffected.
+
+Pinned where it matters most: Revenant (rankings TEST 100) and Thrall (TEST 112) hold the "even"
+rows. Beside the stunners, Sigrid and Severian read as sidegrades too: rankings TEST 111.
+
 ## Evolution
 
 * 1.0, banner 1:

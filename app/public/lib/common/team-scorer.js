@@ -173,7 +173,8 @@ const ANOMALY_ELEMENT_MULT = 4;
 // smallest round value that holds Sigrid's stunner criteria in rankings TEST 111 (Roxy's wind is
 // only ~0.325 of a source, so it pays her ~19.5). It is 15x the shared rate it replaces.
 // If a second unit ever uses this mechanic, REFIT this number against both units — do not reuse it.
-// Removing it is the clean exit once the mechanic is modelled properly. [SCAL-08]
+// Removing it is the clean exit once the mechanic is modelled properly; when the conventional-fit
+// credit [COMP-01] is next reviewed, that may be the right home for Sigrid's counterweight. [SCAL-08]
 const ANOMALY_ELEMENT_ATTACKER_MULT = 60;
 // Extra anomaly procs declared as `utility["anomaly:<element>"]`: additional procs of that
 // element beyond the unit's own rotation (Alice's physical polarity assaults). Element-scoped
@@ -213,6 +214,8 @@ const BOSS_WEAK = {
     CD_WEAK_PER_UNIT: 30,
     // Buildup debuff, per point of unmitigated debuff on each proccing anomaly DPS. [WEAK-03]
     BUILDUP_DEBUFF_PER_UNIT: 16,
+    // Share of a debuff's full cost the targeted archetype pays however well it mitigates. [WEAK-04]
+    ANTI_SHILL_SHARE: 0.4,
     // Counter Assist quicktime bonus, per control skill the boss uses. A Counter Assist
     // intercepts a control skill and reduces it to a simple quicktime event. Bonus only — a team
     // with no counter-assister is never penalized for it. Sits deliberately just above the rest
@@ -3746,6 +3749,23 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
             const penalty = Math.round(shortfall * BOSS_WEAK.BUILDUP_DEBUFF_PER_UNIT);
             score -= penalty;
             if (debug) console.log(`    Boss buildup debuff: ${unit.name} shortfall=${shortfall.toFixed(1)} → -${penalty}`);
+        }
+    }
+
+    // A content debuff is a mitigable anti-shill: the targeted archetype pays a blanket share of its
+    // full cost on top of any shortfall, by the primary carry's archetype. [WEAK-04]
+    {
+        const carry = getPrimaryCarry(team);
+        const arch = carry ? carryArchetypes(carry) : [];
+        if (buildupDebuffVal > 0 && arch.includes('anomaly')) {
+            const penalty = Math.round(BOSS_WEAK.ANTI_SHILL_SHARE * buildupDebuffVal * BOSS_WEAK.BUILDUP_DEBUFF_PER_UNIT);
+            score -= penalty;
+            if (debug) console.log(`    Boss anti-shill (buildup): anomaly team → -${penalty}`);
+        }
+        if (cdDebuffVal > 0 && (arch.includes('attack') || arch.includes('rupture')) && !arch.includes('armorer')) {
+            const penalty = Math.round(BOSS_WEAK.ANTI_SHILL_SHARE * cdDebuffVal * BOSS_WEAK.CD_DEBUFF_PER_UNIT);
+            score -= penalty;
+            if (debug) console.log(`    Boss anti-shill (cd): ${arch.join('/')} team → -${penalty}`);
         }
     }
 

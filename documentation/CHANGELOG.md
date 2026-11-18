@@ -9,6 +9,24 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Rankings TEST 94 re-specified; every `KNOWN_RED` map is empty**, 2026-11-18. AoD is now compared
+with the best Remielle, Miyabi-without-Remielle and Alice-without-either teams on each real boss, in
+rank bands on the median (−5 to −1, ±2, +5 or more; owner). Its old fixed references were 3.3's
+premier teams. `rungViolations` takes an explicit team builder at every call.
+
+**Thrall carry ladder and Sigrid's partner ladders pinned; Sigrid vs Severian element rule
+documented**, 2026-11-18. Rankings TEST 112 pins YSG > Severian ≈ Sigrid > Starlight Billy > Yidhari
+≥ Nekomata on Thrall, with Hugo and Ellen at least OK. TEST 113 pins Sigrid's stunner ladder (beside
+Sunna) and support ladder (beside Lycaon, a neutral stunner) on Revenant, Thrall and Marionettes.
+[archetypes/attack.md](archetypes/attack.md) records the element rule and the expected Miasmic Fiend
+exception.
+
+**Content debuffs are mitigable anti-shills**, 2026-11-18 [WEAK-04]. On top of the shortfall charges,
+every team led by the targeted archetype pays 0.4 of the full debuff cost: anomaly on Revenant's
+buildup debuff, attack and rupture on Horizon's crit-damage debuff (armorers exempt). On Revenant
+Yidhari is now above Miyabi, who stays Excellent; rankings TEST 100 gains parts (e) and (f) for the
+Revenant ladder (Sigrid ≈ Severian above every Miyabi line; Yidhari ≥ Miyabi).
+
 **Frost-variant premium refitted to 3 (SCORE-160)**, 2026-11-18 [WEAK-01]. Miyabi/Astra/Yuzuha on
 Sacrifice Bringer rates Good again (293.9 calibrated); rankings TEST 96 passes and rankings exits 0
 with only its known red, TEST 94.

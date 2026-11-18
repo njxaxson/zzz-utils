@@ -37,9 +37,6 @@ import { calibrate } from './lib/calibration.js';
 // for why the exit code depends on the failing set matching this EXACTLY. Every entry needs a
 // reason and the phase expected to clear it. Do NOT add an entry to silence a regression.
 const KNOWN_RED = new Map([
-    // Owner's call (2026-11-16). [PIPE-06] dropped Nangong/Miyabi/Yuzuha 15, so Angels of
-    // Delusion's median gap is +0.6, not 15-20 below. Cleared by the owner's fix in a separate thread.
-    [94, 'Angels of Delusion gap after PIPE-06; owner fix pending in a separate thread'],
     //
     // The map is meant to sit EMPTY; that is the whole point of it existing.
     //
@@ -2340,60 +2337,57 @@ async function main() {
             `${violations.length} ladder violation(s):\n      - ` + violations.join('\n      - '));
     });
 
-    // TEST 94: Angels of Delusion sits just below the two premier anomaly teams.
+    // TEST 94: Angels of Delusion sits between the anomaly generations (owner, 2026-11-18).
     //
-    // `Nangong/Aria/Sunna` is the one team in the game carried by DECLARED synergy rather than
-    // modelled mechanics, and deliberately so. Owner: much of its real strength comes from innate
-    // faction synergy that is very hard to model, and the game is suspected of carrying hidden
-    // modifiers that fire only when all three are together. That is precisely what a conjunctive
-    // group means, so all three declare one — Nangong `"Aria+Sunna"`, Aria `"Nangong+Sunna"`,
-    // Sunna `"Nangong+Aria"` — and they are the only conjunctive declarations on the roster.
+    // `Nangong/Aria/Sunna` is the one team carried by DECLARED synergy rather than modelled
+    // mechanics: all three declare a conjunctive group (Nangong `"Aria+Sunna"`, Aria
+    // `"Nangong+Sunna"`, Sunna `"Nangong+Aria"`), the only conjunctive declarations on the roster,
+    // sized by `CONJUNCTIVE_SYNERGY_BONUS`. This test guards that sizing.
     //
-    // CONJUNCTIVE AND NOT MUTUAL, on purpose. A mutual Nangong<->Aria pair would pay on every team
-    // holding those two, lifting `Nangong/Aria/Yuzuha` and friends nobody asked to lift. The
-    // conjunctive form is airtight: the change that added these declarations moved exactly **14
-    // team-boss rows, all of them this one team**, with no two-of-three team touched at all.
+    // The references are defined by WHO is on the team, not by fixed teams, so a meta shift cannot
+    // rot them (the old fixed references were 3.3's premier teams, and 3.4 turned the test red
+    // without AoD moving). On each boss, the best team with Remielle; the best with Miyabi but
+    // not Remielle; the best with Alice but neither. AoD sits under the Remielle line, near the
+    // Miyabi line, and above the Alice line.
     //
-    // WHAT IS BEING PINNED IS THE SIZING, which is fitted rather than derived and therefore needs
-    // a guard. `CONJUNCTIVE_SYNERGY_BONUS` was re-derived 55 -> 45 against this team, its only
-    // user, so 3 x 45 = 135 raw. The target was the owner's: AoD lands within 15-20 points of the
-    // better of the two premier anomaly teams, across every boss where all three are viable.
-    // Measured at 45: **-17.5** mean (now -19.0 median), and AoD is the top non-Miyabi, non-Remielle anomaly team
-    // on 12 of 14 bosses, never worse than third.
-    //
-    // The band is asserted on the MEDIAN, not per boss, because matchup legitimately swings it
-    // from -80 to +50 — Girtablullu and Bringer are far worse for AoD than Vesper or Sweeper. A
-    // per-boss assertion would be pinning the boss table, not the synergy. It was the mean until
-    // the frost fix ([WEAK-01]) lifted Nangong/Miyabi/Yuzuha by 110.7 on Bringer alone: AoD did
-    // not move on any boss, yet one home-turf reference dragged the mean -22.2 -> -30.1. The
-    // median (-19.0 before and after) measures the synergy and ignores one boss's outlier.
-    run('TEST 94: Angels of Delusion within 15-20 points of the premier anomaly teams', () => {
-        const AOD = 'Nangong/Aria/Sunna';
-        const REFERENCES = ['Nangong/Miyabi/Yuzuha', 'Aria/Remielle/Velina'];
-
-        const gaps = [];
-        for (const boss of bosses) {
-            const aod = scoreSpec(AOD, boss);
-            if (aod.score <= 0) continue;
-            const refs = REFERENCES.map(s => scoreSpec(s, boss)).filter(r => r.score > 0);
-            if (refs.length === 0) continue;             // nothing to compare against here
-            gaps.push(aod.score - Math.max(...refs.map(r => r.score)));
+    // Gaps are measured in RANK BANDS at each boss's own scores, and asserted on the MEDIAN:
+    // matchup swings a single boss by 15 bands either way (Bringer and Revenant are Miyabi's home,
+    // Sweeper and Horizon are bad for her). Measured 2026-11-18: Remielle -2.4, Miyabi +0.9, Alice
+    // +12.9. The bounds leave room for band sizes and the boss list to drift.
+    run('TEST 94: Angels of Delusion — under the Remielle line, near the Miyabi line, above the Alice line', () => {
+        const has = (team, n) => team.some(u => u.name === n);
+        const REFS = [
+            { key: 'Remielle', pick: t => has(t, 'Remielle'), min: -5, max: -1, bosses: 10 },
+            { key: 'Miyabi (no Remielle)', pick: t => has(t, 'Miyabi') && !has(t, 'Remielle'), min: -2, max: 2, bosses: 8 },
+            { key: 'Alice (no Remielle or Miyabi)', pick: t => has(t, 'Alice') && !has(t, 'Remielle') && !has(t, 'Miyabi'), min: 5, max: Infinity, bosses: 8 },
+        ];
+        const gaps = new Map(REFS.map(r => [r.key, []]));
+        // Real fights only: the synthetic neutral boss is not a matchup.
+        for (const boss of bosses.filter(b => b.name !== NEUTRAL_BOSS.name)) {
+            let aod = null;
+            const best = new Map();
+            for (const { label, team } of allTeamEntries) {
+                const score = scoreTeamForBoss(team, boss, {});
+                if (score <= 0) continue;
+                if (label === 'Nangong / Aria / Sunna') { aod = score; continue; }
+                const ref = REFS.find(r => r.pick(team));
+                if (ref && !(best.get(ref.key) >= score)) best.set(ref.key, score);
+            }
+            if (aod == null) continue;
+            for (const [key, score] of best) gaps.get(key).push((aod - score) / rankBandEpsilon(Math.max(aod, score)));
         }
-        assert(gaps.length >= 12,
-            `only ${gaps.length} boss(es) had AoD and a reference both viable — this test has gone vacuous.`);
-
-        const sorted = [...gaps].sort((a, b) => a - b);
-        const mid = Math.floor(sorted.length / 2);
-        const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-        // Two-sided. The lower bound is the owner's "within 15-20"; the upper bound is what stops
-        // a future resizing from quietly making a declaration-carried team the best in the game.
-        assert(median <= -10,
-            `AoD's median gap is ${median.toFixed(1)} against the better reference — it must stay ` +
-            `BELOW them. A team carried by declared synergy outscoring the modelled ones means the ` +
-            `declaration has been oversized.`);
-        assert(median >= -25,
-            `AoD's median gap is ${median.toFixed(1)} against the better reference, further back ` +
-            `than the owner's 15-20 point target. Raise CONJUNCTIVE_SYNERGY_BONUS or add a declaration.`);
+        const median = a => { const s = [...a].sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+        const violations = [];
+        for (const ref of REFS) {
+            const g = gaps.get(ref.key);
+            if (g.length < ref.bosses) { violations.push(`only ${g.length} boss(es) compare AoD with the best ${ref.key} team (need ${ref.bosses}) — this part has gone vacuous`); continue; }
+            const m = median(g);
+            if (!(m >= ref.min && m <= ref.max)) {
+                violations.push(`AoD's median gap to the best ${ref.key} team is ${m.toFixed(2)} bands; want ${ref.min} to ${ref.max}. ` +
+                    'Too high means the conjunctive declaration is oversized; too low, undersized.');
+            }
+        }
+        assert(violations.length === 0, `Angels of Delusion:\n      ${violations.join('\n      ')}`);
     });
 
     // TEST 95: Severian's stunner on wind-weak bosses — Roxy over Norma beside Sunna, and on Thrall
@@ -2528,8 +2522,9 @@ async function main() {
     });
 
     // TEST 100: Infernal Revenant. Weak to crit damage, buildup debuff 6: Strong Miyabi teams (NMY, NMS, etc.) are the only good
-    // anomaly answers, and attack and rupture are favored over NON-Miyabi anomaly. Calibrated,
-    // because it compares archetypes. [WEAK-02] [WEAK-03]
+    // anomaly answers, and attack and rupture are favored over NON-Miyabi anomaly. Sigrid and
+    // Severian lead, and Yidhari is level with Miyabi or above (owner, 2026-11-18). Calibrated,
+    // because it compares archetypes. [WEAK-02] [WEAK-03] [WEAK-04]
     run('TEST 100: Revenant — Strong Miyabi teams are the only good anomaly teams; attack and rupture lead the rest', () => {
         const boss = bosses.find(b => b.id === 'revenant');
         assert(boss, 'Infernal Revenant not found');
@@ -2554,7 +2549,7 @@ async function main() {
         assert(rating === getStrengthRating(Infinity, nmy.team).label, `NMY must rate in the top band, got ${rating} at ${nmy.cal.toFixed(1)}`);
 
         // (b) No NON-Miyabi anomaly team sits above the best attack or the best rupture team.
-        // Miyabi lines are free to sit anywhere (owner: Miyabi and Severian are both strong here).
+        // Where Miyabi's own lines may sit is pinned by (e) and (f).
         const floor = Math.min(best('attack')[0].cal, best('rupture')[0].cal);
         const nonMiyabi = best('anomaly').find(r => !r.team.some(u => u.name === 'Miyabi'));
         assert(!nonMiyabi || nonMiyabi.cal < floor,
@@ -2580,6 +2575,31 @@ async function main() {
         try { scoreTeamForBoss(byLabel.get('Roxy / Claret / Nicole').team, boss, { debug: true }); }
         finally { console.log = real; }
         assert(!lines.some(l => l.includes('Boss weak(cd): Claret')), 'Claret must collect no crit-weakness credit');
+
+        // Revenant is Sigrid's and Severian's season-3 home and an anti-anomaly boss that Miyabi
+        // fights her way back into (owner, 2026-11-18). [WEAK-04]
+        const bestWith = name => rows.filter(r => r.team.some(u => u.name === name)).sort((a, b) => b.cal - a.cal)[0];
+        const sigrid = bestWith('Sigrid'), severian = bestWith('Severian'), yidhari = bestWith('Yidhari');
+        const miyabiLines = rows.filter(r => r.archetype === 'anomaly' && r.team.some(u => u.name === 'Miyabi'));
+        const miyabiBest = miyabiLines.sort((a, b) => b.cal - a.cal)[0];
+        assert(sigrid && severian && yidhari && miyabiBest, 'Sigrid, Severian, Yidhari and Miyabi must all have viable teams');
+
+        // (e) The best Sigrid and Severian teams share one rank band, and both sit above every Miyabi line.
+        const band = rankBandEpsilon(Math.max(sigrid.cal, severian.cal));
+        assert(Math.abs(sigrid.cal - severian.cal) < band,
+            `${sigrid.label} (${sigrid.cal.toFixed(1)}) and ${severian.label} (${severian.cal.toFixed(1)}) must share one rank band (${band.toFixed(1)})`);
+        for (const top of [sigrid, severian]) {
+            assert(top.cal > miyabiBest.cal, `${top.label} (${top.cal.toFixed(1)}) must sit above every Miyabi line; ${miyabiBest.label} is ${miyabiBest.cal.toFixed(1)}`);
+        }
+
+        // (f) Yidhari's best rates Great or better, sits above every non-Miyabi anomaly team, and is
+        // level with Miyabi's best or above it.
+        const yRating = getStrengthRating(yidhari.cal, yidhari.team).label;
+        assert(['Excellent', 'Great'].includes(yRating), `${yidhari.label} must rate Great or better, got ${yRating} at ${yidhari.cal.toFixed(1)}`);
+        assert(!nonMiyabi || yidhari.cal > nonMiyabi.cal,
+            `${yidhari.label} (${yidhari.cal.toFixed(1)}) must sit above every non-Miyabi anomaly team; ${nonMiyabi?.label} is ${nonMiyabi?.cal.toFixed(1)}`);
+        assert(yidhari.cal >= miyabiBest.cal,
+            `${yidhari.label} (${yidhari.cal.toFixed(1)}) must be level with or above ${miyabiBest.label} (${miyabiBest.cal.toFixed(1)})`);
     });
 
     // TEST 101: Hugo is a T2.5 totalize carry. Among ice DPS he beats Ellen and nobody else, on
@@ -2817,19 +2837,20 @@ async function main() {
     // Every ladder is a measured order the owner ruled correct (2026-11-03); teams under 2 points
     // apart share a rung so a rounding wobble cannot fail them. All violations are reported
     // together, with the measured order, so a ladder can be re-adjudicated in one read.
-    const rungViolations = (carry, ladders) => {
+    // `spec(name)` builds the team for one ladder entry, e.g. st => `${st}/Yixuan/Lucia`.
+    const rungViolations = (ladders, spec) => {
         const violations = [];
         for (const [bf, ladder] of ladders) {
             const boss = withBosses(bosses, bf).find(Boolean);
             assert(boss, `no boss matches ${bf}`);
             const rungs = ladder.map(rung => rung.map(st => {
-                const parsed = scoreForTeamString(`${st}/${carry}/Lucia`, allUnits)[0];
-                assert(parsed, `fixture must parse to a legal team: ${st}/${carry}/Lucia`);
+                const parsed = scoreForTeamString(spec(st), allUnits)[0];
+                assert(parsed, `fixture must parse to a legal team: ${spec(st)}`);
                 return { name: st, score: scoreTeamForBoss(parsed.team, boss, {}) };
             }));
             const before = violations.length;
             for (const t of rungs.flat()) {
-                if (!(t.score > 0)) violations.push(`${boss.name}: ${t.name}/${carry}/Lucia must be viable, got ${t.score}`);
+                if (!(t.score > 0)) violations.push(`${boss.name}: ${spec(t.name)} must be viable, got ${t.score}`);
             }
             for (let i = 0; i + 1 < rungs.length; i++) {
                 const floor = rungs[i].reduce((m, t) => (t.score < m.score ? t : m));
@@ -2850,7 +2871,7 @@ async function main() {
 
     // TEST 107: Yixuan's stunner ladder, on Miasma Priest and Unknown Corruption Complex.
     run('TEST 107: Yixuan stunner ladder beside Lucia (Priest, UCC)', () => {
-        const violations = rungViolations('Yixuan', [
+        const violations = rungViolations([
             // Owner-accepted. Ju Fufu over Roxy since her P6 (owner, 2026-11-11).
             ['Priest', [
                 ['Dialyn'],
@@ -2871,7 +2892,7 @@ async function main() {
                 ['Koleda'],
                 ['Pulchra'],
             ]],
-        ]);
+        ], st => `${st}/Yixuan/Lucia`);
         // Owner: Pan Yinhu in Pulchra's place is the better team.
         for (const bf of ['Priest', 'Corruption']) {
             const boss = withBosses(bosses, bf).find(Boolean);
@@ -2889,7 +2910,7 @@ async function main() {
         // a few points (Ju Fufu over Dialyn by 1.9, Norma 5.2 under Dialyn) that a tier move
         // can flip. Billy's chain damage lifts Ju Fufu's chain buff, so Norma vs Ju Fufu is a
         // genuine toss-up for him, unlike the other rupture carries.
-        reportLadder(rungViolations('Starlight Billy', [
+        reportLadder(rungViolations([
             // Roxy and Koleda are 0.5 apart.
             ['Defiler', [
                 ['Dialyn', 'Norma', 'Ju Fufu'],
@@ -2904,12 +2925,12 @@ async function main() {
                 ['Koleda'],
                 ['Pulchra'],
             ]],
-        ]));
+        ], st => `${st}/Starlight Billy/Lucia`));
     });
 
     // TEST 109: Yidhari's stunner ladder, on Thrall & Sobek and Wandering Hunter.
     run('TEST 109: Yidhari stunner ladder beside Lucia (Thrall, Hunter)', () => {
-        reportLadder(rungViolations('Yidhari', [
+        reportLadder(rungViolations([
             // Owner-accepted 2026-11-17: Norma >= Ju Fufu on rupture ([SCORE-156]). Re-pinned
             // 2026-11-18 after [COMP-04]: Ju Fufu and Roxy share a rung (2.5 apart).
             ['Thrall', [
@@ -2930,12 +2951,12 @@ async function main() {
                 ['Dialyn'],
                 ['Pulchra'],
             ]],
-        ]));
+        ], st => `${st}/Yidhari/Lucia`));
     });
 
     // TEST 110: Banyue's stunner ladder, on Notorious Pompey and Wandering Hunter.
     run('TEST 110: Banyue stunner ladder beside Lucia (Pompey, Hunter)', () => {
-        reportLadder(rungViolations('Banyue', [
+        reportLadder(rungViolations([
             // Owner-accepted 2026-11-17: Norma >= Ju Fufu on rupture ([SCORE-156]). Roxy above
             // Koleda since [COMP-04] (owner, 2026-11-18).
             ['Pompey', [
@@ -2955,7 +2976,7 @@ async function main() {
                 ['Dialyn'],
                 ['Pulchra'],
             ]],
-        ]));
+        ], st => `${st}/Banyue/Lucia`));
     });
 
     // TEST 111: the stunner ladder beside Severian and Sigrid matches the game's direction
@@ -3009,6 +3030,104 @@ async function main() {
             if (violations.some(v => v.startsWith(carry))) violations.push(...lines.map(l => `  ${carry} — ${l}`));
         }
         assert(violations.length === 0, `stunner ladder:\n      ${violations.join('\n      ')}`);
+    });
+
+    // TEST 112: the Thrall & Sobek carry ladder, best team per carry, calibrated (owner, 2026-11-16):
+    //   Ye Shunguang     sheer power
+    //   Severian, Sigrid effortless clears, one rank band
+    //   Starlight Billy  a cakewalk, below them
+    //   Yidhari          an easy clear, below Billy
+    //   Nekomata (P6)    at or under Yidhari
+    // Ellen and Hugo rate at least OK and sit under the top five; Hugo is not ordered against Nekomata.
+    run('TEST 112: Thrall carry ladder — YSG > Severian ≈ Sigrid > Starlight Billy > Yidhari ≥ Nekomata', () => {
+        const boss = bosses.find(b => b.name.includes('Thrall'));
+        assert(boss, 'Thrall & Sobek not found');
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const best = {};
+        for (const { label, team } of allTeamEntries) {
+            for (const carry of ['Ye Shunguang', 'Severian', 'Sigrid', 'Starlight Billy', 'Yidhari', 'Nekomata', 'Hugo', 'Ellen']) {
+                if (!team.some(u => u.name === carry)) continue;
+                const trace = {};
+                const raw = scoreTeamForBoss(team, boss, { trace });
+                if (raw <= 0 || trace.carryArchetype == null) continue;
+                const cal = calibrate(raw, trace.carryArchetype, calibration);
+                if (!best[carry] || cal > best[carry].cal) best[carry] = { cal, label, team };
+            }
+        }
+        const s = n => best[n]?.cal ?? -Infinity;
+        const ladder = Object.entries(best).sort((a, b) => b[1].cal - a[1].cal)
+            .map(([n, v]) => `${n.padEnd(16)} ${v.cal.toFixed(1)}  ${v.label}`);
+        const violations = [];
+        const want = (ok, msg) => { if (!ok) violations.push(msg); };
+        const band = rankBandEpsilon(Math.max(s('Severian'), s('Sigrid')));
+        want(s('Ye Shunguang') > Math.max(s('Severian'), s('Sigrid')), 'Ye Shunguang must top Severian and Sigrid');
+        want(Math.abs(s('Severian') - s('Sigrid')) < band, `Severian and Sigrid must share one rank band (${band.toFixed(1)})`);
+        want(Math.min(s('Severian'), s('Sigrid')) > s('Starlight Billy'), 'Severian and Sigrid must both beat Starlight Billy');
+        want(s('Starlight Billy') > s('Yidhari'), 'Starlight Billy must beat Yidhari');
+        want(s('Yidhari') >= s('Nekomata'), 'Nekomata must sit at or under Yidhari');
+        const fifth = Math.min(...['Ye Shunguang', 'Severian', 'Sigrid', 'Starlight Billy', 'Yidhari'].map(s));
+        for (const n of ['Hugo', 'Ellen']) {
+            const rating = best[n] ? getStrengthRating(best[n].cal, best[n].team).label : 'none';
+            want(['Excellent', 'Great', 'Good', 'OK'].includes(rating), `${n} must rate at least OK, got ${rating}`);
+            want(s(n) < fifth, `${n} must sit under the top five`);
+        }
+        assert(violations.length === 0, `Thrall carry ladder:\n      ${violations.join('\n      ')}\n      measured:\n        ${ladder.join('\n        ')}`);
+    });
+
+    // TEST 113: Sigrid's partner ladders, measured and accepted by the owner (2026-11-18). One rung per
+    // line; names inside a rung sit within one rank band and are unordered.
+    // Stunners beside Sigrid/Sunna. Supports beside Lycaon/Sigrid, a neutral stunner: Norma would
+    // take the support's buffs too and distort the ladder (owner). On Revenant, Astra and Rina are not
+    // viable here: the team falls one reliable defensive assist short of the boss's three.
+    run('TEST 113: Sigrid partner ladders — stunners beside Sunna, supports beside Lycaon (Revenant, Thrall, Marionettes)', () => {
+        reportLadder([
+            ...rungViolations([
+                ['Revenant', [
+                    ['Norma', 'Roxy'],
+                    ['Ju Fufu'],
+                    ['Lighter'],
+                    ['Lycaon'],
+                    ['Dialyn'],
+                ]],
+                ['Thrall', [
+                    ['Norma', 'Roxy'],
+                    ['Dialyn'],
+                    ['Ju Fufu'],
+                    ['Lighter'],
+                    ['Lycaon'],
+                ]],
+                ['Marionettes', [
+                    ['Norma'],
+                    ['Roxy'],
+                    ['Dialyn', 'Ju Fufu'],
+                    ['Lighter'],
+                    ['Lycaon'],
+                ]],
+            ], st => `${st}/Sigrid/Sunna`),
+            ...rungViolations([
+                ['Revenant', [
+                    ['Sunna', 'Orphie'],
+                    ['Nicole'],
+                ]],
+                ['Thrall', [
+                    ['Astra'],
+                    ['Sunna'],
+                    ['Orphie'],
+                    ['Rina', 'Nicole'],
+                ]],
+                ['Marionettes', [
+                    ['Astra'],
+                    ['Sunna'],
+                    ['Orphie'],
+                    ['Rina', 'Nicole'],
+                ]],
+            ], su => `Lycaon/Sigrid/${su}`),
+        ]);
+        const revenant = withBosses(bosses, 'Revenant').find(Boolean);
+        for (const su of ['Astra', 'Rina']) {
+            const score = scoreTeamForBoss(scoreForTeamString(`Lycaon/Sigrid/${su}`, allUnits)[0].team, revenant, {});
+            assert(!(score > 0), `Lycaon/Sigrid/${su} on Revenant should be disqualified (2/3 defensive assists), got ${score.toFixed(1)}`);
+        }
     });
 
     // Summary
