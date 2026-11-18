@@ -12,7 +12,7 @@
         "synergy": { "units": ["Remielle"], "tags": [], "avoid": [] },
         "mechanics": {
             "stats": { "am": 2, "ap": 2 },
-            "damage": { "enhanced": 2 },
+            "damage": { "enhanced": 1, "ultimate:strong": 1 },
             "utility": { "anomaly:physical": 2 },
             "scaling": { "disorders": 2, "am": 3, "greedy": 1 }
         },
@@ -48,6 +48,7 @@
         "join": ["electric", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "damage": { "chain": 1 },
             "scaling": { "quick-assists": true }
         },
         "faction": "Belobog Heavy Industries",
@@ -67,8 +68,8 @@
         "join": ["stun", "support", "anomaly"],
         "synergy": { "units": ["Nangong+Sunna"], "tags": [], "avoid": [] },
         "mechanics": {
-            "stats": { "am": 3, "ap": 3.75 },
-            "damage": { "enhanced": 2, "abloom": 2 },
+            "stats": { "am": 3, "ap": 4.5 },
+            "damage": { "enhanced": 2, "abloom": 2, "chain": 2 },
             "scaling": { "veils": 1, "greedy": 1 }
         },
         "faction": "Angels of Delusion",
@@ -148,7 +149,9 @@
         "tags": ["attack", "physical", "assist:evasive"],
         "join": ["physical", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
-        "mechanics": {},
+        "mechanics": {
+            "damage": { "chain": 2 }
+        },
         "faction": "Cunning Hares",
         "displayText": "One of your starting characters, Billy actually has a very high skill ceiling.",
         "gender": "male",
@@ -166,7 +169,8 @@
         "join": ["stun", "support", "defense"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "damage": { "chain": 2 },
+            "scaling": { "chains": 1 },
+            "damage": { "chain": 1 },
             "utility": { "heal:self": true }
         },
         "faction": "Cunning Hares",
@@ -232,6 +236,7 @@
         "join": ["stun", "electric"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "damage": { "chain": 2 },
             "pseudoRole": [
                 { "role": "subdps", "when":{"hasRole":"attack:electric","minCount":2} },
                 { "role": "support", "when":{"hasRole":"attack:electric","minCount":2} }
@@ -259,6 +264,7 @@
         "join": ["stun", "support", "armorer"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "damage": { "ultimate:strong": 2, "chain": 3 },
             "buffs" : { "laceration": 2 },
             "scaling": { "buffs" : 0 }
         },
@@ -278,6 +284,7 @@
         "join": ["physical", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "damage": { "ultimate:strong": 1, "chain": 1 },
             "debuffs": { "physical": 1 }
         },
         "faction": "Victoria Housekeeping",
@@ -319,7 +326,9 @@
         "tags": ["attack", "ice", "assist:defensive"],
         "join": ["ice", "faction", "stun"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
-        "mechanics": {},
+        "mechanics": {
+            "damage": { "chain": 2 }
+        },
         "faction": "Victoria Housekeeping",
         "displayText": "Shark girl is a fan-favorite ice attacker. She's a bit outdated, but hey, ZZZ is all about style.",
         "gender": "female",
@@ -382,7 +391,7 @@
         "join": ["stun", "anomaly"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "damage": { "aftershock": 1, "enhanced" : 3 },
+            "damage": { "aftershock": 1, "enhanced": 4 },
             "scaling": { "anomaly": 2, "greedy": 1 }
         },
         "faction": "Section 6",
@@ -402,7 +411,7 @@
         "join": ["stun", "ice"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "damage": { "totalize": 3 },
+            "damage": { "totalize": 3, "chain": 1 },
             "onfield": false
         },
         "faction": "Mockingbird",
@@ -470,7 +479,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "stats": { "am": 2, "ap": 3 },
-            "damage": { "polarity": 3 },
+            "damage": { "polarity": 3, "chain": 3 },
             "buffs": { "disorders": 4 },
             "utility": { "disorders": 2 },
             "scaling": { "er": 2, "buffs": 2 }
@@ -492,12 +501,7 @@
         "join": ["fire", "faction", "rupture", "armorer"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "buffs": {
-                "chains": 3,
-                "dmg": 3,
-                "laceration": { "cases": [ { "when": { "role": "armorer" }, "value": 1 }, { "value": 0 } ] },
-                "cd":         { "cases": [ { "when": { "role": "armorer" }, "value": 0 }, { "value": 3 } ] }
-            },
+            "buffs": { "chains": 4, "dmg": 3, "laceration": {"cases":[{"when":{"role":"armorer"},"value":1},{"value":0}]}, "cd": {"cases":[{"when":{"role":"armorer"},"value":0},{"value":3}]} },
             "utility": { "daze": 1 }
         },
         "faction": "Belobog Heavy Industries",
@@ -624,7 +628,7 @@
         "mechanics": {
             "stats": { "atk": 3, "am": 3, "ap": 1, "cr": 3, "cd": 3 },
             "elementalVariant": "frost",
-            "damage": { "enhanced": 3, "ultimate:strong": 2 },
+            "damage": { "enhanced": 3, "ultimate:strong": 3, "chain": 1 },
             "scaling": { "ultimates": 1, "disorders": 3, "cr": 3, "cd": 3, "greedy": 3 }
         },
         "faction": "Section 6",
@@ -711,11 +715,11 @@
         "mechanics": {
             "onfield": false,
             "pseudoRole": ["subdps"],
-            "damage": { "chain": 3 },
+            "damage": { "chain": 1 },
             "buffs": { "stun-multiplier": 2, "dmg": 2 },
             "debuffs": { "recovery": 2 },
             "utility": { "quick-assists": true, "chains": 2 },
-            "scaling": { "sheer": 1, "atk": 3 }
+            "scaling": { "sheer": 1, "atk": 3, "chains": 1 }
         },
         "faction": "External Strategy Department",
         "displayText": "Wacky bangboo engineer fires missiles at enemies. She can convert some quick assists into chain attacks and sheer damage buffs back into attack damage.",
@@ -738,7 +742,7 @@
             "pseudoRole": ["support", "subdps"],
             "archetypes" : { "intended" : ["attack"] },
             "onfield": false,
-            "damage": { "aftershock": 3 },
+            "damage": { "aftershock": 3, "ultimate:weak": 1 },
             "buffs": { "atk": 2, "aftershock" : 2 },
             "scaling": { "er": 3, "buffs": 2 }
         },
@@ -781,8 +785,8 @@
         "join": ["anomaly", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "stats": { "am": 2.5, "ap": 2.5 },
-            "damage": { "abloom": 3 },
+            "stats": { "am": 2.5, "ap": 3 },
+            "damage": { "abloom": 3, "chain": 2 },
             "buffs": { "anomaly-crit": 4 },
             "utility": { "heal:self": true },
             "scaling": {
@@ -833,9 +837,9 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "stats": { "am": 2, "ap": 2 },
-            "damage": { "abloom": 3, "enhanced": 2 },
+            "damage": { "abloom": 3, "enhanced": 2, "chain": 2 },
             "buffs": { "abloom": 3 },
-            "scaling": { "buffs": 1, "am" : 3, "greedy": 1 }
+            "scaling": { "buffs": 1, "am": 3, "greedy": 1, "abloom": 1 }
         },
         "faction": "Krampus",
         "displayText": "She's not Batman, but she's got that vibe. Very strong ice anomaly agent that goes a different route from Miyabi. In certain scenarios, she can be even better than Miyabi.",
@@ -876,6 +880,7 @@
         "join": ["support", "stun"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "scaling": { "chains": 2 },
             "damage": {
                 "chain": 3,
                 "totalize": 1,
@@ -924,7 +929,7 @@
             "stats": { "am": 0, "ap": 3, "atk": 4 },
             "pseudoRole": ["subdps", "support"],
             "archetypes" : { "intended" : ["anomaly"], "avoid": ["attack", "rupture", "armorer"] },
-            "damage": { "ultimate:double": 3, "luminize": 3 },
+            "damage": { "ultimate:double": 3, "luminize": 3, "chain": 1 },
             "buffs": {
                 "buildup": 2,
                 "dmg": 1,
@@ -964,7 +969,6 @@
         "join": ["faction", "electric"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "damage": { "ultimate:strong": 2 },
             "archetypes" : { "intended" : ["armorer", "attack", "anomaly"], "avoid": ["rupture"] },
             "buffs": { "pen": 3, "atk": 2, "def": 2, "anomaly:electric": 1 },
             "scaling": { "ap": true },
@@ -1017,6 +1021,7 @@
         "join": ["attack", "armorer", "rupture"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "damage": { "chain": 2 },
             "pseudoRole": ["subdps"],
             "buffs": {
                 "stun-multiplier": 2,
@@ -1067,7 +1072,7 @@
         "join": ["attack"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "damage": { "ultimate:strong": 3 },
+            "damage": { "ultimate:strong": 4, "chain": 2 },
             "buffs": { "atk": 3, "cd": 3, "dmg": 2 }
         },
         "faction": "Obol Squad",
@@ -1109,10 +1114,8 @@
         "join": ["stun", "support", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "damage": { "enhanced": 2, "ultimate:strong": 2, "chain": 3 },
-            "buffs": {
-                "dmg": { "target": "self", "cases": [ { "when": { "countTag": "wind", "minCount": 2 }, "value": 3 }, { "value": 0 } ] }
-            },
+            "damage": { "enhanced": 3, "ultimate:strong": 3, "chain": 3 },
+            "buffs": { "dmg": {"target":"self","cases":[{"when":{"countTag":"wind","minCount":2},"value":6},{"value":0}]} },
             "scaling": { "quick-assists": 1 }
         },
         "faction": "PubSec",
@@ -1132,7 +1135,7 @@
         "join": ["stun", "support"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "damage": { "enhanced": 3, "ultimate:weak": 2 },
+            "damage": { "enhanced": 4, "ultimate:strong": 2, "chain": 3 },
             "scaling": { "chains" : 3, "anomaly:wind": 1, "greedy": 1 }
         },
         "faction": "Airspace Patrol Department",
@@ -1152,7 +1155,9 @@
         "tags": ["attack", "fire", "assist:defensive"],
         "join": ["fire", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
-        "mechanics": {},
+        "mechanics": {
+            "damage": { "ultimate:strong": 1, "chain": 1 }
+        },
         "faction": "Obol Squad",
         "displayText": "This fire attacker can make a suitable DPS when you don't have alternatives. Her damage ceiling is highly dependent on your attack timing; it is worthwhile to practice with her to get it right. Norma is her favorite stunner, and her strength increases dramatically with more mindscapes.",
         "gender": "female",
@@ -1197,7 +1202,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "elementalVariant": "genesisFlare",
-            "damage": { "enhanced": 3, "ultimate:double": 3, "chain:extra": 1 },
+            "damage": { "enhanced": 2, "ultimate:double": 3, "chain:extra": 1, "chain": 1 },
             "buffs": { "laceration": 2 },
             "utility": { "rotations": "selfish" },
             "scaling": { "maim": 1 }
@@ -1286,7 +1291,7 @@
             "onfield": false,
             "stats": { "am": 2.5, "ap": 2.5 },
             "pseudoRole": ["subdps"],
-            "damage": { "abloom:free": 2 },
+            "damage": { "abloom:free": 2, "ultimate:strong": 1, "chain": 2 },
             "buffs": { "buildup": 1 },
             "utility": { "daze": 2 ,"quick-assists": true },
             "scaling": { "er": 3 }
@@ -1360,7 +1365,7 @@
         "synergy": { "units": ["Dialyn"], "tags": [], "avoid": [] },
         "mechanics": {
             "elementalVariant": "honedEdge",
-            "damage": { "ultimate:strong": 3, "ultimate:double": 3 },
+            "damage": { "ultimate:strong": 4, "ultimate:double": 3, "chain": 3 },
             "utility": { "stunless": true },
             "scaling": { "ultimates": 3, "veils": 2, "codependent": 3 }
         },
@@ -1402,7 +1407,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "elementalVariant": "auricInk",
-            "damage": { "enhanced": 2, "ultimate:double": 3, "ultimate:strong": 1 },
+            "damage": { "enhanced": 4, "ultimate:double": 3 },
             "scaling": { "ultimates": 2, "greedy": 3 }
         },
         "faction": "Yunkui Summit",

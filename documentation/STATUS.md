@@ -7,17 +7,17 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-16, after the 3.4 tier moves and the Revenant attack shill.
+**Last verified:** 2026-11-17, after the ether-veil gating factor ([TWM-04]), Severian's wind buff at 6, and SCORE-161 closed.
 
 ## Test status
 
 | Suite | State |
 |----|----|
 | mechanics | **60 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **107 pass, 2 fail**, exits 1. `KNOWN_RED`: **TEST 94** (Angels of Delusion gap, moved by [PIPE-06](engine/layers.md#pipe-06-the-title-is-paid-once); owner fix pending in a separate thread; the 3.4 tiers push its gap from +0.6 to +6.4). **TEST 96** red pending [SCORE-160](issues/open/medium-miyabi-astra-yuzuha-rates-ok-on-bringer.md) |
+| rankings | **105 pass, 4 fail**, exits 1. **TEST 95** fails on Scorched Horizon only: Norma/Sev/Sunna takes the boss crit-damage debuff (−32), so both Astra lines sit above it; awaits the owner. **TEST 61** is parked by the owner (free-chain fallout, [SCORE-156](issues/open/high-free-chains-undercredited-without-declared-chain-scaling.md)). **TEST 96** red pending [SCORE-160](issues/open/medium-miyabi-astra-yuzuha-rates-ok-on-bringer.md). `KNOWN_RED`: **TEST 94** (Angels of Delusion margin, owned by **this** 3.4 work; to be re-aligned after SCORE-158, SCORE-160, SCORE-157 and probably SCORE-159 are settled, owner 2026-11-17) |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
-| bucketing | **6 pass, 1 fail**. TEST 4 (`[+Lycaon +Yuzuha +Astra]` part) red pending [SCORE-159](issues/open/high-bucketing-top-20-cut-strands-aria-beside-nicole.md) |
+| bucketing | **7 pass, 2 fail**. **TEST 9** (new, owner spec) is red: Astra does go to Lighter/Evelyn, but YSG backfills with Nicole (raw 420.2) rather than Trigger (417.6), because the stunner-beside-stunless slot cost (×0.959) outweighs Trigger's tier and stun edge; awaits the owner. TEST 4 red again: the top-20 cut bug ([SCORE-159](issues/open/high-bucketing-top-20-cut-strands-aria-beside-nicole.md)) resurfaced as Aria's and Phoenix's scores rose. TEST 8 pins Norma's routing [SCAL-07] |
 | cohesion fixture | **12/12** owner judgements hold |
 | calibration freshness | both files match the current engine/data fingerprint **and** the current `pools` map |
 | calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 67 (boss × archetype) groups and 84,162 teams |
@@ -28,8 +28,14 @@ node generate-calibration.mjs --check && node generate-calibration.mjs --check -
 node calibration-check.mjs
 ```
 
-Rankings `KNOWN_RED` holds TEST 94 (owner's call); the mechanics and recommendations maps are empty. See [the verification loop](tooling/verification-loop.md) for
+Rankings `KNOWN_RED` holds TEST 94 (the AoD margin, fixed last in the 3.4 sequence); the mechanics and recommendations maps are empty. See [the verification loop](tooling/verification-loop.md) for
 why an empty map still matters, and why a green suite is not evidence on its own.
+
+## Before the 3.4 release
+
+* **Full review of top teams and archetypes per boss** (owner, 2026-11-17). The 3.4 burst re-tag,
+  the free-chain and chain-buff repricing, and the tier moves have shifted most of the corpus, so
+  every boss's top teams and archetype order need an eyeball pass once the ladder work settles.
 
 ## Open
 

@@ -5,7 +5,7 @@
 // ALLOCATIONS and rank-band structure, never absolute scores, so the suite survives
 // recalibration. Run: node test-bucketing.mjs [-1 -4 ...]. Exit code 0 if all (specified) pass.
 //
-// Sections: contended units (TESTs 1-4) and solver rules (TESTs 5-7). Custom-plan pins, the plan
+// Sections: contended units (TESTs 1-4, and 8-9, added later) and solver rules (TESTs 5-7). Custom-plan pins, the plan
 // module and share-link encoding are in test-plan.mjs.
 // Renumbered 2026-11-04: old 1+2 -> 1, 15-16 -> 2-3, 3-4 -> 4-5, 6 -> 6. Old 17 (Sunna vs a second
 // attack carry) was dropped: no roster lets another team outweigh Ye Shunguang for Sunna. TEST 4
@@ -324,6 +324,56 @@ await runTest(4, 'Remielle goes to Phoenix; Velina joins her unless Phoenix has 
                   + 'Horizon: Promeia / Vivian / Nicole; '
                   + 'Blasphemer: Phoenix / Remielle / Velina; '
                   + 'Discordant: Nangong / Aria / Yuzuha' }
+        ]
+    });
+});
+
+// TEST 8: Norma between Starlight Billy (Thrall) and Evelyn (Pompey). Off fire-weak bosses Norma may
+// lead Dialyn for Starlight Billy only inside one rank band (owner, 2026-11-17), so her lead there
+// is free to give up: with Dialyn owned, Norma goes to fire-weak Pompey, where she clearly beats any
+// other stunner for Evelyn. The reverse: with no Dialyn, Lighter covers Evelyn and Norma takes
+// Starlight Billy. Rankings TEST 61 pins the band itself. Numbered after the solver rules (5-7)
+// because it was added later.
+await runTest(8, 'Norma goes to Evelyn when Dialyn can take Starlight Billy, and stays with him otherwise', () => {
+    assertContention({
+        bossFilter: 'Thrall,Pompey,Bringer',
+        contended: 'Norma',
+        carries: ['Starlight Billy', 'Evelyn'],
+        homes: { 'Starlight Billy': 'Thrall', Evelyn: 'Pompey' },
+        core: [...STARTERS, 'Starlight Billy', 'Lucia', 'Evelyn', 'Norma', 'Promeia', 'Remielle', 'Velina'],
+        parts: [
+            { add: ['Dialyn', 'Astra'], joins: 'Evelyn',
+              why: 'Dialyn is in Norma\'s rank band for Starlight Billy, so Norma goes where she is clearly best — '
+                  + 'Thrall: Dialyn / Starlight Billy / Lucia; '
+                  + 'Pompey: Norma / Evelyn / Astra; '
+                  + 'Bringer: Promeia / Remielle / Velina' },
+            { add: ['Lighter', 'Astra'], joins: 'Starlight Billy',
+              why: 'no Dialyn, and Lighter covers Evelyn — '
+                  + 'Thrall: Norma / Starlight Billy / Lucia; '
+                  + 'Pompey: Lighter / Evelyn / Astra; '
+                  + 'Bringer: Promeia / Remielle / Velina' }
+        ]
+    });
+});
+
+// TEST 9: Astra between Ye Shunguang (Nightmare) and Lighter/Evelyn (Pompey). Astra/YSG/Sunna beats
+// Trigger/YSG/Sunna on its own, but Trigger backfills Astra on YSG's team, so the solver should free
+// Astra for Evelyn and play Trigger with YSG. (Owner, 2026-11-17.)
+await runTest(9, 'Astra goes to Lighter/Evelyn because Trigger backfills her beside Ye Shunguang', () => {
+    assertContention({
+        bossFilter: 'Nightmare,Pompey,Bringer',
+        contended: 'Astra',
+        carries: ['Ye Shunguang', 'Evelyn'],
+        homes: { 'Ye Shunguang': 'Nightmare', Evelyn: 'Pompey' },
+        core: [...STARTERS, 'Ye Shunguang', 'Evelyn', 'Lighter', 'Sunna', 'Astra', 'Promeia', 'Remielle', 'Velina'],
+        parts: [
+            { add: ['Trigger'], joins: 'Evelyn',
+              why: 'Trigger backfills Astra beside YSG — '
+                  + 'Nightmare: Trigger / Ye Shunguang / Sunna; '
+                  + 'Pompey: Lighter / Evelyn / Astra; '
+                  + 'Bringer: Promeia / Remielle / Velina',
+              check: (best, tag) => assert(assignmentFor(best, 'Nightmare')?.team.some(u => u.name === 'Trigger'),
+                  `${tag} Trigger should backfill Astra beside Ye Shunguang — ${describe(best)}`) }
         ]
     });
 });

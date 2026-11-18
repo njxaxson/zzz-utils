@@ -26,21 +26,23 @@ them leak into another's channel. That leak was a long-standing engine defect.
 
 ### Magnitude
 
-The `ultimate:strong` tiers track the actual in-game multiplier. Most DPS agents sit at
-3000–3600%. `ultimate:weak` is around 1600% — roughly Evelyn's chain attack, where most chain
-attacks are around 1200%.
+The `ultimate:strong` rungs track the in-game multiplier. Which unit belongs on which rung, and
+how a raw modifier is turned into an effective size (class baseline, investment level), is
+in [burst weights](burst-weights.md). This page owns only what each rung is worth.
 
-Magnitude is what a *free* ultimate is worth to a unit, and it is graded with deliberately
-uneven steps because the underlying percentages are uneven — 4200 to 4500 is a small jump,
-4500 to 6000 is a large one:
+Magnitude is what a *free* ultimate is worth to a unit:
 
-| `ultimate:strong` | Value | Who |
-|----|----|----|
-| weak, or no strong | **0** | Sigrid; Pyrois without wind — not a real burst |
-| *(unannotated)* | **1.0** | \~3000–3600%, most DPS |
-| `1` | **1.1** | \~4200% — Evelyn, Yixuan |
-| `2` | **1.25** | \~4500% — Rina, Miyabi |
-| `3` | **2.0** | 6000%+ — Seed, YSG |
+| `ultimate:strong` | Value |
+|----|----|
+| `weak` | **0.4** [ULT-02] |
+| *(unannotated)* | **1.0** |
+| `1` | **1.1** |
+| `2` | **1.25** |
+| `3` | **2.0** (placeholder until the re-tag is measured [BURST-01]) |
+| `4` | **2.0** (placeholder [BURST-01]) |
+
+The rung assignments listed here before 2026-11-17 (Sigrid weak, Yixuan and Evelyn at 1, Rina and
+Miyabi at 2) came from stale numbers and are superseded by the burst weights doc.
 
 The 1.0 → 1.1 step is small on purpose but **must not be collapsed**. It is the only thing that
 makes annotating `ultimate:strong: 1` mean anything at all, and it is what makes Evelyn a
@@ -77,16 +79,12 @@ one. Neither Pyrois nor Seed declares `scaling.ultimates`, and neither should: a
 is worth something to both, but neither gets anything *beyond* the ultimate's own damage. That
 distinction is the entire reason the need channel exists separately.
 
-### `ultimate:weak` zeroes the provision
+### `ultimate:weak` earns a fraction
 
-`ultimate:weak` marks a unit whose ultimate is not a meaningful burst — Sigrid's ultimate is
-weaker than her enhanced attacks, and Pyrois uses his as a mode switch. Such a unit gets
-magnitude **0**, so an ultimate-providing stunner earns no credit for gifting them one.
-
-An `ultimate:strong` overrides `ultimate:weak`, which is exactly how Pyrois's conditional
-works: his ultimate becomes a real burst when a wind-anomaly unit is present, lifting the
-penalty. This zeroing is load-bearing — it implements both Sigrid's exclusion and the Pyrois
-design. Mechanics TEST 12 pins it.
+`ultimate:weak` marks a weak DPS ultimate, under 2500% effective
+([burst weights](burst-weights.md)): Pyrois, Orphie. A free ultimate is worth **0.4** of a normal
+one to such a unit, not zero [ULT-02]. An `ultimate:strong` overrides `ultimate:weak`, which is
+how Pyrois's wind conditional works. Mechanics TEST 12 pins it.
 
 ### Two things not to "fix"
 

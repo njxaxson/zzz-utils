@@ -38,7 +38,7 @@ the data moved underneath it. Enumerating who declares an affected need key toda
 | `veils` | Ye Shunguang **yes**; Aria no — every supplier is at or above her weight |
 | `quick-assists` | no |
 | `interrupt-resistance` | no |
-| `ablooms`, `vortex` | nobody declares them |
+| `vortex` | nobody declares it |
 
 Ultimates escape through fraction-of-need semantics; disorders escape by being priced team-wide
 against a measured supply.

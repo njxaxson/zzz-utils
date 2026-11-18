@@ -323,7 +323,7 @@ export function mechanicsFitScore(supplier, consumer) {
     }
 
     const NEED_KEYS = [
-        'disorders', 'ablooms', 'chains', 'ultimates', 'veils',
+        'disorders', 'chains', 'ultimates', 'veils',
         'quick-assists', 'interrupt-resistance', 'vortex'
     ];
     for (const key of NEED_KEYS) {

@@ -34,6 +34,15 @@ it too. For a carry it sizes what chain buffs are worth (Ju Fufu's chain buff pa
 Billy against 17.5 baseline). For Norma, it only sizes the buffs she receives. It never pays for
 the damage she deals. Whether and where it should is the open question.
 
+**Context from the 3.4 ladder work (2026-11-17).** On Infernal Revenant, Yidhari's best team
+(Norma / Yidhari / Lucia, 380 calibrated) stays under Miyabi's (Nangong / Miyabi / Yuzuha, 399)
+at every free-chain rate tried in [SCORE-156]. The owner wants Yidhari level with Miyabi or above.
+Crediting Norma's own chain damage would lift every Norma line, including Yidhari's and Sigrid's,
+and leave the Miyabi line untouched. It is the one candidate lever left for that gap. Not yet
+measured.
+
+**Stage 1 diagnosis (2026-11-17).** No term credits a stunner sub-DPS's own damage: Norma and Roxy carry burst weights of ~1.03–1.07, Ellen's level, yet earn only tier, the on-element sub-DPS bonus and buffs they receive. A probe crediting `rate × getMaxBurstWeight` to stunner sub-DPS only matters at ~10, where it overshoots; see option D in [SCORE-156](high-free-chains-undercredited-without-declared-chain-scaling.md). After the burst re-tag, Norma's own chain is band 1 (1506%), so "heavy chain damage" no longer describes her.
+
 ## Resolution
 
 -

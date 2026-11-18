@@ -124,3 +124,42 @@ Neither reason has been tested; one mechanism may well serve both. See
 unit can be both today (Nangong is intended or neutral; Soukaku intended or avoided), but a future
 unit with an idle pseudo-role and both a neutral and an avoided archetype could invert, because the
 cap costs a share of the score and the penalty is a fixed 40.
+
+### [TWM-04] A rare gating need is a threshold, charged as a factor on cohesion
+
+**The game situation.** Ye Shunguang's damage lives in enlightened mode, and she enters it on ether
+veils. She declares `scaling.veils: 2`: she needs at least 2, and her good teams supply it. Only
+Sunna (3) and Zhao (2) do; Lucia, Nangong, Cissia and Yidhari supply 1. Zhao was released as the
+sufficient free option for her; Sunna is better through the L4 need channel, not here. Without
+either she is hamstrung. Ether veils and interrupt resistance are **rare gating mechanics**:
+deliberate gimmicks that tie a carry to a few partners. Chains, ultimates and disorders are common
+scaling and keep the [TWM-02] treatment. (Owner, 2026-11-17: rarity drives the difference.)
+
+**The rule.** For a key in `RARE_GATING_NEEDS` (`veils`, `interrupt-resistance`) with a need above
+1 that the unit does not supply itself, the need leaves the pooled needs term. Instead, cohesion in
+**both** views is multiplied by
+
+    GATING_NEED_FLOOR + (1 − GATING_NEED_FLOOR) × min(1, summed teammate supply ÷ need)
+
+with `GATING_NEED_FLOOR` = 0.93. Meeting the need costs nothing; Lucia's 1 of 2 costs half; none
+costs the whole 7%. `interrupt-resistance` is latent: Banyue supplies his own, but a future unit
+built around Caesar would not.
+
+| Nightmare | before | after |
+|----|----|----|
+| Dialyn / YSG / Astra (0 of 2) | 466.6 | 452.5 |
+| Ju Fufu / YSG / Astra (0 of 2) | 407.8 | 395.7 |
+| Nangong / YSG / Astra (1 of 2) | 255.1 | 248.2 |
+| Dialyn / YSG / Lucia (1 of 2) | 163.1 | 158.7 |
+
+0.93 places Dialyn/YSG/Astra between Ju Fufu/YSG/Sunna (458.1) and YSG/Astra/Sunna (447.7), the
+owner's ladder (rankings TEST 4).
+
+**Rejected — do not re-open.**
+
+* *Raising YSG to `veils: 3`, with or without Zhao at 3:* mechanically wrong (Zhao meets her 2;
+  Sunna's 3 overcredits her by design) and it swung every veil line by 12–64 points.
+* *Charging the need severe inside the pooled term:* binary (Lucia counted as met), and a partly met
+  need added to a pool where another need already fails *raises* the met/total ratio.
+* *Its own geometric-mean term, armorer-lever style:* any term above the current mean lifts it, so
+  junk Lucia lines (cohesion 0.40) rose by 10–30. A factor outside the mean is a cost on every team.

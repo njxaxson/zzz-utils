@@ -121,6 +121,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[BUFF-12]` | `../data-model/buffs-and-debuffs.md` | A wind (vortexes) or lumen (procs nothing) consumer cannot use a disorder buff; a polarity consumer still can |
 | `[BUFF-13]` | `../data-model/buffs-and-debuffs.md` | `buffs.ultimates` is an ultimate-damage buff, priced by frequency (not size) and role share; never a provision |
 | `[BUFF-16]` | `../data-model/buffs-and-debuffs.md` | Flat ATK priced as its own damage multiplier (`MULT.ATK_BUFF` 1.4) |
+| `[BUFF-17]` | `../data-model/buffs-and-debuffs.md` | A stunless carry keeps 0.7 of a chain-damage buff: her teams rarely stun, and chains follow stuns |
 | `[BUFF-15]` | `../data-model/buffs-and-debuffs.md` | A stun multiplier is priced by percentage (weight 2 = 30% stays 2), not linearly in weight |
 | `[BUFF-14]` | `../data-model/buffs-and-debuffs.md` | A weight-1 damage tag is a third of a recipient for a matching damage-type buff, as L4 prices it |
 | `[COH-01]` | `../engine/cohesion.md` | A unit PLAYING support is judged as one, even with a DPS tag (Remielle/Orphie/Cissia) |
@@ -133,13 +134,17 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[TWM-01]` | `../engine/teamwork-multiplier.md` | Why SAnby is not double-charged (the pseudo-role alignment discount it once covered is gone) |
 | `[TWM-02]` | `../engine/teamwork-multiplier.md` | Two views of cohesion, so an unmet weight-2 need does not cost the boss matchup |
 | `[TWM-03]` | `../engine/teamwork-multiplier.md` | An idle DPS pseudo-role caps cohesion on a neutral carry only; intended and avoided are exempt |
+| `[TWM-04]` | `../engine/teamwork-multiplier.md` | A rare gating need (veils, interrupt resistance) is a threshold, charged as a factor on cohesion |
 | `[ULT-01]` | `../engine/ultimates-two-channel.md` | Frequency is its own axis, and `chain:extra` is self-provision |
-| `[ULT-02]` | `../engine/ultimates-two-channel.md` | `getUltimateMagnitude`'s zeroing is load-bearing for Sigrid and Pyrois |
-| `[SCAL-01]` | `../data-model/scaling.md` | The plural need keys (`ablooms`, `vortex`) are not typos |
+| `[ULT-02]` | `../engine/ultimates-two-channel.md` | A weak ultimate earns 0.4 of a free ultimate, not zero and not a penalty |
+| `[BURST-01]` | `../data-model/burst-weights.md` | Ultimate and enhanced rungs run to 4; rung-4 values are placeholders until the re-tag is measured |
+| `[SCAL-01]` | `../data-model/scaling.md` | Need keys are a separate namespace from damage keys; `vortex` is dormant |
 | `[SCAL-02]` | `../data-model/scaling.md` | `needSeverity` is convex, and reads the coerced weight |
 | `[SCAL-03]` | `../data-model/scaling.md` | Exploiting a longer stun window needs two gates |
 | `[SCAL-04]` | `../data-model/scaling.md` | A need of 1 is an appetite, not a dependency, and is never charged |
 | `[SCAL-05]` | `../data-model/scaling.md` | `scaling.maim` is paid per teammate armorer, never by the consumer |
+| `[SCAL-06]` | `../data-model/scaling.md` | `scaling.abloom` is fed by every abloom applier on the team, the consumer included |
+| `[SCAL-07]` | `../data-model/scaling.md` | A chain need's rate scales with its weight: 0.4 at 1, 0.7 at 2, 1.0 at 3 |
 | `[CODEP-01]` | `../recommendations/codependency-gating.md` | The scorer reads `scaling.codependent` as a discount, not a gate |
 | `[CLS-01]` | `../data-model/mechanics-overview.md` | `:` is a classifier, and `ultimate` is exempt because its keys are orthogonal axes |
 | `[FIELD-01]` | `../data-model/pseudorole.md` | Conditional `onfield` needs a raw resolver, and `isSharedField` reads it too |

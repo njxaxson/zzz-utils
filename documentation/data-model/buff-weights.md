@@ -77,9 +77,14 @@ Lengthens the stun window.
 | +20% | 2 | Lucia, Norma, Astra, Robin (beta 3.4.4; was +25%) |
 | +25% | 2 | Nangong, Seed |
 | +30% | 3 | Pulchra |
-| +30% | 3 | Severian (only to self) |
 | +35% | 3 | Koleda |
 | +40% | 4 | Dialyn, Zhao |
+| +30% | **6** (tuned) | Severian, only to self, only beside another wind unit |
+
+Severian's weight is **deliberately above** his +30%. It is tuned so that Roxy, whose wind turns
+the buff on, beats Norma beside him on wind-weak bosses (rankings TEST 95; owner, 2026-11-17).
+The buff is self-only and conditional on a second wind unit, so the extra reaches only Severian
+teams with Roxy or Velina: 719 rows moved, all of them such teams.
 
 ## ATK (flat) — `buffs.atk`
 
@@ -98,8 +103,11 @@ percentage relative to 20%.
 |----|----|----|
 | +20% | 1 | none today (Ju Fufu before P6) |
 | +25% | 2 | none today |
-| +30% | 3 | Ju Fufu at P6 (priced at Koleda's 35%, owner) |
-| +35% | 3 | Koleda, at every potential |
+| +30% | 3 | Ju Fufu at P6 |
+| +35% | 4 | Koleda, at every potential |
+
+Until 2026-11-17 Koleda's 35% shared weight 3 with Ju Fufu's 30%, so Ju Fufu was paid as 35%.
+Weight 3 now means 30% and Koleda moved to 4 (owner, [SCORE-158](../issues/open/high-ju-fufu-may-be-overcredited-on-conventional-attackers.md)).
 
 ## Ultimate damage — `buffs.ultimates`
 

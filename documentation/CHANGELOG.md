@@ -9,6 +9,42 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Chain and ultimate magnitudes from game data closed (SCORE-161)**, 2026-11-17. The burst re-tag,
+rung tables and Sigrid's strong ultimate are in; see [burst weights](data-model/burst-weights.md).
+Rankings TEST 59 re-pinned: beside Sigrid on Marionettes, Norma > Dialyn > Lighter, Lycaon > Koleda.
+
+**Ether veils gate Ye Shunguang**, 2026-11-17 [TWM-04]. A rare gating need (`veils`,
+`interrupt-resistance`) is a threshold: falling short multiplies cohesion in both views by
+0.93 + 0.07 × supply ÷ need, so a veil-less YSG team loses up to 7% and Lucia's 1 of 2 half that.
+Rankings TEST 4 passes (YSG/Zhao/Astra now pinned above Trigger/YSG/Sunna); bucketing TEST 9 added
+(Trigger backfills Astra beside YSG so Lighter/Evelyn can have her; red, see STATUS).
+
+**Free chains priced like free ultimates (SCORE-156)**, 2026-11-17. `CHAINS_PROVISION` 0.4 → 3.0:
+two free chains (Norma, Astra) were worth ~1 against Ju Fufu's 30% chain buff at 17.5–25. Norma now
+leads Ju Fufu beside rupture carries (rankings TESTs 14, 109, 110 re-pinned; owner ruling). Free
+chains are paid to the primary DPS only, never again to a sub-DPS, which had double-provisioned Astra's
+and Norma's chains. Ju Fufu's
+chain buff is priced at her real 30% on a new rung; Koleda moved to the 35% rung [BUFF-03] (SCORE-158).
+
+**Abloom need at 4 per point; Aria and Phoenix AP; Severian's wind buff tuned**, 2026-11-17. The
+abloom need pays 4 per point instead of 7 [SCAL-06]. Aria's `stats.ap` 3.75 → 4.5 and Phoenix's
+2.5 → 3 hold Phoenix > Aria > Promeia beside Velina/Remielle (rankings TEST 90). Severian's
+self-only wind buff is weight 6, above its +30%, so Roxy beats Norma beside him on wind-weak bosses
+(TEST 95). The extra reaches only Severian teams with Roxy or Velina. Rankings TEST 93 makes
+Promeia and Alice (beside Vivian/Remielle) an unordered one-band rung; TEST 101 deferred.
+
+**Burst re-tag applied; Promeia's abloom need; stunless chain-buff cut**, 2026-11-17. Chain,
+ultimate and enhanced tags now follow [burst weights](data-model/burst-weights.md): 43 unit steps,
+each with 0 prediction exceptions. Promeia's `scaling.abloom` is fed by every abloom applier
+[SCAL-06]. A stunless carry keeps 0.7 of a chain-damage buff [BUFF-17]. A chain need's rate scales with its weight [SCAL-07]. Rankings TESTs 61, 93 and 101 re-pinned by
+the owner (101 carves out Hugo/Roxy on Scorched Horizon); bucketing TEST 8 added. TESTs 90 and 95
+await decisions.
+
+**A weak ultimate earns 0.4 of a free ultimate; ultimate and enhanced rungs run to 4**, 2026-11-17
+[ULT-02] [BURST-01]. A weak ultimate used to earn zero from a free ultimate, and so sat about 13
+points below baseline beside Dialyn. The 4th rungs are placeholders until the burst re-tag
+([burst weights](data-model/burst-weights.md)) is measured. Rankings TEST 73 re-pinned (margin 30 → 15); TEST 59 held until the re-tag.
+
 **3.4 tier moves and Revenant as the attack-shill boss**, 2026-11-16. Miyabi, Nangong and Yuzuha
 move to T0.5 (Velina/Remielle triple anomaly boxes them out), Sigrid to T0, Komano to T2.5, and
 Robin debuts at T0 (an armorer auto-include), with 3.4 tier notes and holds. The titled off-shill

@@ -131,6 +131,14 @@ against raw scores. The exact commands are in CLAUDE.md. Never hand-edit
   conditional form. Bring the arithmetic showing *why* no lever works, not just the failure.
 * When the engine confidently disagrees with received opinion, that is a case to test in play
   before overriding. It has been right at least once against everybody's expectation.
+* **Before pricing a provisioned resource, ask what its weight means.** It is either an
+  **amortised rate** (quick assists: a steady supply spread over the fight, which any teammate can
+  draw on) or a **count of discrete instances** (free chains, free ultimates: a fixed number, each
+  of which can go to only one unit). A count must be paid **once**, to the unit it is routed to,
+  which is the primary DPS (owner). Treating Astra's and Norma's free chains as a rate paid them in
+  full to the carry *and* to every sub-DPS, Norma's own chain need included, and three sessions of
+  stunner ladders were tuned around that double-provisioning before the owner spotted it
+  (2026-11-17, [SCORE-156]).
 
 ## Writing it up
 

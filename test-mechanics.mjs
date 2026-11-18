@@ -306,11 +306,11 @@ async function main() {
     // Pins that provision (magnitude) and need (declared scaling.ultimates) ADD, rather than the
     // old override semantics where the annotated value replaced the magnitude-derived one. See
     // ../engine/ultimates-two-channel.md#the-channels-do-not-overlap-and-that-is-the-whole-point.
-    // Synthesised: no shipped unit currently pairs ultimate:strong 3 with a scaling annotation.
+    // Synthesised: no shipped unit currently pairs ultimate:strong 4 with a scaling annotation.
     run('TEST 10: a same-magnitude carry that also scales on ultimates is worth more to Dialyn', () => {
         const seed = allUnits.find(u => u.id === 'seed');
-        assert(seed && seed.mechanics.damage['ultimate:strong'] === 3 && seed.mechanics.scaling?.ultimates === undefined,
-            'fixture assumption broken: Seed should be ultimate:strong 3 with no scaling.ultimates');
+        assert(seed && seed.mechanics.damage['ultimate:strong'] === 4 && seed.mechanics.scaling?.ultimates === undefined,
+            'fixture assumption broken: Seed should be ultimate:strong 4 with no scaling.ultimates');
         const terrence = JSON.parse(JSON.stringify(seed));
         terrence.id = 'terrence';
         terrence.name = 'Terrence';
@@ -355,25 +355,28 @@ async function main() {
         }
     });
 
-    // TEST 12: a weak ultimate earns nothing through EITHER channel
-    // LOAD-BEARING. `ultimate:weak` with no `ultimate:strong` means the ultimate is not a real
-    // burst, so a free one is worth nothing — see [ULT-02]. A conditional `ultimate:strong` must
-    // still lift it, which is how Pyrois's wind case works (see also TESTs 76, 78, 79).
-    run('TEST 12: weak ultimates earn no provision, and a conditional strong ultimate lifts it', () => {
+    // TEST 12: a weak ultimate earns a FRACTION of a free ultimate, and a conditional strong lifts it
+    // A weak ultimate (`ultimate:weak`, no `ultimate:strong`) is still a real hit, about half a
+    // normal one, so a free ultimate is worth part, not nothing and not a penalty (owner,
+    // 2026-11-17). [ULT-02] Synthetic clones differing in one field, per the TEST 11 lesson: the
+    // gain from Dialyn's free ultimates is measured against a Dialyn copy without them.
+    run('TEST 12: weak ultimates earn part of a free ultimate, and a conditional strong ultimate lifts it', () => {
         const sigrid = allUnits.find(u => u.id === 'sigrid');
+        const dialyn = allUnits.find(u => u.id === 'dialyn');
         const pyrois = allUnits.find(u => u.id === 'pyrois');
-        if (!sigrid || !pyrois) return;
-        // Neither declares a need, and neither may acquire one.
-        assert(getEffectiveScaling(sigrid).ultimates === undefined,
-            'Sigrid must have no ultimates need — her ultimate is weaker than her enhanced attacks');
-        assert(getEffectiveScaling(pyrois).ultimates === undefined,
-            'Pyrois must have no ultimates need — he uses his ultimate as a mode switch');
-        // Swapping Dialyn (ultimates provider) for a non-provider of similar standing must not
-        // move Sigrid's line through the ultimate channels at all.
+        if (!sigrid || !dialyn || !pyrois) return;
+        const clone = (u, id, name, edit) => { const c = JSON.parse(JSON.stringify(u)); c.id = id; c.name = name; edit(c); return c; };
+        const weak = clone(sigrid, 'weak-carry', 'Weak Carry', c => { delete c.mechanics.damage['ultimate:strong']; c.mechanics.damage['ultimate:weak'] = 1; });
+        const plain = clone(sigrid, 'plain-carry', 'Plain Carry', c => { delete c.mechanics.damage['ultimate:strong']; delete c.mechanics.damage['ultimate:weak']; });
+        const noUlt = clone(dialyn, 'dialyn-no-ult', 'Dialyn No Ult', c => { delete c.mechanics.utility.ultimates; });
+        const roster = [...allUnits, weak, plain, noUlt];
         for (const b of withBosses(bosses, 'Neutral')) {
-            const withProvider = scoreForTeamString('Dialyn/Sigrid/Sunna', allUnits)[0];
-            const s = scoreTeamForBoss(withProvider.team, b, {});
-            assert(s > 0, `Dialyn/Sigrid/Sunna should be a legal team, got ${s}`);
+            const sc = spec => scoreTeamForBoss(scoreForTeamString(spec, roster)[0].team, b, {});
+            const gainWeak = sc('Dialyn/Weak Carry/Sunna') - sc('Dialyn No Ult/Weak Carry/Sunna');
+            const gainPlain = sc('Dialyn/Plain Carry/Sunna') - sc('Dialyn No Ult/Plain Carry/Sunna');
+            assert(gainWeak > 0, `${b.name}: a weak ultimate must gain from Dialyn's free ultimates, got ${gainWeak.toFixed(1)}`);
+            assert(gainWeak < gainPlain,
+                `${b.name}: a weak ultimate (${gainWeak.toFixed(1)}) must gain less than an unannotated one (${gainPlain.toFixed(1)})`);
         }
         // Pyrois: the wind-anomaly conditional must still open the provision channel.
         if (allUnits.find(u => u.id === 'roxy')) {
@@ -1689,15 +1692,17 @@ async function main() {
         assert(fr.l4raw === frBare.l4raw,
             `a non-wind Roxy must not switch the passive on: ${fr.l4raw.toFixed(2)} vs ${frBare.l4raw.toFixed(2)}`);
 
-        // (4) Priced exactly as the same buff from a teammate: raising Roxy's own dmg by 3 pays the
-        //     stripped Severian what his self term pays him. A self buff that leaked to teammates
-        //     would pay more than this; one that was not priced like a buff would pay differently.
+        // (4) Priced exactly as the same buff from a teammate: raising Roxy's own dmg by Severian's
+        //     declared weight pays the stripped Severian what his self term pays him. A self buff that
+        //     leaked to teammates would pay more; one not priced like a buff would pay differently.
+        //     The weight is read from the data, so tuning it (5 since 2026-11-17) cannot break this.
+        const selfWeight = severian.mechanics.buffs.dmg.cases[0].value;
         const roxyPlus3 = { ...roxy, mechanics: { ...roxy.mechanics, buffs: { ...roxy.mechanics.buffs,
-            dmg: (roxy.mechanics.buffs.dmg ?? 0) + 3 } } };
+            dmg: (roxy.mechanics.buffs.dmg ?? 0) + selfWeight } } };
         const viaTeammate = run1([roxyPlus3, stripped, sunna]).l4raw - withRoxyBare.l4raw;
         const viaSelf = withRoxy.l4raw - withRoxyBare.l4raw;
         assert(viaSelf > 0 && Math.abs(viaSelf - viaTeammate) < 1e-9,
-            `self term ${viaSelf.toFixed(4)} must equal a teammate's dmg:3 into Severian, ${viaTeammate.toFixed(4)}`);
+            `self term ${viaSelf.toFixed(4)} must equal a teammate's dmg:${selfWeight} into Severian, ${viaTeammate.toFixed(4)}`);
 
         // (5) It charges nothing: cohesion and the teamwork multiplier do not see it.
         assert(withRoxy.teamwork === withRoxyBare.teamwork,
@@ -2528,12 +2533,16 @@ async function main() {
         const evelyn = ub(['Evelyn', 'Astra'], 'Evelyn'), yixuan = ub(['Yixuan', 'Lucia'], 'Yixuan');
         assert(evelyn > 0, 'fixture: the weight-2 ultimate buff must reach Evelyn');
         assert(Math.abs(yixuan - 2 * evelyn) < 0.11, `a double ultimate pays twice a single one: ${yixuan} vs 2 x ${evelyn}`);
-        const sigrid = ub(['Sigrid', 'Astra'], 'Sigrid'), harumasa = ub(['Harumasa', 'Rina'], 'Harumasa');
+        // Orphie is the weak-ultimate fixture with no double ultimate (Sigrid has been strong since 2026-11-17).
+        const weak = ub(['Orphie', 'Astra'], 'Orphie'), harumasa = ub(['Harumasa', 'Rina'], 'Harumasa');
         assert(Math.abs(evelyn - harumasa) < 0.11, `the ultimate's size does not change the worth: Evelyn ${evelyn} vs Harumasa ${harumasa}`);
-        assert(sigrid > 0 && sigrid < harumasa / 2, `a weak ultimate earns a little, not nothing: ${sigrid}`);
+        assert(weak > 0 && weak < harumasa / 2, `a weak ultimate earns a little, not nothing: ${weak}`);
         // Shares: DPS 1, (pseudo-)stunner 0.85, strong-ultimate support 0.5, damage-dealing support 0.35, other 0.
         assert(Math.abs(ub(['Caesar', 'Harumasa'], 'Caesar') - 0.85 * harumasa) < 0.11, 'Caesar, a pseudo-stunner, takes 0.85');
-        assert(Math.abs(ub(['Harumasa', 'Rina'], 'Rina') - 0.5 * harumasa) < 0.11, 'Rina (strong 2) takes 0.5');
+        // No shipped support carries strong 2 since Rina's was dropped, so a synthetic copy pins the rung.
+        const strongSupport = { ...structuredClone(unitNamed('Rina')), id: 'strong-support', name: 'Strong Support' };
+        strongSupport.mechanics = { ...strongSupport.mechanics, damage: { ...(strongSupport.mechanics.damage || {}), 'ultimate:strong': 2 } };
+        assert(Math.abs(ub(['Harumasa', strongSupport], 'Strong Support') - 0.5 * harumasa) < 0.11, 'a strong-2 support takes 0.5');
         assert(Math.abs(ub(['Yixuan', 'Lucia'], 'Lucia') - 0.35 * harumasa) < 0.11, 'Lucia (declared ATK) takes 0.35');
         assert(ub(['Evelyn', 'Astra'], 'Astra') === 0, 'Astra (no declared ATK or basic damage) takes nothing');
         // Not a provision: the ultimate need is fed by utility.ultimates alone, so stripping the buff leaves it unchanged.
@@ -2544,10 +2553,14 @@ async function main() {
         };
         const bare = buffer('Test Buffer', { chains: 1 });
         assert(need(B1) > 0 && need(B1) === need(bare), 'buffs.ultimates must not feed the ultimate need channel');
-        // Chain buff by percentage: weight 3 (35%) pays 1.75x weight 1 (20%) into the same carry. [BUFF-03]
+        // Chain buff by percentage: weight 3 (30%) pays 1.5x and weight 4 (35%) 1.75x weight 1 (20%)
+        // into the same carry. [BUFF-03]
+        const B4 = buffer('Test Buffer Chains 4', { chains: 4 });
         const w1 = pair([B1, 'Evelyn', 'Astra'], 'Evelyn', 'chain-buff');
         const w3 = pair([B3, 'Evelyn', 'Astra'], 'Evelyn', 'chain-buff', B3.name);
-        assert(w1 > 0 && Math.abs(w3 - 1.75 * w1) < 0.11, `chain buff weights pay by percentage: weight 3 ${w3} vs 1.75 x weight 1 ${w1}`);
+        const w4 = pair([B4, 'Evelyn', 'Astra'], 'Evelyn', 'chain-buff', B4.name);
+        assert(w1 > 0 && Math.abs(w3 - 1.5 * w1) < 0.11, `chain buff weights pay by percentage: weight 3 ${w3} vs 1.5 x weight 1 ${w1}`);
+        assert(Math.abs(w4 - 1.75 * w1) < 0.11, `chain buff weights pay by percentage: weight 4 ${w4} vs 1.75 x weight 1 ${w1}`);
     });
 
     // TEST 60: a stunless carry beside a stunner and a support is its own structure, below the

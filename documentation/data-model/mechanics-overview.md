@@ -64,8 +64,7 @@ The engine already drew the same line elsewhere: `buffs.disorders` is a polarity
 `utility.disorders` is forced disorder occurrences.
 
 If you add a mechanic in this shape, put the provision in `utility` and the multiplier in
-`buffs` — and expect the singular/plural pair to trip somebody. The `ablooms` / `abloom` pair
-has the same hazard.
+`buffs` — and expect the singular/plural pair to trip somebody.
 
 ## Conditional values
 

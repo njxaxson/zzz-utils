@@ -43,7 +43,7 @@ Three keys are carved out, each for the same reason:
 |----|----|
 | `ultimates` | Lands on any primary carry whose ultimate is a real burst. Judged by declared need, Dialyn's provision would read as landing on nobody whenever the carry is Seed or Evelyn — they use the free ultimate, they just get nothing *extra* from it |
 | `quick-assists` | A small benefit that always lands. Charged at its size rather than against a declared need, so offering one is never a mismatch and never a large contribution either |
-| `chains` | Every carry uses a free chain attack. Only Evelyn and Sigrid annotate `scaling.chains`, so judged by declared need, Astra's and Norma's chain provision read as a **total miss** on every other team |
+| `chains` | Every carry uses a free chain attack. Free chains are a **limited resource paid to the primary DPS only**, like a free ultimate: never to a sub-DPS, and never into a sub-DPS's own chain need (owner, 2026-11-17, [SCORE-156]). Only some carries annotate `scaling.chains`, so judged by declared need alone, Astra's and Norma's chain provision would read as a total miss on every other team |
 
 > **If you add a provision key that is universally usable but rarely declared, it needs the
 > same carve-out.** That bug has now been found three times in the same place.

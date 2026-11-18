@@ -179,14 +179,15 @@ Koleda's and Ju Fufu's `buffs.chains` multiplies the chains a carry already has,
 *provision* (Astra, Norma handing out extra chain attacks) it lands on EVERY DPS —
 `getChainMagnitude`'s unannotated baseline is 1.0, rising to 1.45 for the hardest-hitting carries.
 
-It has its own `MULT.CHAINS_BUFF` dial. `MULT.CHAINS_PROVISION` is deliberately tiny (0.4) because
-gifting one extra chain is small; multiplying every chain the carry throws is not, and pricing it
-at the provision rate would undervalue Koleda badly.
+It has its own `MULT.CHAINS_BUFF` dial, separate from `MULT.CHAINS_PROVISION` (3.0 since
+2026-11-17, [SCORE-156]): one prices extra chain attacks, the other a percentage on every chain the
+carry already throws.
 
 **Priced by percentage, not linearly in weight.** The weights are an ordinal scale for Chain DMG
-percentages: 1 = 20% (Ju Fufu), 2 = 25% (no supplier today), 3 = 35% (Koleda, at every potential;
-see [buff weights](buff-weights.md)). `CHAIN_BUFF_WORTH` maps them to 1.0 / 1.25 / 1.75, relative to
-20%. Paying the raw weight made Koleda worth 3× Ju Fufu instead of 1.75×, which is what kept Koleda
+percentages: 1 = 20%, 2 = 25%, 3 = 30% (Ju Fufu at P6), 4 = 35% (Koleda, at every potential; see
+[buff weights](buff-weights.md)). `CHAIN_BUFF_WORTH` maps them to 1.0 / 1.25 / 1.5 / 1.75, relative
+to 20%. The 30% rung was added on 2026-11-17, when Ju Fufu's P6 30% had been riding Koleda's 35%:
+Koleda moved 3 → 4 (no score change) and weight 3 dropped to 1.5 (7,271 Ju Fufu rows down, no others). Paying the raw weight made Koleda worth 3× Ju Fufu instead of 1.75×, which is what kept Koleda
 above Ju Fufu for Evelyn. (Weight 3 was first taken as 30%, worth 1.5; the owner's lookup on
 2026-11-03 corrected it to 35%, which moved 5,739 Koleda rows up and no others.)
 
@@ -483,3 +484,20 @@ Measured: 43,879 of 197,186 rows moved, as expected for the most common buff in 
 an attacker, against 1.5 for general damage. But +30% crit damage on a carry at around 70–75% crit
 rate and 180–200% crit damage is only about +10% damage. General damage is a true final multiplier
 (owner: "+20% is +20%"). Deferred as [SCORE-150](../issues/deferred/medium-crit-damage-buff-looks-overpriced.md).
+
+### [BUFF-17] A stunless carry keeps 0.7 of a chain-damage buff
+
+Owner (2026-11-17): on a stunless team (Ye Shunguang) stuns rarely happen; the stunner is
+fielded for its buffs and ultimate provision, and the carry has the stun multiplier anyway. 
+Chain attacks only naturally follow a stun, and stunless teams rarely waste time stunning -
+so a chain-damage buff (`buffs.chains`: Ju Fufu, Koleda) lands on less. `STUNLESS_CHAIN_BUFF_SHARE` 
+is **0.7**. It was 0.25 first; 0.7 is the smallest share that keeps the owner's Nightmare 
+ladder (rankings TEST 4: Dialyn/YSG/Zhao > … > Ju Fufu/YSG/Sunna > Dialyn/YSG/Astra) 
+while Ju Fufu/YSG/Sunna still sits under YSG/Zhao/Sunna on every YSG boss (TEST 105). 
+Note that provisioned chains - i.e. from Astra's ultimate or from Norma's quick-assist upgrade - 
+are chains provided independent of stun and are not impacted by stunless teams. Nonetheless, statistically 
+speaking, the chain buff credit for stunless teams is amortized to a lower value because of its reduced 
+likelihood of occurring. Similarly, a stunless team with a stunner, such as adding Dialyn for free ultimates,
+Ju Fufu for ultimate buffs, Trigger for extra off-field aftershock damage - would still naturally 
+produce stuns on a stunless team; it's just that the strategy of the team de-emphasizes stuns and so 
+these stunners are present for reasons other than providing stuns; hence the lower rate still makes sense.

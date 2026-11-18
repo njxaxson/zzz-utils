@@ -131,12 +131,21 @@ nothing.
 `scaling` is a need, never a frequency: `scaling.chains: 3` means Evelyn wants chains badly, not
 that she fires more of them. Same for `scaling.ultimates`. Do not conflate the three axes.
 
-### [ULT-02] getUltimateMagnitude's zeroing is load-bearing for Sigrid and Pyrois
+### [ULT-02] A weak ultimate earns a fraction of a free ultimate, not zero
 
-Returns 0 when the unit's ultimate is not a real burst (`ultimate:weak` with no
-`ultimate:strong`) — Sigrid, whose burst lives in her enhanced attacks, and Pyrois without a
-wind-anomaly teammate. This zeroing is what excludes Sigrid from ultimate provision entirely,
-and what implements the intentional design that Pyrois under-benefits from Dialyn (two weak
-ultimates sum to one normal one, but Dialyn supplies a single ultimate). A possibly-conditional
-`ultimate:strong` overrides `ultimate:weak`, which is exactly how Pyrois's wind condition lifts
-the penalty.
+`getUltimateMagnitude` returns `WEAK_ULTIMATE_MAGNITUDE` (**0.4**) when the unit's ultimate is weak
+(`ultimate:weak` with no `ultimate:strong`). Owner (2026-11-17): a weak ultimate (Pyrois's
+~2000%) is still a real hit, about half a normal one. The opportunity cost of not running Norma
+for free chains instead brings that down to about 40%. So it is never zero, and never a penalty.
+
+The same fraction reaches the cohesion relevance of an ultimate provision, and a free ultimate
+is no longer "wasted" beside a weak-ultimate carry.
+
+It still implements the design that Pyrois under-benefits from Dialyn: two weak ultimates sum to
+one normal one, but Dialyn supplies a single ultimate. A possibly-conditional `ultimate:strong`
+overrides `ultimate:weak`, which is how Pyrois's wind condition lifts it.
+
+**Until 2026-11-17 this returned 0.** Beside Dialyn that left a weak-ultimate carry about 13
+points *worse off*, because Dialyn's `replaces: {chains: ultimates}` replace-cost still charged any
+`scaling.chains` carry (Sigrid). The replace-cost is separate, deliberate Dialyn modelling and is
+unchanged. Mechanics TEST 12 pins the fraction with synthetic clones.

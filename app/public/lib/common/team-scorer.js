@@ -116,10 +116,9 @@ const MULT = {
     // against getMaxBurstWeight, which saturated at 3 for every carry and so paid a flat rate;
     // the magnitude table is a smaller number, hence the larger multiplier here.
     ULTIMATES_PROVISION: 7.8,
-    // Chain provision, multiplied by the consumer's CHAIN_MAGNITUDE (0 - 1.45). Far smaller
-    // than ULTIMATES_PROVISION because a chain attack is a fraction of an ultimate, and
-    // because chains are unlimited rather than one-per-window.
-    CHAINS_PROVISION: 0.4,
+    // Chain provision, multiplied by the consumer's CHAIN_MAGNITUDE (0 - 1.45): ULTIMATES_PROVISION
+    // scaled by the chain:ultimate multiplier ratio (~1340% / ~3500% ≈ 0.38). [SCORE-156]
+    CHAINS_PROVISION: 3.0,
     // Rate for a chain-damage BUFF (`buffs.chains`), per CHAIN_BUFF_WORTH. Its own dial, not DAMAGE_TYPE_BUFF. [BUFF-03]
     CHAINS_BUFF: 10,
     // Rate for an ultimate-damage BUFF (`buffs.ultimates`, Ju Fufu's Tiger's Roar). [BUFF-13]
@@ -248,9 +247,10 @@ const LENIENT_BLOCKED_DPS_PENALTY = -40;
 // fire there, not a MAX (the same ordinal means different things on different keys — see
 // documentation/data-model/damage-and-burst.md). Unannotated does NOT mean "no burst": every
 // instrument has a role-derived baseline, since `damage` records only what is DISTINCTIVE.
-const BURST_ULTIMATE = { weak: 1.05, support: 1.0, stun: 2.11, base: 2.25, 1: 2.8, 2: 3.0, 3: 4.1 };
+// Ultimate and enhanced run to rung 4; see documentation/data-model/burst-weights.md. [BURST-01]
+const BURST_ULTIMATE = { weak: 1.05, support: 1.0, stun: 2.11, base: 2.25, 1: 2.8, 2: 3.0, 3: 3.5, 4: 4.1 };
 const BURST_CHAIN = { support: 0.4, stun: 0.74, base: 0.8, 1: 0.9, 2: 1.0, 3: 1.05 };
-const BURST_ENHANCED = { 1: 1.6, 2: 2.1, 3: 3.0 };
+const BURST_ENHANCED = { 1: 1.6, 2: 2.1, 3: 3.0, 4: 3.5 };
 const BURST_TOTALIZE = { 1: 1.0, 2: 2.0, 3: 3.0 };
 // Luminize — the lumen-only damage type. For Remielle it is the anomaly rebound: three tracked
 // mutations, Refringe-boosted, multiplied by her Proficiency and delivered as one hit. It is a
@@ -275,18 +275,19 @@ const BURST_NORM = 3.05;
 // window, read only here — never provision or need. `chain:extra` is Evelyn's self-provisioned
 // chains, kept out of `utility.chains` since provision requires supplier !== consumer. [ULT-01]
 
-// ULTIMATE MAGNITUDE: how big this unit's own ultimate is, and what a FREE one is worth to
-// them (the PROVISION channel only — frequency and scaling are separate axes, see [ULT-01]
-// and documentation/data-model/damage-and-burst.md). Tracks in-game modifier tiers: 3=6000%+,
-// 2=4500%+, 1=4200%+, unannotated ~3000-3600%; the 1.0->1.1 step is what separates Evelyn from
-// Ellen for a free ultimate.
-const ULTIMATE_MAGNITUDE = { 0: 1.0, 1: 1.1, 2: 1.25, 3: 2.0 };
+// ULTIMATE MAGNITUDE: what a FREE ultimate is worth to this unit (provision channel only).
+// Rungs follow documentation/data-model/burst-weights.md. [BURST-01]
+const ULTIMATE_MAGNITUDE = { 0: 1.0, 1: 1.1, 2: 1.25, 3: 1.5, 4: 2.0 };
+// A weak ultimate is about half a normal one, less the opportunity cost of free chains instead. [ULT-02]
+const WEAK_ULTIMATE_MAGNITUDE = 0.4;
 // What an ultimate-damage buff is worth per ultimate: by frequency, not by the ultimate's size. [BUFF-13]
 const ULT_BUFF_WORTH = 1.0;
 const ULT_BUFF_WEAK_WORTH = 0.25;
 const ULT_BUFF_DOUBLE_FACTOR = 2;
-// What a chain-damage buff is worth by weight: 20% / 25% / 35%, relative to 20%. [BUFF-03]
-const CHAIN_BUFF_WORTH = { 1: 1.0, 2: 1.25, 3: 1.75 };
+// What a chain-damage buff is worth by weight: 20% / 25% / 30% / 35%, relative to 20%. [BUFF-03]
+const CHAIN_BUFF_WORTH = { 1: 1.0, 2: 1.25, 3: 1.5, 4: 1.75 };
+// Share of a chain-damage buff a stunless carry keeps: her teams are rarely stunned, so chains are rarer. [BUFF-17]
+const STUNLESS_CHAIN_BUFF_SHARE = 0.7;
 // A stun multiplier's effective weight: 25 / 30 / 35 / ~42.5% over 15, so weight 2 (30%) stays 2. [BUFF-15]
 const STUN_MULT_WORTH = { 1: 25 / 15, 2: 2, 3: 35 / 15, 4: 42.5 / 15 };
 export function stunMultiplierWeight(value) {
@@ -299,11 +300,9 @@ export function stunMultiplierWeight(value) {
 // shallow since chain modifiers span far less ground than ultimate ones. A non-DPS returns 0
 // from getChainMagnitude before this table is consulted.
 const CHAIN_MAGNITUDE = { 0: 1.0, 1: 1.15, 2: 1.3, 3: 1.45 };
-// NEED keys — a SEPARATE NAMESPACE from the damage keys (plural here, singular there:
-// `ablooms` vs `abloom`, `vortex` scaling vs `vortex` buff). The plurals are not typos; do not
-// rename them to match. [SCAL-01]
+// NEED keys — a SEPARATE NAMESPACE from the damage keys (`vortex` scaling vs `vortex` buff). [SCAL-01]
 const NEED_FULFILLMENT_KEYS = [
-    'disorders', 'ablooms', 'chains', 'ultimates', 'veils',
+    'disorders', 'chains', 'ultimates', 'veils',
     'quick-assists', 'interrupt-resistance', 'vortex'
 ];
 // Per-key override of MULT.NEED_FULFILLMENT. Ultimates are paid through TWO channels -
@@ -312,6 +311,13 @@ const NEED_FULFILLMENT_KEYS = [
 // side at the shared rate would let it dominate the provision side, so it carries its own,
 // lower weight. Every other key falls through to MULT.NEED_FULFILLMENT unchanged.
 const NEED_KEY_MULT = { ultimates: 3.2 };
+// A lighter chain need is paid at a lower rate, not just a lower weight. [SCAL-07]
+const CHAIN_NEED_RATE_BY_WEIGHT = { 1: 0.4, 2: 0.7, 3: 1.0 };
+// Rare gating mechanics: a need above 1 is a threshold, charged in proportion to shortfall. [TWM-04]
+const RARE_GATING_NEEDS = new Set(['veils', 'interrupt-resistance']);
+const GATING_NEED_FLOOR = 0.93;
+// What one point of team abloom is worth to an abloom need. [SCAL-06]
+const ABLOOM_NEED_RATE = 4;
 
 const VORTEX_TIERS = { 
     //Base elements
@@ -2123,7 +2129,7 @@ export function getMaxBurstWeight(unit) {
     // Ultimate: magnitude first, then frequency. `ultimate:strong` overrides `ultimate:weak`,
     // which is how Pyrois's wind condition lifts his weak-ultimate rung via _resolvedDamage.
     let ultimate;
-    if (strong > 0) ultimate = BURST_ULTIMATE[Math.min(3, strong)];
+    if (strong > 0) ultimate = BURST_ULTIMATE[Math.min(4, strong)];
     else if (weak > 0) ultimate = BURST_ULTIMATE.weak;
     else ultimate = BURST_ULTIMATE[tier];
     if (w(damage['ultimate:double']) > 0) ultimate *= 2;
@@ -2141,7 +2147,7 @@ export function getMaxBurstWeight(unit) {
     }
 
     let sum = ultimate + chain;
-    if (enhanced > 0) sum += BURST_ENHANCED[Math.min(3, enhanced)];
+    if (enhanced > 0) sum += BURST_ENHANCED[Math.min(4, enhanced)];
     if (totalize > 0) sum += BURST_TOTALIZE[Math.min(3, totalize)];
     if (luminize > 0) sum += BURST_LUMINIZE[Math.min(3, luminize)];
     if (armorer || w(damage.maim) > 0) sum += BURST_MAIM;
@@ -2165,9 +2171,8 @@ export function getChainMagnitude(unit) {
 
 /**
  * Value of a free ultimate to this unit, from ultimate MAGNITUDE alone. Feeds the provision
- * channel; the need channel reads `scaling.ultimates` and nothing else. Returns 0 when the
- * unit's ultimate is not a real burst (`ultimate:weak` with no `ultimate:strong`) — LOAD-
- * BEARING for Sigrid and Pyrois. [ULT-02]
+ * channel; the need channel reads `scaling.ultimates` and nothing else. A weak ultimate
+ * (`ultimate:weak` with no `ultimate:strong`) earns a fraction, not zero. [ULT-02]
  */
 // An ultimate-damage buff's worth to this unit: a weak ultimate counts a little, a double ultimate twice. [BUFF-13]
 function ultimateBuffWorth(unit) {
@@ -2192,8 +2197,8 @@ function ultimateBuffShare(unit) {
 function getUltimateMagnitude(unit) {
     const damage = unit._resolvedDamage || unit.mechanics?.damage || {};
     const strong = w(damage['ultimate:strong']);
-    if (strong === 0 && w(damage['ultimate:weak']) > 0) return 0;
-    return ULTIMATE_MAGNITUDE[Math.min(3, strong)] ?? 1.0;
+    if (strong === 0 && w(damage['ultimate:weak']) > 0) return WEAK_ULTIMATE_MAGNITUDE;
+    return ULTIMATE_MAGNITUDE[Math.min(4, strong)] ?? 1.0;
 }
 
 const BUFF_UTIL_FLOOR = 0;
@@ -2795,9 +2800,9 @@ function computeBuffUtilization(supplier, team, out = null) {
                 // documentation/engine/deliberately-unmodeled.md (relayed provision, e.g.
                 // Dialyn -> Astra -> Sigrid).
                 const rel = key === 'ultimates'
-                    ? (isDPS(consumer) && !hasSubDPSRole(consumer) && getUltimateMagnitude(consumer) > 0 ? 1 : 0)
+                    ? (isDPS(consumer) && !hasSubDPSRole(consumer) ? Math.min(1, getUltimateMagnitude(consumer)) : 0)
                     : key === 'chains'
-                    ? (isDPS(consumer) ? 1 : 0)
+                    ? (isDPS(consumer) && !hasSubDPSRole(consumer) ? 1 : 0)
                     : Math.min(1, w(getEffectiveScaling(consumer)[key]));
                 maxRelevance = Math.max(maxRelevance, rel);
             }
@@ -2870,16 +2875,11 @@ function computeBuffUtilization(supplier, team, out = null) {
         out.flagshipLanded = flagshipLanded;
     }
 
-    // Provision side. A provision is only "wasted" when the consumer is ACTIVELY barred from
-    // using it (`ultimate:weak` with no `ultimate:strong`), not merely when nobody scales for
-    // it — most need-fulfillment keys are niche and that is the normal case. See
-    // documentation/data-model/utility.md.
+    // Provision side: a free ultimate is wasted only when no carry can use one at all. A weak
+    // ultimate still uses it, at a fraction. [ULT-02] See documentation/data-model/utility.md.
     if (w(utility.ultimates) >= 3) {
-        const anyUsableUltimate = consumers.some(c => {
-            if (!isDPS(c) || hasSubDPSRole(c)) return false;
-            const cDmg = c._resolvedDamage || c.mechanics?.damage || {};
-            return !(w(cDmg['ultimate:weak']) > 0 && w(cDmg['ultimate:strong']) === 0);
-        });
+        const anyUsableUltimate = consumers.some(c =>
+            isDPS(c) && !hasSubDPSRole(c) && getUltimateMagnitude(c) > 0);
         if (!anyUsableUltimate) baseUtil *= PROVISION_WHIFF_PENALTY;
     }
     // KNOWN GAP: a partially-landing stat buff is not charged — Sunna's atk:3 reaches a rupture
@@ -4241,12 +4241,10 @@ function scoreBaselineAffinity(supplier, consumer, debug, options = {}) {
         dbg('ultimates', val);
     }
 
-    // Chain provision -> any DPS (unlike ultimates, not a limited one-per-window resource, so
-    // subdps are included), priced by the consumer's chain MAGNITUDE. Separate from
-    // `need(chains)`, which pays units that get something BEYOND the chain's own damage
-    // (Evelyn, Sigrid). See documentation/data-model/mechanics-overview.md.
+    // Chain provision -> the primary DPS only: free chains are a limited resource, routed to the
+    // carry like a free ultimate, never paid again to a sub-DPS. [SCORE-156]
     const chainsWeight = w(supplierUtility.chains);
-    if (chainsWeight > 0) {
+    if (chainsWeight > 0 && isDPSByRoles(consumerRoles) && !hasSubDPSRole(consumer)) {
         const val = chainsWeight * getChainMagnitude(consumer) * MULT.CHAINS_PROVISION;
         if (val > 0) {
             score += val;
@@ -4260,8 +4258,10 @@ function scoreBaselineAffinity(supplier, consumer, debug, options = {}) {
     // A sub-DPS stunner (Norma) takes it at the sub-DPS damage share, not as a carry. [BUFF-11]
     const chainBuffWeight = w(supplierBuffs.chains);
     if (chainBuffWeight > 0) {
-        const share = isDPSByRoles(consumerRoles) ? 1 : CD_WEAK_SUBDPS_SHARE;
-        const val = (CHAIN_BUFF_WORTH[Math.min(3, chainBuffWeight)] ?? chainBuffWeight) * getChainMagnitude(consumer) * MULT.CHAINS_BUFF * share;
+        // A stunless carry rarely sees a stun, and chains only follow a stun. [BUFF-17]
+        const share = (isDPSByRoles(consumerRoles) ? 1 : CD_WEAK_SUBDPS_SHARE)
+            * (isStunlessUnit(consumer) ? STUNLESS_CHAIN_BUFF_SHARE : 1);
+        const val = (CHAIN_BUFF_WORTH[Math.min(4, chainBuffWeight)] ?? chainBuffWeight) * getChainMagnitude(consumer) * MULT.CHAINS_BUFF * share;
         if (val > 0) {
             score += val;
             dbg('chain-buff', val);
@@ -4308,10 +4308,12 @@ function scoreNeedFulfillment(supplier, consumer, debug, options = {}) {
         // documentation/data-model/mechanics-overview.md). The buff form is priced in
         // scoreBaselineAffinity instead.
         const buffIsDamageBuff = PROVISION_KEYS_BUFFED_AS_DAMAGE.has(key);
+        // Provisioned chains go to the primary DPS, so a sub-DPS's own chain need is not fed by them. [SCORE-156]
+        const provisionReaches = !(key === 'chains' && hasSubDPSRole(consumer));
         let supplyWeight = Math.max(
             buffIsDamageBuff ? 0 : w(supplierBuffs[key]),
             w(supplierDebuffs[key]),
-            w(supplierUtility[key])
+            provisionReaches ? w(supplierUtility[key]) : 0
         );
 
         // Consumer-side conversion: if consumer converts X→Y, supplier's X provision
@@ -4350,7 +4352,8 @@ function scoreNeedFulfillment(supplier, consumer, debug, options = {}) {
                 // veils:1 for YSG's veils:2) helps, but not enough to do the job.
                 fulfillment *= UNDERSUPPLY_FACTOR;
             }
-            const keyMult = NEED_KEY_MULT[key] ?? MULT.NEED_FULFILLMENT;
+            const keyMult = (NEED_KEY_MULT[key] ?? MULT.NEED_FULFILLMENT)
+                * (key === 'chains' ? (CHAIN_NEED_RATE_BY_WEIGHT[Math.min(3, scalingWeight)] ?? 1) : 1);
             const val = supplyWeight * scalingWeight * keyMult * fulfillment;
             score += val;
             if (debug) console.log(`        need(${key}): ${val.toFixed(1)}${coverage < 1 ? ` (covers ${Math.round(coverage * 100)}%)` : ''}`);
@@ -4720,6 +4723,19 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
             if (debug) console.log(`    Abloom: ${unit.name} +${abloomBonus.toFixed(1)} (weight ${abloomWeight.toFixed(2)}, ap x${apFactor(unit).toFixed(2)})`);
         }
 
+        // An abloom NEED is fed by every abloom applier on the team, the consumer included;
+        // `damage.abloom` is the quantity applied. [SCAL-06]
+        const abloomNeed = w(unit.mechanics?.scaling?.abloom);
+        if (abloomNeed > 0) {
+            const supply = team.reduce((sum, u) => sum + Object.entries(u._resolvedDamage || u.mechanics?.damage || {})
+                .filter(([k]) => classifierBase(k) === 'abloom').reduce((s, [, v]) => s + w(v), 0), 0);
+            if (supply > 0) {
+                const val = supply * abloomNeed * ABLOOM_NEED_RATE * Math.min(1, supply / abloomNeed);
+                consumerScores.set(unit.name, (consumerScores.get(unit.name) || 0) + val);
+                if (debug) console.log(`    need(abloom): ${unit.name} +${val.toFixed(1)} (supply ${supply})`);
+            }
+        }
+
         if (reaction.hasDisorder) {
             // A disorder's damage comes off the combined damage of the two procs that made it,
             // so it scales with how hard this agent's procs hit. [AP-02]
@@ -5020,6 +5036,9 @@ function computeTeamworkMultiplier(team, structureScore, debug, diametricPairs =
     let totalWeightM = 0;
     // Every term, labelled, for the debug print and the trace.
     const terms = [];
+    // Rare gating needs multiply cohesion in both views rather than joining the mean. [TWM-04]
+    let gateFactor = 1;
+    const gateNotes = [];
     // Add a term to both views (the default), or to just one of them.
     const addTerm = (unit, kind, note, value, weight, view = 'both') => {
         const term = weight * Math.log(Math.max(value, 0.01));
@@ -5071,6 +5090,17 @@ function computeTeamworkMultiplier(team, structureScore, debug, diametricPairs =
                     w(unit.mechanics?.utility?.[key])
                 );
                 if (selfProvision > 0) continue;
+                // A rare gating need is a threshold, graded by summed supply, outside the pool. [TWM-04]
+                if (RARE_GATING_NEEDS.has(key)) {
+                    const supply = team.filter(s => s !== unit).reduce((t, s) => t + Math.max(
+                        w(s.mechanics?.buffs?.[key]), w(s.mechanics?.debuffs?.[key]), w(s.mechanics?.utility?.[key])), 0);
+                    const factor = GATING_NEED_FLOOR + (1 - GATING_NEED_FLOOR) * Math.min(1, supply / sw);
+                    if (factor < 1) {
+                        gateFactor *= factor;
+                        gateNotes.push(`${unit.name} ${key}: supply ${supply} of ${sw} → ×${factor.toFixed(3)}`);
+                    }
+                    continue;
+                }
                 const severity = needSeverity(sw);
                 needsTotal += severity;
                 const severe = sw >= 3;
@@ -5215,8 +5245,8 @@ function computeTeamworkMultiplier(team, structureScore, debug, diametricPairs =
         let c = tw > 0 ? Math.exp(ls / tw) : 0.5;
         return diametricFloor > 0 ? Math.max(c, diametricFloor) : c;
     };
-    const cohesion = toCohesion(logSum, totalWeight);
-    const cohesionMatchup = toCohesion(logSumM, totalWeightM);
+    const cohesion = toCohesion(logSum, totalWeight) * gateFactor;
+    const cohesionMatchup = toCohesion(logSumM, totalWeightM) * gateFactor;
     const toTeamwork = c => structureFactor * (COHESION_FLOOR + (1 - COHESION_FLOOR) * c);
     const teamwork = toTeamwork(cohesion);
     const teamworkMatchup = toTeamwork(cohesionMatchup);
@@ -5235,7 +5265,8 @@ function computeTeamworkMultiplier(team, structureScore, debug, diametricPairs =
                 console.log(`      ${unit.name} ${t.kind}: ${t.note} → ${t.value.toFixed(3)} ×${+t.weight.toFixed(3)}${view}`);
             }
         }
-        const rawCohesion = totalWeight > 0 ? Math.exp(logSum / totalWeight) : 0.5;
+        for (const note of gateNotes) console.log(`      gating need ${note}`);
+        const rawCohesion = (totalWeight > 0 ? Math.exp(logSum / totalWeight) : 0.5) * gateFactor;
         if (cohesion > rawCohesion + 1e-9) {
             console.log(`      diametric floor lifts cohesion ${rawCohesion.toFixed(2)} → ${cohesion.toFixed(2)}`);
         }

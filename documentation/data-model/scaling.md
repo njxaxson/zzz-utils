@@ -180,23 +180,35 @@ Engine support exists; **no unit currently uses it**. See
 
 ## Code notes
 
-### [SCAL-01] The plural need keys are not typos
+### [SCAL-01] Need keys are a separate namespace from damage keys
 
-`NEED_FULFILLMENT_KEYS` uses `ablooms` and `vortex` as separate, currently-dormant needs.
-`ablooms` reads `scaling.ablooms`, declared by nobody; the live abloom channel is the singular
-`abloom`, a `damage` key, matched against a supplier's `buffs.abloom` in the damage-type loop of
-`scoreNeedFulfillment` (Promeia into Velina). `vortex` is the same shape: `buffs.vortex` is priced
-via `MULT.VORTEX_BUFF`, `scaling.vortex` is declared by nobody.
+`NEED_FULFILLMENT_KEYS` reads `scaling.*`. `vortex` is a dormant need there: `buffs.vortex` is priced
+via `MULT.VORTEX_BUFF`, but `scaling.vortex` is declared by nobody. The abloom need is the singular
+`scaling.abloom`, priced team-wide [SCAL-06]. The plural `ablooms` key, declared by nobody, was
+removed on 2026-11-18.
 
-Do not "fix" the plurals to match the damage keys — the need side reads `scaling.*` and no unit
-declares `scaling.abloom` either, so renaming wires nothing up. The real hazard runs the other
-way: a future unit declaring `scaling.abloom` as a real need would be silently ignored.
+### [SCAL-06] `scaling.abloom` is fed by every abloom applier on the team, the consumer included
+
+Owner (2026-11-17): Promeia's enhanced attack (Merciless Judgment) is fed by abloom. Anyone with
+`damage.abloom` (any abloom class, `abloom:free` included) supplies it, Promeia herself too. Here
+`damage.abloom` is the **quantity** applied.
+
+It is priced team-wide in L4, beside the per-agent abloom bonus, rather than in the pair-by-pair
+need channel. That channel reads only a teammate's buffs, debuffs and utility, never `damage`, and
+never the consumer itself. Supply is the summed abloom quantity; the payment is supply × need ×
+the abloom rate, and the consumer's own abloom is paid (owner).
+
+Payment is **4 per point** (`ABLOOM_NEED_RATE`; 7, the shared need rate, at first, which was too
+much). Promeia alone (abloom 3) earns +12, beside Velina (`abloom:free: 2`) +20, and beside Vivian
+(abloom 3) +24. To hold Phoenix > Aria > Promeia beside Velina/Remielle (rankings TEST 90), Aria's
+`stats.ap` went 3.75 → 4.5 and Phoenix's 2.5 → 3 (owner, 2026-11-17; `stats.ap` exists for this kind
+of fitting).
 
 ### [SCAL-02] needSeverity is convex, and reads the coerced weight
 
 The cohesion needs charge scales by `scaling.<key>: N` rather than counting any need as one whole
 miss. Ye Shunguang's `veils: 2` is a design gate (without Sunna or Zhao she is severely
-hamstrung); Aria's ether-veil scaling is a bonus for pairing her with Nangong or Sunna, and
+hamstrung, and is charged by its own factor [TWM-04]); Aria's ether-veil scaling is a bonus for pairing her with Nangong or Sunna, and
 charging both the same cost Aria cohesion for a missing bonus.
 
 Convex on purpose (owner: weight 1 or 2 should not be penalised nearly as much as weight 3):
@@ -243,3 +255,15 @@ and is folded into her baseline; what the team changes is whether a second armor
 The supply is linear and uncapped: a three-armorer team is not a shape the roster builds, so a cap
 was not worth the extra constant. `MAIM_FED_MULT` is 4, matching `ANOMALY_ELEMENT_MULT`, the other
 per-teammate head-count bonus.
+
+### [SCAL-07] A chain need's rate scales with its weight
+
+`CHAIN_NEED_RATE_BY_WEIGHT` multiplies the need rate for `scaling.chains`: **0.4** at weight 1, **0.7**
+at 2, **1.0** at 3 (owner, 2026-11-17). A weight-1 chain need ("this feeds me, I don't depend on
+it") was otherwise paid as much per point as Sigrid's or Evelyn's 3. With Norma (1) and Starlight
+Billy (1) declaring it, that alone gave Norma 14 beside Starlight Billy, and 14 from Astra beside
+Severian.
+
+It moved 1644 rows, all with Norma, Starlight Billy or Pyrois, all down. Beside Starlight
+Billy/Lucia on Thrall, Norma now leads Dialyn by 2.9, inside one rank band. Rankings TEST 61 pins
+that band, and bucketing TEST 8 pins the routing it allows.
