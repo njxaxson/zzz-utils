@@ -122,6 +122,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[BUFF-13]` | `../data-model/buffs-and-debuffs.md` | `buffs.ultimates` is an ultimate-damage buff, priced by frequency (not size) and role share; never a provision |
 | `[BUFF-16]` | `../data-model/buffs-and-debuffs.md` | Flat ATK priced as its own damage multiplier (`MULT.ATK_BUFF` 1.4) |
 | `[BUFF-17]` | `../data-model/buffs-and-debuffs.md` | A stunless carry keeps 0.7 of a chain-damage buff: her teams rarely stun, and chains follow stuns |
+| `[BUFF-18]` | `../data-model/buffs-and-debuffs.md` | A chain-damage buff scales with the carry's chain centrality: 0.7 / 0.8 / 0.9 / 1.0 by `scaling.chains` |
 | `[BUFF-15]` | `../data-model/buffs-and-debuffs.md` | A stun multiplier is priced by percentage (weight 2 = 30% stays 2), not linearly in weight |
 | `[BUFF-14]` | `../data-model/buffs-and-debuffs.md` | A weight-1 damage tag is a third of a recipient for a matching damage-type buff, as L4 prices it |
 | `[COH-01]` | `../engine/cohesion.md` | A unit PLAYING support is judged as one, even with a DPS tag (Remielle/Orphie/Cissia) |
@@ -131,12 +132,14 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[COMP-01]` | `../engine/l4-components.md` | A plain attacker with a fit stunner and support is credited by tier — the Severian case |
 | `[COMP-02]` | `../engine/l4-components.md` | Totalize: recovery no longer double-counts it, and totalize-qty is fitted to 4.2 (Hugo below Sigrid, Good on his ice bosses) |
 | `[COMP-03]` | `../engine/l4-components.md` | A declared quick-assist need is met once, by the best supplier, capped at the need |
+| `[COMP-04]` | `../engine/l4-components.md` | A stunner sub-DPS (Norma, Roxy) is paid 16 × burst weight for her own damage |
 | `[TWM-01]` | `../engine/teamwork-multiplier.md` | Why SAnby is not double-charged (the pseudo-role alignment discount it once covered is gone) |
 | `[TWM-02]` | `../engine/teamwork-multiplier.md` | Two views of cohesion, so an unmet weight-2 need does not cost the boss matchup |
 | `[TWM-03]` | `../engine/teamwork-multiplier.md` | An idle DPS pseudo-role caps cohesion on a neutral carry only; intended and avoided are exempt |
 | `[TWM-04]` | `../engine/teamwork-multiplier.md` | A rare gating need (veils, interrupt resistance) is a threshold, charged as a factor on cohesion |
 | `[ULT-01]` | `../engine/ultimates-two-channel.md` | Frequency is its own axis, and `chain:extra` is self-provision |
 | `[ULT-02]` | `../engine/ultimates-two-channel.md` | A weak ultimate earns 0.4 of a free ultimate, not zero and not a penalty |
+| `[ULT-03]` | `../engine/ultimates-two-channel.md` | A greedy ultimate-scaler (Yixuan, Miyabi) gets 2× a free ultimate |
 | `[BURST-01]` | `../data-model/burst-weights.md` | Ultimate and enhanced rungs run to 4; rung-4 values are placeholders until the re-tag is measured |
 | `[SCAL-01]` | `../data-model/scaling.md` | Need keys are a separate namespace from damage keys; `vortex` is dormant |
 | `[SCAL-02]` | `../data-model/scaling.md` | `needSeverity` is convex, and reads the coerced weight |
@@ -145,12 +148,13 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[SCAL-05]` | `../data-model/scaling.md` | `scaling.maim` is paid per teammate armorer, never by the consumer |
 | `[SCAL-06]` | `../data-model/scaling.md` | `scaling.abloom` is fed by every abloom applier on the team, the consumer included |
 | `[SCAL-07]` | `../data-model/scaling.md` | A chain need's rate scales with its weight: 0.4 at 1, 0.7 at 2, 1.0 at 3 |
+| `[SCAL-08]` | `../data-model/scaling.md` | Declared carve-out: Sigrid's wind-anomaly need paid at a fitted 60, not 4; refit if another unit uses it |
 | `[CODEP-01]` | `../recommendations/codependency-gating.md` | The scorer reads `scaling.codependent` as a discount, not a gate |
 | `[CLS-01]` | `../data-model/mechanics-overview.md` | `:` is a classifier, and `ultimate` is exempt because its keys are orthogonal axes |
 | `[FIELD-01]` | `../data-model/pseudorole.md` | Conditional `onfield` needs a raw resolver, and `isSharedField` reads it too |
 | `[WEAK-01]` | `../data-model/boss-object.md` | A boss weakness understands element variants: a plain-element unit gets half in L3 and a regular match in L4; a full variant match gets a premium in both (L3 ×2.25, L4 ×1.30) |
 | `[WEAK-02]` | `../data-model/boss-object.md` | The crit-damage weakness pays every damage dealer by an uncapped crit exposure; stunner, sub-DPS and self-CD rulings |
-| `[WEAK-03]` | `../data-model/boss-object.md` | The buildup debuff excludes a unit's own buff, charges native anomaly carries only, and cuts proc surpluses by the same ratio |
+| `[WEAK-03]` | `../data-model/boss-object.md` | The buildup debuff excludes a unit's own buff, charges native anomaly carries only, and leaves kit-applied proc surpluses alone |
 | `[AP-01]` | `../data-model/stats.md` | Effective Proficiency is a property of the UNIT: base `ap` plus what its own `scaling.am` converts from its own `stats.am` |
 | `[AP-02]` | `../data-model/stats.md` | Disorder damage reads proc damage; the disorder NEED deliberately does not |
 | `[AP-03]` | `../data-model/stats.md` | Luminize and Refringe scale on Proficiency, never on raw proc damage |
@@ -173,7 +177,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[PRED-04]` | `../data-model/predicates.md` | `minRank` and `othersReact` |
 | `[PRED-05]` | `../data-model/predicates.md` | Recipient-scoped `tag`: native class, never a pseudo-role |
 | `[PULL-02]` | `../recommendations/pull-engine.md` | The codependency/ladder penalty is per unit, not per card |
-| `[BUCK-01]` | `../bucketing/deadly-assault.md` | The rank band 0.011/4.5 is derived from one Thrall & Sobek allocation case |
+| `[BUCK-01]` | `../bucketing/deadly-assault.md` | The rank band 0.02/5 is derived from Norma vs Dialyn beside Starlight Billy on Thrall |
 | `[BUCK-02]` | `../bucketing/deadly-assault.md` | A pinned solve widens the top-20 cut only when the normal cut finds nothing |
 | `[BUCK-03]` | `../bucketing/deadly-assault.md` | Allocations are ordered by total calibrated score; rank priority only breaks exact ties |
 | `[LEN-01]` | `../engine/element-resistance.md` | Lenient mode keeps a stunnerless team on a stun-shill boss, at a flat -8 |

@@ -83,6 +83,8 @@ const MULT = {
     STUN_EMERGENCE: 1.0,
     // A plain attacker doing the conventional job, per point of fitTierCredit. [COMP-01]
     CONVENTIONAL_FIT: 1.0,
+    // A stunner sub-DPS's own damage, per point of her burst weight. [COMP-04]
+    STUNNER_SUBDPS_OUTPUT: 16,
     ELEMENT_BUFF: 2,
     ELEMENT_DEBUFF: 2,
     // `buffs.buildup` — anomaly buildup RATE. `buffs.disorders` is deliberately priced at the
@@ -165,6 +167,14 @@ const MAIM_FED_MULT = 4;
 // same-element anomaly source on the team. Linear — oversupply always helps. A wind
 // pseudo-anomaly (Roxy) counts herself; a non-anomaly consumer (Pyrois) needs teammates.
 const ANOMALY_ELEMENT_MULT = 4;
+// DELIBERATE UNIT-SPECIFIC FIT — A HACK, ACCEPTED BY THE OWNER AS A RELEASE-DEADLINE MEASURE (2026-11-18).
+// Pays an element-scoped anomaly need on a NON-anomaly DPS. Exactly one unit qualifies today:
+// Sigrid, whose `anomaly:wind: 1` is fed by Roxy. 60 is not derived from anything; it is the
+// smallest round value that holds Sigrid's stunner criteria in rankings TEST 111 (Roxy's wind is
+// only ~0.325 of a source, so it pays her ~19.5). It is 15x the shared rate it replaces.
+// If a second unit ever uses this mechanic, REFIT this number against both units — do not reuse it.
+// Removing it is the clean exit once the mechanic is modelled properly. [SCAL-08]
+const ANOMALY_ELEMENT_ATTACKER_MULT = 60;
 // Extra anomaly procs declared as `utility["anomaly:<element>"]`: additional procs of that
 // element beyond the unit's own rotation (Alice's physical polarity assaults). Element-scoped
 // so it composes with the head-count it augments — a generic `scaling.anomaly` consumer absorbs
@@ -280,6 +290,8 @@ const BURST_NORM = 3.05;
 const ULTIMATE_MAGNITUDE = { 0: 1.0, 1: 1.1, 2: 1.25, 3: 1.5, 4: 2.0 };
 // A weak ultimate is about half a normal one, less the opportunity cost of free chains instead. [ULT-02]
 const WEAK_ULTIMATE_MAGNITUDE = 0.4;
+// Free-ultimate provision into a carry that both scales on ultimates and is greedy (3). [ULT-03]
+const GREEDY_ULTIMATE_PROVISION = 2;
 // What an ultimate-damage buff is worth per ultimate: by frequency, not by the ultimate's size. [BUFF-13]
 const ULT_BUFF_WORTH = 1.0;
 const ULT_BUFF_WEAK_WORTH = 0.25;
@@ -313,6 +325,8 @@ const NEED_FULFILLMENT_KEYS = [
 const NEED_KEY_MULT = { ultimates: 3.2 };
 // A lighter chain need is paid at a lower rate, not just a lower weight. [SCAL-07]
 const CHAIN_NEED_RATE_BY_WEIGHT = { 1: 0.4, 2: 0.7, 3: 1.0 };
+// A chain damage buff's share by the consumer's chain centrality (`scaling.chains`). [BUFF-18]
+export const CHAIN_BUFF_CENTRALITY = { 0: 0.7, 1: 0.8, 2: 0.9, 3: 1.0 };
 // Rare gating mechanics: a need above 1 is a threshold, charged in proportion to shortfall. [TWM-04]
 const RARE_GATING_NEEDS = new Set(['veils', 'interrupt-resistance']);
 const GATING_NEED_FLOOR = 0.93;
@@ -717,9 +731,9 @@ function unitProvidesIdentifier(u, ident) {
     return procSurplus(u, ident) > 0;
 }
 
-// A `utility["anomaly:<element>"]` proc surplus, after any boss buildup debuff. [WEAK-03]
+// A `utility["anomaly:<element>"]` proc surplus. Never anomaly buildup, so a boss buildup debuff does not cut it. [WEAK-03]
 function procSurplus(unit, key) {
-    return w(unit.mechanics?.utility?.[key]) * (unit._procSurplusScale ?? 1);
+    return w(unit.mechanics?.utility?.[key]);
 }
 
 // Do the members of this team OTHER than `self` bring two different proc elements? Wind counts:
@@ -4236,7 +4250,10 @@ function scoreBaselineAffinity(supplier, consumer, debug, options = {}) {
     const supplierUtility = resolveValueMap(supplier.mechanics?.utility, _ctx);
     const ultimatesWeight = w(supplierUtility.ultimates);
     if (ultimatesWeight > 0 && isDPSByRoles(consumerRoles) && !hasSubDPSRole(consumer)) {
-        const val = ultimatesWeight * getUltimateMagnitude(consumer) * MULT.ULTIMATES_PROVISION;
+        // A greedy ultimate-scaler wants the extra ultimate inside its contested window. [ULT-03]
+        const cScal = getEffectiveScaling(consumer);
+        const greedyUlt = w(cScal.ultimates) > 0 && w(cScal.greedy) >= 3 ? GREEDY_ULTIMATE_PROVISION : 1;
+        const val = ultimatesWeight * getUltimateMagnitude(consumer) * MULT.ULTIMATES_PROVISION * greedyUlt;
         score += val;
         dbg('ultimates', val);
     }
@@ -4261,7 +4278,9 @@ function scoreBaselineAffinity(supplier, consumer, debug, options = {}) {
         // A stunless carry rarely sees a stun, and chains only follow a stun. [BUFF-17]
         const share = (isDPSByRoles(consumerRoles) ? 1 : CD_WEAK_SUBDPS_SHARE)
             * (isStunlessUnit(consumer) ? STUNLESS_CHAIN_BUFF_SHARE : 1);
-        const val = (CHAIN_BUFF_WORTH[Math.min(4, chainBuffWeight)] ?? chainBuffWeight) * getChainMagnitude(consumer) * MULT.CHAINS_BUFF * share;
+        // A percentage buff is worth more to a carry that throws more chains. [BUFF-18]
+        const centrality = CHAIN_BUFF_CENTRALITY[Math.min(3, w(getEffectiveScaling(consumer).chains))] ?? CHAIN_BUFF_CENTRALITY[0];
+        const val = (CHAIN_BUFF_WORTH[Math.min(4, chainBuffWeight)] ?? chainBuffWeight) * getChainMagnitude(consumer) * MULT.CHAINS_BUFF * share * centrality;
         if (val > 0) {
             score += val;
             dbg('chain-buff', val);
@@ -4628,6 +4647,12 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
         // What the unit's kit gives itself joins what its teammates give it. [BUFF-09]
         consumerTotal += scoreSelfBuffs(consumer, debug);
         consumerTotal += scoreConventionalFit(consumer, team, debug);
+        // A stunner sub-DPS (Norma, Roxy) is paid for her own damage, not only what she receives. [COMP-04]
+        if (hasSubDPSRole(consumer) && consumer.tags.includes('stun')) {
+            const own = MULT.STUNNER_SUBDPS_OUTPUT * getMaxBurstWeight(consumer);
+            consumerTotal += own;
+            if (debug) console.log(`      ${consumer.name} (sub-DPS own output): ${own.toFixed(1)}`);
+        }
 
         // Everything the team pours INTO a codependent unit is worth less when its
         // composition need is unmet — buffs it cannot convert are not buffs.
@@ -4867,7 +4892,8 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
                 }
             }
             if (supply <= 0) continue;
-            const bonus = ANOMALY_ELEMENT_MULT * scalingWeight * supply;
+            const kitSwitch = element !== null && isDPS(consumer) && !getEffectiveRoles(consumer).includes('anomaly');
+            const bonus = (kitSwitch ? ANOMALY_ELEMENT_ATTACKER_MULT : ANOMALY_ELEMENT_MULT) * scalingWeight * supply;
             consumerScores.set(consumer.name, (consumerScores.get(consumer.name) || 0) + bonus);
             if (debug) console.log(`    Anomaly(${element ?? 'any'}): ${consumer.name} +${bonus.toFixed(1)} (${supply} anomaly source(s))`);
         }
@@ -5383,14 +5409,6 @@ function scoreTeamContexts(team, boss, options = {}) {
     }
     for (const unit of team) {
         unit._activatedRoles = computeActivatedRoles(unit, team, false);
-    }
-    // A boss buildup debuff cuts each proc surplus by the share teammates cannot offset. Before
-    // damage, so `provisions` predicates see the cut. [WEAK-03]
-    const buildupDebuff = w(boss.mechanics?.debuffs?.buildup);
-    if (buildupDebuff > 0) {
-        for (const unit of team) {
-            unit._procSurplusScale = 1 - buildupShortfall(unit, team, buildupDebuff) / buildupDebuff;
-        }
     }
     // Resolve conditional damage values (e.g. Pyrois's ultimate:strong under wind anomaly) once
     // against the team, after roles are known. Damage is always team-scoped (a unit's own output),

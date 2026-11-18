@@ -21,7 +21,7 @@
  */
 
 import { loadAllData, deepFreeze } from './lib/data.js';
-import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist, evaluatePredicate, isCodependent } from './app/public/lib/common/team-scorer.js';
+import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, CHAIN_BUFF_CENTRALITY, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist, evaluatePredicate, isCodependent } from './app/public/lib/common/team-scorer.js';
 import { filterBosses } from './lib/boss-filter.js';
 import { getStrengthRating } from './app/public/lib/common/strength-rating.js';
 import { buildRosterTeams, canFormTeam } from './app/public/lib/common/team-pool.js';
@@ -1082,13 +1082,13 @@ async function main() {
 
     // TEST 27: a chain BUFF is not a chain PROVISION
     // Pins scoreBaselineAffinity's chain-buff pricing: it scales with the consumer's chain
-    // MAGNITUDE (getChainMagnitude), not with a `chains` need. Koleda is the only unit that
-    // declares `buffs.chains`. See [BUFF-03].
+    // MAGNITUDE (getChainMagnitude) and chain CENTRALITY (`scaling.chains`, CHAIN_BUFF_CENTRALITY),
+    // and nothing else: the chains NEED channel must not leak in. See [BUFF-03], [BUFF-18].
     //
     // Measured on the NEUTRAL boss on purpose: the L4 element modifier multiplies the pair total,
     // so on a real boss these deltas come out scaled and the Evelyn/Billy ordering inverts for a
     // reason that has nothing to do with chains.
-    run('TEST 27: a chain buff scales with chain magnitude, not with a chains need', () => {
+    run('TEST 27: a chain buff scales with chain magnitude and centrality, not with a chains need', () => {
         const boss = withBosses(bosses, 'Neutral').find(Boolean);
         assert(boss, 'synthetic neutral boss not found');
         const find = (n) => {
@@ -1134,16 +1134,17 @@ async function main() {
             `Evelyn's chains hit hardest, so the buff must be worth most to her: ` +
             `${evelyn.toFixed(2)} vs ${billy.toFixed(2)}`);
 
-        // PURITY: the value is chain magnitude and nothing else. Evelyn declares
-        // `scaling.chains: 3` and Yixuan declares none, so if the buff were still feeding the
-        // chains NEED channel Evelyn's share would carry an extra ~4.2 and this ratio would come
-        // out near 2.85 instead of 1.45. Asserted as a ratio so it does not hardcode the rate.
+        // PURITY: the value is chain magnitude x centrality and nothing else. Evelyn declares
+        // `scaling.chains: 3` and Yixuan declares none, so the expected ratio is the magnitude
+        // ratio x CHAIN_BUFF_CENTRALITY[3] / [0]. If the buff also fed the chains NEED channel,
+        // Evelyn would carry an extra ~4.2 on top. Asserted as a ratio so it does not hardcode the rate.
         const magRatio = getChainMagnitude(find('Evelyn')) / getChainMagnitude(yixuan);
+        const expected = magRatio * CHAIN_BUFF_CENTRALITY[3] / CHAIN_BUFF_CENTRALITY[0];
         const valueRatio = evelyn / plain;
-        assert(Math.abs(valueRatio - magRatio) < 0.02,
-            `the buff must be priced off chain magnitude alone: value ratio ${valueRatio.toFixed(3)} ` +
-            `should equal the magnitude ratio ${magRatio.toFixed(3)}. A mismatch means Evelyn's ` +
-            `\`scaling.chains\` appetite is leaking back into the buff.`);
+        assert(Math.abs(valueRatio - expected) < 0.02,
+            `the buff must be priced off chain magnitude x centrality alone: value ratio ${valueRatio.toFixed(3)} ` +
+            `should equal ${expected.toFixed(3)} (magnitude ${magRatio.toFixed(3)} x centrality). A mismatch ` +
+            `means Evelyn's chains need is leaking into the buff.`);
     });
 
     // TEST 28: the vortex tier is the MEAN of the team's non-wind pool, not the MAX — and the
@@ -2163,8 +2164,8 @@ async function main() {
     };
 
     // TEST 46: a boss buildup debuff charges proccing anomaly carries for what teammates leave
-    // unoffset, and cuts a proc surplus by the same ratio. [WEAK-03]
-    run('TEST 46: buildup debuff — charged to proccing anomaly carries, offset by buffs; proc surplus cut', () => {
+    // unoffset, and leaves a kit-applied proc surplus alone. [WEAK-03]
+    run('TEST 46: buildup debuff — charged to proccing anomaly carries, offset by buffs; proc surplus untouched', () => {
         const debuff = { debuffs: { buildup: 6 } };
         const charge = (names, carry) => {
             const line = bossProbe(names, debuff).find(l => l.includes(`Boss buildup debuff: ${carry} `));
@@ -2182,16 +2183,16 @@ async function main() {
         assert(!bossProbe(['Norma', 'Hugo', 'Sunna'], debuff).some(l => l.includes('Boss buildup debuff')),
             'an attack team must not be charged');
 
-        // (c) Roxy's wind surplus is cut: gone with no buildup teammate, halved beside Yuzuha.
+        // (c) Roxy's wind surplus is kit-applied, not buildup-driven, so the debuff leaves it whole
+        // (owner, 2026-11-18).
         const windSupply = (names, mechanics) => {
             const line = bossProbe(names, mechanics).find(l => l.includes('Anomaly(wind): Sigrid'));
             return line ? Number(/\(([\d.]+) anomaly source/.exec(line)[1]) : 0;
         };
-        const open = windSupply(['Roxy', 'Sigrid', 'Yuzuha'], {});
+        const open = windSupply(['Roxy', 'Sigrid', 'Sunna'], {});
         assert(open > 0, `Roxy must supply wind procs to Sigrid on a neutral boss, got ${open}`);
-        assert(windSupply(['Roxy', 'Sigrid', 'Sunna'], debuff) === 0, 'with no buildup teammate Roxy must deliver no wind procs');
-        const halved = windSupply(['Roxy', 'Sigrid', 'Yuzuha'], debuff);
-        assert(Math.abs(halved - open / 2) < 1e-9, `Yuzuha's buildup 3 must restore half of Roxy's procs: expected ${open / 2}, got ${halved}`);
+        assert(windSupply(['Roxy', 'Sigrid', 'Sunna'], debuff) === open,
+            `the buildup debuff must not cut Roxy's wind procs: expected ${open}, got ${windSupply(['Roxy', 'Sigrid', 'Sunna'], debuff)}`);
 
         // (d) Severian's wind condition reads tags, so Roxy still counts as his wind teammate.
         const sevExposure = mechanics => bossProbe(['Roxy', 'Severian', 'Sunna'], mechanics)

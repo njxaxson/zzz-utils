@@ -198,3 +198,20 @@ Two earlier behaviours made this wrong for Severian:
 Only declared needs work this way. The implicit 0.25 quick-assist need that every carry gets is
 still paid per supplier: applying the rule to it moved thousands of rows outside Severian and Anton.
 Pinned by rankings TEST 95 (Roxy over Norma for Severian on wind-weak bosses).
+
+### [COMP-04] A stunner sub-DPS is paid for her own damage
+
+Norma and Roxy are stunners and real sub-DPS (`pseudoRole: ["subdps"]`). Until 2026-11-18 no line
+paid them for the damage they deal: they earned tier and the buffs they *receive*, so Norma's sub-DPS
+value leaked in only through `scaling.atk` (Sunna's ATK into her, 12.6) and Roxy's not at all (her
+`scaling.er: 4` has no supplier). Now a unit that is both `stun` and an active sub-DPS earns
+`MULT.STUNNER_SUBDPS_OUTPUT` (**16**) × its burst weight (about +17 each).
+
+Fitted against the owner's stunner framing ([SCORE-158], rankings TEST 111): 16 is the smallest
+rate at which Roxy beats Ju Fufu beside Severian on all nine acceptance bosses, Ju Fufu's off-field
+bonus included (Roxy is on-field). 12,010 rows moved, all with Norma or Roxy, all up.
+
+Owner rulings on the fallout (2026-11-18): Norma leads Dialyn beside Starlight Billy (TEST 61);
+Roxy shares a rung with Ju Fufu beside Starlight Billy and Yidhari on Thrall (TESTs 108, 109); Roxy
+sits above Koleda for rupture (TESTs 109, 110). Yixuan's ladder (TEST 107) is held by [ULT-03].
+Resolves [SCORE-157].

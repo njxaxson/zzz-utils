@@ -267,3 +267,25 @@ Severian.
 It moved 1644 rows, all with Norma, Starlight Billy or Pyrois, all down. Beside Starlight
 Billy/Lucia on Thrall, Norma now leads Dialyn by 2.9, inside one rank band. Rankings TEST 61 pins
 that band, and bucketing TEST 8 pins the routing it allows.
+
+### [SCAL-08] An attacker whose kit an element's anomaly switches on is paid at its own rate
+
+> **Declared carve-out, not an emergent fix.** This is a deliberate, unit-specific fit for Sigrid,
+> accepted by the owner as a release-deadline measure (2026-11-18). Do not build on it. If a second
+> unit ever uses this mechanic, refit the constant against both; remove it once the mechanic is
+> modelled properly.
+
+Owner (2026-11-18): Roxy's wind anomaly activates a part of Sigrid's kit that Norma cannot, and that
+is what offsets Norma's extra chains. Sigrid's `scaling["anomaly:wind"]` stays at **1**: she is only
+rewarded when wind anomaly is present, never punished when it is not.
+
+So an element-scoped anomaly need on a **non-anomaly DPS** is paid at `ANOMALY_ELEMENT_ATTACKER_MULT`
+(**60**) instead of the shared `ANOMALY_ELEMENT_MULT` (4). The shared rate still pays anomaly carries
+(Grace's electric), self-counting pseudo-anomaly stunners (Roxy) and the generic `scaling.anomaly`
+(Remielle, Harumasa). Today only Sigrid qualifies.
+
+The number is large because the supply unit is small: Roxy's `utility["anomaly:wind"]: 1` counts as
+0.325 of an anomaly source (proc surplus at `ANOMALY_PROC_SUPPLY` × her proficiency weight), so 60
+pays Sigrid about 19.5 beside Roxy. 60 is the smallest round value that holds the SCORE-158 criteria
+for Sigrid (rankings TEST 111): Norma within 3 rank bands of Roxy, and Ju Fufu over Roxy on at most
+half her bosses. 374 rows moved, all Sigrid + Roxy teams, all up.

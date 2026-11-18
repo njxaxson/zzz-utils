@@ -123,34 +123,36 @@ candidate teams, not a second allocation path:
 
 ## Code notes
 
-### [BUCK-01] Why the rank band is 0.011 with a floor of 4.5
+### [BUCK-01] Why the rank band is 0.02 with a floor of 5
 
 `RANK_BAND_RATIO` and `RANK_BAND_FLOOR` in `team-builder.js` decide when two teams count as
-equally good for allocation. Both were derived from one real case on the **calibrated** scale,
-not picked in the abstract.
+equally good. Both come from real cases on the **calibrated** scale, not from the abstract.
 
-On Thrall & Sobek:
+**The governing case (owner, 2026-11-18): Norma against Dialyn beside Starlight Billy/Lucia on
+Thrall & Sobek** (rankings TEST 61, bucketing TEST 8).
 
-| Team | Calibrated | Note |
-|----|----|----|
-| `Dialyn / Ye Shunguang / Sunna` | 409.4 | The #1 allocation |
-| `Ye Shunguang / Zhao / Sunna` | 405.2 | Best line that frees Dialyn for another boss |
+| Team | Calibrated |
+|----|----|
+| `Norma / Starlight Billy / Lucia` | 372.2 |
+| `Dialyn / Starlight Billy / Lucia` | 365.1 |
 
-The 4.2-point gap **has to fall inside one band**. If it does not, the solver refuses to give
-Dialyn up even when the total allocation across all three bosses would be better — and Dialyn is
-exactly the unit other bosses compete for.
+The 7.1-point gap is a sidegrade, not a ranking: the owner treats the two stunners as
+interchangeable for Starlight Billy, so it **has to fall inside one band**. `7.1 / 372.2 = 0.0191`,
+so the ratio rounds up to **0.02**. The floor of 5 is the value that was paired with 0.02 before,
+and stops a low-scoring matchup from getting a hair-thin band.
 
-`0.011 x 409.4 = 4.50`, which is the smallest ratio that clears 4.2 at this score. The floor of
-4.5 matches it, so a low-scoring matchup does not get a disproportionately wide band. It was 5,
-tuned against the older 0.02 ratio.
+**The original case still holds.** Dialyn/YSG/Sunna against YSG/Zhao/Sunna on Thrall (409.4
+against 405.2 when it was measured) needed only 0.011, and fits comfortably inside 0.02.
 
-Since [BUCK-03] this matters far less: allocations are ordered by total, so the band only labels
-ranks and breaks exact ties. It mattered when `priority` (which weights `maxRank` by 100) decided
-the order, because noise that opened a rank step could evict a strictly better allocation.
+**What it changes.** Since [BUCK-03] allocations are ordered by total, so the band only labels
+ranks and breaks exact ties: no allocation changed, and every suite result was identical at 0.011,
+0.02 and 0.025. The visible effect is the rank labels: each boss's top 20 went from about 7–11 bands
+to 5–9. Tests that assert "more than one band apart" (rankings TESTs 90 and 93) got stricter and
+still pass at 0.025.
 
-**If this ever needs re-tuning, re-check this exact Thrall pair** — bucketing TEST 5 asserts the
-shape of the band, not this case, so it will stay green while the behaviour it protects has
-drifted.
+History: 0.02 / 5 originally, narrowed to 0.011 / 4.5 from the YSG pair when rank priority still
+decided allocations, widened back on 2026-11-18. **If this ever needs re-tuning, re-check both pairs
+above** — bucketing TEST 5 asserts the shape of the band, not these cases.
 
 ### [BUCK-02] Why a pinned solve widens the top-N cut only when it finds nothing
 

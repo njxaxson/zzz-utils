@@ -179,7 +179,7 @@ Koleda's and Ju Fufu's `buffs.chains` multiplies the chains a carry already has,
 *provision* (Astra, Norma handing out extra chain attacks) it lands on EVERY DPS —
 `getChainMagnitude`'s unannotated baseline is 1.0, rising to 1.45 for the hardest-hitting carries.
 
-It has its own `MULT.CHAINS_BUFF` dial, separate from `MULT.CHAINS_PROVISION` (3.0 since
+It has its own `MULT.CHAINS_BUFF` dial (scaled by the carry's chain centrality since 2026-11-18, [BUFF-18]), separate from `MULT.CHAINS_PROVISION` (3.0 since
 2026-11-17, [SCORE-156]): one prices extra chain attacks, the other a percentage on every chain the
 carry already throws.
 
@@ -501,3 +501,21 @@ likelihood of occurring. Similarly, a stunless team with a stunner, such as addi
 Ju Fufu for ultimate buffs, Trigger for extra off-field aftershock damage - would still naturally 
 produce stuns on a stunless team; it's just that the strategy of the team de-emphasizes stuns and so 
 these stunners are present for reasons other than providing stuns; hence the lower rate still makes sense.
+
+### [BUFF-18] A chain-damage buff scales with the carry's chain centrality
+
+A percentage chain buff (`buffs.chains`: Ju Fufu, Koleda) adds that percentage to every chain the
+carry already throws, so it is worth more to a carry built around chains. `scaling.chains` declares
+exactly that centrality (owner, 2026-11-17), so the buff is multiplied by `CHAIN_BUFF_CENTRALITY`:
+**0.7 / 0.8 / 0.9 / 1.0** at `scaling.chains` 0 / 1 / 2 / 3 (owner, 2026-11-18, [SCORE-158]).
+Evelyn and Sigrid keep the full buff; Severian, Soldier 11 and Hugo get 0.7. `MULT.CHAINS_BUFF`
+stays at 10.
+
+**Why not a flat cut.** Before this, Ju Fufu's 30% buff paid Severian 21.8 against Norma's two whole
+free chains at 8.7. Cutting `CHAINS_BUFF` to 6 fixed Severian but broke Ju Fufu beside Evelyn
+(rankings TEST 7, the cohesion fixture), an older chain-centric carry her P6 is meant to revive.
+
+**Why 0.7 at the bottom.** It is the highest base that still drops Ju Fufu to a minority of Severian's
+matchups: at 0.75 Soldier 11 snapped back to 13 of 13 and Severian to 5 of 16. At 0.6–0.7, rankings
+TESTs 4 and 71 hold. Mechanics TEST 27 pins magnitude × centrality and nothing else.
+11,296 rows moved, all with Ju Fufu or Koleda, all down, 0 exceptions.

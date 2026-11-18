@@ -149,3 +149,18 @@ overrides `ultimate:weak`, which is how Pyrois's wind condition lifts it.
 points *worse off*, because Dialyn's `replaces: {chains: ultimates}` replace-cost still charged any
 `scaling.chains` carry (Sigrid). The replace-cost is separate, deliberate Dialyn modelling and is
 unchanged. Mechanics TEST 12 pins the fraction with synthetic clones.
+
+### [ULT-03] A greedy ultimate-scaler doubles the value of a free ultimate
+
+A carry that both scales on ultimates and is greedy (`scaling.greedy` 3) wants the extra ultimate
+*inside* its contested stun window, so a free ultimate (Dialyn's 3, Ju Fufu's partial 1) is worth
+`GREEDY_ULTIMATE_PROVISION` (**2**) × the normal provision. Owner (2026-11-18): Yixuan's favourite
+stunner is undeniably Dialyn; that third ultimate in the greedy window also feeds her enhanced
+attack, and Ju Fufu's partial free ultimate is an extension of it.
+
+Qualifies: Yixuan (ultimates 2, greedy 3) and Miyabi (ultimates 1, greedy 3). Ye Shunguang scales on
+ultimates but is not greedy, so she is untouched. No legal team pairs Miyabi with Dialyn or Ju Fufu,
+so in practice it reaches Yixuan only (793 rows, all up).
+
+2 rather than 1.5: at 1.5 Ju Fufu led Roxy beside Yixuan by 0.2. At 2, Dialyn leads Norma by 16.9
+and Ju Fufu leads Roxy by 4.7 on Priest (rankings TEST 107), after [COMP-04] lifted Norma and Roxy.

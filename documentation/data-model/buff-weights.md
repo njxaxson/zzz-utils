@@ -107,7 +107,7 @@ percentage relative to 20%.
 | +35% | 4 | Koleda, at every potential |
 
 Until 2026-11-17 Koleda's 35% shared weight 3 with Ju Fufu's 30%, so Ju Fufu was paid as 35%.
-Weight 3 now means 30% and Koleda moved to 4 (owner, [SCORE-158](../issues/open/high-ju-fufu-may-be-overcredited-on-conventional-attackers.md)).
+Weight 3 now means 30% and Koleda moved to 4 (owner, [SCORE-158](../issues/resolved/high-ju-fufu-may-be-overcredited-on-conventional-attackers.md)).
 
 ## Ultimate damage — `buffs.ultimates`
 

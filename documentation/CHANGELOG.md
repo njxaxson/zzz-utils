@@ -9,6 +9,30 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Stunner sub-DPS own output; greedy ultimate-scalers favour free ultimates (SCORE-157, SCORE-158)**,
+2026-11-18. Norma and Roxy earn 16 × their burst weight for their own damage [COMP-04], which lets Roxy
+beat Ju Fufu beside Severian. Yixuan (and in principle Miyabi), who scale on ultimates and are greedy,
+get 2× a free ultimate [ULT-03], keeping Dialyn and Ju Fufu atop her ladder. Rankings TEST 111 (the
+SCORE-158 acceptance) passes; TESTs 61, 108, 109, 110 re-pinned on the owner's rulings.
+
+**Roxy's wind switches on Sigrid; the buildup debuff stops cutting kit procs**, 2026-11-18. Sigrid's
+`anomaly:wind: 1` is paid at 60 instead of 4 [SCAL-08], the owner's counterweight to Norma's chains;
+Sigrid now meets every SCORE-158 criterion. A boss buildup debuff no longer cuts
+`utility["anomaly:*"]` surpluses [WEAK-03]: Roxy's wind runs off her Impact/ER/DEF and Alice's are
+polarity procs, neither touched by anomaly buildup (owner). Closes ENG-012.
+
+**Ju Fufu's chain buff scales with chain centrality (SCORE-158)**, 2026-11-18 [BUFF-18]. A percentage
+chain buff is worth more to a carry that throws more chains, so it is multiplied by 0.7 / 0.8 / 0.9 / 1.0
+by `scaling.chains`. Ju Fufu is now best on 0 of Severian's 9 acceptance bosses (was most).
+Mechanics TEST 27 now pins magnitude × centrality. Rankings TEST 111 pins the acceptance criteria
+(red on criterion 2, Roxy, until that lands).
+
+**Rank band widened to 0.02 / 5**, 2026-11-18 [BUCK-01]. Norma and Dialyn beside Starlight Billy on
+Thrall are a sidegrade 7.1 apart, so the band now covers them (rankings TEST 61 passes).
+Allocations are unchanged; only rank labels coarsen. Rankings TEST 95 pins Scorched Horizon as
+an annotated edge case (the crit-damage debuff leaves Norma/Severian/Sunna below the Astra lines).
+The dormant `scaling.ablooms` need key was removed [SCAL-01].
+
 **Chain and ultimate magnitudes from game data closed (SCORE-161)**, 2026-11-17. The burst re-tag,
 rung tables and Sigrid's strong ultimate are in; see [burst weights](data-model/burst-weights.md).
 Rankings TEST 59 re-pinned: beside Sigrid on Marionettes, Norma > Dialyn > Lighter, Lycaon > Koleda.

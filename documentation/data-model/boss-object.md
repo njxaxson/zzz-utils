@@ -66,7 +66,7 @@ team is still disqualified.
 | `chainParry` | Blocks the limited-rotation reduction to the assist requirement |
 | `debuffs.cd` | Penalises crit-damage-scaling carries when the debuff exceeds the team's CD supply |
 | `debuffs.daze` | Slows daze accumulation |
-| `debuffs.buildup` | Slows anomaly buildup. Charges proccing anomaly carries and cuts proc surpluses, offset by teammates' `buffs.buildup`. See `[WEAK-03]` |
+| `debuffs.buildup` | Slows anomaly buildup. Charges proccing anomaly carries, offset by teammates' `buffs.buildup`. Proc surpluses (Roxy's stat-driven wind, Alice's polarity procs) are untouched. See `[WEAK-03]` |
 | `control` | Number of control skills over the fight |
 | `shillIntensity` | Multiplies the `favored` bonus. See below |
 
@@ -225,7 +225,7 @@ first). Owner: two stunners split the field time one would have had, so part of 
 credit is already counted in the first — but it still beats a support's zero. A non-damage-dealer
 stunner (Koleda) is never credited, so `Koleda/Norma/X` counts Norma as its only stunner.
 
-### [WEAK-03] The buildup debuff: self-excluded, carries only, and it cuts proc surpluses
+### [WEAK-03] The buildup debuff: self-excluded, carries only, and it leaves proc surpluses alone
 
 **Shortfall** is `max(0, debuffs.buildup − teamBuildupSupply(unit, team))`. The helper skips the
 unit's own buff, so Velina's `buildup: 1` offsets her teammates and not herself. That is
@@ -237,17 +237,12 @@ is exempt: Remielle procs nothing [BUFF-07]) **and** the native `anomaly` tag, w
 pseudo-anomaly stunner — Nangong activates `anomaly` beside Miyabi, and owner ruling is that
 `Nangong/Miyabi/Yuzuha` pays nothing. Penalty per carry is `shortfall × BUILDUP_DEBUFF_PER_UNIT`.
 
-**Proc surpluses are cut by the same ratio.** Every `utility["anomaly:<element>"]` is read through
-`procSurplus`, scaled by `_procSurplusScale = 1 − shortfall / debuff`, resolved onto the unit
-context before conditional damage so `provisions` predicates (Pyrois) see it. Readers:
-`computeProcInput`, `getProcElements`, `unitProvidesIdentifier`, the anomaly-quantity supply. Roxy
-alone delivers no wind procs on Revenant; beside Yuzuha, half. Not routed through `procRate`: that
-curve saturates with 0.20 of headroom, so buffs could barely offset it.
+**Proc surpluses are not cut** (owner, 2026-11-18). A `utility["anomaly:<element>"]` surplus
+never runs through anomaly buildup, so the debuff does not reach it. Roxy's wind application is
+driven by her own Impact, Energy Regen and DEF, which anomaly buildup buffs and debuffs do not
+affect. Alice's extra physical procs are polarity procs: free, instant, and unrelated to buildup. Until 2026-11-18 the surplus was scaled by
+`1 − shortfall / debuff`, which left Roxy delivering no wind procs on Revenant; that misread her kit.
+It also resolves the deferred Alice limitation (ENG-012). Mechanics TEST 46 part (c) pins it.
 
 **Severian is unaffected by construction.** His wind-teammate condition is `countTag: "wind"`,
-which reads tags; Roxy is wind whether or not she procs.
-
-**Alice is a known limitation.** Her `utility["anomaly:physical"]` comes from polarity, which
-bypasses buildup, so in game the debuff should not touch it. The data cannot tell polarity from
-buildup surpluses, and Revenant resists physical, so she never reaches L3 in strict mode. See
-[the deferred issue](../issues/deferred/low-alice-polarity-surplus-is-cut-by-buildup-debuffs.md).
+which reads tags.

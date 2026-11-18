@@ -150,10 +150,10 @@ export function extendTeamsWithUniversalUnits(twoCharTeams, threeCharTeams, univ
 // allocations are ordered by total [BUCK-03]), because the engine is calibrated to about a
 // point, not a tenth of one. Ratio-based so it keeps
 // its meaning as scores drift upward; the floor stops it collapsing on low-scoring matchups.
-// Calibrated-scale values, derived from a real Thrall & Sobek case — re-check that case before
+// Calibrated-scale values, derived from real Thrall & Sobek cases — re-check them before
 // re-tuning, not just bucketing TEST 5's shape assertions. [BUCK-01]
-export const RANK_BAND_RATIO = 0.011;
-export const RANK_BAND_FLOOR = 4.5;
+export const RANK_BAND_RATIO = 0.02;
+export const RANK_BAND_FLOOR = 5;
 
 export function rankBandEpsilon(score) {
     return Math.max(Math.abs(score) * RANK_BAND_RATIO, RANK_BAND_FLOOR);

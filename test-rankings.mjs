@@ -1116,11 +1116,11 @@ async function main() {
 
     // TEST 61: Norma is a fire stunner with subdps chain damage; Dialyn is physical with free
     // ultimates. Fire-weak bosses let Norma's on-element bonus + chain provision exceed Dialyn's
-    // generic utility. Beside Starlight Billy on physical-weak bosses Norma may now lead (his
-    // `scaling.chains: 1` takes her free chains), but only inside one rank band, so Deadly Assault
-    // treats them as equal (owner, 2026-11-17; routing pinned by bucketing TEST 8). Neutral:
-    // Dialyn's tier and ultimate provision keep him ahead.
-    run('TEST 61: Norma vs Dialyn — fire-weak favors Norma; beside Starlight Billy, one band; neutral, Dialyn', () => {
+    // generic utility. Beside Starlight Billy on physical-weak bosses Norma leads outright: his
+    // `scaling.chains: 1` takes her free chains, and her own sub-DPS output is paid [COMP-04]
+    // (owner, 2026-11-18; was "one band" before that). Neutral: Dialyn's tier and ultimate
+    // provision keep him ahead.
+    run('TEST 61: Norma vs Dialyn — fire-weak favors Norma; beside Starlight Billy, Norma; neutral, Dialyn', () => {
         // Fire-weak: Norma > Dialyn (Pompey with Evelyn/Astra, Hunter with Lucia/Banyue)
         for (const b of withBosses(bosses, 'Pompey')) {
             const t = 'Norma/Evelyn/Astra,Dialyn/Evelyn/Astra';
@@ -1134,14 +1134,14 @@ async function main() {
             assert(m.get('Norma / Banyue / Lucia') > m.get('Dialyn / Banyue / Lucia'),
                 `${b.name}: Norma(${m.get('Norma / Banyue / Lucia')?.toFixed(1)}) > Dialyn(${m.get('Dialyn / Banyue / Lucia')?.toFixed(1)}) for Banyue/Lucia`);
         }
-        // Physical-weak, beside Starlight Billy/Lucia: Norma and Dialyn share one rank band (calibrated).
+        // Physical-weak, beside Starlight Billy/Lucia: Norma leads Dialyn (calibrated).
         assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
         for (const b of withBosses(bosses, 'Thrall,Defiler')) {
             const cal = spec => { const parsed = scoreForTeamString(spec, allUnits, { preview: true })[0]; const trace = {};
                 return calibrate(scoreTeamForBoss(parsed.team, b, { trace }), trace.carryArchetype, calibration); };
             const norma = cal('Norma/Starlight Billy/Lucia'), dialyn = cal('Dialyn/Starlight Billy/Lucia');
-            assert(Math.abs(norma - dialyn) < rankBandEpsilon(Math.max(norma, dialyn)),
-                `${b.name}: Norma (${norma.toFixed(1)}) and Dialyn (${dialyn.toFixed(1)}) beside Starlight Billy/Lucia must share one rank band (${rankBandEpsilon(Math.max(norma, dialyn)).toFixed(1)})`);
+            assert(norma > dialyn,
+                `${b.name}: Norma (${norma.toFixed(1)}) must lead Dialyn (${dialyn.toFixed(1)}) beside Starlight Billy/Lucia`);
         }
         // Neutral (Corruption): Dialyn > Norma when neither hits a weakness
         for (const b of withBosses(bosses, 'Corruption')) {
@@ -2895,9 +2895,11 @@ async function main() {
                 ['Roxy', 'Koleda'],
                 ['Pulchra'],
             ]],
+            // Re-pinned 2026-11-18 (owner) after Norma's and Roxy's own output was paid [COMP-04]:
+            // Norma leads, Roxy and Ju Fufu share a rung (3.5 apart).
             ['Thrall', [
-                ['Dialyn', 'Norma', 'Ju Fufu'],
-                ['Roxy'],
+                ['Dialyn', 'Norma'],
+                ['Ju Fufu', 'Roxy'],
                 ['Koleda'],
                 ['Pulchra'],
             ]],
@@ -2907,23 +2909,22 @@ async function main() {
     // TEST 109: Yidhari's stunner ladder, on Thrall & Sobek and Wandering Hunter.
     run('TEST 109: Yidhari stunner ladder beside Lucia (Thrall, Hunter)', () => {
         reportLadder(rungViolations('Yidhari', [
-            // Owner-accepted 2026-11-17: Norma >= Ju Fufu on rupture ([SCORE-156]). Norma and
-            // Dialyn are 0.6 apart, so they share the top rung. Lycaon and Koleda are 2.2 apart.
+            // Owner-accepted 2026-11-17: Norma >= Ju Fufu on rupture ([SCORE-156]). Re-pinned
+            // 2026-11-18 after [COMP-04]: Ju Fufu and Roxy share a rung (2.5 apart).
             ['Thrall', [
                 ['Norma', 'Dialyn'],
-                ['Ju Fufu'],
-                ['Roxy'],
+                ['Ju Fufu', 'Roxy'],
                 ['Lycaon'],
                 ['Koleda'],
                 ['Pulchra'],
             ]],
-            // Owner-accepted 2026-11-17: Norma >= Ju Fufu on rupture ([SCORE-156]). Hunter resists
-            // physical, so Dialyn drops near the bottom.
+            // Hunter resists physical, so Dialyn drops near the bottom. Roxy above Koleda since
+            // [COMP-04] (owner, 2026-11-18: Koleda never belonged above her).
             ['Hunter', [
                 ['Norma'],
                 ['Ju Fufu'],
-                ['Koleda'],
                 ['Roxy'],
+                ['Koleda'],
                 ['Lycaon'],
                 ['Dialyn'],
                 ['Pulchra'],
@@ -2934,25 +2935,79 @@ async function main() {
     // TEST 110: Banyue's stunner ladder, on Notorious Pompey and Wandering Hunter.
     run('TEST 110: Banyue stunner ladder beside Lucia (Pompey, Hunter)', () => {
         reportLadder(rungViolations('Banyue', [
-            // Owner-accepted 2026-11-17: Norma >= Ju Fufu on rupture ([SCORE-156]).
+            // Owner-accepted 2026-11-17: Norma >= Ju Fufu on rupture ([SCORE-156]). Roxy above
+            // Koleda since [COMP-04] (owner, 2026-11-18).
             ['Pompey', [
                 ['Norma'],
                 ['Ju Fufu'],
                 ['Dialyn'],
-                ['Koleda'],
                 ['Roxy'],
+                ['Koleda'],
                 ['Pulchra'],
             ]],
             // Hunter resists physical, so Dialyn drops near the bottom.
             ['Hunter', [
                 ['Norma'],
                 ['Ju Fufu'],
-                ['Koleda'],
                 ['Roxy'],
+                ['Koleda'],
                 ['Dialyn'],
                 ['Pulchra'],
             ]],
         ]));
+    });
+
+    // TEST 111: the stunner ladder beside Severian and Sigrid matches the game's direction
+    // (SCORE-158 acceptance, owner 2026-11-18). Dialyn is the anchor; Norma and Roxy (season 3) and
+    // Ju Fufu's P6 are sidegrades. On the owner's boss set, best single-stunner team per boss,
+    // calibrated:
+    //   C1  Ju Fufu is the best stunner on fewer than half of each carry's viable bosses.
+    //   C2  Ju Fufu beats Roxy on at most half; Norma leads Roxy by at most 3 rank bands, except
+    //       where the boss's weakness or resistance favours one of them (fire, wind).
+    //   C3  Ju Fufu beats Dialyn on at most 45%.
+    run('TEST 111: Severian and Sigrid stunner ladder — Ju Fufu, Norma and Roxy are sidegrades to Dialyn', () => {
+        const SET = ['Butcher', 'Marionettes', 'Corruption', 'Typhon', 'Bringer', 'Defiler', 'Thrall', 'Nightmare', 'Revenant'];
+        const STUNNERS = ['Ju Fufu', 'Norma', 'Roxy', 'Dialyn'];
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const has = (team, n) => team.some(u => u.name === n);
+        const violations = [];
+        for (const carry of ['Severian', 'Sigrid']) {
+            const lines = [];
+            let viable = 0, jfBest = 0, jfOverRoxy = 0, withRoxy = 0, jfOverDialyn = 0, withDialyn = 0;
+            for (const key of SET) {
+                const boss = bosses.find(b => b.name.includes(key));
+                assert(boss, `no boss matches ${key}`);
+                const best = {};
+                for (const { team } of allTeamEntries) {
+                    if (!has(team, carry)) continue;
+                    const present = STUNNERS.filter(n => has(team, n));
+                    if (present.length !== 1) continue;
+                    const trace = {};
+                    const raw = scoreTeamForBoss(team, boss, { trace });
+                    if (raw <= 0 || trace.carryArchetype == null) continue;
+                    const cal = calibrate(raw, trace.carryArchetype, calibration);
+                    if (!(present[0] in best) || cal > best[present[0]]) best[present[0]] = cal;
+                }
+                const avail = STUNNERS.filter(s => s in best);
+                if (avail.length === 0) continue;
+                viable++;
+                const top = avail.reduce((m, s) => (best[s] > best[m] ? s : m));
+                if (top === 'Ju Fufu') jfBest++;
+                if ('Ju Fufu' in best && 'Roxy' in best) { withRoxy++; if (best['Ju Fufu'] > best.Roxy) jfOverRoxy++; }
+                if ('Ju Fufu' in best && 'Dialyn' in best) { withDialyn++; if (best['Ju Fufu'] > best.Dialyn) jfOverDialyn++; }
+                const elementCall = ['fire', 'wind'].some(e => getBossWeaknesses(boss).includes(e) || getBossResistances(boss).includes(e));
+                if ('Norma' in best && 'Roxy' in best && !elementCall) {
+                    const bands = (best.Norma - best.Roxy) / rankBandEpsilon(Math.max(best.Norma, best.Roxy));
+                    if (bands > 3) violations.push(`${carry} on ${boss.name}: Norma leads Roxy by ${bands.toFixed(1)} bands (max 3)`);
+                }
+                lines.push(`${boss.name}: ` + avail.map(s => `${s} ${best[s].toFixed(1)}`).join(', '));
+            }
+            if (!(jfBest * 2 < viable)) violations.push(`${carry} C1: Ju Fufu best on ${jfBest} of ${viable}`);
+            if (jfOverRoxy * 2 > withRoxy) violations.push(`${carry} C2: Ju Fufu beats Roxy on ${jfOverRoxy} of ${withRoxy}`);
+            if (jfOverDialyn > 0.45 * withDialyn) violations.push(`${carry} C3: Ju Fufu beats Dialyn on ${jfOverDialyn} of ${withDialyn}`);
+            if (violations.some(v => v.startsWith(carry))) violations.push(...lines.map(l => `  ${carry} — ${l}`));
+        }
+        assert(violations.length === 0, `stunner ladder:\n      ${violations.join('\n      ')}`);
     });
 
     // Summary
