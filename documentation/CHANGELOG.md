@@ -9,6 +9,21 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Exact allocation search (SCORE-159)**, 2026-11-19 [BUCK-04]. The top-20 team cut is replaced by an
+exact search for the best 100 allocations over every team; the pinned-solve widening is gone
+[BUCK-02]. Bucketing TEST 10 pins it. TEST 4's Lycaon part passes on its original roster; its "why" now
+names the real picks. Every suite passes; no issue is open.
+
+**Sigrid: chains 2 and a wind kit switch**, 2026-11-19 [SCAL-08]. Players: her `scaling.chains` is 2,
+and Roxy is her best stunner, just ahead of Norma. The wind credit is now a flat switch (40) when any
+wind source is present, replacing 60 × supply. Rankings TEST 112 allows Sigrid within two bands of
+Severian on Thrall (owner); TEST 113 ties Norma and Roxy on Marionettes.
+
+**Bucketing TEST 9 replaced**, 2026-11-18. The Astra/Trigger case was not a valid contention:
+beside YSG/Sunna on Nightmare, Trigger sits 3.4 bands under Astra. It is now Ju Fufu between YSG
+(Nightmare) and a Yixuan with no good rupture stunner (Priest): she goes to Yixuan, and YSG
+backfills with Astra (owner).
+
 **Rankings TEST 94 re-specified; every `KNOWN_RED` map is empty**, 2026-11-18. AoD is now compared
 with the best Remielle, Miyabi-without-Remielle and Alice-without-either teams on each real boss, in
 rank bands on the median (−5 to −1, ±2, +5 or more; owner). Its old fixed references were 3.3's

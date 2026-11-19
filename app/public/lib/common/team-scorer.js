@@ -167,15 +167,15 @@ const MAIM_FED_MULT = 4;
 // same-element anomaly source on the team. Linear — oversupply always helps. A wind
 // pseudo-anomaly (Roxy) counts herself; a non-anomaly consumer (Pyrois) needs teammates.
 const ANOMALY_ELEMENT_MULT = 4;
-// DELIBERATE UNIT-SPECIFIC FIT — A HACK, ACCEPTED BY THE OWNER AS A RELEASE-DEADLINE MEASURE (2026-11-18).
-// Pays an element-scoped anomaly need on a NON-anomaly DPS. Exactly one unit qualifies today:
-// Sigrid, whose `anomaly:wind: 1` is fed by Roxy. 60 is not derived from anything; it is the
-// smallest round value that holds Sigrid's stunner criteria in rankings TEST 111 (Roxy's wind is
-// only ~0.325 of a source, so it pays her ~19.5). It is 15x the shared rate it replaces.
+// DELIBERATE UNIT-SPECIFIC FIT — ACCEPTED BY THE OWNER AS A RELEASE-DEADLINE MEASURE (2026-11-19).
+// A kit switch: an element-scoped anomaly need on a NON-anomaly DPS is paid this flat amount per
+// point of need whenever ANY source of that element is present, not per unit of supply. Exactly one
+// unit qualifies today: Sigrid, whose `anomaly:wind: 1` Roxy switches on (players: Roxy is her best
+// stunner, just ahead of Norma). 40 is fitted, not derived: Roxy ≳ Norma beside Sigrid, with
+// Sigrid within two bands of Severian on Thrall (rankings TESTs 112, 113).
 // If a second unit ever uses this mechanic, REFIT this number against both units — do not reuse it.
-// Removing it is the clean exit once the mechanic is modelled properly; when the conventional-fit
-// credit [COMP-01] is next reviewed, that may be the right home for Sigrid's counterweight. [SCAL-08]
-const ANOMALY_ELEMENT_ATTACKER_MULT = 60;
+// When the conventional-fit credit [COMP-01] is next reviewed, that may be its right home. [SCAL-08]
+const ANOMALY_KIT_SWITCH = 40;
 // Extra anomaly procs declared as `utility["anomaly:<element>"]`: additional procs of that
 // element beyond the unit's own rotation (Alice's physical polarity assaults). Element-scoped
 // so it composes with the head-count it augments — a generic `scaling.anomaly` consumer absorbs
@@ -4913,7 +4913,8 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
             }
             if (supply <= 0) continue;
             const kitSwitch = element !== null && isDPS(consumer) && !getEffectiveRoles(consumer).includes('anomaly');
-            const bonus = (kitSwitch ? ANOMALY_ELEMENT_ATTACKER_MULT : ANOMALY_ELEMENT_MULT) * scalingWeight * supply;
+            // A kit switch pays on presence, not on how much of the element there is. [SCAL-08]
+            const bonus = kitSwitch ? ANOMALY_KIT_SWITCH * scalingWeight : ANOMALY_ELEMENT_MULT * scalingWeight * supply;
             consumerScores.set(consumer.name, (consumerScores.get(consumer.name) || 0) + bonus);
             if (debug) console.log(`    Anomaly(${element ?? 'any'}): ${consumer.name} +${bonus.toFixed(1)} (${supply} anomaly source(s))`);
         }

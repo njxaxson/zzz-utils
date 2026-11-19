@@ -305,9 +305,9 @@ await runTest(4, 'Remielle goes to Phoenix; Velina joins her unless Phoenix has 
                   + 'Discordant: Aria / Velina / Yuzuha' },
             { add: ['Lycaon', 'Yuzuha', 'Astra'], joins: { Velina: 'Aria', Remielle: 'Phoenix' },
               why: 'Lycaon frees Vivian for Phoenix — '
-                  + 'Horizon: Lycaon / Promeia / Yuzuha; '
+                  + 'Horizon: Lycaon / Promeia / Astra; '
                   + 'Blasphemer: Phoenix / Remielle / Vivian; '
-                  + 'Discordant: Aria / Velina / Astra' },
+                  + 'Discordant: Aria / Velina / Yuzuha' },
             { add: ['Yuzuha', 'Astra', 'Zhao', 'Burnice', 'Sunna', 'Soukaku', 'Lycaon', 'Alice'], joins: { Velina: 'Aria', Remielle: 'Phoenix' },
               why: 'every support but Nangong — '
                   + 'Horizon: Promeia / Vivian / Yuzuha; '
@@ -356,24 +356,26 @@ await runTest(8, 'Norma goes to Evelyn when Dialyn can take Starlight Billy, and
     });
 });
 
-// TEST 9: Astra between Ye Shunguang (Nightmare) and Lighter/Evelyn (Pompey). Astra/YSG/Sunna beats
-// Trigger/YSG/Sunna on its own, but Trigger backfills Astra on YSG's team, so the solver should free
-// Astra for Evelyn and play Trigger with YSG. (Owner, 2026-11-17.)
-await runTest(9, 'Astra goes to Lighter/Evelyn because Trigger backfills her beside Ye Shunguang', () => {
+// TEST 9: Ju Fufu between Ye Shunguang (Nightmare) and Yixuan (Miasma Priest). Ju Fufu is the
+// better partner for YSG than Astra, but Yixuan without a good rupture stunner needs her far more,
+// and Astra is an acceptable backfill beside YSG and Sunna. So the solver should send Ju Fufu to
+// Yixuan and play Astra with YSG. (Owner, 2026-11-18. It replaces an Astra/Trigger case that was not
+// a valid contention: Trigger sits 3.4 bands under Astra beside YSG/Sunna on Nightmare.)
+await runTest(9, 'Ju Fufu goes to Yixuan when he has no good rupture stunner; Ye Shunguang backfills with Astra', () => {
     assertContention({
-        bossFilter: 'Nightmare,Pompey,Bringer',
-        contended: 'Astra',
-        carries: ['Ye Shunguang', 'Evelyn'],
-        homes: { 'Ye Shunguang': 'Nightmare', Evelyn: 'Pompey' },
-        core: [...STARTERS, 'Ye Shunguang', 'Evelyn', 'Lighter', 'Sunna', 'Astra', 'Promeia', 'Remielle', 'Velina'],
+        bossFilter: 'Nightmare,Priest,Bringer',
+        contended: 'Ju Fufu',
+        carries: ['Ye Shunguang', 'Yixuan'],
+        homes: { 'Ye Shunguang': 'Nightmare', Yixuan: 'Priest' },
+        core: [...STARTERS, 'Ye Shunguang', 'Sunna', 'Astra', 'Ju Fufu', 'Yixuan', 'Lucia', 'Promeia', 'Remielle', 'Velina'],
         parts: [
-            { add: ['Trigger'], joins: 'Evelyn',
-              why: 'Trigger backfills Astra beside YSG — '
-                  + 'Nightmare: Trigger / Ye Shunguang / Sunna; '
-                  + 'Pompey: Lighter / Evelyn / Astra; '
+            { add: [], joins: 'Yixuan',
+              why: 'Yixuan has no other good rupture stunner, and Astra backfills YSG — '
+                  + 'Nightmare: Ye Shunguang / Astra / Sunna; '
+                  + 'Priest: Ju Fufu / Yixuan / Lucia; '
                   + 'Bringer: Promeia / Remielle / Velina',
-              check: (best, tag) => assert(assignmentFor(best, 'Nightmare')?.team.some(u => u.name === 'Trigger'),
-                  `${tag} Trigger should backfill Astra beside Ye Shunguang — ${describe(best)}`) }
+              check: (best, tag) => assert(assignmentFor(best, 'Nightmare')?.team.some(u => u.name === 'Astra'),
+                  `${tag} Astra should backfill Ju Fufu beside Ye Shunguang — ${describe(best)}`) }
         ]
     });
 });
@@ -469,6 +471,21 @@ await runTest(7, 'No unit is allocated to two bosses in the same combination', (
         }
         assert(seen.size === 9, `Expected 9 distinct units, got ${seen.size} — ${describe(combo)}`);
     }
+});
+
+// TEST 10: the search is exact, not a top-N cut. Boss A's 24 best lines all need X, which is worth
+// far more on boss B, so the best allocation uses A's 25th line. A top-20 cut could not build it
+// and returned a plan 97 points worse. [BUCK-04] (SCORE-159)
+await runTest(10, 'The best allocation may use a team ranked below the 20th', () => {
+    const bossA = [];
+    for (let i = 0; i < 24; i++) bossA.push(fakeEntry(['X', `a${i}`, `b${i}`], 100 - i * 0.1));
+    bossA.push(fakeEntry(['Y', 'p1', 'p2'], 97));
+    const bossB = [fakeEntry(['X', 'q1', 'q2'], 200), fakeEntry(['Z', 'q3', 'q4'], 100)];
+    const bossC = [fakeEntry(['c1', 'c2', 'c3'], 50)];
+    const best = fakeSolve(bossA, bossB, bossC)[0];
+    assert(best, 'No combinations found');
+    assert(bossOf(best, 'X') === 'B', `X should go to boss B, got ${bossOf(best, 'X')} — ${describe(best)}`);
+    assert(Math.abs(best.totalScore - 347) < 1e-6, `Best total should be 347 (A's 25th line), got ${best.totalScore} — ${describe(best)}`);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

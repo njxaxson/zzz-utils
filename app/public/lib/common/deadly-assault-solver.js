@@ -15,10 +15,6 @@ import { findDiverseStrategies as findDiverseStrategiesCore } from './dps-bucket
 
 export const DEFAULT_DIVERSE_LIMIT = 5;
 
-// Pinned lists are short and share their best supports, so the usual top-20 cut can leave no
-// non-overlapping triple. Only then is the pool widened (a wide pool is slow and never needed
-// otherwise). [BUCK-02]
-export const PINNED_TOP_N = 60;
 const UNSCORABLE_CAP = 20;
 const TEAM_SIZE = 3;
 
@@ -190,14 +186,8 @@ export function solveDeadlyAssault({
     const pinned = hasPins(pinsByBoss);
     const candidatesByBoss = {};
 
-    // Default cut first; with pins, widen once before giving up on this list.
-    const search = () => {
-        let found = findExclusiveCombinations(viableTeamsByBoss, bossNames);
-        if (pinned && found.length === 0) {
-            found = findExclusiveCombinations(viableTeamsByBoss, bossNames, PINNED_TOP_N);
-        }
-        return found;
-    };
+    // The search is exact over every list, so an empty result means no legal plan exists. [BUCK-04]
+    const search = () => findExclusiveCombinations(viableTeamsByBoss, bossNames);
 
     if (pinned) {
         for (const name of bossNames) {

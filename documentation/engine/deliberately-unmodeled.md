@@ -11,7 +11,7 @@ A provision that reaches a consumer *through* an intermediary teammate is not tr
 Sigrid's weak ultimate makes Dialyn's free ultimate land on nobody.
 
 In principle the Astra line deserves a smaller hit. Dialyn gifts the ultimate to Astra; Astra's
-ultimate provisions a chain attack to every teammate; and Sigrid, with `scaling.chains: 3`,
+ultimate provisions a chain attack to every teammate; and Sigrid, with `scaling.chains: 2`,
 wants a free chain attack badly. So the value does reach her — just indirectly.
 
 Modelling that means tracing provisions through an intermediary, which is a lot of machinery

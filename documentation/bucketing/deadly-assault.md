@@ -154,15 +154,36 @@ History: 0.02 / 5 originally, narrowed to 0.011 / 4.5 from the YSG pair when ran
 decided allocations, widened back on 2026-11-18. **If this ever needs re-tuning, re-check both pairs
 above** — bucketing TEST 5 asserts the shape of the band, not these cases.
 
-### [BUCK-02] Why a pinned solve widens the top-N cut only when it finds nothing
+### [BUCK-02] Superseded by [BUCK-04]: a pinned solve no longer widens a cut
 
-`findExclusiveCombinations` keeps the top 20 teams per boss. A pinned boss has far fewer
-distinct teams, and its best ones tend to share the same strong support, so all three lists can
-overlap on one agent and leave no non-overlapping triple at all. The first search therefore uses
-the normal cut; only an empty result retries at `PINNED_TOP_N` (60).
+There is no cut to widen. Until 2026-11-19 the search kept each boss's top 20 teams, and a pinned
+solve that found nothing retried at 60 (`PINNED_TOP_N`): pinned lists are short and share their
+best supports, so a top-20 cut could leave no non-overlapping triple. With the exact search an
+empty result means no legal plan exists, so the retry was removed.
 
-Widening up front was measured and rejected: with a single pin it built 132,619 combinations
-instead of 4,221 for the same answer. Widening is a rescue, not a default.
+### [BUCK-04] The search is exact: the best K allocations, from every team on every list
+
+`findExclusiveCombinations` returns the best `COMBINATION_TOP_K` (**100**) allocations by total.
+The page shows 25; the CLI filters after solving, so it keeps headroom.
+
+**How.** The three lists are walked best-first in three nested loops, keeping a scoreboard of the
+best K plans found so far. Each loop stops as soon as even the best teams still ahead of it cannot
+beat the scoreboard's worst entry, because every later team on that list scores no higher. Example:
+boss A's next team scores 355, boss B's best is 350 and boss C's best is 300, so nothing built on
+that A team can total more than 1,005. If the scoreboard is full and its worst plan totals 1,010,
+the outer loop stops there. Nothing that could make the top K is skipped, so the answer equals
+checking every triple (verified against a brute-force check on every contention roster).
+
+**Why it replaced the top-20 cut (SCORE-159).** The cut made any plan that needs a boss's 21st
+team or lower impossible to build, and the plan the solver exists to find is often exactly that:
+the best team *without* the contended unit. On bucketing TEST 4's Lycaon roster the cut returned a
+plan 34.5 points worse, with Aria stranded beside Nicole 24.8 bands under Discordant's best. Count
+depth is not a quality guard: a long list's 25th team can be near-tied with its 1st, a short list's
+13th can be far past prime. If proposals ever need a floor, it should be a quality floor (bands
+under the boss's best, or a minimum rating), applied to the lists before the search.
+
+**Cost.** 3–5 ms on full rosters (1,000–7,900 viable teams per boss), against 2–6 ms for the cut.
+Pinned by bucketing TEST 10, synthetic: the best plan needs boss A's 25th line.
 
 ### [BUCK-03] Why allocations are ordered by total, not by rank
 

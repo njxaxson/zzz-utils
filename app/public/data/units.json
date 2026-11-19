@@ -1136,7 +1136,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "damage": { "enhanced": 4, "ultimate:strong": 2, "chain": 3 },
-            "scaling": { "chains" : 3, "anomaly:wind": 1, "greedy": 1 }
+            "scaling": { "chains": 2, "anomaly:wind": 1, "greedy": 1 }
         },
         "faction": "Airspace Patrol Department",
         "displayText": "Horse lady with spear is a strong ice attack agent and one of the best attackers in the game.",

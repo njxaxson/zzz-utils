@@ -9,3 +9,5 @@ Possible w-engine recommendation page, i.e. return-on-investment for engines (ex
 Possible Operation Bagel tier list?
 
 SEE IF ZZZ-TOOLS CAN BECOME AN MCP PLUGIN!
+
+test-rankings is getting massive, needs to be broken up into test suites by ladder cases 

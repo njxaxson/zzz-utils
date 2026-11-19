@@ -20,7 +20,7 @@ Use it when modelling a new unit, and when checking an existing one. What the ke
 **Who scales on chains** (owner): Evelyn, Pyrois and **Sigrid** (her chains feed her enhanced
 attack); to a lesser extent Starlight Billy and Norma. Everyone else wants chains the normal amount.
 
-* **Weights (owner, 2026-11-17):** Evelyn 3, Sigrid 3, **Pyrois 2, Norma 1, Starlight Billy 1**.
+* **Weights (owner, 2026-11-17; Sigrid 3 → 2 on 2026-11-19, players):** Evelyn 3, Sigrid 2, **Pyrois 2, Norma 1, Starlight Billy 1**.
   Today only Evelyn and Sigrid declare it, so Pyrois, Norma and Starlight Billy are additions.
 * **Today's `damage.chain: 3/2` tags** (Severian, Evelyn, Norma, Pyrois, Starlight Billy) were
   written as centrality, so all of them get re-read as magnitude below.

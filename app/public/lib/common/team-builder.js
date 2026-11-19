@@ -180,51 +180,58 @@ export function assignBandedRanks(teams) {
     return teams;
 }
 
+// How many of the best allocations the search returns: the page shows 25, and the CLI filters
+// after solving, so it keeps headroom. [BUCK-04]
+export const COMBINATION_TOP_K = 100;
+
 /**
- * Finds valid combinations of 3 teams (one per boss) with no shared units, highest calibrated
- * total first. [BUCK-03]
- * 
+ * Finds the best `topK` combinations of 3 teams (one per boss) with no shared units, highest
+ * calibrated total first. [BUCK-03]
+ *
+ * Exact, not a cut: every team on every list is eligible. Each list is walked best-first, and a
+ * loop stops once even the best teams still ahead of it cannot beat the K-th best total found so
+ * far, because every later team scores no higher. [BUCK-04]
+ *
  * @param {Object} viableTeamsByBoss - Map of boss name -> array of {label, team, score}
  * @param {Array} bossNames - Array of 3 boss names in order
+ * @param {number} [topK] - How many combinations to return
  * @returns {Array} Sorted array of valid combinations
  */
-export function findExclusiveCombinations(viableTeamsByBoss, bossNames, topN = 20) {
-    const combinations = [];
-    
-    const teams0 = viableTeamsByBoss[bossNames[0]] || [];
-    const teams1 = viableTeamsByBoss[bossNames[1]] || [];
-    const teams2 = viableTeamsByBoss[bossNames[2]] || [];
-    
+export function findExclusiveCombinations(viableTeamsByBoss, bossNames, topK = COMBINATION_TOP_K) {
+    const lists = bossNames.map(name => [...(viableTeamsByBoss[name] || [])].sort((a, b) => b.score - a.score));
     // Ranks are epsilon-banded equivalence classes (1 = best band), not raw list indices: teams
     // within noise of each other share a rank. Shown in output; breaks exact total ties.
-    assignBandedRanks(teams0);
-    assignBandedRanks(teams1);
-    assignBandedRanks(teams2);
-    
-    // Limit to top N teams per boss for efficiency
-    const top0 = teams0.slice(0, topN);
-    const top1 = teams1.slice(0, topN);
-    const top2 = teams2.slice(0, topN);
-    
-    for (const t0 of top0) {
-        for (const t1 of top1) {
+    lists.forEach(assignBandedRanks);
+    if (lists.some(list => list.length === 0)) return [];
+    const [teams0, teams1, teams2] = lists;
+    const best1 = teams1[0].score, best2 = teams2[0].score;
+
+    // Kept ascending by total, so `kept[0]` is the K-th best once the list is full.
+    const kept = [];
+    const floor = () => (kept.length < topK ? -Infinity : kept[0].totalScore);
+    const keep = combo => {
+        if (kept.length >= topK) kept.shift();
+        let i = kept.findIndex(c => c.totalScore > combo.totalScore);
+        if (i < 0) i = kept.length;
+        kept.splice(i, 0, combo);
+    };
+
+    for (const t0 of teams0) {
+        if (t0.score + best1 + best2 <= floor()) break;
+        for (const t1 of teams1) {
+            if (t0.score + t1.score + best2 <= floor()) break;
             if (teamsOverlap(t0.team, t1.team)) continue;
-            
-            for (const t2 of top2) {
-                if (teamsOverlap(t0.team, t2.team)) continue;
-                if (teamsOverlap(t1.team, t2.team)) continue;
-                
+            for (const t2 of teams2) {
+                const totalScore = t0.score + t1.score + t2.score;
+                if (totalScore <= floor()) break;
+                if (teamsOverlap(t0.team, t2.team) || teamsOverlap(t1.team, t2.team)) continue;
+
                 const ranks = [t0.rank, t1.rank, t2.rank];
-                const scores = [t0.score, t1.score, t2.score];
-                const totalScore = scores.reduce((a, b) => a + b, 0);
-                
                 const rankSum = ranks.reduce((a, b) => a + b, 0);
                 const maxRank = Math.max(...ranks);
-                const priority = maxRank * 100 + rankSum;
-                
-                combinations.push({
+                keep({
                     totalScore,
-                    priority,
+                    priority: maxRank * 100 + rankSum,
                     rankSum,
                     maxRank,
                     assignments: [
@@ -236,15 +243,8 @@ export function findExclusiveCombinations(viableTeamsByBoss, bossNames, topN = 2
             }
         }
     }
-    
+
     // Highest calibrated total first; rank priority only breaks exact ties. [BUCK-03]
-    combinations.sort((a, b) => {
-        if (a.totalScore !== b.totalScore) {
-            return b.totalScore - a.totalScore;
-        }
-        return a.priority - b.priority;
-    });
-    
-    return combinations;
+    return kept.sort((a, b) => (a.totalScore !== b.totalScore ? b.totalScore - a.totalScore : a.priority - b.priority));
 }
 

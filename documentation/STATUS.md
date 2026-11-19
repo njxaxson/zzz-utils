@@ -7,7 +7,7 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-18, after the mitigable anti-shill layer on content debuffs ([WEAK-04]).
+**Last verified:** 2026-11-19, after the exact allocation search ([BUCK-04]) and Sigrid's chains 2 with the wind kit switch ([SCAL-08]).
 
 ## Test status
 
@@ -17,7 +17,7 @@ in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 | rankings | **112 pass, 0 fail**, exits 0. **No failures; `KNOWN_RED` is empty.** TEST 94 re-specified on AoD's band gaps to the Remielle, Miyabi and Alice lines. TEST 100 pins the Revenant ladder (Yidhari ≥ Miyabi since [WEAK-04]); TEST 112 the Thrall carry ladder; TEST 113 Sigrid's stunner and support ladders |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
-| bucketing | **7 pass, 2 fail**. **TEST 9** (new, owner spec) is red: Astra does go to Lighter/Evelyn, but YSG backfills with Nicole (raw 420.2) rather than Trigger (417.6), because the stunner-beside-stunless slot cost (×0.959) outweighs Trigger's tier and stun edge; awaits the owner. TEST 4 red again: the top-20 cut bug ([SCORE-159](issues/open/high-bucketing-top-20-cut-strands-aria-beside-nicole.md)) resurfaced as Aria's and Phoenix's scores rose. TEST 8 pins Norma's routing [SCAL-07] |
+| bucketing | **10 pass, 0 fail**, exits 0. The search is exact ([BUCK-04], SCORE-159); TEST 10 pins it. TEST 9 pins Ju Fufu going to Yixuan while YSG backfills with Astra; TEST 8 pins Norma's routing [SCAL-07] |
 | cohesion fixture | **12/12** owner judgements hold |
 | calibration freshness | both files match the current engine/data fingerprint **and** the current `pools` map |
 | calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 67 (boss × archetype) groups and 84,162 teams |
@@ -39,9 +39,7 @@ why an empty map still matters, and why a green suite is not evidence on its own
 
 ## Open
 
-| Issue | Priority |
-|----|----|
-| [The top-20 team cut prunes the best Deadly Assault allocation](issues/open/high-bucketing-top-20-cut-strands-aria-beside-nicole.md) | high |
+None.
 
 ## Deferred
 

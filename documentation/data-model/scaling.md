@@ -268,24 +268,30 @@ It moved 1644 rows, all with Norma, Starlight Billy or Pyrois, all down. Beside 
 Billy/Lucia on Thrall, Norma now leads Dialyn by 2.9, inside one rank band. Rankings TEST 61 pins
 that band, and bucketing TEST 8 pins the routing it allows.
 
-### [SCAL-08] An attacker whose kit an element's anomaly switches on is paid at its own rate
+### [SCAL-08] An attacker whose kit an element's anomaly switches on: a flat kit switch
 
 > **Declared carve-out, not an emergent fix.** This is a deliberate, unit-specific fit for Sigrid,
-> accepted by the owner as a release-deadline measure (2026-11-18). Do not build on it. If a second
-> unit ever uses this mechanic, refit the constant against both; remove it once the mechanic is
-> modelled properly.
+> accepted by the owner as a release-deadline measure. Do not build on it. If a second unit ever
+> uses this mechanic, refit the constant against both; remove it once the mechanic is modelled
+> properly, or move it into the conventional-fit credit [COMP-01] when that is reviewed.
 
 Owner (2026-11-18): Roxy's wind anomaly activates a part of Sigrid's kit that Norma cannot, and that
 is what offsets Norma's extra chains. Sigrid's `scaling["anomaly:wind"]` stays at **1**: she is only
-rewarded when wind anomaly is present, never punished when it is not.
+rewarded when wind anomaly is present, never punished when it is not. Sigrid players (2026-11-19):
+Roxy is her best stunner, just ahead of Norma; both beat Ju Fufu.
 
-So an element-scoped anomaly need on a **non-anomaly DPS** is paid at `ANOMALY_ELEMENT_ATTACKER_MULT`
-(**60**) instead of the shared `ANOMALY_ELEMENT_MULT` (4). The shared rate still pays anomaly carries
-(Grace's electric), self-counting pseudo-anomaly stunners (Roxy) and the generic `scaling.anomaly`
-(Remielle, Harumasa). Today only Sigrid qualifies.
+So an element-scoped anomaly need on a **non-anomaly DPS** is a **kit switch**: it pays
+`ANOMALY_KIT_SWITCH` (**40**) per point of need whenever any source of that element is on the team,
+however much there is. The shared `ANOMALY_ELEMENT_MULT` (4 per unit of supply) still pays anomaly
+carries (Grace's electric), self-counting pseudo-anomaly stunners (Roxy) and the generic
+`scaling.anomaly` (Remielle, Harumasa). Today only Sigrid qualifies.
 
-The number is large because the supply unit is small: Roxy's `utility["anomaly:wind"]: 1` counts as
-0.325 of an anomaly source (proc surplus at `ANOMALY_PROC_SUPPLY` × her proficiency weight), so 60
-pays Sigrid about 19.5 beside Roxy. 60 is the smallest round value that holds the SCORE-158 criteria
-for Sigrid (rankings TEST 111): Norma within 3 rank bands of Roxy, and Ju Fufu over Roxy on at most
-half her bosses. 374 rows moved, all Sigrid + Roxy teams, all up.
+It was first a rate (60 × supply, 2026-11-18), which paid Sigrid only about 19.5 because Roxy's
+`utility["anomaly:wind"]: 1` counts as 0.325 of an anomaly source. A switch is what the kit does,
+and it removed that odd scaling. 40 is fitted together with Sigrid's `scaling.chains` going 3 → 2
+(players): Roxy edges Norma on wind-weak bosses and ties her elsewhere (rankings TEST 113), and
+Sigrid sits within two bands of Severian on Thrall (TEST 112, owner) and level on Revenant (TEST
+100). 2,388 rows moved, all Sigrid teams.
+
+**Known gap.** Players also say Ju Fufu is "not so far down" from Norma beside Sigrid; she is still
+about four bands under. Norma's chain credit is deliberately left alone ([SCORE-156]).

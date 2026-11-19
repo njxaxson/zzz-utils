@@ -48,7 +48,7 @@ singular, and they are related but never interchangeable.
 | Declaration | Means | Examples |
 |----|----|----|
 | `utility.chains: 2` | **Provision** — "I hand this carry extra chain attacks" | Astra, Norma |
-| `scaling.chains: 3` | The matching **need** — "I get something beyond the chain's own damage" | Evelyn, Sigrid |
+| `scaling.chains: 3` | The matching **need** — "I get something beyond the chain's own damage" | Evelyn (3), Sigrid (2) |
 | `damage.chain: 2` | The **damage type** this unit deals | Starlight Billy, Evelyn, Norma, Pyrois |
 | `buffs.chains: 1` | A **buff on that damage** — "I multiply the chains you already throw" | Koleda |
 | `buffs.ultimates: 2` | A **buff on ultimate damage** — "I multiply the ultimates you already throw" (`[BUFF-13]`) | Ju Fufu |

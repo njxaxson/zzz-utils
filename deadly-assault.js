@@ -381,7 +381,7 @@ async function main() {
     }
 
     if (DEBUG) {
-        console.log(`Found ${combinations.length} valid team allocations\n`);
+        console.log(`Kept the best ${combinations.length} team allocations\n`);
     }
 
     if (combinations.length === 0) {

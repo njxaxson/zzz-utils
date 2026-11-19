@@ -148,7 +148,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[SCAL-05]` | `../data-model/scaling.md` | `scaling.maim` is paid per teammate armorer, never by the consumer |
 | `[SCAL-06]` | `../data-model/scaling.md` | `scaling.abloom` is fed by every abloom applier on the team, the consumer included |
 | `[SCAL-07]` | `../data-model/scaling.md` | A chain need's rate scales with its weight: 0.4 at 1, 0.7 at 2, 1.0 at 3 |
-| `[SCAL-08]` | `../data-model/scaling.md` | Declared carve-out: Sigrid's wind-anomaly need paid at a fitted 60, not 4; refit if another unit uses it |
+| `[SCAL-08]` | `../data-model/scaling.md` | Declared carve-out: Sigrid's wind-anomaly need is a flat kit switch (40) when any wind source is present; refit if another unit uses it |
 | `[CODEP-01]` | `../recommendations/codependency-gating.md` | The scorer reads `scaling.codependent` as a discount, not a gate |
 | `[CLS-01]` | `../data-model/mechanics-overview.md` | `:` is a classifier, and `ultimate` is exempt because its keys are orthogonal axes |
 | `[FIELD-01]` | `../data-model/pseudorole.md` | Conditional `onfield` needs a raw resolver, and `isSharedField` reads it too |
@@ -179,8 +179,9 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[PRED-05]` | `../data-model/predicates.md` | Recipient-scoped `tag`: native class, never a pseudo-role |
 | `[PULL-02]` | `../recommendations/pull-engine.md` | The codependency/ladder penalty is per unit, not per card |
 | `[BUCK-01]` | `../bucketing/deadly-assault.md` | The rank band 0.02/5 is derived from Norma vs Dialyn beside Starlight Billy on Thrall |
-| `[BUCK-02]` | `../bucketing/deadly-assault.md` | A pinned solve widens the top-20 cut only when the normal cut finds nothing |
+| `[BUCK-02]` | `../bucketing/deadly-assault.md` | Superseded by [BUCK-04]: the pinned-solve widening was removed |
 | `[BUCK-03]` | `../bucketing/deadly-assault.md` | Allocations are ordered by total calibrated score; rank priority only breaks exact ties |
+| `[BUCK-04]` | `../bucketing/deadly-assault.md` | The search is exact: the best 100 allocations from every team on every list, no top-N cut |
 | `[LEN-01]` | `../engine/element-resistance.md` | Lenient mode keeps a stunnerless team on a stun-shill boss, at a flat -8 |
 | `[LEN-02]` | `../engine/element-resistance.md` | Lenient mode allows one missing reliable defensive assist |
 | `[LEN-03]` | `../engine/element-resistance.md` | Lenient mode prices a resisted or anti-typed DPS at -40 instead of disqualifying it |
