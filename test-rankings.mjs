@@ -21,7 +21,7 @@
  */
 
 import { loadAllData, deepFreeze } from './lib/data.js';
-import { scoreTeamForBoss, resolveBossVariation, getBossResistances, getBossWeaknesses } from './app/public/lib/common/team-scorer.js';
+import { getPrimaryCarry, scoreTeamForBoss, resolveBossVariation, getBossResistances, getBossWeaknesses } from './app/public/lib/common/team-scorer.js';
 import { NEUTRAL_BOSS, assert, makeAllViableTeamEntries, filterIncludeOneOf, getTopViableTeams, scoreForTeamString, scoreMapForBoss, withBosses } from './lib/scoring-test-utils.js';
 import { rankBandEpsilon } from './app/public/lib/common/team-builder.js';
 import { getStrengthRating } from './app/public/lib/common/strength-rating.js';
@@ -43,6 +43,8 @@ const KNOWN_RED = new Map([
     // Do NOT add an entry to silence a regression. The suite exits 1 both when something
     // unexpected fails AND when a listed test starts passing, so a stale list stops meaning
     // anything — which is exactly what makes an empty one worth reporting.
+    //
+    // Entries from the element rework [ELEM-01], parked by the owner:
 ]);
 
 async function main() {
@@ -1664,8 +1666,8 @@ async function main() {
             // Banded, so the test asserts what it means — both below the top five, both above
             // the bottom two.
             ['Miyabi/Vivian/Astra', 'Nangong/Miyabi/Nicole'],
-            ['Miyabi/Vivian/Nicole'],
-            ['Nangong/Miyabi/Vivian'],
+            // Owner: one rung since the second on-element DPS stopped being cut (2026-11-19). [ARCH-02]
+            ['Miyabi/Vivian/Nicole', 'Nangong/Miyabi/Vivian'],
         ];
         const violations = [];
 
@@ -1715,52 +1717,61 @@ async function main() {
             `${violations.length} ladder violation(s):\n      - ` + violations.join('\n      - '));
     });
 
-    // TEST 83: Sunna beats Astra on attack and anomaly carries
-    // Owner spec from actual play results. The rupture half was removed after playtesting showed
-    // Sunna beating Astra on rupture too — she can only reach a rupture carry beside Nangong
-    // (join rules), and Nangong+Sunna is the stun wheelchair Yixuan's stacking multipliers want.
-    // Full story: ../notes/lessons-learned.md#the-team-that-was-supposed-to-be-the-bane. What
-    // remains here is the attack/anomaly claim, unaffected by that removal.
+    // TEST 83: Sunna beats Astra on attack and anomaly carries (owner spec from play results).
+    // Re-specified by the owner 2026-11-22. Carries in tiers 0-1.5 (Orphie is a support in practice and
+    // is not counted); direction only; Sunna the pick in at least 55% of cases, per archetype.
+    //  * ATTACK: on every real boss, each carry's best team that rates Good or better; count whether it
+    //    runs Sunna or Astra (teams running neither are left out).
+    //  * ANOMALY: Sunna can only join an anomaly team through her faction, so compare the carry's best
+    //    Sunna shape (Aria with Sunna; anyone else as Nangong/<carry>/Sunna) with its best Astra team,
+    //    the carry the PRIMARY in both (not a sub-DPS), both rating at least OK.
+    // The rupture half was removed earlier (playtesting): ../notes/lessons-learned.md#the-team-that-was-supposed-to-be-the-bane.
     run('TEST 83: Sunna beats Astra on attack/anomaly carries', () => {
-        const carryRole = (u) => {
-            for (const r of ['rupture', 'anomaly', 'attack', 'armorer']) if (u.tags.includes(r)) return r;
-            return u.tags.includes('stun') ? 'stun' : 'support';
-        };
-        const sunna = allUnits.find(u => u.name === 'Sunna');
-        const astra = allUnits.find(u => u.name === 'Astra');
-        const others = allUnits.filter(u => u.name !== 'Sunna' && u.name !== 'Astra');
-
-        const tally = { attack: [0, 0], anomaly: [0, 0], rupture: [0, 0] };
-        for (const boss of withBosses(bosses, 'Butcher,Marionettes,Girtablullu,Neutral')) {
-            for (let i = 0; i < others.length; i++) {
-                for (let j = i + 1; j < others.length; j++) {
-                    const core = [others[i], others[j]];
-                    const roles = core.map(carryRole);
-                    const sS = scoreTeamForBoss([...core, sunna], boss, {});
-                    if (sS <= 0) continue;
-                    const sA = scoreTeamForBoss([...core, astra], boss, {});
-                    if (sA <= 0) continue;
-                    const arch = roles.includes('rupture') ? 'rupture'
-                        : roles.includes('anomaly') ? 'anomaly'
-                        : roles.includes('attack') ? 'attack' : null;
-                    if (!arch) continue;
-                    tally[arch][1]++;
-                    if (sS > sA) tally[arch][0]++;
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const GOOD = ['Excellent', 'Great', 'Good'], OK = [...GOOD, 'OK'];
+        const has = (team, n) => team.some(u => u.name === n);
+        const eligible = u => u.name !== 'Orphie' && u.tier <= 1.5;
+        const attackers = allUnits.filter(u => eligible(u) && u.tags.includes('attack'));
+        const anomalies = allUnits.filter(u => eligible(u) && u.tags.includes('anomaly') && u.name !== 'Nangong');
+        const tally = { attack: { Sunna: 0, Astra: 0 }, anomaly: { Sunna: 0, Astra: 0 } };
+        for (const boss of bosses.filter(b => b.name !== NEUTRAL_BOSS.name)) {
+            const bestAtk = new Map(), bestAno = new Map();
+            for (const { team } of allTeamEntries) {
+                const trace = {};
+                const raw = scoreTeamForBoss(team, boss, { trace });
+                if (raw <= 0 || trace.carryArchetype == null) continue;
+                const cal = calibrate(raw, trace.carryArchetype, calibration);
+                const rating = getStrengthRating(cal, team).label;
+                const s = has(team, 'Sunna'), a = has(team, 'Astra');
+                if (GOOD.includes(rating)) {
+                    for (const carry of attackers) {
+                        if (has(team, carry.name) && !(bestAtk.get(carry.name)?.cal >= cal)) bestAtk.set(carry.name, { cal, team });
+                    }
+                }
+                if (OK.includes(rating) && s !== a) {
+                    const carry = getPrimaryCarry(team);
+                    if (!carry || !anomalies.some(u => u.name === carry.name)) continue;
+                    const side = a ? 'Astra' : (carry.name === 'Aria' || has(team, 'Nangong')) ? 'Sunna' : null;
+                    if (!side) continue;
+                    const row = bestAno.get(carry.name) ?? {};
+                    if (!(row[side] >= cal)) row[side] = cal;
+                    bestAno.set(carry.name, row);
                 }
             }
+            for (const { team } of bestAtk.values()) {
+                const s = has(team, 'Sunna'), a = has(team, 'Astra');
+                if (s !== a) tally.attack[s ? 'Sunna' : 'Astra']++;
+            }
+            for (const row of bestAno.values()) {
+                if (row.Sunna != null && row.Astra != null) tally.anomaly[row.Sunna > row.Astra ? 'Sunna' : 'Astra']++;
+            }
         }
-
-        const pct = (a) => (100 * a[0]) / a[1];
         for (const arch of ['attack', 'anomaly']) {
-            assert(tally[arch][1] >= 20,
-                `only ${tally[arch][1]} live ${arch} comparisons — this test has gone vacuous, fix the fixture`);
+            const { Sunna, Astra } = tally[arch];
+            assert(Sunna + Astra >= 15, `only ${Sunna + Astra} ${arch} cases compare Sunna with Astra — this test has gone vacuous`);
+            assert(Sunna / (Sunna + Astra) >= 0.55,
+                `Sunna should be the pick on most ${arch.toUpperCase()} carries; Sunna ${Sunna}, Astra ${Astra} (${(100 * Sunna / (Sunna + Astra)).toFixed(0)}%)`);
         }
-        assert(pct(tally.attack) > 55,
-            `Sunna should be the better pick on most ATTACK carries; she wins ` +
-            `${pct(tally.attack).toFixed(0)}% of ${tally.attack[1]} cores`);
-        assert(pct(tally.anomaly) > 55,
-            `Sunna should be the better pick on most ANOMALY carries; she wins ` +
-            `${pct(tally.anomaly).toFixed(0)}% of ${tally.anomaly[1]} cores`);
     });
 
     // TEST 84: Remielle off triple-anomaly does not belong near the ladder
@@ -1959,12 +1970,20 @@ async function main() {
     // a calibrated number: notes/known-pitfalls.md records why a SAnby, Seed or Cissia team must
     // not be used to size a constant, and this floor has moved four times.
     // Do NOT rescue it by restoring the same-element escape; that re-breaks TEST 89.
-    run('TEST 88: Trigger/SAnby/Seed stays playable on UCC (>= 310)', () => {
+    // Re-specified by the owner 2026-11-22: a strength rating, not a raw floor. The old raw floor of
+    // 310 calibrates to about 240, so OK is the same claim.
+    run('TEST 88: Trigger/SAnby/Seed rates at least OK on UCC', () => {
         const b = withBosses(bosses, 'Corruption').find(Boolean);
-        const seed = scoreSpec('Trigger/SAnby/Seed', b);
-        assert(seed.score >= 310,
-            `${b.name}: ${seed.label} (${seed.score.toFixed(1)}) >= 310 - Seed mandates a second ` +
-            `attacker via her join, so the team is not charged as two carries with no interaction`);
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const row = scoreForTeamString('Trigger/SAnby/Seed', allUnits)[0];
+        const trace = {};
+        const raw = scoreTeamForBoss(row.team, b, { trace });
+        assert(raw > 0, `${b.name}: Trigger/SAnby/Seed must be viable`);
+        const cal = calibrate(raw, trace.carryArchetype, calibration);
+        const rating = getStrengthRating(cal, row.team).label;
+        assert(['Excellent', 'Great', 'Good', 'OK'].includes(rating),
+            `${b.name}: Trigger/SAnby/Seed must rate at least OK, got ${rating} at ${cal.toFixed(1)} calibrated - ` +
+            `Seed mandates a second attacker via her join, so the team is not charged as two carries with no interaction`);
     });
 
     // TEST 89: two attack carries of one element are not a team
@@ -2353,14 +2372,16 @@ async function main() {
     //
     // Gaps are measured in RANK BANDS at each boss's own scores, and asserted on the MEDIAN:
     // matchup swings a single boss by 15 bands either way (Bringer and Revenant are Miyabi's home,
-    // Sweeper and Horizon are bad for her). Measured 2026-11-18: Remielle -2.4, Miyabi +0.9, Alice
-    // +12.9. The bounds leave room for band sizes and the boss list to drift.
+    // Sweeper and Horizon are bad for her). Re-specified by the owner 2026-11-22 with the bonus at 40:
+    // comfortably under Remielle (at least 4 bands), on the Miyabi line (within 2), comfortably over
+    // Alice (at least 4). Measured then: Remielle -5.4, Miyabi 0.0, Alice +11.4. The Miyabi bound is
+    // the one that catches an undersized declaration; the other two only bound one side. [AOD-01]
     run('TEST 94: Angels of Delusion — under the Remielle line, near the Miyabi line, above the Alice line', () => {
         const has = (team, n) => team.some(u => u.name === n);
         const REFS = [
-            { key: 'Remielle', pick: t => has(t, 'Remielle'), min: -5, max: -1, bosses: 10 },
+            { key: 'Remielle', pick: t => has(t, 'Remielle'), min: -Infinity, max: -4, bosses: 10 },
             { key: 'Miyabi (no Remielle)', pick: t => has(t, 'Miyabi') && !has(t, 'Remielle'), min: -2, max: 2, bosses: 8 },
-            { key: 'Alice (no Remielle or Miyabi)', pick: t => has(t, 'Alice') && !has(t, 'Remielle') && !has(t, 'Miyabi'), min: 5, max: Infinity, bosses: 8 },
+            { key: 'Alice (no Remielle or Miyabi)', pick: t => has(t, 'Alice') && !has(t, 'Remielle') && !has(t, 'Miyabi'), min: 4, max: Infinity, bosses: 8 },
         ];
         const gaps = new Map(REFS.map(r => [r.key, []]));
         // Real fights only: the synthetic neutral boss is not a matchup.
@@ -2410,7 +2431,9 @@ async function main() {
                 'Roxy/Severian/Sunna,Norma/Severian/Sunna,Roxy/Severian/Astra,Norma/Severian/Astra', allUnits, { preview: true }), b);
             const [rs, ns, ra, na] = lines.map(l => m.get(l));
             assert([rs, ns, ra, na].every(v => v > 0), `${b.name}: all four Severian lines must be viable for this rung to mean anything`);
-            assert(rs > ns, `${b.name}: Roxy / Severian / Sunna (${rs.toFixed(1)}) > Norma / Severian / Sunna (${ns.toFixed(1)})`);
+            // Roxy ahead, or the two within one rank band (owner, 2026-11-22).
+            assert(rs > ns || ns - rs < rankBandEpsilon(Math.max(rs, ns)),
+                `${b.name}: Roxy / Severian / Sunna (${rs.toFixed(1)}) must lead Norma / Severian / Sunna (${ns.toFixed(1)}) or share its band`);
             const astra = `Astra lines (Roxy ${ra.toFixed(1)}, Norma ${na.toFixed(1)})`;
             if (b.name.includes('Scorched')) {
                 assert(rs > Math.max(ra, na), `${b.name}: Roxy / Severian / Sunna (${rs.toFixed(1)}) must sit above both ${astra}`);
@@ -2709,7 +2732,9 @@ async function main() {
             assert(!row, `${id}: no Sunbringer team should be viable, got ${row?.label}`);
         }
         const kusa = rankedOn('kusa');
-        assert(has(kusa[0], 'Sunbringer'), `kusa: the #1 team must contain Sunbringer, got ${kusa[0].label}`);
+        // #1 across archetypes, so ranked calibrated, as the product shows it (owner, 2026-11-22).
+        const kusaTop = [...kusa].sort((a, b) => b.cal - a.cal)[0];
+        assert(has(kusaTop, 'Sunbringer'), `kusa: the #1 team (calibrated) must contain Sunbringer, got ${kusaTop.label}`);
         assert(teamOf(kusa, ['Norma', 'Sunbringer', 'Robin']), 'kusa: Norma/Sunbringer/Robin must be viable (Roscaelifer join)');
         // Her selfish rotation covers all three assists, so evasive Rina (as the flex third) is viable. [DEFA-02]
         const rsrina = scoreForTeamString('Roxy/Sunbringer/Rina', allUnits, { preview: true })[0];
@@ -3036,7 +3061,8 @@ async function main() {
     // TEST 112: the Thrall & Sobek carry ladder, best team per carry, calibrated (owner, 2026-11-16):
     //   Ye Shunguang     sheer power
     //   Severian, Sigrid effortless clears, within two rank bands (owner, 2026-11-19)
-    //   Starlight Billy  a cakewalk, below them
+    //   Starlight Billy  a cakewalk, below Sigrid; may pass Severian here, his best matchup beside
+    //                    Defiler, where seasonal buffs swing between rupture and attack (owner, 2026-11-22)
     //   Yidhari          an easy clear, below Billy
     //   Nekomata (P6)    at or under Yidhari
     // Ellen and Hugo rate at least OK and sit under the top five; Hugo is not ordered against Nekomata.
@@ -3063,7 +3089,7 @@ async function main() {
         const band = rankBandEpsilon(Math.max(s('Severian'), s('Sigrid')));
         want(s('Ye Shunguang') > Math.max(s('Severian'), s('Sigrid')), 'Ye Shunguang must top Severian and Sigrid');
         want(Math.abs(s('Severian') - s('Sigrid')) < 2 * band, `Severian and Sigrid must sit within two rank bands (${(2 * band).toFixed(1)})`);
-        want(Math.min(s('Severian'), s('Sigrid')) > s('Starlight Billy'), 'Severian and Sigrid must both beat Starlight Billy');
+        want(s('Sigrid') > s('Starlight Billy'), 'Sigrid must beat Starlight Billy');
         want(s('Starlight Billy') > s('Yidhari'), 'Starlight Billy must beat Yidhari');
         want(s('Yidhari') >= s('Nekomata'), 'Nekomata must sit at or under Yidhari');
         const fifth = Math.min(...['Ye Shunguang', 'Severian', 'Sigrid', 'Starlight Billy', 'Yidhari'].map(s));
@@ -3129,6 +3155,26 @@ async function main() {
             const score = scoreTeamForBoss(scoreForTeamString(`Lycaon/Sigrid/${su}`, allUnits)[0].team, revenant, {});
             assert(!(score > 0), `Lycaon/Sigrid/${su} on Revenant should be disqualified (2/3 defensive assists), got ${score.toFixed(1)}`);
         }
+    });
+
+    // TEST 114: Miasmic Fiend — Full AoD within one rank band of the best Yixuan team; AoD may lead
+    // (owner, 2026-11-19, pinned 2026-11-22). Across archetypes, so calibrated.
+    run('TEST 114: Fiend — Full AoD within one band of the best Yixuan team', () => {
+        const boss = bosses.find(b => b.id === 'fiend');
+        assert(boss, 'Miasmic Fiend not found');
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        let aod = null, yixuan = null;
+        for (const { label, team } of allTeamEntries) {
+            const trace = {};
+            const raw = scoreTeamForBoss(team, boss, { trace });
+            if (raw <= 0 || trace.carryArchetype == null) continue;
+            const cal = calibrate(raw, trace.carryArchetype, calibration);
+            if (label === 'Nangong / Aria / Sunna') aod = cal;
+            else if (team.some(u => u.name === 'Yixuan') && !(yixuan >= cal)) yixuan = cal;
+        }
+        assert(aod != null && yixuan != null, `fixture: AoD ${aod}, best Yixuan ${yixuan}`);
+        const band = rankBandEpsilon(Math.max(aod, yixuan));
+        assert(yixuan - aod < band, `Full AoD (${aod.toFixed(1)}) must sit within one band (${band.toFixed(1)}) of the best Yixuan team (${yixuan.toFixed(1)})`);
     });
 
     // Summary

@@ -155,9 +155,8 @@ const ARMORER_ATK_EFFICIENCY = 0;
 // drift; a declared `scaling.cd` overrides it (Miyabi). [BUFF-02]
 const ANOMALY_CRIT_DMG_EFFICIENCY = 0.3;
 
-// Maim: only armorers detonate the shared Gash pool into a burst (parallel to a disorder). See
-// documentation/concepts/armorer-laceration-gash-maim.md ("Gash into Maim").
-const MAIM_BASE = 8;
+// Maim: only armorers detonate the shared Gash pool, a burst they fire when they choose. [ARM-07]
+const MAIM_BASE = 24;
 const MAIM_ENABLER_BONUS = 6;
 // One shared pool: the secondary armorer's detonation adds no Maim of its own. [ARM-05]
 const MAIM_DETONATOR_FALLOFF = [1, 0];
@@ -677,8 +676,52 @@ export function getBossWeaknesses(boss) { return boss.mechanics?.weaknesses ?? [
 // This is what lets a boss favour one of two same-element agents through a MECHANIC rather than
 // through `shillIntensity`, which is what it replaced there. [WEAK-01]
 const VARIANT_WEAKNESS_PARTIAL = 0.5;
-// L3 on-element bonus multiplier for a full variant match. [WEAK-01]
-const VARIANT_WEAKNESS_PREMIUM = 3;
+
+// The element matchup is one factor on the team's score, decided once per team. [ELEM-01]
+export const ELEMENT_MATCH_RATE = 0.12;
+// A full variant match (frost on frost-weak) is a deeper match: a flat L3 premium on top of the
+// plain match, so it lifts the carry's teams without inflating what partners add. [WEAK-01]
+export const VARIANT_WEAKNESS_PREMIUM = 80;
+// A sub-DPS or pseudo-DPS moves the factor by half a rate. [ELEM-01]
+const ELEMENT_SUBDPS_WEIGHT = 0.5;
+// A pseudo-DPS (a stunner's anomaly role) or a borrowed element (lumen Attribute Mutation) counts
+// half a native sub-DPS. [ELEM-01]
+const ELEMENT_SECONDARY_SHARE = 0.5;
+
+/**
+ * The team's element factor. The carry sets `+rate` on-element or `-rate` off (several carries
+ * average). Sub-DPS and pseudo-DPS add half a rate on-element, nothing when merely not weak, and
+ * take half a rate off when the boss resists their element; together at most half a rate. [ELEM-01]
+ */
+export function teamElementFactor(team, boss, lenient = false) {
+    const weaknesses = getBossWeaknesses(boss);
+    if (weaknesses.length === 0) return 0;
+    const resistances = getBossResistances(boss);
+    const isNativeDPS = u => DPS_ROLES.some(r => u.tags.includes(r));
+    const onMatch = u => bossWeaknessFactor(weaknesses, u) > 0 ? 1 : 0;
+    // Wind anomaly does its damage through vortexes, which need a non-wind anomaly partner, so on a
+    // wind-weak boss an anomaly carry beside one is not off-element. [ELEM-02]
+    const windVortex = weaknesses.includes('wind')
+        && team.some(u => isAnomaly(u) && u.tags.includes('wind'));
+    let carrySum = 0, carries = 0, subs = 0;
+    for (const unit of team.filter(isDPS)) {
+        const on = onMatch(unit);
+        if (hasSubDPSRole(unit) || !isNativeDPS(unit)) {
+            if (on > 0) subs += (isNativeLumen(unit) || !isNativeDPS(unit)) ? ELEMENT_SECONDARY_SHARE : on;
+            // Lenient mode never charges for element. [LEN-05]
+            else if (!lenient && resistances.includes(getElement(unit))) subs -= 1;
+            continue;
+        }
+        carries++;
+        if (on > 0) carrySum += on;
+        else if (!lenient && !(windVortex && isAnomaly(unit))) carrySum -= 1;
+    }
+    const carryTerm = carries > 0 ? carrySum / carries : 0;
+    // Sub-DPS together move the factor by at most half a rate either way. [ELEM-01]
+    const subTerm = Math.max(-1, Math.min(1, subs));
+    return ELEMENT_MATCH_RATE * (carryTerm + ELEMENT_SUBDPS_WEIGHT * subTerm);
+}
+
 export function bossWeaknessFactor(weaknesses, unit) {
     const base = getElement(unit);
     const variant = getElementVariant(unit);
@@ -1913,7 +1956,7 @@ for (const cls of Object.keys(STAT_BASELINE_BY_CLASS)) {
 
 // A team is built around its PRIMARY carry — a pseudo-DPS agent (Nangong) is never the hub.
 // See documentation/data-model/declared-archetypes.md ("How it scores"). [ARCH-02]
-function getPrimaryCarry(team) {
+export function getPrimaryCarry(team) {
     const carries = team.filter(u => DPS_ROLES.some(r => u.tags.includes(r)));
     if (carries.length === 0) return null;
     return [...carries].sort((a, b) => {
@@ -3785,53 +3828,18 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         });
     }
 
-    // --- DPS element weakness/resistance ---
-    let onElementDPSCount = 0;
-    // A pseudo-DPS is never the hub, so a native DPS takes the undiminished slot first. [ARCH-02]
-    const isNativeDPS = u => DPS_ROLES.some(r => u.tags.includes(r));
-    const elementOrder = [...dpsUnits].sort((x, y) => isNativeDPS(y) - isNativeDPS(x));
-    for (const unit of elementOrder) {
-        const element = getElement(unit);
-
-        const wkFactor = bossWeaknessFactor(bossWeaknesses, unit);
-        if (wkFactor > 0) {
-            onElementDPSCount++;
-            // ...and is paid at the sub-DPS rate. [ARCH-02]
-            const isSubDPS = hasSubDPSRole(unit) || !isNativeDPS(unit);
-            let bonus = isSRank(unit)
-                ? (isSubDPS ? 17 : 28)
-                : (isSubDPS ? 9 : 15);
-            if (onElementDPSCount > 1 && bossWeaknesses.length >= 2) bonus = Math.round(bonus * 0.6);
-            // A partial match — plain ice against a frost-specific weakness — is worth less.
-            bonus = Math.round(bonus * wkFactor);
-            // A full variant match is a deeper match than a plain one. [WEAK-01]
-            const variantMatch = isVariantWeaknessMatch(bossWeaknesses, unit);
-            if (variantMatch) bonus = Math.round(bonus * VARIANT_WEAKNESS_PREMIUM);
-            score += bonus;
-            if (debug) console.log(`    ${unit.name} on-element (${getElementVariant(unit)}): +${bonus}${wkFactor < 1 ? ` (partial ×${wkFactor})` : ''}${variantMatch ? ` (variant ×${VARIANT_WEAKNESS_PREMIUM})` : ''}${onElementDPSCount > 1 ? ' (diminished)' : ''}`);
-
-            // Only a titled T0 earns it: a titled unit below T0 no longer excels beyond the norm. [ARCH-05]
-            if (isTitled(unit) && unit.tier === 0 && bossShill && DPS_ROLES.includes(bossShill) && !unit.tags.includes(bossShill)) {
-                score += TITLED_OFF_SHILL_BONUS;
-                if (debug) console.log(`    ${unit.name} titled on-element vs shill mismatch: +${TITLED_OFF_SHILL_BONUS}`);
-            }
+    // DPS element is the team element factor, applied to the total, not an L3 points term. [ELEM-01]
+    for (const unit of dpsUnits) {
+        // A full variant match on a primary carry earns the flat premium. [WEAK-01]
+        if (isVariantWeaknessMatch(bossWeaknesses, unit) && !hasSubDPSRole(unit)) {
+            score += VARIANT_WEAKNESS_PREMIUM;
+            if (debug) console.log(`    ${unit.name} variant match (${getElementVariant(unit)}): +${VARIANT_WEAKNESS_PREMIUM}`);
         }
-    }
-
-    if (bossWeaknesses.length > 0) {
-        const primaryDPS = dpsUnits.filter(u => !hasSubDPSRole(u) && !isStun(u));
-        const onCount = primaryDPS.filter(u => bossWeaknessFactor(bossWeaknesses, u) > 0).length;
-        const offCount = primaryDPS.length - onCount;
-
-        if (offCount > 0 && primaryDPS.length > 0) {
-            const offRatio = offCount / primaryDPS.length;
-            const singleWeakness = bossWeaknesses.length === 1;
-            const basePenalty = singleWeakness ? 45 : 30;
-            const hasTitled = primaryDPS.some(u => isTitled(u) && bossWeaknessFactor(bossWeaknesses, u) === 0);
-            const titledReduction = hasTitled ? 0.5 : 1.0;
-            const applied = Math.round(basePenalty * offRatio * titledReduction);
-            score -= lenient ? Math.floor(applied / 2) : applied;
-            if (debug) console.log(`    Off-element DPS penalty: -${lenient ? Math.floor(applied / 2) : applied} (${offCount}/${primaryDPS.length} off, base=${basePenalty}${hasTitled ? ', titled' : ''})`);
+        // Only a titled T0 earns it: a titled unit below T0 no longer excels beyond the norm. [ARCH-05]
+        if (bossWeaknessFactor(bossWeaknesses, unit) > 0 && isTitled(unit) && unit.tier === 0
+            && bossShill && DPS_ROLES.includes(bossShill) && !unit.tags.includes(bossShill)) {
+            score += TITLED_OFF_SHILL_BONUS;
+            if (debug) console.log(`    ${unit.name} titled on-element vs shill mismatch: +${TITLED_OFF_SHILL_BONUS}`);
         }
     }
 
@@ -3974,6 +3982,41 @@ function scoreConventionalFit(consumer, team, debug) {
     const needFactor = 1 - Math.min(1, declaredNeedLoad(consumer) / CONVENTIONAL_FIT_NEED_FULL);
     const score = fitTierCredit(consumer.tier ?? 2.5) * needFactor * MULT.CONVENTIONAL_FIT;
     if (debug && score > 0) console.log(`      ${consumer.name} (conventional fit): ${score.toFixed(1)}`);
+    return score;
+}
+
+// A rupture carry with a fit stunner and a fit support is paid for a no-fuss job, on its own scale,
+// not the attack one. A stopgap for flat shill credit: revisit with SCORE-163. [COMP-05]
+const RUPTURE_NO_FUSS_CREDIT = 18;
+// Rupture-shill bosses (Miasma Priest, Wandering Hunter) are where only rupture does the job. [COMP-05]
+const RUPTURE_SHILL_FIT_MULT = 5;
+function ruptureFitCredit(tier) {
+    if (tier <= 1) return RUPTURE_NO_FUSS_CREDIT;
+    return tier <= 1.5 ? RUPTURE_NO_FUSS_CREDIT / 2 : 0;
+}
+// Asking for one chain is no fuss, nor is a gating need the carry feeds itself. [COMP-05]
+function ruptureNeedLoad(unit) {
+    let load = 0;
+    for (const [key, spec] of Object.entries(unit.mechanics?.scaling || {})) {
+        if (key === 'codependent' || key === 'quick-assists') continue;
+        const weight = maxConditionalValue(spec);
+        if (key === 'chains' && weight <= 1) continue;
+        if (RARE_GATING_NEEDS.has(key) && w(unit.mechanics?.utility?.[key]) >= weight) continue;
+        load += weight;
+    }
+    return load;
+}
+function scoreRuptureFit(consumer, team, boss, debug) {
+    const carryOnly = u => !isEffectiveSupport(u) && !isEffectiveDefense(u) && !isStun(u);
+    if (!isRupture(consumer) || !carryOnly(consumer)) return 0;
+    if (team.some(u => u !== consumer && carryOnly(u) && isDPS(u))) return 0;
+    const fits = u => getArchetypeFit(u, consumer) !== 'avoided';
+    if (!team.some(u => isStun(u) && getStunInfraWeight(u) > 0 && fits(u))) return 0;
+    if (!team.some(u => (isEffectiveSupport(u) || isEffectiveDefense(u)) && fits(u))) return 0;
+    const needFactor = 1 - Math.min(1, ruptureNeedLoad(consumer) / CONVENTIONAL_FIT_NEED_FULL);
+    const shill = boss && getBossShill(boss) === 'rupture' ? RUPTURE_SHILL_FIT_MULT : 1;
+    const score = ruptureFitCredit(consumer.tier ?? 2.5) * needFactor * shill;
+    if (debug && score > 0) console.log(`      ${consumer.name} (rupture no-fuss fit${shill > 1 ? ', rupture shill' : ''}): ${score.toFixed(1)}`);
     return score;
 }
 
@@ -4513,9 +4556,6 @@ function scoreStunEmergence(supplier, consumer, debug) {
 // --- Diametric Buff Synergy ---
 
 const DIAMETRIC_RATE = 0.20;
-const VARIANT_ELEMENT_L4 = 1.3;
-const ON_ELEMENT_L4 = 1.15;
-const OFF_ELEMENT_L4 = 0.85;
 
 function countDiametricPairs(consumer, team, { antiRupture = false } = {}) {
     let pairs = 0;
@@ -4666,7 +4706,7 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
 
         // What the unit's kit gives itself joins what its teammates give it. [BUFF-09]
         consumerTotal += scoreSelfBuffs(consumer, debug);
-        consumerTotal += scoreConventionalFit(consumer, team, debug);
+        consumerTotal += scoreConventionalFit(consumer, team, debug) + scoreRuptureFit(consumer, team, boss, debug);
         // A stunner sub-DPS (Norma, Roxy) is paid for her own damage, not only what she receives. [COMP-04]
         if (hasSubDPSRole(consumer) && consumer.tags.includes('stun')) {
             const own = MULT.STUNNER_SUBDPS_OUTPUT * getMaxBurstWeight(consumer);
@@ -4934,31 +4974,6 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
         }
     }
 
-    // L4 element modifier: on-element DPS gets boosted, off-element gets discounted
-    const l4Weaknesses = getBossWeaknesses(boss);
-    if (boss && l4Weaknesses.length > 0) {
-        for (const consumer of team) {
-            const roles = getEffectiveRoles(consumer);
-            if (!isDPSByRoles(roles)) continue;
-            const base = consumerScores.get(consumer.name) || 0;
-            if (base <= 0) continue;
-            // Full variant match > plain element match > off-element. [WEAK-01]
-            if (isVariantWeaknessMatch(l4Weaknesses, consumer)) {
-                const bonus = base * (VARIANT_ELEMENT_L4 - 1);
-                consumerScores.set(consumer.name, base + bonus);
-                if (debug) console.log(`    L4 element: ${consumer.name} variant match (${getElementVariant(consumer)}) → ×${VARIANT_ELEMENT_L4} on ${base.toFixed(1)} = +${bonus.toFixed(1)}`);
-            } else if (bossWeaknessFactor(l4Weaknesses, consumer) > 0) {
-                const bonus = base * (ON_ELEMENT_L4 - 1);
-                consumerScores.set(consumer.name, base + bonus);
-                if (debug) console.log(`    L4 element: ${consumer.name} on-element → ×${ON_ELEMENT_L4} on ${base.toFixed(1)} = +${bonus.toFixed(1)}`);
-            } else {
-                const penalty = base * (1 - OFF_ELEMENT_L4);
-                consumerScores.set(consumer.name, base - penalty);
-                if (debug) console.log(`    L4 element: ${consumer.name} off-element → ×${OFF_ELEMENT_L4} on ${base.toFixed(1)} = -${penalty.toFixed(1)}`);
-            }
-        }
-    }
-
     for (const [, score] of consumerScores) {
         totalScore += score;
     }
@@ -4981,8 +4996,8 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
 
 // A "+"-joined `synergy.units` entry is a CONJUNCTIVE group: pays only when EVERY named unit is
 // on the team. See documentation/data-model/unit-object.md ("synergy.units").
-// Re-derived 55 -> 45 against Angels of Delusion, now its only user. [AOD-01]
-const CONJUNCTIVE_SYNERGY_BONUS = 45;
+// Re-derived against Angels of Delusion, now its only user: 55 -> 45 -> 40. [AOD-01]
+const CONJUNCTIVE_SYNERGY_BONUS = 40;
 
 function scoreAdditionalSynergies(team, debug) {
     let score = 0;
@@ -5570,7 +5585,12 @@ function scoreTeamContexts(team, boss, options = {}) {
     const blended = teamworkMatchup === teamwork
         ? rawScore * teamwork
         : (rawScore - l3) * teamwork + l3 * teamworkMatchup;
-    score = Math.round((blended + archetype) * 10) / 10;
+    // The element matchup scales the team, so it lands alike in every archetype; the other L3
+    // matchup terms are already absolute and are not scaled again. [ELEM-01]
+    const element = teamElementFactor(team, boss, lenient);
+    if (debug && element !== 0) console.log(`  Element factor: ×${(1 + element).toFixed(3)}`);
+    const l3Part = teamworkMatchup === teamwork ? l3 * teamwork : l3 * teamworkMatchup;
+    score = Math.round(((blended - l3Part) * (1 + element) + l3Part + archetype) * 10) / 10;
 
     if (trace) {
         trace.disqualified = false;
@@ -5591,6 +5611,7 @@ function scoreTeamContexts(team, boss, options = {}) {
         trace.carryArchetype = getTeamArchetype(team);
         trace.raw = rawScore;
         trace.teamwork = teamwork;
+        trace.element = element;
         trace.final = score;
     }
 

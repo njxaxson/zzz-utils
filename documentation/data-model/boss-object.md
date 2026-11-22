@@ -178,27 +178,24 @@ This lets a boss favour one of two same-element agents through a **mechanic** ra
 `shillIntensity` (Sacrifice Bringer). `shillIntensity` stays available, unused, as the
 release-deadline lever, by owner ruling.
 
-**Every weakness check goes through it** — L4 element modifier, L3 DPS/stunner/defense
-on-element bonuses, L2 reaction-disabled exemption. An exact `weaknesses.includes(element)` test
-matches nobody against `ice:frost` and charges Miyabi off-element on the boss built for her; none
-is left in the engine.
+**Every weakness check goes through it**: the team element factor [ELEM-01], the stunner and
+defense on-element bonuses, the L2 reaction-disabled exemption. An exact
+`weaknesses.includes(element)` test matches nobody against `ice:frost`; none is left in the engine.
 
-**A full variant match is a deeper match than a plain one** (owner ruling).
-`isVariantWeaknessMatch` is true only when the weakness *is* a variant and the unit is that
-variant:
+**A full variant match is a deeper match than a plain one** (owner ruling). `isVariantWeaknessMatch`
+is true only when the weakness *is* a variant and the unit is that variant:
 
-| | L4 element multiplier | L3 DPS on-element bonus |
+| | Team element factor | L3 |
 |----|----|----|
-| full variant match (Miyabi vs `ice:frost`) | `VARIANT_ELEMENT_L4` ×1.30 | full × `VARIANT_WEAKNESS_PREMIUM` (3) |
-| plain match, including plain ice vs `ice:frost` | `ON_ELEMENT_L4` ×1.15 | full, or ×0.5 for the plain-vs-variant case |
-| no match | `OFF_ELEMENT_L4` ×0.85 | none |
+| full variant match (Miyabi vs `ice:frost`) | plain on-element | `+VARIANT_WEAKNESS_PREMIUM` (80), primary carry only |
+| plain match, including plain ice vs `ice:frost` | plain on-element | none |
+| no match | off-element | none |
 
-L4 deliberately pays a plain-ice unit on Bringer the **regular** ×1.15. Owner: "Promeia on Bringer
-should get the regular ice-on-ice match." `VARIANT_WEAKNESS_PREMIUM` is fitted: 3 is the
-smallest round value that lifts `Miyabi/Astra/Yuzuha` on Bringer to **Good** with a few points of
-margin (293.9 calibrated against Good at 291.3; 2.75 gave 289.8). It was 2.25 until the 3.4 work
-moved the anomaly calibration under it (SCORE-160, 2026-11-18). Pinned by mechanics TEST 41 and
-rankings TEST 96.
+Promeia's plain ice on Bringer is a full plain match (owner, 2026-11-19). The premium is **flat**,
+not part of the factor: a multiplicative premium scales what partners add too, and at x3 it made
+Remielle worth as much beside Miyabi on Bringer as with Promeia/Velina, flipping bucketing TEST 2.
+80 is fitted: the smallest round value that lifts `Miyabi/Astra/Yuzuha` on Bringer to **Good**
+(70 gave 286.6 calibrated against Good at 291.3). Pinned by mechanics TEST 41 and rankings TEST 96.
 
 ### [WEAK-02] The crit-damage weakness pays every damage dealer by crit exposure
 

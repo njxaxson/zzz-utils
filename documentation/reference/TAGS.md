@@ -66,6 +66,8 @@ isn't something else**, it becomes a tag.
 | `BUFF` | `../data-model/buffs-and-debuffs.md` |
 | `BOSS` | `../data-model/boss-object.md` |
 | `WEAK` | `../data-model/boss-object.md` |
+| `ELEM` | `../engine/element-resistance.md` |
+| `LEN` | `../engine/element-resistance.md` |
 | `PIPE` | `../engine/layers.md` |
 | `CTX` | `../engine/unit-context.md` |
 | `FIELD` | `../data-model/pseudorole.md` |
@@ -102,7 +104,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[DEFA-01]` | `../concepts/defensive-assists.md` | Limited units sit out one rotation; requirement is min(R, rotation), count is defensive units in it |
 | `[DEFA-02]` | `../concepts/defensive-assists.md` | A `rotations: "selfish"` unit takes every assist; only its own assist type counts |
 | `[ARCH-01]` | `../archetypes/README.md` | Stunless shill credit sizing |
-| `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS; a pseudo-DPS also takes the L3 on-element bonus at the sub-DPS rate, after the native carry |
+| `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS; in the element factor a pseudo-DPS counts a quarter rate, never as the carry |
 | `[ARCH-03]` | `../archetypes/README.md` | The monoshock calibration override |
 | `[ARCH-04]` | `../archetypes/README.md` | Archetype fit calibration (`intended` = 0, `avoid` = -40); notes a stale comment contradiction |
 | `[ARCH-05]` | `../archetypes/README.md` | The titled off-shill bonus is half the shill bonus, used to be double it, and is paid only to a titled T0 |
@@ -152,7 +154,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[CODEP-01]` | `../recommendations/codependency-gating.md` | The scorer reads `scaling.codependent` as a discount, not a gate |
 | `[CLS-01]` | `../data-model/mechanics-overview.md` | `:` is a classifier, and `ultimate` is exempt because its keys are orthogonal axes |
 | `[FIELD-01]` | `../data-model/pseudorole.md` | Conditional `onfield` needs a raw resolver, and `isSharedField` reads it too |
-| `[WEAK-01]` | `../data-model/boss-object.md` | A boss weakness understands element variants: a plain-element unit gets half in L3 and a regular match in L4; a full variant match gets a premium in both (L3 ×3, L4 ×1.30) |
+| `[WEAK-01]` | `../data-model/boss-object.md` | A boss weakness understands element variants: a plain element is a full plain match; a full variant match adds a flat L3 premium (80) |
 | `[WEAK-02]` | `../data-model/boss-object.md` | The crit-damage weakness pays every damage dealer by an uncapped crit exposure; stunner, sub-DPS and self-CD rulings |
 | `[WEAK-03]` | `../data-model/boss-object.md` | The buildup debuff excludes a unit's own buff, charges native anomaly carries only, and leaves kit-applied proc surpluses alone |
 | `[WEAK-04]` | `../data-model/boss-object.md` | A content debuff is a mitigable anti-shill: the targeted archetype pays 0.4 of its full cost on top of any shortfall |
@@ -186,13 +188,18 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[LEN-02]` | `../engine/element-resistance.md` | Lenient mode allows one missing reliable defensive assist |
 | `[LEN-03]` | `../engine/element-resistance.md` | Lenient mode prices a resisted or anti-typed DPS at -40 instead of disqualifying it |
 | `[LEN-04]` | `../engine/element-resistance.md` | A lenient result is labelled no better than OK, whatever it scores |
+| `[LEN-05]` | `../engine/element-resistance.md` | Lenient mode never charges for element; only a weakness match moves the factor |
+| `[ELEM-01]` | `../engine/element-resistance.md` | The element matchup is one proportional factor per team: carry +-k, sub-DPS a share, L3 not scaled |
+| `[ELEM-02]` | `../engine/element-resistance.md` | On a wind-weak boss an anomaly carry beside wind anomaly is neutral, not off-element (vortexes) |
 | `[PIPE-01]` | `../engine/layers.md` | The solo-carry bonus is sized against the mechanics it sits beside |
 | `[PIPE-02]` | `../engine/layers.md` | The supportless structure factor is the whole judgement now the L4 cap is gone |
 | `[PIPE-03]` | `../engine/layers.md` | A `join` that mandates a second carry — why it waives rather than grants |
 | `[PIPE-04]` | `../engine/layers.md` | A team with no on-field carry has no primary and is not CONVENTIONAL; totalize ≥ 2 exempt |
 | `[PIPE-05]` | `../engine/layers.md` | A stunner beside a stunless carry is its own structure (×0.959); replaces the L2 40% tier/rank cut |
 | `[PIPE-06]` | `../engine/layers.md` | The title is paid once, in the L2 tier block, not again in the DPS rank block |
-| `[AOD-01]` | `../data-model/unit-object.md` | Angels of Delusion are declared, not modelled; `CONJUNCTIVE_SYNERGY_BONUS` re-derived 55 → 45 against them |
+| `[ARM-07]` | `../concepts/armorer-laceration-gash-maim.md` | Maim is a burst fired at will; `MAIM_BASE` 24 lifts Claret to Excellent on The Defiler; armorer pooling costs attack about 3% calibrated |
+| `[COMP-05]` | `../engine/l4-components.md` | Rupture no-fuss credit, its own scale; one chain and self-fed gating needs are no fuss; x5 on rupture-shill bosses (stopgap, SCORE-163) |
+| `[AOD-01]` | `../data-model/unit-object.md` | Angels of Delusion are declared, not modelled; `CONJUNCTIVE_SYNERGY_BONUS` re-derived 55 → 45 → 40 against them |
 | `[PULL-03]` | `../recommendations/mechanics-fit-score.md` | The recovery debuff reads the scorer's burst model, not a MAX over `damage` values |
 | `[PULL-04]` | `../recommendations/mechanics-fit-score.md` | A carry's self-targeted buff is credited to the teammate who switches it on |
 | `[GAP-01]` | `../recommendations/coverage-and-gaps.md` | An element covered only by a sub-DPS gets its own reason line, not "no DPS options" |

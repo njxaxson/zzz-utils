@@ -215,3 +215,25 @@ Owner rulings on the fallout (2026-11-18): Norma leads Dialyn beside Starlight B
 Roxy shares a rung with Ju Fufu beside Starlight Billy and Yidhari on Thrall (TESTs 108, 109); Roxy
 sits above Koleda for rupture (TESTs 109, 110). Yixuan's ladder (TEST 107) is held by [ULT-03].
 Resolves [SCORE-157].
+
+### [COMP-05] Rupture no-fuss credit (a stopgap)
+
+Most rupture carries "kick ass and go home" (owner): a rupture carry with a fit stunner and a fit
+support earns an L4 credit for doing the job with no fuss. It has **its own scale**, deliberately not
+derived from the attack credit [COMP-01], because what counts as no fuss differs by archetype.
+
+* `RUPTURE_NO_FUSS_CREDIT` 18 for T1 and above, half at T1.5, nothing below.
+* **No fuss:** a `chains` need of weight 1 (Starlight Billy), and a gating need the carry supplies
+  itself (Banyue's interrupt-resistance [TWM-04]). Other declared needs scale it down as in [COMP-01],
+  which rules Yixuan out (ultimates and greedy).
+* **Rupture-shill bosses** (Miasma Priest, Wandering Hunter) multiply it by
+  `RUPTURE_SHILL_FIT_MULT` (5): only rupture does the job there.
+
+Fitted 2026-11-22 against the owner's targets: Starlight Billy and Banyue at least Great on Priest
+(337.5 / 321.0) under Yixuan (391.3); Billy over Yidhari on Thrall and under Sigrid (Billy may pass
+Severian there); Banyue near Evelyn on Kusarikku. Side effect: the big Priest and Hunter lines raise
+the rupture calibration anchor, shaving a few calibrated points off rupture elsewhere.
+
+**A stopgap for flat shill credit.** It MUST be revisited with SCORE-163 (proportional shill and
+anti): with a proportional shill factor the multiplier should go, and the credit may not be needed.
+Pinned by mechanics TEST 61.

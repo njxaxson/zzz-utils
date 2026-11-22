@@ -151,7 +151,7 @@
         "shortName": "The Defiler",
         "image": "./assets/bosses/defiler.webp",
         "released": 2.2,
-        "favored": [],
+        "favored": ["Seed"],
         "mechanics": {
             "weaknesses": ["electric", "physical"],
             "resistances": ["ice"],
@@ -339,7 +339,7 @@
             "weaknesses": ["fire"],
             "resistances": ["ice"],
             "shill": "anomaly",
-            "anti": ["rupture"],
+            "anti": [],
             "assists": 3,
             "chainParry": true,
             "control": 2

@@ -7,20 +7,20 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-19, after the exact allocation search ([BUCK-04]) and Sigrid's chains 2 with the wind kit switch ([SCAL-08]).
+**Last verified:** 2026-11-22, after the wind-vortex rule [ELEM-02], the Full AoD trim [AOD-01], the rupture no-fuss stopgap [COMP-05], Maim as burst [ARM-07] and the ranking-test re-specs.
 
 ## Test status
 
 | Suite | State |
 |----|----|
-| mechanics | **60 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **112 pass, 0 fail**, exits 0. **No failures; `KNOWN_RED` is empty.** TEST 94 re-specified on AoD's band gaps to the Remielle, Miyabi and Alice lines. TEST 100 pins the Revenant ladder (Yidhari ≥ Miyabi since [WEAK-04]); TEST 112 the Thrall carry ladder; TEST 113 Sigrid's stunner and support ladders |
+| mechanics | **61 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
+| rankings | **113 pass, 0 fail**, exits 0. **No failures; `KNOWN_RED` is empty.** TEST 83 re-specified on best teams; TEST 114 pins Full AoD within a band of Yixuan on the Fiend |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
 | bucketing | **10 pass, 0 fail**, exits 0. The search is exact ([BUCK-04], SCORE-159); TEST 10 pins it. TEST 9 pins Ju Fufu going to Yixuan while YSG backfills with Astra; TEST 8 pins Norma's routing [SCAL-07] |
 | cohesion fixture | **12/12** owner judgements hold |
 | calibration freshness | both files match the current engine/data fingerprint **and** the current `pools` map |
-| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 67 (boss × archetype) groups and 84,162 teams |
+| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 68 (boss × archetype) groups and 85,658 teams |
 
 ```bash
 node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-plan.mjs && node test-bucketing.mjs && node test-cohesion.mjs
@@ -36,18 +36,25 @@ why an empty map still matters, and why a green suite is not evidence on its own
 * **Full review of top teams and archetypes per boss** (owner, 2026-11-17). The 3.4 burst re-tag,
   the free-chain and chain-buff repricing, and the tier moves have shifted most of the corpus, so
   every boss's top teams and archetype order need an eyeball pass once the ladder work settles.
+  In progress: flags in `matchups/top-teams-review.md` (gitignored), re-walked after [ELEM-01].
+* **Tier notes changes** (owner, 2026-11-22). [CONFIRM: which entries]
+* **Sunbringer tweaks** (owner, 2026-11-22). [CONFIRM: which tweaks]
 
 ## Open
 
-None.
+| Issue | Priority | State |
+|----|----|----|
+| Top-teams review flags | high | Notes in `matchups/top-teams-review.md` (gitignored). Left: Phoenix must beat Sunbringer on the Blasphemer (after Sunbringer's tweaks) |
 
 ## Deferred
 
-Eleven. Known, understood, and deliberately not being chased.
+Thirteen. Known, understood, and deliberately not being chased.
 
 | Issue | Priority | Why it is parked |
 |----|----|----|
+| [Shill and anti are flat raw terms (SCORE-163)](issues/deferred/high-priest-pays-rupture-a-flat-8-for-its-shill.md) | high | Right direction, too risky before 3.4; the rupture no-fuss stopgap MUST be revisited with it |
 | [Sub-DPS tier halved beside a same-type carry](issues/deferred/high-sub-dps-tier-is-halved-beside-a-same-type-carry.md) | high | Wide blast radius; post-release |
+| [Promeia/Remielle/Velina Good on Revenant (SCORE-164)](issues/deferred/medium-promeia-remielle-velina-rates-good-on-revenant.md) | medium | Owner to test in game whether this team is genuinely Good there |
 | [Crit damage buffs look overpriced](issues/deferred/medium-crit-damage-buff-looks-overpriced.md) | medium | Owner: not now; a candidate reprice and possibly a foundational correction lever |
 | [Neutral and avoided verdicts use different mechanisms](issues/deferred/medium-intended-neutral-avoided-use-different-mechanisms.md) | medium | A cohesion ceiling for one, a flat −40 for the other; explained in [TWM-03] but not yet justified |
 | [Velina and Vivian unnamed beside a T1 partner off banner](issues/deferred/low-velina-and-vivian-hidden-beside-a-t1-partner-off-banner.md) | low | Banner-T0 covers Velina today; the [GAP-06] threshold touches every anomaly roster |

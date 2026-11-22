@@ -21,7 +21,7 @@
  */
 
 import { loadAllData, deepFreeze } from './lib/data.js';
-import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, CHAIN_BUFF_CENTRALITY, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist, evaluatePredicate, isCodependent } from './app/public/lib/common/team-scorer.js';
+import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, CHAIN_BUFF_CENTRALITY, ELEMENT_MATCH_RATE, VARIANT_WEAKNESS_PREMIUM, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist, evaluatePredicate, isCodependent } from './app/public/lib/common/team-scorer.js';
 import { filterBosses } from './lib/boss-filter.js';
 import { getStrengthRating } from './app/public/lib/common/strength-rating.js';
 import { buildRosterTeams, canFormTeam } from './app/public/lib/common/team-pool.js';
@@ -1827,13 +1827,10 @@ async function main() {
         assert(checked > 300, `expected a real sweep, only checked ${checked}`);
     });
 
-    // TEST 41: a full variant weakness match beats a plain element match, in both L3 and L4.
-    //
-    // Sacrifice Bringer is weak to `ice:frost`. Before this test the L4 element modifier compared
-    // weaknesses by exact string, so Miyabi -- the one frost unit -- was charged off-element (x0.85)
-    // on the boss built for her. Owner ruling: variant match x1.3, plain match x1.15 (including a
-    // plain-ice unit against `ice:frost`), no match x0.85. [WEAK-01]
-    run('TEST 41: variant weakness: frost on ice:frost outscores a plain ice match; plain ice on ice:frost is a regular L4 match', () => {
+    // TEST 41: element variants (owner, 2026-11-19). Sacrifice Bringer is weak to `ice:frost`. Miyabi's
+    // frost is a plain on-element match in the team factor plus a flat L3 premium; a plain-ice carry
+    // against `ice:frost` is a full plain match with no premium. [ELEM-01] [WEAK-01]
+    run('TEST 41: variant weakness: frost on ice:frost earns the flat premium; plain ice on ice:frost is a full plain match', () => {
         const traceOn = (spec, weaknesses) => {
             const parsed = scoreForTeamString(spec, allUnits);
             assert(parsed.length === 1, `fixture ${spec} did not resolve to one team`);
@@ -1844,29 +1841,20 @@ async function main() {
             assert(score > 0, `${spec} vs [${weaknesses}] scored ${score} — pick a legal, viable team`);
             return trace;
         };
-
-        // Part 1: Miyabi is the only DPS consumer, so L4 differences are her multiplier alone:
-        // (1.30 - 1.15) is exactly half of (1.15 - 0.85).
+        const k = ELEMENT_MATCH_RATE, near = (a, b) => Math.abs(a - b) < 1e-9;
+        // (a) Miyabi: the same plain factor on ice:frost and ice, -k off; the L3 premium on ice:frost only.
         const may = 'Miyabi/Astra/Yuzuha';
         const variant = traceOn(may, ['ice:frost']), plain = traceOn(may, ['ice']), off = traceOn(may, ['fire']);
-        assert(variant.l4 > plain.l4 && plain.l4 > off.l4,
-            `Miyabi L4 must order variant > plain > off: ${variant.l4.toFixed(2)} / ${plain.l4.toFixed(2)} / ${off.l4.toFixed(2)}`);
-        const upper = variant.l4 - plain.l4, lower = plain.l4 - off.l4;
-        assert(Math.abs(upper * 2 - lower) < 1e-6,
-            `L4 steps must be x1.30 / x1.15 / x0.85: variant-plain ${upper.toFixed(3)} should be half of plain-off ${lower.toFixed(3)}`);
-
-        // Part 2: the L3 on-element bonus pays the variant premium on top of a full match.
-        assert(variant.l3 > plain.l3,
-            `Miyabi L3 on ice:frost (${variant.l3}) must exceed L3 on plain ice (${plain.l3})`);
-
-        // Part 3: a plain-ice DPS against a frost weakness is a REGULAR L4 match (x1.15), the same
-        // as against plain ice. L3 still pays it partially, which is settled separately.
+        assert(near(variant.element, k) && near(plain.element, k) && near(off.element, -k),
+            `Miyabi factor must be k / k / -k: ${variant.element} / ${plain.element} / ${off.element}`);
+        assert(near(variant.l3 - plain.l3, VARIANT_WEAKNESS_PREMIUM),
+            `Miyabi L3 on ice:frost must exceed plain ice by the premium (${VARIANT_WEAKNESS_PREMIUM}), got ${variant.l3 - plain.l3}`);
+        // (b) A plain-ice carry: a full plain match on ice:frost and on ice, and no premium.
         const ellen = 'Ellen/Lycaon/Soukaku';
         const pFrost = traceOn(ellen, ['ice:frost']), pIce = traceOn(ellen, ['ice']);
-        assert(Math.abs(pFrost.l4 - pIce.l4) < 1e-6,
-            `Ellen L4 must be identical on ice:frost (${pFrost.l4.toFixed(3)}) and ice (${pIce.l4.toFixed(3)})`);
-        assert(pFrost.l3 < pIce.l3,
-            `Ellen L3 must stay partial on ice:frost (${pFrost.l3}) vs ice (${pIce.l3})`);
+        assert(near(pFrost.element, k) && near(pIce.element, k), `Ellen must be a full plain match on ice:frost (${pFrost.element}) and ice (${pIce.element})`);
+        // Lycaon's stunner bonus is still partial on ice:frost, so Ellen's L3 can only drop there. [WEAK-01]
+        assert(pFrost.l3 <= pIce.l3, `Ellen earns no premium on ice:frost: L3 ${pFrost.l3} vs ${pIce.l3}`);
     });
 
     // TEST 42: ceding the field cedes the primary role
@@ -2408,7 +2396,7 @@ async function main() {
 
         const lines = traceLines([claret, low, roxy], NEUTRAL_BOSS);
         const maim = name => Number(/\+([\d.]+)/.exec(lines.find(l => l.includes(`Maim: ${name} `)))[1]);
-        assert(maim('Claret') === 20, `the primary armorer detonates the full pool (8 + 6 x 2 builders), got ${maim('Claret')}`);
+        assert(maim('Claret') === 36, `the primary armorer detonates the full pool (24 + 6 x 2 builders), got ${maim('Claret')}`);
         assert(maim('ClaretLow') === 0, `the secondary armorer adds no Maim from the shared pool, got ${maim('ClaretLow')}`);
         assert(lines.some(l => l.includes('ClaretLow secondary armorer → ×0.6')),
             'the secondary armorer takes teammate pay at the 0.6 sub-DPS share');
@@ -2458,19 +2446,46 @@ async function main() {
             `SAnby beside Ju Fufu (aftershock 1) and Orphie: want util 0.883, got ${sanbyJf}`);
     });
 
-    // TEST 57: the L3 on-element DPS bonus — a native carry takes the undiminished slot, and a
-    // pseudo-DPS (Nangong) is paid at the sub-DPS rate, in any team order. [ARCH-02]
-    run('TEST 57: on-element bonus — native carry first, pseudo-DPS at the sub-DPS rate', () => {
-        const etherIce = { ...NEUTRAL_BOSS, mechanics: { ...(NEUTRAL_BOSS.mechanics || {}), weaknesses: ['ice', 'ether'] } };
-        const onElement = (names, unit) => {
-            const team = names.map(unitNamed);
-            const line = traceLines(team, etherIce).find(l => l.includes(`${unit} on-element (`));
-            return line ? Number(/: \+(\d+)/.exec(line)[1]) : 0;
+    // TEST 57: the team element factor — the carry sets +-k; a native sub-DPS adds k/2 on-element, a
+    // pseudo-DPS or borrowed (lumen) element half that; nothing when merely not weak; k/2 off when a
+    // sub-DPS's element is resisted; sub-DPS together move it at most k/2; team order does not matter.
+    // (owner, 2026-11-19) [ELEM-01]
+    run('TEST 57: element factor — carry sets the rate, sub-DPS add or take a share; order-free', () => {
+        const boss = (weaknesses, resistances = []) =>
+            ({ ...NEUTRAL_BOSS, mechanics: { ...(NEUTRAL_BOSS.mechanics || {}), weaknesses, resistances } });
+        const factor = (names, b) => {
+            const trace = {};
+            scoreTeamForBoss(names.map(unitNamed), b, { trace });
+            return trace.element;
         };
+        const k = ELEMENT_MATCH_RATE, near = (a, b) => Math.abs(a - b) < 1e-9;
         for (const order of [['Nangong', 'Miyabi', 'Sunna'], ['Miyabi', 'Nangong', 'Sunna']]) {
-            assert(onElement(order, 'Miyabi') === 28, `${order.join('/')}: Miyabi, the carry, takes the full 28`);
-            assert(onElement(order, 'Nangong') === 10, `${order.join('/')}: Nangong is paid as a diminished sub-DPS (17 x 0.6)`);
+            // (a) Miyabi on, the pseudo-DPS Nangong merely not weak: the carry alone.
+            assert(near(factor(order, boss(['ice'])), k), `${order.join('/')} on ice: want ${k}, got ${factor(order, boss(['ice']))}`);
+            // (b) Miyabi off, the pseudo-DPS Nangong on: -k + k/4.
+            assert(near(factor(order, boss(['ether'])), -0.75 * k), `${order.join('/')} on ether: want ${-0.75 * k}, got ${factor(order, boss(['ether']))}`);
+            // (c) Both on: k + k/4.
+            assert(near(factor(order, boss(['ice', 'ether'])), 1.25 * k), `${order.join('/')} on ice/ether: want ${1.25 * k}`);
         }
+        for (const order of [['Dialyn', 'Cissia', 'Seed'], ['Dialyn', 'Seed', 'Cissia']]) {
+            // (d) Seed and her sub-DPS Cissia both on: two dealers on the weakness beat one.
+            assert(near(factor(order, boss(['electric', 'fire'])), 1.5 * k), `${order.join('/')} on electric: want ${1.5 * k}`);
+            // (e) Both off: only Seed is charged.
+            assert(near(factor(order, boss(['fire'])), -k), `${order.join('/')} on fire: want ${-k}, got ${factor(order, boss(['fire']))}`);
+        }
+        // (f) SAnby on, her sub-DPS Orphie's fire resisted (the Typhon shape): k - k/2.
+        assert(near(factor(['Trigger', 'Orphie', 'SAnby'], boss(['electric'], ['fire'])), k / 2),
+            `Trigger/Orphie/SAnby on electric, fire resisted: want ${k / 2}, got ${factor(['Trigger', 'Orphie', 'SAnby'], boss(['electric'], ['fire']))}`);
+        // (g) Wind vortex: on a wind-weak boss an off-element anomaly carry beside a wind anomaly unit is
+        // not charged, and earns nothing: Aria 0, Velina k/2. [ELEM-02]
+        assert(near(factor(['Aria', 'Velina', 'Yuzuha'], boss(['wind'])), k / 2),
+            `Aria/Velina/Yuzuha on wind: want ${k / 2}, got ${factor(['Aria', 'Velina', 'Yuzuha'], boss(['wind']))}`);
+        // (h) The same carry with no wind anomaly unit is charged as usual.
+        assert(near(factor(['Aria', 'Vivian', 'Yuzuha'], boss(['wind'])), -k),
+            `Aria/Vivian/Yuzuha on wind: want ${-k}, got ${factor(['Aria', 'Vivian', 'Yuzuha'], boss(['wind']))}`);
+        // (i) An on-element carry beside Velina keeps its credit (Yanagi on electric/wind): k + k/2.
+        assert(near(factor(['Yanagi', 'Velina', 'Yuzuha'], boss(['electric', 'wind'])), 1.5 * k),
+            `Yanagi/Velina/Yuzuha on electric/wind: want ${1.5 * k}, got ${factor(['Yanagi', 'Velina', 'Yuzuha'], boss(['electric', 'wind']))}`);
     });
 
     // TEST 58: a `rotations: "selfish"` unit takes every assist in the chain, so only ITS assist
@@ -2581,6 +2596,30 @@ async function main() {
         assert(stunless.structure === 30, `Dialyn beside a stunless Ellen is STUNLESS_WITH_STUNNER (30), got ${stunless.structure}`);
         assert(stunless.teamwork < plain.teamwork, `the structure costs teamwork: ${stunless.teamwork} vs ${plain.teamwork}`);
         assert(stunless.l2 >= plain.l2, `the stunner's tier and rank are not cut beside a stunless carry: L2 ${stunless.l2} vs ${plain.l2}`);
+    });
+
+    // TEST 61: rupture no-fuss credit — a rupture carry with a fit stunner and support is paid on its
+    // own scale; one chain and a self-fed gating need are no fuss; Yixuan's appetites rule her out;
+    // a rupture-shill boss multiplies it. A stopgap: revisit with SCORE-163. [COMP-05]
+    run('TEST 61: rupture no-fuss credit — no-fuss rules, Yixuan excluded, rupture-shill multiplier', () => {
+        const fit = (names, boss) => {
+            const line = traceLines(names.map(unitNamed), boss).find(l => l.includes('rupture no-fuss fit'));
+            return line ? Number(/: ([\d.]+)$/.exec(line.trim())[1]) : 0;
+        };
+        const shillRupture = { ...NEUTRAL_BOSS, mechanics: { ...(NEUTRAL_BOSS.mechanics || {}), shill: 'rupture' } };
+        const yid = fit(['Norma', 'Yidhari', 'Lucia'], NEUTRAL_BOSS);
+        assert(yid > 0, `Yidhari (no declared needs) must earn the credit, got ${yid}`);
+        // (a) Starlight Billy's chains: 1 is no fuss: the same credit as Yidhari (both T0.5).
+        assert(fit(['Norma', 'Starlight Billy', 'Lucia'], NEUTRAL_BOSS) === yid, 'Starlight Billy (chains 1) must earn what Yidhari earns');
+        // (b) Banyue feeds his own interrupt-resistance: full credit.
+        assert(fit(['Norma', 'Banyue', 'Lucia'], NEUTRAL_BOSS) > 0, 'Banyue (self-fed interrupt-resistance) must earn the credit');
+        // (c) Yixuan's ultimate and greedy appetites rule her out.
+        assert(fit(['Dialyn', 'Yixuan', 'Lucia'], NEUTRAL_BOSS) === 0, 'Yixuan must earn no rupture no-fuss credit');
+        // (d) No fit stunner, no credit.
+        assert(fit(['Yidhari', 'Lucia', 'Astra'], NEUTRAL_BOSS) === 0, 'Yidhari with two supports and no stunner must earn nothing');
+        // (e) A rupture-shill boss multiplies it.
+        const onShill = fit(['Norma', 'Yidhari', 'Lucia'], shillRupture);
+        assert(onShill > yid, `the credit must rise on a rupture-shill boss: ${onShill} vs ${yid}`);
     });
 
     // Summary

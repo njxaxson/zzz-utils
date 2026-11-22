@@ -55,7 +55,7 @@ visible.
 | A DPS the boss resists, or is anti-typed against: disqualified | Kept, at -40 per such DPS [LEN-03] |
 | `synergy.avoid` (unit) disqualification | A heavy penalty |
 | L2 low-tier penalties | Shrunk |
-| Off-element DPS penalty | Halved |
+| Off-element DPS | No charge: only a weakness match moves the element factor [LEN-05] |
 | **L1 disqualifications** (illegal join with no valid pair, no DPS, triple DPS, two or more assists short) | **Still disqualified** |
 
 The base score also starts higher in lenient mode (250 against 175), so a lenient score is not
@@ -113,3 +113,53 @@ already at or below OK keeps its label, and Abysmal (unscorable) still outranks 
 page that shows a strength label passes the flag (Deadly Assault, Agent Teams, Team
 Recommendations); the label keeps its `*`. The number itself is untouched, so sorting and
 allocation are unaffected. Pinned by test-mechanics TEST 39.
+
+### [ELEM-01] The element matchup is one factor per team
+
+Whether the team's damage dealers match the boss is a matchup decision, so it is priced once, in
+one place: a factor on the team's score, `teamElementFactor` (owner, 2026-11-19, SCORE-162).
+
+| Unit | On-element | Merely not weak | Resisted |
+|----|----|----|----|
+| primary carry (several carries average) | `+k` | `-k` | disqualified, as before |
+| native sub-DPS (Cissia beside Seed, Velina) | `+k/2` | 0 | `-k/2` |
+| pseudo-DPS (Nangong) or borrowed lumen element (Remielle) | `+k/4` | 0 | `-k/4` |
+
+`k` is `ELEMENT_MATCH_RATE` (0.12); sub-DPS together move the factor by at most `k/2`. Stunners are
+not counted: their own L3 on-element bonus covers them, and counting Roxy as a sub-DPS lifted her
+lines about 6% and broke the Thrall ladders. The factor multiplies everything except L3, whose other
+terms (a resisted stunner's -80, a stunner's +15) are already absolute.
+
+**Why proportional.** It replaced three charges sized separately: a per-unit L3 bonus (28 / 17),
+a flat L3 penalty (45 on one weakness, 30 on two, halved for a titled carry) and an L4 multiplier
+(x1.15 / x0.85 / x1.3). Calibration is a per-archetype multiplier on raw, so flat charges landed
+unevenly: on single-weakness bosses the on/off swing for top teams was 110 calibrated for anomaly
+and 60 for rupture. A proportional factor lands the same share for every archetype.
+
+**Why 0.12.** Owner rule: among the upper tiers an on-element team can beat an off-element team about
+a tier stronger, and no T2.5 beats a T0. From neutral-boss best lines and different-element pairs
+only, the window is about 0.10 (Banyue on beats Yixuan off) to 0.13 (on-element Hugo stays under
+off-element Sunbringer). Sizing on same-element pairs (Pyrois and Yixuan, Hugo and Sigrid) is
+meaningless; it happened once.
+
+**Why sub-DPS are not averaged with the carry.** An average cannot tell Seed and Cissia both hitting
+the weakness from SAnby hitting it while Orphie's fire is resisted (rankings TEST 19). A flat half
+for every sub-DPS over-pays pseudo-DPS and borrowed elements: Nangong's ether and Remielle's
+mutated ice moved Remielle off Promeia/Velina in bucketing TEST 2. Pinned by mechanics TESTs 41 and 57.
+
+### [ELEM-02] On a wind-weak boss, an anomaly carry beside wind anomaly is not off-element
+
+Wind anomaly does its damage through vortexes, and a vortex needs a non-wind anomaly partner whose
+element sets how hard it hits. So on any wind-weak boss, a team with a wind anomaly unit (Velina)
+does not charge its anomaly carry for being off-element: Phoenix, Aria, Promeia and the rest count as
+neutral beside her, not as a bonus. A carry that is on-element anyway keeps its credit (Yanagi beside
+Velina on electric/wind Typhon). Owner, 2026-11-22: without it Girtablullu, weak to wind only, had no
+Excellent team at all. Pinned by mechanics TEST 57 (g)-(i).
+
+An off-element anomaly *sub-DPS* beside an on-element carry needs no rule: an off-element sub-DPS is
+never charged unless its element is resisted [ELEM-01].
+
+### [LEN-05] Lenient mode never charges for element
+
+A lenient result is already the least bad available, so being off-element costs nothing there. A
+weakness match still lifts the factor; a resisted DPS keeps its `[LEN-03]` cost.

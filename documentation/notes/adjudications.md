@@ -77,7 +77,7 @@ favourable bosses and the top two across every boss.
 
 * The team is "at the very least Good" (rankings TEST 96).
 * A full variant match (frost on `ice:frost`) pays more than a plain element match, because it's
-  "deep Miyabi shill": L4 ×1.30 against ×1.15 ([WEAK-01]).
+  "deep Miyabi shill": a flat L3 premium on top of the plain match ([WEAK-01]).
 * Nangong/Miyabi/Yuzuha at 650 on Butcher is a legitimate ceiling. Leave it alone.
 * For this kind of complaint, disorder pricing, cohesion and the anomaly ladder rungs are out of
   bounds: "anything screwing around with disorders is RISKY".
@@ -198,3 +198,17 @@ claimed. Alice over Burnice is a strict ordering, no longer a tossup band.
 is the worst lever. It lands only on Velina (lumen never receives it [LUM-02], and her own procs
 are already realised as vortex [BUFF-05]). **Buffing a key that lands on one teammate is not a
 way to price a unit.**
+
+### Pyrois edging Seed/Cissia on UCC is correct, though unintuitive
+
+On Unknown Corruption Complex (2026-11-22, after [ELEM-01]) Norma/Pyrois/Roxy sits above Ju Fufu/Cissia/Seed.
+Owner: prima facie wrong, but Pyrois is propped up by two killer stunners, and Norma/Astra is only just
+enough over Cissia/Seed. "The result is right but highly unintuitive." Do not fix it; Seed's own
+baseline is a separate issue. (Claret also trailed Pyrois there until Maim was re-sized [ARM-07]; she
+now leads him, 356.7 to 343.5.)
+
+### `RUPTURE_ATK_EFFICIENCY` models a game fact; it is not a lever
+
+Rupture carries convert ATK buffs at a third (`RUPTURE_ATK_EFFICIENCY`, 0.33) because of how sheer
+damage scales in the game. Owner, 2026-11-22: it models actual game facts and cannot be adjusted.
+When rupture lines look under-credited, look elsewhere (no-fuss credit, shill credit).

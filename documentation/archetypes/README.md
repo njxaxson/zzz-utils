@@ -135,9 +135,11 @@ element, and beside Nangong she is on-element on every ether-weak boss; Miasma P
 one shilling a non-anomaly DPS archetype. Yixuan still ranks Fiend above Priest on legitimate
 grounds: Fiend is weak to ether **and** physical, covering Yixuan, Lucia and Dialyn.
 
-**The same rule governs the L3 on-element DPS bonus.** Native DPS units are paid first, and the
-first takes the undiminished bonus (28 for an S-rank carry); later ones are cut to 0.6. A
-pseudo-DPS (Nangong, Soukaku) is paid at the sub-DPS rate (17, then diminished), so
-`Nangong/Miyabi/Sunna` no longer pays the stunner Nangong as the carry and diminishes Miyabi.
-Order in the roster no longer matters. Pinned by mechanics TEST 57 and rankings TEST 82
-(`Miyabi/Remielle/Vivian` above `Nangong/Miyabi/Sunna` on the ice/ether bosses).
+**The same rule governs element.** A pseudo-DPS (Nangong) is never the carry in the team element
+factor: it moves the factor by a quarter rate, a native sub-DPS by half, the carry by the full
+rate, in any team order [ELEM-01]. Pinned by mechanics TEST 57.
+
+**No cut for a second on-element DPS** (owner, 2026-11-19). Before the element factor, the L3 bonus
+dropped to 0.6 for each on-element DPS after the first on two-weakness bosses, an anomaly holdover
+that hit every archetype and depended on team order. Rankings TEST 82 holds Miyabi/Vivian/Nicole and
+Nangong/Miyabi/Vivian as one rung.

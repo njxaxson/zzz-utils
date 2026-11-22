@@ -101,7 +101,7 @@ declares no `scaling.cd`.
 Only armorers **open** Gash meters, and all meters share **one pool of marks**.
 
 * Stun agents and armorers both **build** the pool.
-* Only armorers **detonate** it, into a **Maim** — a burst parallel to a disorder.
+* Only armorers **detonate** it, into a **Maim** — a burst they fire when they choose [ARM-07].
 
 More builders fill the shared pool faster, which is why an armorer wants a stun-dense or
 armorer-dense team rather than double support. The engine models this as a builder-scaled
@@ -168,3 +168,21 @@ On electric-weak bosses (Defiler, UCC), where Claret is on element and Sunbringe
 Claret/Sunbringer/Robin still leads Roxy/Sunbringer/Robin by about 4 points. The owner scoped the
 ruling to fire-weak bosses and the neutral boss, so that lead is accepted. Pinned by rankings
 TEST 103.
+
+### [ARM-07] Maim is a burst fired at will, and its base is sized as one
+
+Maim used to be priced like a disorder: a small flat `MAIM_BASE` (8) plus 6 per gash builder. Owner,
+2026-11-22: it is burst damage the armorer triggers when she wants, so it lands in stun windows; a
+disorder-sized credit under-paid it, and Claret on The Defiler sat in Great instead of Excellent.
+
+`MAIM_BASE` is now **24**: the smallest round value that lifts Roxy/Claret/Robin on The Defiler to
+Excellent with a little margin (354.4; 22 gave 353.6). Only Claret and Sunbringer teams move.
+
+**Not the shape that was tried first.** Scaling Maim by the team's best stun infrastructure also got
+Claret there, but changed which stunner Claret prefers (rankings TEST 71, Lycaon over Koleda on
+Marionettes): a Maim fix must not reorder her stunners. A flat base cannot.
+
+**Calibration side effect.** Armorer has too few units for its own anchor and is pooled into attack's, so
+any lift in armorer raw raises the attack anchor: the attack factor moved 0.772 -> 0.748, about -3% on
+every attack line. Owner accepted it; a separate armorer anchor is not worth it with two armorers.
+Pinned by mechanics TEST 54.

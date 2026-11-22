@@ -83,11 +83,12 @@ Both forms are deliberate exceptions to
 too granular to model — Aria's and Alice's edge beside Remielle and Velina was anomaly-buildup
 cadence, and this engine does not simulate cadence.
 
-### `[AOD-01]` Why the Angels of Delusion are declared, and how 45 was arrived at
+### `[AOD-01]` Why the Angels of Delusion are declared, and how the bonus is sized (now 40)
 
 `Nangong/Aria/Sunna` is the one team in the game carried by declaration rather than by modelled
 mechanics. Owner's reasoning: much of its real strength is innate faction synergy that is very
-hard to model, and the game is suspected of carrying hidden modifiers that fire only when all
+hard to model: for example, AoD members join each other in team attacks and increase each other's modifiers, 
+and the game is also suspected of carrying additional hidden modifiers that fire only when all
 three are together. **A conjunctive group is the literal encoding of that sentence**, which is why
 this is a good use of the mechanism rather than a stopgap like the two before it.
 
@@ -121,14 +122,19 @@ references were 3.3's premier teams). It now compares AoD on every real boss wit
 defined by who is on the team: the best team with Remielle, the best with Miyabi but not Remielle,
 and the best with Alice but neither. Gaps are in rank bands, asserted on the median:
 
-| Reference | Measured median | Allowed |
-|----|----|----|
-| best Remielle team | −2.4 bands | −5 to −1 |
-| best Miyabi team (no Remielle) | +0.9 bands | −2 to +2 |
-| best Alice team (no Remielle, no Miyabi) | +12.9 bands | +5 or more |
+**Re-sized 45 -> 40 (owner, 2026-11-22),** after the element rework [ELEM-01] left Full AoD on top
+of the Butcher, 6 above Miyabi. 40 puts it about 4 under Miyabi there, lets Kafka/Remielle/Vivian pass
+it on Stagnant Aberrant, keeps it within a band of Yixuan on the Fiend, and leaves it 30 clear on
+Discordant Solo. The 15 raw lands only on this one team (16 rows moved, all down).
 
-Too high means the declaration is oversized, too low undersized: a bonus of 20 or 75 fails both the
-Remielle and the Miyabi bounds. The median, not the mean, because matchup swings single bosses by 15
+| Reference | Measured median (bonus 40) | Allowed |
+|----|----|----|
+| best Remielle team | −5.4 bands | at most −4 (comfortably under) |
+| best Miyabi team (no Remielle) | 0.0 bands | −2 to +2 |
+| best Alice team (no Remielle, no Miyabi) | +11.4 bands | at least +4 (comfortably over) |
+
+The Miyabi bound is the one that catches an undersized declaration; the other two each bound one side.
+Too high means the declaration is oversized, too low undersized. The median, not the mean, because matchup swings single bosses by 15
 bands either way; the synthetic neutral boss is excluded because it is not a fight. Mechanics TEST 32 pins the *gating* and deliberately knows nothing
 about the amount; it used to assert `>= 55` and broke on this re-derivation, which was a hidden
 pin rather than a real failure.

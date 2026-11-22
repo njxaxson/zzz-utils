@@ -9,6 +9,61 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Maim priced as burst: `MAIM_BASE` 8 -> 24**, 2026-11-22 [ARM-07]. Maim is fired at will, so it is burst,
+not a disorder-sized reaction. 7,431 rows up, all Claret or Sunbringer teams, 0 exceptions. Defiler
+Roxy/Claret/Robin 354.4, Excellent. Armorer is pooled into the attack calibration anchor, so the attack
+factor moved 0.772 -> 0.748 (about -3% calibrated on every attack line; owner accepted). A stun-window
+scaling was tried first and rejected: it reordered Claret's stunners (rankings TEST 71). Mechanics
+TEST 54 updated; the UCC Pyrois adjudication no longer mentions Claret, who now leads him there.
+
+**Ranking tests re-specified (owner)**, 2026-11-22. TEST 83 (Sunna vs Astra) now reads each carry's real
+best team per boss: attack carries' best Good+ teams pick Sunna over Astra (64%); anomaly compares the
+best Sunna shape (Aria with Sunna, or Nangong/<carry>/Sunna) with the best Astra team, the carry the
+primary in both (58%). TEST 88 asserts Trigger/SAnby/Seed rates at least OK on UCC (the old raw 310 is
+about 239 calibrated). TEST 95 passes when Roxy leads Norma or shares a band. New TEST 114 pins Full AoD
+within a band of Yixuan on the Fiend. `getPrimaryCarry` is exported for TEST 83. `KNOWN_RED` is empty.
+
+**Rupture no-fuss credit (stopgap)**, 2026-11-22 [COMP-05]. A rupture carry with a fit stunner and support
+earns 18 (T1 and above), x5 on rupture-shill bosses; one chain and self-fed gating needs are no fuss;
+Yixuan excluded. 2,221 rows up, all with Starlight Billy, Yidhari or Banyue. Priest: Billy 337.5,
+Banyue 321.0 (both Great), Yixuan 391.3. Rankings TEST 112 lets Billy pass Severian on Thrall (owner);
+mechanics TEST 61 pins the credit; TEST 103 ranks Kusarikku's #1 calibrated, not raw, as every
+cross-archetype check must. Revisit with SCORE-163.
+
+**Full AoD trimmed: conjunctive bonus 45 -> 40**, 2026-11-22 [AOD-01]. Full AoD's three declarations
+now pay 120 raw, not 135; only Nangong/Aria/Sunna moved (16 rows, all down). It sits about 4 under
+Miyabi on the Butcher, Kafka/Remielle/Vivian passes it on Stagnant Aberrant, it stays within a band
+of Yixuan on the Fiend and 30 clear on Discordant Solo. Rankings TEST 94 re-specified (owner): at
+least 4 bands under the best Remielle team, within 2 of Miyabi, at least 4 over Alice.
+
+**Wind-vortex exemption**, 2026-11-22 [ELEM-02]. On a wind-weak boss an anomaly carry beside a wind
+anomaly unit (Velina) is neutral, not off-element. 337 rows up, every one a Velina team on a wind-weak
+boss, 0 exceptions. Girtablullu's top three are Excellent again (377.5 / 376.6 / 372.0). Mechanics
+TEST 57 gains parts (g)-(i). Calibration re-certified.
+
+**Element is one factor per team**, 2026-11-19 [ELEM-01] [LEN-05] [WEAK-01] (SCORE-162). Three
+separately sized charges (per-unit L3 bonus, flat 45/30 penalty, L4 x1.15/x0.85/x1.3) become one
+proportional factor on everything but L3: carry +-0.12, a native sub-DPS +-half, a pseudo-DPS or
+lumen-borrowed element a quarter, sub-DPS capped at half; stunners not counted. Plain ice on frost
+is a full match; frost on frost keeps a flat L3 premium (80). The titled off-element discount is
+gone; lenient mode never charges for element. No row moved on Stagnant Aberrant or the neutral boss.
+Mechanics TESTs 41 and 57 rewritten; rankings 83, 88 and 95 are KNOWN_RED (owner-parked).
+Calibration re-certified.
+
+**No cut for a second on-element DPS**, 2026-11-19 [ARCH-02] (owner, top-teams review). The L3
+on-element bonus no longer drops to 0.6 for each on-element DPS after the first on two-weakness
+bosses: an anomaly holdover that hit every archetype and depended on team order. 6,198 rows up,
+all on two-weakness bosses, 0 exceptions. Seed/Cissia now pays Seed 28. Mechanics TEST 57 pins
+the carry and sub-DPS rates in both orders, Seed/Cissia included; rankings TEST 82 merges its
+last two rungs (owner). Calibration re-certified.
+
+**Boss data: Blasphemer is not anti-rupture; Defiler favours Seed**, 2026-11-19 (owner, top-teams review).
+Blasphemer `anti` is now empty, so rupture teams are viable there (Banyue's best is #11, Great); 1,485
+Blasphemer rows changed, none elsewhere, including lifted defense-debuff diametric suppression.
+Defiler `favored` is `["Seed"]` (Seed's release boss): 145 Defiler rows with Seed rise 4–22 in L3,
+0 exceptions; Seed/Cissia now outranks off-element Yixuan there. Every suite passes; calibration
+re-certified (only the rupture anchor moved, 498.5 to 501.2).
+
 **Exact allocation search (SCORE-159)**, 2026-11-19 [BUCK-04]. The top-20 team cut is replaced by an
 exact search for the best 100 allocations over every team; the pinned-solve widening is gone
 [BUCK-02]. Bucketing TEST 10 pins it. TEST 4's Lycaon part passes on its original roster; its "why" now
