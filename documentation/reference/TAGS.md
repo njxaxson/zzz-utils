@@ -142,6 +142,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[ULT-01]` | `../engine/ultimates-two-channel.md` | Frequency is its own axis, and `chain:extra` is self-provision |
 | `[ULT-02]` | `../engine/ultimates-two-channel.md` | A weak ultimate earns 0.4 of a free ultimate, not zero and not a penalty |
 | `[ULT-03]` | `../engine/ultimates-two-channel.md` | A greedy ultimate-scaler (Yixuan, Miyabi) gets 2× a free ultimate |
+| `[BURST-02]` | `../data-model/burst-weights.md` | `damage.scar` multiplies the whole burst (Sunbringer's ember scar returns ~40%) |
 | `[BURST-01]` | `../data-model/burst-weights.md` | Ultimate and enhanced rungs run to 4; rung-4 values are placeholders until the re-tag is measured |
 | `[SCAL-01]` | `../data-model/scaling.md` | Need keys are a separate namespace from damage keys; `vortex` is dormant |
 | `[SCAL-02]` | `../data-model/scaling.md` | `needSeverity` is convex, and reads the coerced weight |
@@ -218,5 +219,6 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[CAL-01]` | `../engine/calibration.md` | The synthetic neutral boss is not in the fitting corpus |
 | `[CAL-02]` | `../engine/calibration.md` | Archetype pooling, and why the map is a second staleness axis |
 | `[CAL-03]` | `../engine/calibration.md` | `MIN_SELF_ANCHOR_CARRIES` is 3 |
+| `[CAL-04]` | `../engine/calibration.md` | Pooling is one-way: a pooled archetype borrows the host's factor but never enters its anchor |
 | `[CTX-01]` | `../engine/unit-context.md` | Resolving onto the unit was shared mutable state, and nothing pinned the cleanup |
 | `[FAV-01]` | `../ux/favorites.md` | A favorite is three ids sorted; ids only, newest first, capped at 12 |

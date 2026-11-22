@@ -1,6 +1,6 @@
 {
     "since": "3.2",
-    "release": "3.3.2",
+    "release": "3.4.1",
     "bands": {
         "0": {
             "label": "Meta-defining",
@@ -161,7 +161,7 @@
                 "She has great low-cost team options, but without her signature her weapon choices are clunky, and a highly anticipated fire armorer is on the way. New agents debut at T0.5 and earn T0 over time. She hasn't yet."
             ],
             "history": [
-                { "version": "3.4", "order": 6, "tier": 0.5, "note": "She has enjoyed heavy armorer shill, but Sunbringer is much stronger than her, and Claret has yet to prove herself as overwhelmingly powerful in unshilled content." },
+                { "version": "3.4", "phase": 1, "order": 6, "tier": 0.5, "note": "She has enjoyed heavy armorer shill, but Sunbringer is much stronger than her, and Claret has yet to prove herself as overwhelmingly powerful in unshilled content." },
                 { "version": "3.2", "phase": 1, "tier": 0.5, "note": "A very capable electric DPS with great low-cost team options. Time will tell whether she becomes a dominant carry like the T0 DPS agents." }
             ]
         },
@@ -264,7 +264,7 @@
                 "Ju Fufu's potential vision unlock is a game changer and makes her a very capable general stunner for attack and rupture teams. With a full suite of buffs, including the only ultimate buff in the game, she is a natural fit for ultimate-heavy carries like Yixuan."
             ],
             "history": [
-                { "version": "3.4", "order": 4, "tier": 0.5, "note": "Her potential vision unlock catapults her ahead with very large ultimate and chain buffs and a new stun multiplier increase that significantly boost DPS damage." },
+                { "version": "3.4", "phase": 1, "order": 4, "tier": 0.5, "note": "Her potential vision unlock catapults her ahead with very large ultimate and chain buffs and a new stun multiplier increase that significantly boost DPS damage." },
                 { "version": "3.0", "phase": 2, "tier": 1.5, "note": "Norma gives rupture another stunner, and she is a fire stunner who outclasses Ju Fufu almost everywhere. SAnby teams are the exception, and they matter little." },
                 { "version": "2.4", "phase": 1, "tier": 1, "note": "Dialyn completely overtakes Ju Fufu on nearly every team." },
                 { "version": "2.0", "phase": 2, "tier": 0.5, "note": "Built as Yixuan's best-in-class stunner." }
@@ -277,7 +277,7 @@
                 "That focus cuts both ways. Next to Velina, many of the disorders her buffs are meant for become vortexes instead, so the two clash on most bosses. Kafka's ceiling depends on how far disorder teams can close the gap to vortex teams."
             ],
             "history": [
-                { "version": "3.4", "tier": 0.5, "order": 3, "note": "The strongest disorder anomaly agent yet. Whether disorder teams can keep up with Velina's vortex teams will decide if she climbs any higher." }
+                { "version": "3.4", "phase": 2, "tier": 0.5, "order": 3, "note": "The strongest disorder anomaly agent yet. Whether disorder teams can keep up with Velina's vortex teams will decide if she climbs any higher." }
             ]
         },
         "Koleda": {
@@ -299,7 +299,7 @@
                 "Komano deals big damage from repeated counterattacks after defensive assists. He's good for an A-rank, but rupture has far stronger carries."
             ],
             "history": [
-                { "version": "3.4", "order": 4, "tier": 2.5, "note": "Unlike Piper, who has the dominant Velina/Remielle wheelchair to prop up her contributions, Komano has nothing comparable and can't keep up without a specific focus on rupture content to keep him relevant." },
+                { "version": "3.4", "phase": 1, "order": 4, "tier": 2.5, "note": "Unlike Piper, who has the dominant Velina/Remielle wheelchair to prop up her contributions, Komano has nothing comparable and can't keep up without a specific focus on rupture content to keep him relevant." },
                 { "version": "3.1", "phase": 2, "tier": 2, "note": "Season 3 redefines damage expectations: Velina, Norma as a sub-DPS stunner, Remielle as a support/DPS hybrid, and Sigrid approaching Ye Shunguang. A-rank DPS agents aren't on the same scale." },
                 { "version": "3.0", "phase": 1, "tier": 1.5, "note": "Season 3 shifts the meta away from rupture." },
                 { "version": "2.3", "phase": 1, "tier": 1, "note": "An A-rank rupture carry with damage potential on Piper's level, who can do the job if you lack an S-rank rupture agent." }
@@ -324,7 +324,7 @@
                 "She is narrow (she does little for other archetypes), but rupture is a core archetype, and that is why she sits in T0."
             ],
             "history": [
-                { "version": "3.4", "order": 2, "tier": 0, "note": "Still the best rupture support. If you want rupture, she is your best option; whether rupture is in the meta right now has no bearing on her place within it." },
+                { "version": "3.4", "phase": 1, "order": 2, "tier": 0, "note": "Still the best rupture support. If you want rupture, she is your best option; whether rupture is in the meta right now has no bearing on her place within it." },
                 { "version": "2.3", "phase": 1, "tier": 0, "note": "The premier rupture support." }
             ]
         },
@@ -358,7 +358,7 @@
                 "Velina/Remielle triple-anomaly teams now dominate anomaly, and the teammates that have been propping Miyabi up are completely boxed out. She is still an excellent agent, but no longer meta-defining."
             ],
             "history": [
-                { "version": "3.4", "order": 1, "tier": 0.5, "note": "Velina/Remielle triple-anomaly teams now dominate anomaly, and other anomaly shapes can't compete. Miyabi's sunset has been coming for a while now, but it is no longer a matter of debate." },
+                { "version": "3.4", "phase": 1, "order": 1, "tier": 0.5, "note": "Velina/Remielle triple-anomaly teams now dominate anomaly, and other anomaly shapes can't compete. Miyabi's sunset has been coming for a while now, but it is no longer a matter of debate." },
                 { "version": "1.4", "tier": 0, "note": "The first T0 ever. Mono-ice has an absurd ceiling, and Miyabi/Yanagi teams are easy to play." }
             ]
         },
@@ -368,7 +368,7 @@
                 "Nangong rewrote how anomaly teams are built. She stuns, contributes to anomaly output in a way no earlier stunner did, and provides a litany of buffs. The shift to triple-anomaly teams with Velina and Remielle has since boxed her shapes out of the top, though she remains a very strong agent."
             ],
             "history": [
-                { "version": "3.4", "order": 2, "tier": 0.5, "note": "Like Miyabi and Yuzuha, she is boxed out by the Velina/Remielle triple-anomaly archetype, which leaves her no room to compete." },
+                { "version": "3.4", "phase": 1, "order": 2, "tier": 0.5, "note": "Like Miyabi and Yuzuha, she is boxed out by the Velina/Remielle triple-anomaly archetype, which leaves her no room to compete." },
                 { "version": "2.7", "phase": 1, "tier": 0, "note": "A full anomaly agent and a stunner in one, who rewrites anomaly team-building." }
             ]
         },
@@ -528,7 +528,7 @@
                 "She is clearly better for armorers than Nicole and Rina, and armorer teams take her automatically. Like Lucia for rupture, being irreplaceable in her archetype is what puts her in T0."
             ],
             "history": [
-                { "version": "3.4", "tier": 0, "order": 2, "note": "Robin is definitively better for armorers than Nicole and Rina, and an auto-include on armorer teams from day one. A clear, irreplaceable role like that is a T0 role, so she debuts at T0." }
+                { "version": "3.4", "phase": 1, "tier": 0, "order": 2, "note": "Robin is definitively better for armorers than Nicole and Rina, and an auto-include on armorer teams from day one. A clear, irreplaceable role like that is a T0 role, so she debuts at T0." }
             ]
         },
         "Roxy": {
@@ -537,7 +537,7 @@
                 "Roxy has no single dominating feature, but she does her job well across attack, rupture and armorer teams. Along with Norma, she set a new standard for stunners who double as sub-DPS, and she is now a stunner of choice for armorers and certain units like Sigrid and Pyrois that benefit from her wind mechanics."
             ],
             "history": [
-                { "version": "3.4", "order": 5, "tier": 0.5, "note": "Other lists have elevated Roxy to T0, but she is still undeniably a cut behind. This list is more fine-grained than most, and it still places her comfortably at T0.5." },
+                { "version": "3.4", "phase": 1, "order": 5, "tier": 0.5, "note": "Other lists have elevated Roxy to T0, but she is still undeniably a cut behind. This list is more fine-grained than most, and it still places her comfortably at T0.5." },
                 { "version": "3.2", "phase": 2, "tier": 0.5, "note": "A good stunner and sub-DPS for all crit-DPS teams. Nothing unique or dominating, but she does her job well for a wide range of teams." }
             ]
         },
@@ -585,7 +585,7 @@
                 "Pre-release playtesting puts Severian a clear step above the season 2 attackers at T0.5. Against wind-weak content he outperforms Sigrid; on neutral and ice-weak bosses she stays ahead."
             ],
             "history": [
-                { "version": "3.4", "order": 4, "tier": 0.5, "note": "There is no doubt that Severian is a fantastic agent with flexible teams and a strong damage ceiling, but we have yet to see how he compares with the agents yet to come, and how he does in an endgame that doesn't shill him." },
+                { "version": "3.4", "phase": 1, "order": 4, "tier": 0.5, "note": "There is no doubt that Severian is a fantastic agent with flexible teams and a strong damage ceiling, but we have yet to see how he compares with the agents yet to come, and how he does in an endgame that doesn't shill him." },
                 { "version": "3.3", "phase": 2, "order": 0, "tier": 0.5, "note": "He is a very strong attack agent - close in output to Sigrid (outside of wind-weak bosses where he tops her) - but season 3 is raising the bar and he may be overshadowed by other, even more powerful DPS agents." }
             ]
         },
@@ -595,7 +595,7 @@
                 "Sigrid's damage output is exceptional. She has flexible team building options and a relatively straightforward game plan. Sigrid set the bar for new attack agents and can handle a broad range of content without a hitch."
             ],
             "history": [
-                { "version": "3.4", "order": 1, "tier": 0, "note": "Sigrid has flexible team-building options and has proven she can face a wide range of matchups even without shill. Battle-tested and approved, she earns her T0 rank." },
+                { "version": "3.4", "phase": 1, "order": 1, "tier": 0, "note": "Sigrid has flexible team-building options and has proven she can face a wide range of matchups even without shill. Battle-tested and approved, she earns her T0 rank." },
                 { "version": "3.1", "phase": 2, "tier": 0.5, "order": 2, "note": "Slotting into a wide range of conventional attack team compositions, Sigrid starts in T0.5 with exceptional ice damage and an eye for potential promotion to T0." }
             ]
         },
@@ -639,7 +639,7 @@
                 "With an explosively high damage ceiling and a full package of capabilities, she will likely be the highest bar for armorers for the foreseeable future."
             ],
             "history": [
-                { "version": "3.4", "tier": 0, "order": 1, "note": "It should surprise no one that Sunbringer debuts at T0, like most void hunters." }
+                { "version": "3.4", "phase": 1, "tier": 0, "order": 1, "note": "It should surprise no one that Sunbringer debuts at T0, like most void hunters." }
             ]
         },
         "Sunna": {
@@ -680,7 +680,7 @@
                 "Vivian was a staple of anomaly teams until Nangong and Velina moved modern teams away from her. Her potential vision adds squad-wide damage and disorder buffs, which make her a strong partner for disorder teams again, Kafka's in particular."
             ],
             "history": [
-                { "version": "3.4", "order": 5, "tier": 0.5, "note": "Her potential vision realigns her as an alternate anomaly sub-DPS for Remielle, with Vivian lines focused on disorders instead of vortex. She will likely be Kafka's best-in-slot partner." },
+                { "version": "3.4", "phase": 1, "order": 5, "tier": 0.5, "note": "Her potential vision realigns her as an alternate anomaly sub-DPS for Remielle, with Vivian lines focused on disorders instead of vortex. She will likely be Kafka's best-in-slot partner." },
                 { "version": "3.0", "phase": 1, "tier": 1, "note": "Clearly overtaken by Nangong; no longer optimal." },
                 { "version": "2.8", "phase": 1, "tier": 0.5, "note": "Nangong's impact sinks in; Vivian is no longer essential." },
                 { "version": "1.7", "phase": 2, "tier": 0, "note": "Miyabi/Vivian/Astra proves to be the most dominant team in the game." },
@@ -704,7 +704,7 @@
                 "Ye Shunguang is among the strongest carries in the game. She wants plenty of ether veils, so Sunna or Zhao is close to required, but with them she clears most of endgame comfortably."
             ],
             "history": [
-                { "version": "3.4", "order": 3, "tier": 0, "note": "Endgame is trying to box her out in favor of Severian and Sigrid, and her roster of helpful teammates is thin. For now, though, thoughts of her dropping in the tier list are premature. That being said, her poor team flexibility predisposes her to losing her T0 rank if the game starts to push her out of key content." },
+                { "version": "3.4", "phase": 1, "order": 3, "tier": 0, "note": "Endgame is trying to box her out in favor of Severian and Sigrid, and her roster of helpful teammates is thin. For now, though, thoughts of her dropping in the tier list are premature. That being said, her poor team flexibility predisposes her to losing her T0 rank if the game starts to push her out of key content." },
                 { "version": "2.5", "tier": 0, "note": "Instantly the dominant DPS, bound to ether-veil supports like Zhao by her gimmick." }
             ]
         },
@@ -724,7 +724,7 @@
                 "She is also one of the best agents in Operation Bagel: high mobility, very frequent parries and generous invulnerability frames make her survivability exceptional. On reliability and account value, she remains T0."
             ],
             "history": [
-                { "version": "3.4", "order": 1, "tier": 0, "note": "Still the strongest rupture agent (yes, better than Starlight Billy). If you want rupture, she is your best option; whether rupture is in the meta right now has no bearing on her strength within it. Pyrois can help cover ether-weak content, but is no replacement for her against rupture bosses." },
+                { "version": "3.4", "phase": 1, "order": 1, "tier": 0, "note": "Still the strongest rupture agent (yes, better than Starlight Billy). If you want rupture, she is your best option; whether rupture is in the meta right now has no bearing on her strength within it. Pyrois can help cover ether-weak content, but is no replacement for her against rupture bosses." },
                 { "version": "2.0", "phase": 1, "tier": 0, "note": "The grandmaster who opens the rupture class. Her sheer damage ignores enemy defense, and she launches as a carry on Miyabi's level." }
             ]
         },
@@ -735,7 +735,7 @@
                 "Remielle has recently superseded her as the premier support option on anomaly teams, but Yuzuha is still a staple of top-tier anomaly team compositions."
             ],
             "history": [
-                { "version": "3.4", "order": 3, "tier": 0.5, "note": "Once the best and only true premier anomaly support, Yuzuha has had that role rightfully usurped by Remielle. Yuzuha is still an incredible support unit but drops a tier as she clearly cannot compete with the void hunter that reshaped anomaly teams." },
+                { "version": "3.4", "phase": 1, "order": 3, "tier": 0.5, "note": "Once the best and only true premier anomaly support, Yuzuha has had that role rightfully usurped by Remielle. Yuzuha is still an incredible support unit but drops a tier as she clearly cannot compete with the void hunter that reshaped anomaly teams." },
                 { "version": "2.1", "phase": 1, "tier": 0, "note": "Instantly replaces Astra as the premier anomaly support." }
             ]
         },

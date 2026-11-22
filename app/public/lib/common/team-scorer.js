@@ -270,9 +270,12 @@ const BURST_TOTALIZE = { 1: 1.0, 2: 2.0, 3: 3.0 };
 // contributed zero to her own burst. Priced on the `enhanced` scale, its closest documented
 // analogue, rather than on a guess at something larger.
 const BURST_LUMINIZE = { 1: 1.6, 2: 2.1, 3: 3.0 };
-// Maim is the armorer's inherent burst (parallel to a disorder), carried by the role rather
-// than by an explicit `damage.maim` - no unit annotates one.
+// Maim is the armorer's inherent burst, fired at will, carried by the role rather than by an
+// explicit `damage.maim` - no unit annotates one. [ARM-07]
 const BURST_MAIM = 1.5;
+// A scar (Sunbringer's ember scar) records the damage dealt and returns a share of it on detonation, so it scales the
+// whole burst rather than adding an instrument. Rung 3 is the ~40% return. [BURST-02]
+const BURST_SCAR_RETURN = { 1: 0.15, 2: 0.25, 3: 0.4 };
 
 // How much of that throughput converts into real impact. Stands in for the base-ATK gap
 // between roles, which is deliberately NOT modelled as a number: role and pseudoRole carry
@@ -2211,6 +2214,8 @@ export function getMaxBurstWeight(unit) {
     if (totalize > 0) sum += BURST_TOTALIZE[Math.min(3, totalize)];
     if (luminize > 0) sum += BURST_LUMINIZE[Math.min(3, luminize)];
     if (armorer || w(damage.maim) > 0) sum += BURST_MAIM;
+    const scar = w(damage.scar);
+    if (scar > 0) sum *= 1 + BURST_SCAR_RETURN[Math.min(3, scar)];
 
     return (sum * getBurstRoleFactor(roles)) / BURST_NORM;
 }

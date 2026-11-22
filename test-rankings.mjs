@@ -2755,8 +2755,10 @@ async function main() {
         const [rsr, csr, rcs] = [['Roxy', 'Sunbringer', 'Robin'], ['Claret', 'Sunbringer', 'Robin'], ['Roxy', 'Claret', 'Sunbringer']]
             .map(names => teamOf(kusa, names));
         assert(rsr && csr && rcs, 'kusa: expected viable Roxy/Sunbringer/Robin, Claret/Sunbringer/Robin and Roxy/Claret/Sunbringer');
-        assert(rsr.raw > csr.raw && csr.raw > rcs.raw,
-            `kusa: Roxy/Sunbringer/Robin (${rsr.raw.toFixed(1)}) > Claret/Sunbringer/Robin (${csr.raw.toFixed(1)}) > Roxy/Claret/Sunbringer (${rcs.raw.toFixed(1)})`);
+        // The single-armorer team beats both double-armorer teams; the two doubles are unordered, since a
+        // stunner beside a greedy Sunbringer may out-partner Robin (owner, 2026-11-22).
+        assert(rsr.raw > Math.max(csr.raw, rcs.raw),
+            `kusa: Roxy/Sunbringer/Robin (${rsr.raw.toFixed(1)}) must beat both Claret/Sunbringer/Robin (${csr.raw.toFixed(1)}) and Roxy/Claret/Sunbringer (${rcs.raw.toFixed(1)})`);
     });
 
     // TEST 104: Robin (3.4, ether defense, the armorer support). Her best team contains an armorer
@@ -3175,6 +3177,94 @@ async function main() {
         assert(aod != null && yixuan != null, `fixture: AoD ${aod}, best Yixuan ${yixuan}`);
         const band = rankBandEpsilon(Math.max(aod, yixuan));
         assert(yixuan - aod < band, `Full AoD (${aod.toFixed(1)}) must sit within one band (${band.toFixed(1)}) of the best Yixuan team (${yixuan.toFixed(1)})`);
+    });
+
+    // TEST 115: Claret's best team rates Excellent on every electric-weak boss (owner, 2026-11-22). With
+    // Robin (3.4) her best line is a stunner, Claret and Robin; on the released roster alone she is Great
+    // on UCC, The Defiler and the Sweeper. An anchor for the armorer raw scale against attack [CAL-04].
+    run('TEST 115: Claret rates Excellent on every electric-weak boss', () => {
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const electricWeak = bosses.filter(b => b.name !== NEUTRAL_BOSS.name
+            && (b.mechanics?.weaknesses ?? []).some(w => w.split(':')[0] === 'electric'));
+        assert(electricWeak.length >= 4, `fixture: only ${electricWeak.length} electric-weak bosses`);
+        const misses = [];
+        for (const boss of electricWeak) {
+            let best = null;
+            for (const { label, team } of allTeamEntries) {
+                if (!team.some(u => u.name === 'Claret')) continue;
+                const trace = {};
+                const raw = scoreTeamForBoss(team, boss, { trace });
+                if (raw <= 0 || trace.carryArchetype == null) continue;
+                const cal = calibrate(raw, trace.carryArchetype, calibration);
+                if (!best || cal > best.cal) best = { cal, label, team };
+            }
+            const rating = best ? getStrengthRating(best.cal, best.team).label : 'none';
+            if (rating !== 'Excellent') misses.push(`${boss.name}: best Claret team ${best?.label ?? '-'} rates ${rating} (${best?.cal.toFixed(1) ?? '-'})`);
+        }
+        assert(misses.length === 0, `Claret must rate Excellent on every electric-weak boss:\n      ${misses.join('\n      ')}`);
+    });
+
+    // TEST 116: fire-boss carry ladders, best team per carry, calibrated (owner, 2026-11-22). A rung in
+    // brackets is unordered; each rung's weakest must beat the next rung's strongest. A carry the boss
+    // disqualifies (Phoenix on anti-anomaly Kusarikku and Knot) is skipped. Wandering Hunter's
+    // rupture-only ladder (Banyue > Komano) lives in TEST 110.
+    run('TEST 116: fire-boss ladders — Pompey, Kusarikku, Knot, Blasphemer', () => {
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const LADDERS = [
+            ['pompey', [
+                ['Sunbringer', 'Phoenix'],
+                ['Banyue', 'Evelyn'],
+                ['Soldier 11'],
+                ['Komano'],
+            ]],
+            ['kusa', [
+                ['Sunbringer'],
+                ['Phoenix'],
+                ['Banyue', 'Evelyn'],
+                ['Soldier 11'],
+                ['Komano'],
+            ]],
+            ['knot', [
+                ['Sunbringer'],
+                ['Phoenix'],
+                ['Banyue', 'Evelyn'],
+                ['Soldier 11'],
+                ['Komano'],
+            ]],
+            ['truvia', [
+                ['Phoenix'],
+                ['Sunbringer'],
+                ['Banyue', 'Evelyn'],
+                ['Soldier 11'],
+                ['Komano'],
+            ]],
+        ];
+        const violations = [];
+        for (const [id, ladder] of LADDERS) {
+            const boss = bosses.find(b => b.id === id);
+            assert(boss, `${id} not found`);
+            const best = new Map();
+            for (const { team } of allTeamEntries) {
+                const trace = {};
+                const raw = scoreTeamForBoss(team, boss, { trace });
+                if (raw <= 0 || trace.carryArchetype == null) continue;
+                const cal = calibrate(raw, trace.carryArchetype, calibration);
+                for (const name of ladder.flat()) {
+                    if (team.some(u => u.name === name) && !(best.get(name) >= cal)) best.set(name, cal);
+                }
+            }
+            const rungs = ladder.map(r => r.filter(n => best.has(n)).map(n => ({ n, s: best.get(n) }))).filter(r => r.length);
+            const before = violations.length;
+            for (let i = 0; i + 1 < rungs.length; i++) {
+                const floor = rungs[i].reduce((m, t) => (t.s < m.s ? t : m));
+                const ceiling = rungs[i + 1].reduce((m, t) => (t.s > m.s ? t : m));
+                if (!(floor.s > ceiling.s)) violations.push(`${boss.name}: ${floor.n} (${floor.s.toFixed(1)}) should outrank ${ceiling.n} (${ceiling.s.toFixed(1)})`);
+            }
+            if (violations.length > before) {
+                violations.push(`${boss.name}: measured —\n          ${[...best].sort((a, b) => b[1] - a[1]).map(([n, s]) => `${n.padEnd(12)} ${s.toFixed(1)}`).join('\n          ')}`);
+            }
+        }
+        assert(violations.length === 0, `fire-boss ladders:\n      ${violations.join('\n      ')}`);
     });
 
     // Summary

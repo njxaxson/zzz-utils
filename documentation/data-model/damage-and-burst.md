@@ -1,8 +1,8 @@
 # `damage` and Burst Throughput
 
 `mechanics.damage` lists the distinctive damage types a unit deals: `enhanced`, `chain`,
-`aftershock`, `abloom`, `polarity`, `totalize`, `luminize`, `laceration`, `maim`, and the
-ultimate variants.
+`aftershock`, `abloom`, `polarity`, `totalize`, `luminize`, `laceration`, `maim`, `scar`
+[BURST-02], and the ultimate variants.
 
 A `damage` weight says how much of the kit delivers that kind of damage: its share of the unit's
 output and significance, **not** its modifier (owner, 2026-11-08). Kafka keeps `polarity: 3` after

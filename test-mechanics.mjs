@@ -2622,6 +2622,17 @@ async function main() {
         assert(onShill > yid, `the credit must rise on a rupture-shill boss: ${onShill} vs ${yid}`);
     });
 
+    // TEST 62: a scar returns a share of the burst already dealt, so it multiplies the burst weight
+    // rather than adding an instrument (Sunbringer's ember scar, ~40% at rung 3). [BURST-02]
+    run('TEST 62: damage.scar multiplies the burst weight', () => {
+        const sun = unitNamed('Sunbringer');
+        assert(sun.mechanics.damage.scar === 3, 'fixture: Sunbringer declares scar 3');
+        const without = structuredClone(sun);
+        delete without.mechanics.damage.scar;
+        const a = getMaxBurstWeight(new UnitContext(sun)), b = getMaxBurstWeight(new UnitContext(without));
+        assert(Math.abs(a / b - 1.4) < 1e-9, `scar 3 must multiply burst weight by 1.4, got ${a.toFixed(3)} / ${b.toFixed(3)}`);
+    });
+
     // Summary
     console.log('');
 

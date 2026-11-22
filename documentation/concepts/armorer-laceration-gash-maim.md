@@ -182,7 +182,6 @@ Excellent with a little margin (354.4; 22 gave 353.6). Only Claret and Sunbringe
 Claret there, but changed which stunner Claret prefers (rankings TEST 71, Lycaon over Koleda on
 Marionettes): a Maim fix must not reorder her stunners. A flat base cannot.
 
-**Calibration side effect.** Armorer has too few units for its own anchor and is pooled into attack's, so
-any lift in armorer raw raises the attack anchor: the attack factor moved 0.772 -> 0.748, about -3% on
-every attack line. Owner accepted it; a separate armorer anchor is not worth it with two armorers.
+**Calibration side effect, since removed.** At the time armorer teams counted toward attack's anchor, so
+this cost every attack line about 3% calibrated. One-way pooling [CAL-04] removed that coupling the same day.
 Pinned by mechanics TEST 54.

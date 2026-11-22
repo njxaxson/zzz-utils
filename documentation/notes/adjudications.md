@@ -135,12 +135,16 @@ Norma T0, Trigger T1, Nicole T0.5, Seed and Cissia T1. The per-agent reasons are
 
 ## Calibration and tuning rulings
 
-### `shillIntensity` stays, though no boss uses it
+### `shillIntensity` stays as the release-deadline lever
 
 Both uses were converted to real mechanics (Bringer → `weaknesses: ["ice:frost"]`, Aberrant →
 `weak: ["luminize"]`). **The field is kept.** Owner: number-fudging levers "are what allowed us
 to ship 3.2 on time… we should not be removing these capabilities, they are CRITICAL as a backup
 mechanism." `favored` is a separate claim, and a real one.
+
+**First use (2026-11-22, owner):** The Blasphemer carries `shillIntensity: 5` as the release-deadline
+escape hatch, so the favoured Phoenix beats Sunbringer there (464.9 to 449.1). It exists because calibration
+sets every archetype's ceiling equal (SCORE-165) and must be revisited with that fix.
 
 ### Rupture's mid-range sitting 28% below attack is not a defect
 

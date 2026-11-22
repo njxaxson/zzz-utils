@@ -152,13 +152,12 @@ async function computeAnchors() {
         distinctCarries[role] = availableUnits.filter(u => u.tags.includes(role)).length;
     }
 
-    // Fold each archetype's anchor pool into its host's. A pooled archetype still contributes its
-    // scores: if one ever climbs into the host's top-K the host's anchor moves, which is correct and
-    // is exactly what `anchorFromPooled` is emitted to make visible.
+    // Pooling is ONE-WAY: a pooled archetype borrows its host's factor, but its own teams never enter
+    // the host's anchor, so tuning it cannot move the host's scale. [CAL-04]
     const hostPools = {};
     for (const a of ownArchetypes) {
-        const pool = scores[`${a}:anchor-pool`] ?? [];
-        (hostPools[hostOf(a)] ??= []).push(...pool);
+        if (hostOf(a) !== a) continue;
+        (hostPools[a] ??= []).push(...(scores[`${a}:anchor-pool`] ?? []));
     }
 
     const fit = {};
@@ -208,9 +207,7 @@ async function computeAnchors() {
             ...(selfAnchor !== undefined ? { selfAnchor: Math.round(selfAnchor * 10) / 10 } : {}),
             ...(pooledFrom.length > 0 ? {
                 pooledFrom,
-                // How many of this host's top-K came from a pooled archetype. Zero today, and while
-                // it stays zero the pooling provably cannot move the host's scale. The moment it is
-                // non-zero, a pooled archetype is setting the host's anchor.
+                // Always zero under one-way pooling; kept so a regression is visible. [CAL-04]
                 anchorFromPooled: fit[host].topK.filter(e => e.owner !== host).length,
             } : {}),
             ...(ownPool.length > 0 && ownPool.length < LOW_CONFIDENCE_N ? { lowConfidence: true } : {}),

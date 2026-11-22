@@ -86,7 +86,7 @@ needs to land its burst.
 
 | Value | Units |
 |----|----|
-| 3 | Evelyn, Miyabi, Remielle, Yixuan |
+| 3 | Evelyn, Miyabi, Remielle, Sunbringer, Yixuan |
 | 1 | Alice, Aria, Harumasa, Promeia, Sigrid |
 
 **The greediest carry keeps the window; everyone else's greed is what is lost.** The charge is

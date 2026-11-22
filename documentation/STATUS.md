@@ -7,20 +7,20 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-22, after the wind-vortex rule [ELEM-02], the Full AoD trim [AOD-01], the rupture no-fuss stopgap [COMP-05], Maim as burst [ARM-07] and the ranking-test re-specs.
+**Last verified:** 2026-11-22, after Sunbringer's scar and greed [BURST-02], Knot of Rebirth, the Blasphemer escape hatch (SCORE-165) and one-way calibration pooling [CAL-04].
 
 ## Test status
 
 | Suite | State |
 |----|----|
-| mechanics | **61 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **113 pass, 0 fail**, exits 0. **No failures; `KNOWN_RED` is empty.** TEST 83 re-specified on best teams; TEST 114 pins Full AoD within a band of Yixuan on the Fiend |
+| mechanics | **62 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
+| rankings | **115 pass, 0 fail**, exits 0. **No failures; `KNOWN_RED` is empty.** TEST 83 re-specified on best teams; TEST 114 pins Full AoD within a band of Yixuan on the Fiend; TEST 115 pins Claret Excellent on every electric-weak boss; TEST 116 pins the fire-boss ladders |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
 | bucketing | **10 pass, 0 fail**, exits 0. The search is exact ([BUCK-04], SCORE-159); TEST 10 pins it. TEST 9 pins Ju Fufu going to Yixuan while YSG backfills with Astra; TEST 8 pins Norma's routing [SCAL-07] |
 | cohesion fixture | **12/12** owner judgements hold |
 | calibration freshness | both files match the current engine/data fingerprint **and** the current `pools` map |
-| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 68 (boss × archetype) groups and 85,658 teams |
+| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 74 (boss × archetype) groups and 93,801 teams |
 
 ```bash
 node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-plan.mjs && node test-bucketing.mjs && node test-cohesion.mjs
@@ -36,15 +36,15 @@ why an empty map still matters, and why a green suite is not evidence on its own
 * **Full review of top teams and archetypes per boss** (owner, 2026-11-17). The 3.4 burst re-tag,
   the free-chain and chain-buff repricing, and the tier moves have shifted most of the corpus, so
   every boss's top teams and archetype order need an eyeball pass once the ladder work settles.
-  In progress: flags in `matchups/top-teams-review.md` (gitignored), re-walked after [ELEM-01].
+  Two walks done (notes in `matchups/top-teams-review.md`, gitignored); every flag is fixed, adjudicated
+  or deferred. A last look at the boards moved since then (one-way pooling, Sunbringer) is optional.
 * **Tier notes changes** (owner, 2026-11-22). [CONFIRM: which entries]
-* **Sunbringer tweaks** (owner, 2026-11-22). [CONFIRM: which tweaks]
 
 ## Open
 
 | Issue | Priority | State |
 |----|----|----|
-| Top-teams review flags | high | Notes in `matchups/top-teams-review.md` (gitignored). Left: Phoenix must beat Sunbringer on the Blasphemer (after Sunbringer's tweaks) |
+| [Calibration sets every archetype's ceiling equal (SCORE-165)](issues/open/high-phoenix-only-level-with-evelyn-on-pompey.md) | high | After release (owner); the Blasphemer `shillIntensity: 5` escape hatch rides on it |
 
 ## Deferred
 

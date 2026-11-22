@@ -68,9 +68,9 @@ fold their scores into a host's pool instead:
 const ARCHETYPE_POOLS = { armorer: 'attack' };
 ```
 
-A pooled archetype still contributes its scores to the host's pool, so if one ever climbs into the
-host's top-K the host's anchor moves — correct, and `anchorFromPooled` on the host is emitted to
-make it visible. While that stays `0`, pooling provably cannot move the host's scale.
+Pooling is **one-way** [CAL-04]: a pooled archetype borrows the host's factor, but its own teams
+never enter the host's anchor, so retuning it cannot move the host's scale. `anchorFromPooled` on
+the host is still emitted and is always `0`; a non-zero value means the rule has regressed.
 
 The artifact says so itself. A pooled row carries `pooledInto` and `selfAnchor` (its own top-K mean,
 diagnostic only), while `anchor` holds the anchor it is actually calibrated against, so
@@ -91,7 +91,7 @@ A pooled archetype is **not self-absorbing**, in both directions. This is the on
 it is a standing maintenance obligation rather than a one-off:
 
 * A retune of the pooled archetype's own output moves its calibrated scores, and therefore its
-  strength labels. Previously absorbed by the anchor moving with it; now not.
+  strength labels. It is not absorbed: under one-way pooling the anchor never moves with it.
 * A retune of the **host's** ceiling rescales the pooled archetype with no change to it at all.
 
 Companion rule to "a linear retune is absorbed; a non-linear one is not":
@@ -198,3 +198,17 @@ headroom below the lowest thing currently considered acceptable.
 
 Both warnings it drives are advisory. Nothing about the number changes a score; it changes whether
 a human is told to look.
+
+### [CAL-04] Pooling is one-way: the pooled archetype never sets the host's anchor
+
+Armorer is pooled into attack (two armorers). Until 2026-11-22 its teams also entered attack's anchor
+pool, and by then 6 of attack's top 10 were Sunbringer or Claret lines. Every armorer retune then moved
+every attack score: re-sizing Maim [ARM-07] cost attack about 3% calibrated, and an ember-scar probe on
+Sunbringer would have cost attack about 3% more and taken Claret back out of Excellent on The Defiler.
+
+Owner ruling: armorer keeps attack's factor ("attackers mock armorer data"), but armorer teams no longer
+count toward attack's anchor. Attack's anchor fell 534.5 -> 518 (factor 0.748 -> 0.772); anomaly and
+rupture unchanged; certification passes. **Distortion check:** armorer's own top-10 mean (527.4 raw)
+calibrates to about 407 with attack's factor, about 1.8% above the 400 a self-anchored archetype's top
+teams land on; under two-way pooling it sat about 1.3% below. Same size, opposite sign, within the
+"top teams land slightly above target" behaviour calibration already allows.

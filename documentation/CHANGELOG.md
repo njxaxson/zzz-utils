@@ -9,6 +9,29 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**3.4 first half: Sunbringer and Robin available**, 2026-11-22. Both flipped to `available: true`; every 3.4
+tier note now carries a phase (Kafka 2, the rest 1). The released-roster calibration now matches the
+preview one (Kafka is not in anomaly's anchor); certification passes; every suite passes.
+
+**Sunbringer scar and greed; Knot of Rebirth; Blasphemer escape hatch**, 2026-11-22. Sunbringer gains
+`damage.scar: 3` (ember scar returns ~40% of the burst already dealt, so it multiplies her burst weight
+[BURST-02]) and `scaling.greedy: 3`: about +18 calibrated, and a window clash beside Evelyn, Yixuan or
+Miyabi. New boss Knot of Rebirth (`knot`, unavailable; fire-weak, armorer shill, anti-anomaly, favours
+Sunbringer). The Blasphemer gets `shillIntensity: 5` so Phoenix beats Sunbringer (464.9 to 449.1), an
+escape hatch tied to the new open SCORE-165 (calibration sets every archetype's ceiling equal). Rankings
+TEST 103 now leaves the two double-armorer teams unordered (single still beats both); new TEST 116 pins the
+fire-boss ladders (Pompey, Kusarikku, Knot, Blasphemer).
+
+**Claret pinned Excellent on electric-weak bosses**, 2026-11-22. New rankings TEST 115: her best team rates
+Excellent on UCC, Typhon, The Defiler, the Sweeper and Kusarikku (362.3 to 409.6, all with Robin). On the
+released roster alone she is Great on UCC, The Defiler and the Sweeper. An armorer-vs-attack anchor [CAL-04].
+
+**One-way calibration pooling**, 2026-11-22 [CAL-04] (owner). Armorer keeps attack's calibration factor,
+but armorer teams no longer count toward attack's anchor, so armorer retunes stop moving every attack
+score. Attack anchor 534.5 -> 518 (factor 0.748 -> 0.772), undoing the ~3% attack cost of the Maim
+re-size; anomaly and rupture unchanged. Armorer's own top teams now calibrate about 1.8% above target
+(about 1.3% below before). No raw score moved; every suite passes; certification passes.
+
 **Maim priced as burst: `MAIM_BASE` 8 -> 24**, 2026-11-22 [ARM-07]. Maim is fired at will, so it is burst,
 not a disorder-sized reaction. 7,431 rows up, all Claret or Sunbringer teams, 0 exceptions. Defiler
 Roxy/Claret/Robin 354.4, Excellent. Armorer is pooled into the attack calibration anchor, so the attack

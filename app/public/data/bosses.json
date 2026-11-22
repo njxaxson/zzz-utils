@@ -342,7 +342,25 @@
             "anti": [],
             "assists": 3,
             "chainParry": true,
-            "control": 2
+            "control": 2,
+            "shillIntensity": 5
+        }
+    },
+    {
+        "id": "knot",
+        "name": "Knot of Rebirth",
+        "shortName": "Knot of Rebirth",
+        "image": "./assets/bosses/placeholder.webp",
+        "released": 3.4,
+        "available": false,
+        "favored": ["Sunbringer"],
+        "mechanics": {
+            "weaknesses": ["fire"],
+            "resistances": ["ice"],
+            "shill": "armorer",
+            "anti": ["anomaly"],
+            "assists": 3,
+            "chainParry": true
         }
     }
 ]

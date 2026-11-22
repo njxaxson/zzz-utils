@@ -218,3 +218,16 @@ Nothing. The mapping is complete and applied (2026-11-17), including Promeia's
   * `damage.chain` read as magnitude, `scaling.chains` as centrality.
 * Then the re-tag is applied one step at a time and measured, and the per-rung engine values
   (`CHAIN_MAGNITUDE`, `ULTIMATE_MAGNITUDE`, the burst rungs) are set from what falls out.
+
+## Code notes
+
+### [BURST-02] `damage.scar` multiplies the whole burst
+
+Sunbringer's ember scar records the damage she deals and returns a share of it when detonated (owner,
+2026-11-22: about 40%). So it is not another instrument added to the burst sum; it scales the sum. A
+kit that loads double ultimates, heavy chains, an enhanced attack and Maim into the stun window gets a
+correspondingly large extra block. `BURST_SCAR_RETURN` is `{ 1: 0.15, 2: 0.25, 3: 0.4 }`; Sunbringer
+declares `scar: 3`, so her burst weight goes 3.25 -> 4.54. Burst weight only reaches small channels
+(stun emergence, recovery debuffs, a stunner sub-DPS's own output), and with `scaling.greedy: 3` this
+lifted her about 18 calibrated. Before this, ember scar was approximated by `enhanced: 2`; she now
+also has a real enhanced attack, which keeps that key. Pinned by mechanics TEST 62.
