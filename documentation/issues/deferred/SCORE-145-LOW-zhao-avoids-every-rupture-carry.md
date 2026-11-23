@@ -6,7 +6,7 @@ area: data
 status: deferred
 opened: 2026-10-15
 tags: [ARCH-04, ARCH-06]
-related: [medium-nangong-pyrois-sunna-underscored-on-vesper.md]
+related: [SCORE-143-MEDIUM-nangong-pyrois-sunna-underscored-on-vesper.md]
 ---
 
 ## Symptom

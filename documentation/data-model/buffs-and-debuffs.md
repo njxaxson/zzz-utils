@@ -430,7 +430,7 @@ its own moves nothing, since a stunner's own burst is not priced); `ultimates: 2
 by under 1 point except Pyrois on Horizon (+5, where the wind state switches on her strong double
 ultimate). Mechanics TEST 59 pins the pricing; rankings TEST 105 pins the YSG position across YSG bosses and TESTs 107–110 the
 rupture ladders. The Roxy-beside-rupture question this raised was resolved as working as intended:
-[SCORE-149](../issues/resolved/high-roxy-trails-ju-fufu-beside-rupture-carries.md).
+[SCORE-149](../issues/resolved/SCORE-149-HIGH-roxy-trails-ju-fufu-beside-rupture-carries.md).
 
 ### [BUFF-14] A weight-1 damage tag is a third of a recipient
 
@@ -483,7 +483,7 @@ Measured: 43,879 of 197,186 rows moved, as expected for the most common buff in 
 **Open: crit damage looks overpriced.** Per weight, crit damage pays 0.7 × relevance 2 = 1.4 into
 an attacker, against 1.5 for general damage. But +30% crit damage on a carry at around 70–75% crit
 rate and 180–200% crit damage is only about +10% damage. General damage is a true final multiplier
-(owner: "+20% is +20%"). Deferred as [SCORE-150](../issues/deferred/medium-crit-damage-buff-looks-overpriced.md).
+(owner: "+20% is +20%"). Deferred as [SCORE-150](../issues/deferred/SCORE-150-MEDIUM-crit-damage-buff-looks-overpriced.md).
 
 ### [BUFF-17] A stunless carry keeps 0.7 of a chain-damage buff
 

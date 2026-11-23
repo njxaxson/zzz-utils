@@ -2148,7 +2148,7 @@ function getGreed(unit) {
  * How much burst window this team is short of, in greed units. Zero unless at least TWO units
  * need the window above the floor; the greediest keeps it, everyone else's greed is squeezed
  * out. The value-scaling is unverifiable on today's roster — see
- * documentation/issues/deferred/low-greed-value-scaling-cannot-be-tested-on-todays-roster.md.
+ * documentation/issues/deferred/SCORE-141-LOW-greed-value-scaling-cannot-be-tested-on-todays-roster.md.
  */
 function getBurstContention(team) {
     const greeds = team.map(getGreed).filter(g => g > GREED_CONTENTION_FLOOR);

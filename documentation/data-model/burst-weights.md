@@ -1,7 +1,7 @@
 # Burst weights: in-game multipliers to declared weight
 
 > **Applied 2026-11-17.** The bands are the owner's; `units.json` carries them.
-> Resolved as [SCORE-161](../issues/resolved/high-chain-and-ultimate-magnitudes-drifted-from-game-data.md).
+> Resolved as [SCORE-161](../issues/resolved/SCORE-161-HIGH-chain-and-ultimate-magnitudes-drifted-from-game-data.md).
 
 This is the companion to [buff weights](buff-weights.md): the weight a `damage.chain`,
 `damage['ultimate:*']` or `damage.enhanced` entry **should** carry, given the in-game multiplier.

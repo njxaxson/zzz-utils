@@ -118,7 +118,7 @@ current reasons:
   different treatment.
 
 Neither reason has been tested; one mechanism may well serve both. See
-[the deferred issue](../issues/deferred/medium-intended-neutral-avoided-use-different-mechanisms.md).
+[the deferred issue](../issues/deferred/SCORE-144-MEDIUM-intended-neutral-avoided-use-different-mechanisms.md).
 
 **What stays unprotected.** Within one unit, avoided must never come out better than neutral. No
 unit can be both today (Nangong is intended or neutral; Soukaku intended or avoided), but a future

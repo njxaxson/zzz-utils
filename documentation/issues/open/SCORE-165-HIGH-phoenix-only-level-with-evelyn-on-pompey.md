@@ -6,7 +6,7 @@ area: scoring
 status: open
 opened: 2026-11-22
 tags: [CAL-04]
-related: [high-priest-pays-rupture-a-flat-8-for-its-shill.md]
+related: [SCORE-163-HIGH-priest-pays-rupture-a-flat-8-for-its-shill.md]
 ---
 
 ## Symptom
@@ -38,6 +38,8 @@ applies there in reverse.
 
 **Escape hatches to revisit with it:** `shillIntensity: 5` on The Blasphemer (2026-11-22), which exists
 only to put Phoenix over Sunbringer there.
+
+**Final walk, 2026-11-23:** Pompey shows Sunbringer 424.4 over Phoenix/Remielle/Velina 393.2 (about 4 bands). Owner: Phoenix should lead, but the ranking is acceptable for release. Bucketing would rather spend Sunbringer here and keep Phoenix for an anomaly-centric boss. Re-check Pompey when this is fixed.
 
 ## Resolution
 

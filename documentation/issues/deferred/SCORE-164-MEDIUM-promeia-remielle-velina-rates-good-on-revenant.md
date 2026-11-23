@@ -7,7 +7,7 @@ status: deferred
 opened: 2026-11-22
 deferred-reason: Owner would have to test in game whether this specific team really is Good there; parked until then.
 tags: [WEAK-04]
-related: [high-priest-pays-rupture-a-flat-8-for-its-shill.md]
+related: [SCORE-163-HIGH-priest-pays-rupture-a-flat-8-for-its-shill.md]
 ---
 
 ## Symptom

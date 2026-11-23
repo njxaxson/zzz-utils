@@ -7,7 +7,7 @@ status: deferred
 opened: 2026-11-22
 deferred-reason: Right direction long-term, but its blast radius (every shill and anti boss) is too risky this close to the 3.4 release (owner, 2026-11-22).
 tags: [ELEM-01, WEAK-04]
-related: [high-billy-loses-a-sixth-of-his-score-off-element-on-priest.md]
+related: [SCORE-162-HIGH-billy-loses-a-sixth-of-his-score-off-element-on-priest.md]
 ---
 
 ## Symptom

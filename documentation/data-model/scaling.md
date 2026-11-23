@@ -109,7 +109,7 @@ cannot both hold the field are a **role** collision, and nothing charges for tha
 
 The value-scaling is also unverifiable on today's roster: every contender is annotated 3, so
 every clash is 3+3 and no fixture can tell scaling from a flat charge. See
-[the deferred issue](../issues/deferred/low-greed-value-scaling-cannot-be-tested-on-todays-roster.md).
+[the deferred issue](../issues/deferred/SCORE-141-LOW-greed-value-scaling-cannot-be-tested-on-todays-roster.md).
 
 ## `scaling.maim` — fed by a teammate's Maim
 

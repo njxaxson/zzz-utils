@@ -1,21 +1,28 @@
 # Issues
 
-One issue, one file. The folder a file sits in is its status; the prefix on its name is its
-priority. There is no central list to keep in sync — `ls` is the list.
+One issue, one file. The folder a file sits in is its status; the ticket number at the start of
+its name identifies it, and the priority after the number is its priority. There is no central
+list to keep in sync — `ls` is the list.
 
 ## Naming
 
 ```
-<priority>-<slug>.md
+<TICKET>-<PRIORITY>-<slug>.md
 ```
 
-Priority is one of `critical-`, `high-`, `medium-`, `low-`, `trivial-`.
+* `<TICKET>` is the ticket id, e.g. `SCORE-156`, copied from the `id:` line in the front matter.
+  It is never reused or renumbered.
+* `<PRIORITY>` is upper case, one of `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `TRIVIAL`.
+* `<slug>` is lower-case, hyphen-separated.
 
-The slug names a **concrete instance**, not a mechanism. `high-aria-remielle-velina-underrated-on-solo.md`,
-not `high-support-valuation.md`. A reader should be able to hold the real units in their head and
+Example: `SCORE-156-HIGH-free-chains-undercredited-without-declared-chain-scaling.md`.
+
+The slug names a **concrete instance**, not a mechanism. `SCORE-200-HIGH-aria-remielle-velina-underrated-on-solo.md`,
+not `SCORE-200-HIGH-support-valuation.md`. A reader should be able to hold the real units in their head and
 check the claim — that is the project's own writing rule and it applies hardest here.
 
-Renaming a file to change its priority is fine and expected.
+Renaming a file to change its priority is fine and expected: change the `<PRIORITY>` segment and
+keep the ticket number.
 
 ## Front matter
 

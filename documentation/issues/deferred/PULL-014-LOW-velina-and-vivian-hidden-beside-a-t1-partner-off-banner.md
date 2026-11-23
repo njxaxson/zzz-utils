@@ -6,7 +6,7 @@ area: pull
 status: deferred
 opened: 2026-10-29
 tags: [GAP-06, PULL-06]
-related: [low-velina-listed-only-as-a-wind-fallback.md, medium-vortex-teams-are-not-a-shape-the-pull-engine-knows.md]
+related: [PULL-011-LOW-velina-listed-only-as-a-wind-fallback.md, PULL-013-MEDIUM-vortex-teams-are-not-a-shape-the-pull-engine-knows.md]
 deferred-reason: Found while closing PULL-013; banner-T0 covers Velina today, and the threshold touches every anomaly roster.
 ---
 
