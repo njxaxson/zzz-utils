@@ -4524,8 +4524,8 @@ a.rec-unit:hover {
 
 .tier-list-grid {
     display: grid;
-    /* Floors fit the fullest cell per column (6 / 4 / 3 / 3 tiles) on one row. */
-    grid-template-columns: auto minmax(390px, 1.9fr) minmax(265px, 1.3fr) minmax(203px, 1fr) minmax(203px, 1fr);
+    /* Floors fit the fullest cell per column (6 / 5 / 3 / 3 tiles) on one row. */
+    grid-template-columns: auto minmax(390px, 1.8fr) minmax(322px, 1.4fr) minmax(203px, 1fr) minmax(203px, 1fr);
     gap: 0;
     background: transparent;
     border-radius: 8px;
@@ -4849,7 +4849,7 @@ button.tier-label {
 /* Below this the floors no longer fit, so the columns flex and wrap. */
 @media (max-width: 1200px) {
     .tier-list-grid {
-        grid-template-columns: auto 1.9fr 1.3fr 1fr 1fr;
+        grid-template-columns: auto 1.8fr 1.4fr 1fr 1fr;
     }
 }
 
