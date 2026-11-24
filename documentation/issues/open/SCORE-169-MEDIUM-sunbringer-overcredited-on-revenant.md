@@ -14,7 +14,7 @@ related: [SCORE-165-HIGH-phoenix-only-level-with-evelyn-on-pompey.md]
 Final pre-release walk: on Infernal Revenant (weak wind and ice, resists physical, attack shill,
 Sigrid/Severian favoured, assists 3, chain parry, control 1) Roxy/Sunbringer/Robin scores 356.8
 (Excellent, #40 overall, sixth profile), over Seed/Sigrid, Pyrois, Yixuan and Claret. She is off-element
-(fire) on an attack-shill boss. Owner: overcredited.
+(fire) on an attack-shill boss. Owner: while the profile ranking placement is correct, the score itself is overcredited.
 
 **To resolve after the 3.4 release** (owner: board "passable enough for release").
 

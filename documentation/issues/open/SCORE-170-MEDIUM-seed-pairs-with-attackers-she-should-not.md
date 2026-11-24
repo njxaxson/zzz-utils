@@ -27,6 +27,8 @@ Revenant board, Seed + Sigrid and Seed + Severian profiles.
 Not investigated. The missing piece is a vocabulary for "this attack carry does not want Seed beside
 it"; there is currently no anti-pairing mechanic for dual-attacker shapes.
 
+The likely solution is to add a unique key `scaling.dominant=true`. Any team with two dominant DPS is heavily penalized. Seed herself would be dominant and would therefore have a limited number of attackers to join with. The following attackers would be marked dominant: YSG, Sigrid, Severian, Seed, Hugo.  This would let Seed be paired with suboptimal-but-still-suitable attackers such as Nekomata, Pyrois, Evelyn, SAnby, Soldier 11, Ellen, Harumasa, Zhu Yuan, Corin, Billy, Anton. (Seed's optimal teammates would be Cissia and Orphie.)
+
 ## Resolution
 
 -

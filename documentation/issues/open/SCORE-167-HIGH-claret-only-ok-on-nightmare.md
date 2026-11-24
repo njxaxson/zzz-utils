@@ -29,6 +29,8 @@ Released calibration, Nightmare board: best Claret, Evelyn and Severian lines.
 Not investigated; owner has notions. Note: with no shill bonus for armorers here and Claret off-element,
 none of the armorer credits is engaging her answer to `control`.
 
+Owner highly suspects that the partial detachment of armorer calibration from attack (and just a generally poor alignment of armorer vs. attack scales) is the cause. 
+
 ## Resolution
 
 -

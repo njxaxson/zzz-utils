@@ -525,14 +525,13 @@
             ]
         },
         "Robin": {
-            "summary": "The dedicated armorer support, and an auto-include on armorer teams.",
+            "summary": "The dedicated armorer support, and at least for now, a relative auto-include on armorer teams.",
             "detail": [
                 "Much like Lucia, Robin only supports one archetype - armorers - but she does that one job extremely well. She will see no play outside armorer compositions.",
-                "Without her w-engine, Robin's primary strength over Rina for armorers is that Robin has a defensive assist, which is critically important in modern endgame.",
-                "While M1 Rina will likely surpass M0W0 Robin, this list compares them both at M0W0, and at that investment, Robin is clearly the preferred support agent for all armorer teams."
+                "If you have at least M1W1 Rina, then Rina is better for armorers unless you have Robin's w-engine. When comparing both at M0W0, though, the choice of Robin over Rina is particularly clear cut."
             ],
             "history": [
-                { "version": "3.4", "phase": 1, "tier": 0, "order": 2, "note": "Robin is definitively better for armorers than Nicole and the evasive-assist Rina, and an auto-include on armorer teams from day one. A clear, irreplaceable role like that paints only one picture: Robin premieres at T0." }
+                { "version": "3.4", "phase": 1, "tier": 0, "order": 2, "note": "Robin is definitively better for armorers than Nicole and the evasive-assist M0W0 Rina, and a near auto-include on armorer teams from day one. A clear, irreplaceable role like that paints only one picture: Robin premieres at T0." }
             ]
         },
         "Roxy": {

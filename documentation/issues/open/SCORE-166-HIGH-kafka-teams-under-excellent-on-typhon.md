@@ -19,7 +19,9 @@ no shill, assists 3) the best Kafka lines are Kafka/Remielle/Vivian 346.0 (#12) 
 **Sanguine Sweeper (added 2026-11-23):** Full AoD 400.4 leads Kafka/Vivian/Yuzuha 364.4 by 36 (first-walk flag: Kafka should beat AoD). Owner: Sweeper and UCC are Kafka's best bosses, so she should be stronger here. Note: UCC is `anti: ["anomaly"]`, so the engine disqualifies Kafka there outright; check whether that matches the owner's view when this is worked.
 
 **To resolve after the 3.4.1 release, before Kafka ships in the second half** (owner). Kafka is
-`available: false`, so released-roster boards are unaffected.
+`available: false`, so released-roster boards are unaffected. Note that there is some boss remodeling 
+that this depends on: there is an idea to refine the way bosses shill and anti-shill archetypes that 
+is necessary to make Kafka have a viable matchup on UCC. 
 
 ## Reproduction
 
