@@ -4524,8 +4524,8 @@ a.rec-unit:hover {
 
 .tier-list-grid {
     display: grid;
-    /* Floors fit the fullest cell per column (6 / 5 / 3 / 3 tiles) on one row. */
-    grid-template-columns: auto minmax(390px, 1.8fr) minmax(322px, 1.4fr) minmax(203px, 1fr) minmax(203px, 1fr);
+    /* Fallback only. fitColumns() in tier-list.js sets the real widths from tile capacity. */
+    grid-template-columns: max-content 1.8fr 1.4fr 1fr 1fr;
     gap: 0;
     background: transparent;
     border-radius: 8px;
@@ -4843,13 +4843,6 @@ button.tier-label {
         max-height: 75vh;
         border-radius: 12px 12px 0 0;
         padding-bottom: calc(1rem + env(safe-area-inset-bottom));
-    }
-}
-
-/* Below this the floors no longer fit, so the columns flex and wrap. */
-@media (max-width: 1200px) {
-    .tier-list-grid {
-        grid-template-columns: auto 1.8fr 1.4fr 1fr 1fr;
     }
 }
 

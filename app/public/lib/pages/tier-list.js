@@ -218,6 +218,79 @@ function renderTierList(units, newestVersion) {
     }).join('');
 
     grid.innerHTML = headerRow + rows;
+    fitColumns();
+}
+
+// --- Column fitting ---
+// Widths come from tile capacity, not fixed floors: count how many tiles fit in one row at this
+// width, hand them out to the columns so the fewest tier rows wrap, and share the leftover equally.
+
+const FIT_EPSILON = 0.5; // px of headroom per column, so sub-pixel rounding never wraps a tile
+
+// The per-column tiles-per-row that minimises total grid height. A tier row is as tall as its
+// tallest cell, so wrapping a column only costs where that column is the tallest.
+function allocateCaps(counts, total) {
+    const maxes = COLUMNS.map((_, c) => Math.max(1, ...counts.map(row => row[c])));
+    const height = caps => counts.reduce(
+        (sum, row) => sum + Math.max(1, ...row.map((n, c) => Math.ceil(n / caps[c]))), 0);
+
+    let best = null;
+    const caps = [];
+    const search = (c, left) => {
+        if (c === COLUMNS.length) {
+            const candidate = { caps: [...caps], height: height(caps), used: caps.reduce((a, b) => a + b, 0) };
+            if (!best || candidate.height < best.height
+                || (candidate.height === best.height && candidate.used > best.used)) best = candidate;
+            return;
+        }
+        // Leave at least one tile for every column still to come.
+        for (let cap = 1; cap <= Math.min(maxes[c], left - (COLUMNS.length - 1 - c)); cap++) {
+            caps[c] = cap;
+            search(c + 1, left - cap);
+        }
+    };
+    search(0, total);
+    return best.caps;
+}
+
+let lastFitWidth = -1;
+
+function fitColumns() {
+    const grid = document.getElementById('tier-list-grid');
+    const cells = [...grid.querySelectorAll('.tier-row')].map(row => [...row.querySelectorAll('.tier-cell')]);
+    if (!cells.length) return;
+    lastFitWidth = grid.clientWidth;
+
+    const counts = cells.map(row => row.map(cell => cell.querySelectorAll('.unit-card').length));
+    const styles = cells[0].map(cell => getComputedStyle(cell));
+    const gap = parseFloat(styles[0].columnGap) || 0;
+    const tile = grid.querySelector('.unit-card')?.offsetWidth || 56;
+    // Padding and left margin sit inside the track, around the tiles.
+    const overhead = styles.map(s => parseFloat(s.paddingLeft) + parseFloat(s.paddingRight)
+        + parseFloat(s.marginLeft) + FIT_EPSILON);
+    const label = parseFloat(getComputedStyle(grid).gridTemplateColumns) || 0;
+
+    const free = grid.clientWidth - label - overhead.reduce((a, b) => a + b, 0);
+    const capacity = Math.floor((free + COLUMNS.length * gap) / (tile + gap));
+    if (capacity < COLUMNS.length) { // Too narrow for a tile per column: the stylesheet's fr columns take over.
+        grid.style.gridTemplateColumns = '';
+        return;
+    }
+
+    const caps = allocateCaps(counts, capacity);
+    const content = caps.map(cap => cap * tile + (cap - 1) * gap);
+    const slack = Math.max(0, free - content.reduce((a, b) => a + b, 0)) / COLUMNS.length;
+    const widths = content.map((w, c) => Math.floor((w + overhead[c] + slack) * 100) / 100);
+    grid.style.gridTemplateColumns = `max-content ${widths.map(w => `${w}px`).join(' ')}`;
+}
+
+// Re-fit when the grid's width changes. Deferred out of the callback: refitting changes row
+// heights, and the observer would otherwise be notified of that inside its own callback.
+function watchGridWidth() {
+    const grid = document.getElementById('tier-list-grid');
+    new ResizeObserver(() => {
+        if (grid.clientWidth !== lastFitWidth) setTimeout(fitColumns);
+    }).observe(grid);
 }
 
 // --- Intro and Recent Changes ---
@@ -448,6 +521,7 @@ async function init() {
     const shownNames = available.map(u => u.name);
     const newestVersion = newestEntry(shownNames.flatMap(tierMoves))?.entry ?? null;
     renderTierList(available, newestVersion);
+    watchGridWidth();
     renderBands();
     renderRecentChanges(shownNames);
     wirePanel(new Map(available.map(u => [u.id, u])));
