@@ -227,6 +227,25 @@ tier is what the wasted-vortex cohesion charge compares against `VORTEX_PRIMARY_
 compression and pooling all scale the **payout** instead. Let any of them touch the stored value
 and the charge silently stops firing, worth about +70 to the team it exists to punish.
 
+**Why compress at all.** A vortex tier is a damage ratio out of the game, and a team's value was
+argued not to be linear in any one damage channel. That is the same argument and the same shape as
+buff delivery, which prices a buff at the square root of its L4 coefficient ([COH-03]).
+
+**Why 2 is the anchor.** Fire, physical and ether all sit at 2, so they do not move at all and only
+the outliers compress:
+
+| Element | Raw tier | Paid as |
+|----|----|----|
+| ice | 4.5 | 3.00 |
+| electric | 1 | 1.41 |
+| the variants | 0.8 | 1.26 |
+
+The ice:ether ratio falls from 2.25 to 1.50.
+
+**Re-check pending.** The original reasoning also said "the score sums many channels and then
+soft-caps". The L4 soft cap has since been removed, so this argument needs re-measuring against
+the uncapped engine, not just rewording (`scorer-math-every-curve-earns-its-place.md`, step 2).
+
 
 ### [VTX-05] A vortex event has one damage number, and it is paid once
 

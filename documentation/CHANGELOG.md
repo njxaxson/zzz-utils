@@ -9,6 +9,24 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Scorer cleanup, score-neutral part**, 2026-11-25 (post-3.4 branch; the first phase of the
+nuanced-archetype-shill round):
+
+* L2 tier credit is a per-role table [PIPE-07], and DPS credit shares come from one function
+  [PIPE-08].
+* Floors are named and share a `floored` helper.
+* `scoreBossMatchup` is split into one function per sub-concern.
+* The stale soft-cap comments are fixed. The [VTX-04] re-check is still pending.
+
+Byte-identical scores (strict and lenient, preview units, every variation) and identical anchors.
+
+**Round only for display**, 2026-11-25. L2 and L3 terms are no longer rounded mid-calculation;
+only the final team score keeps its one-decimal output precision.
+
+* 23,015 rows moved, none by more than 1.3.
+* Three near-zero teams crossed the viability line in both directions.
+* Anchors are unchanged and every suite passes.
+
 **3.4 first half: Sunbringer and Robin available**, 2026-11-22. Both flipped to `available: true`; every 3.4
 tier note now carries a phase (Kafka 2, the rest 1). The released-roster calibration now matches the
 preview one (Kafka is not in anomaly's anchor); certification passes; every suite passes.

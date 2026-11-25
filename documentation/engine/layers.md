@@ -272,3 +272,43 @@ rises to compensate. Miyabi moves for real, because many top anomaly teams don't
 loses #1 on Aberrant (to Phoenix and Aria) and on Marionettes (to Dialyn/Yixuan/Lucia), and keeps
 Butcher, Bringer and Revenant. Ye Shunguang keeps Defiler, Thrall and Nightmare; Sunbringer keeps
 Kusarikku and Blasphemer.
+
+### [PIPE-07] L2 tier credit is a table
+
+Tiers in `units.json` only take half-step values from 0 to 4, so the old linear formulas only ever
+produced nine numbers per role. They are written out as `CARRY_TIER_CREDIT` and
+`SUPPORT_TIER_CREDIT`, each giving `[strict, lenient]` per tier. Supports, stunners and defense
+share the second table.
+
+| Tier | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 |
+|----|----|----|----|----|----|----|----|----|----|
+| Carry, strict | 40 | 35 | 18 | 15 | −10 | −25 | −65 | −90 | −120 |
+| Carry, lenient | 40 | 35 | 18 | 15 | −5 | −10 | −25 | −35 | −50 |
+| Support/stun/defense, strict | 15 | 13 | 7 | 5 | 0 | −20 | −35 | −35 | −35 |
+| Support/stun/defense, lenient | 15 | 13 | 7 | 5 | 0 | −8 | −15 | −15 | −15 |
+
+* **Credit share:** only a carry's positive credit is scaled by its credit share [PIPE-08];
+  penalties never are.
+* **Guard:** `tierCredit` throws on any tier that is not a half-step from 0 to 4.
+* **Named constants:** the rank, titled, wasted-buff and totalize-shape numbers sit beside the
+  tables as named constants.
+
+Written as a table, the shape can be questioned. **[CONFIRM: is the 17-point carry drop from T0.5
+to T1 intended, when T1 to T1.5 drops only 3?]**
+
+Landed 2026-11-25 with byte-identical scores (strict and lenient, preview units, every variation).
+
+### [PIPE-08] A DPS unit's credit shares come from one function
+
+`dpsCreditShares` turns three flags into the shares of tier, titled and rank credit a DPS unit
+keeps:
+
+| Flag | Tier | Titled | Rank |
+|----|----|----|----|
+| plain secondary (a sub-DPS beside a same-type carry) | ×0.5 | full | full (see known-pitfalls, "Do not halve sub-DPS rank") |
+| forced secondary | ×0.5 (not stacked with plain secondary) | the tier share | ×0.5 |
+| reaction-disabled | ×0.5 more | the tier share, if forced | ×0.5 more |
+
+**Rank shares apply one after another, and each step is rounded.** This reproduces the old
+arithmetic exactly. Removing the intermediate rounding is a separate, score-moving step (scorer
+math, round only for display).

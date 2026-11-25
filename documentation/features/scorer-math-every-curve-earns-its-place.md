@@ -1,7 +1,16 @@
 # FEATURE: Every curve in the scorer earns its place
 
-**Status:** deferred until after the 3.4 release (owner, 2026-11-24). Engine refactoring and
-measurement. Nothing is built, and nothing here is to start before 3.4 ships.
+**Status:** partly done, 2026-11-25, as part of the nuanced-archetype-shill round.
+
+| Item | State |
+|----|----|
+| Step 1 | **Done** [PIPE-07] |
+| Step 2 | **Done**, except the [VTX-04] re-check: floors named, `floored` helper, stale comments fixed |
+| Step 4 | **Done** [PIPE-08] |
+| Round only for display | **Done** |
+| `scoreBossMatchup` split | **Done** |
+| Step 3 | **Open**. Deliberately excluded from that round |
+| [VTX-04] re-check | **Open**. Deliberately excluded from that round |
 
 ## The goal
 

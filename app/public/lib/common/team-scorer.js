@@ -356,19 +356,9 @@ const VORTEX_BASE = 12;
 // vortex bonuses are proportionally discounted — the team lacks a vortex-focused carry.
 const VORTEX_PRIMARY_MIN = 1.0;
 
-// A vortex tier is a DAMAGE ratio out of the game. A team's VALUE is not linear in any one
-// damage channel — the score sums many channels and then soft-caps — so the spread is compressed
-// before it is paid. Same argument and same shape as buff delivery, which prices a buff at the
-// square root of its L4 coefficient because "a support's share of a team's damage is not linear
-// in its pair coefficient" [COH-03].
-//
-// Anchored at 2 because fire, physical and ether all sit there and therefore do not move at all;
-// only the outliers compress. ice 4.5 -> 3.00, electric 1 -> 1.41, the variants 0.8 -> 1.26, so
-// the ice:ether ratio falls from 2.25 to 1.50.
-//
-// Applied to the PAYOUT only. The stored tier stays raw so that frost keeps reading 0.8 against
-// VORTEX_PRIMARY_MIN; compressing the stored value would lift it to 1.26, clear the threshold,
-// and silently delete the wasted-vortex charge. [VTX-04]
+// A vortex tier's payout is compressed by a square root anchored at 2; the stored tier stays raw.
+// Its original reasoning assumed the L4 soft cap, which is gone: re-check pending (scorer-math
+// feature, step 2). [VTX-04]
 const VORTEX_VALUE_ANCHOR = 2;
 const VORTEX_VALUE_EXPONENT = 0.5;
 function vortexValue(tier) {
@@ -2267,6 +2257,23 @@ function getUltimateMagnitude(unit) {
 }
 
 const BUFF_UTIL_FLOOR = 0;
+
+// Every floored share in the scorer reads the same way: `floor + span × x`, x in 0..1.
+// The span is passed explicitly because `1 - 0.7` is not `0.3` in floating point.
+function floored(x, floor, span = 1 - floor) {
+    return floor + span * x;
+}
+// A buff-carrying DPS's own buff utilization never reads below 65%.
+const DPS_BUFF_UTIL_FLOOR = 0.65;
+const DPS_BUFF_UTIL_SPAN = 0.35;
+// Cohesion's unmet-needs term: reception floors at 70% of met, weighted 0.25 per need, at most 0.5.
+const NEED_RECEPTION_FLOOR = 0.7;
+const NEED_RECEPTION_SPAN = 0.3;
+const NEED_TERM_WEIGHT_PER_NEED = 0.25;
+const NEED_TERM_WEIGHT_MAX = 0.5;
+// The diametric cohesion floor: a base plus a share per point of the pair's buff and debuff weight.
+const DIAMETRIC_FLOOR_BASE = 0.4;
+const DIAMETRIC_FLOOR_PER_WEIGHT = 0.1;
 // Cohesion multiplier applied (per key) when a support's directional stat buff whiffs —
 // i.e. NO consumer can use it. `sheer` whiffs with no rupture consumer; `cd` whiffs when
 // every DPS is an armorer (fixed crit damage) or otherwise crit-damage-agnostic. Until the
@@ -2472,10 +2479,7 @@ const DEBUFF_IMPACT = {
 // weight and everything else moves relative to it.
 const IMPACT_UNIT = MULT.ELEMENT_BUFF;
 
-// MULT's values are L4 PAIR-TERM coefficients, not a damage scale — L4 soft-caps the whole
-// layer, so a huge spread (sheer to ATK) is survivable there but saturates cohesion's uncapped
-// ratio. Delivery therefore uses the SQUARE ROOT of the coefficient, which compresses the
-// spread while keeping a buff worth IMPACT_UNIT anchored at exactly 1.0. [COH-03]
+// Delivery is priced at the square root of the L4 coefficient, anchored at IMPACT_UNIT. [COH-03]
 function scaleImpact(raw) {
     return Math.sqrt(raw / IMPACT_UNIT);
 }
@@ -2687,7 +2691,7 @@ function computeBuffUtilization(supplier, team, out = null) {
         }
         if (totalWeight === 0) return 1.0;
         const rawUtil = effectiveWeight / totalWeight;
-        const baseUtil = 0.65 + 0.35 * rawUtil;
+        const baseUtil = floored(rawUtil, DPS_BUFF_UTIL_FLOOR, DPS_BUFF_UTIL_SPAN);
         return 1 - (1 - baseUtil) * (scalingBuffs / 3);
     }
 
@@ -3367,6 +3371,60 @@ function classifyTeamStructure(team, debug) {
 
 // LAYER 2: INHERENT QUALITY
 
+// Score terms are never rounded mid-calculation; debug output shows one decimal.
+const fmtPts = v => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+
+// Tier credit by tier, as [strict, lenient]. Tiers are half-steps 0..4. [PIPE-07]
+// A carry's positive credit is scaled by its credit share; penalties never are.
+const CARRY_TIER_CREDIT = {
+    0:   [  40,  40], 
+    0.5: [  35,  35], 
+    1:   [  18,  18], 
+    1.5: [  15,  15],
+    2:   [ -10,  -5], 
+    2.5: [ -25, -10], 
+    3:   [ -65, -25], 
+    3.5: [ -90, -35], 
+    4:   [-120, -50]
+};
+const SUPPORT_TIER_CREDIT = {   // supports, stunners and defense
+    0:   [  15,  15], 
+    0.5: [  13,  13], 
+    1:   [   7,   7], 
+    1.5: [   5,   5],
+    2:   [   0,   0], 
+    2.5: [ -20,  -8], 
+    3:   [ -35, -15], 
+    3.5: [ -35, -15], 
+    4:   [ -35, -15]
+};
+function tierCredit(table, tier, lenient) {
+    const row = table[tier];
+    if (!row) throw new Error(`tierCredit: tier ${tier} is not a half-step from 0 to 4`);
+    return row[lenient ? 1 : 0];
+}
+const TITLED_CREDIT = 15;
+const DPS_RANK_CREDIT = { sRank: 12, limited: 10, aRankLowTier: [-30, -12], aRank: -10 }; // aRankLowTier: tier >= 2
+const NONDPS_RANK_CREDIT = {
+    stun:    { sRank: 6, limited: 5, aRank: -5 },
+    support: { sRank: 6, limited: 8, aRank: -5 },
+};
+const WASTED_DPS_BUFF_PER_WEIGHT = 15;
+// Totalize stun demand grows faster than linearly with the stun deficit.
+const totalizeDeficitShape = deficit => deficit * (1 + deficit);
+
+// What share of its tier, titled and rank credit a DPS unit keeps. [PIPE-08]
+// Rank shares apply one after another, each rounded.
+const DPS_CREDIT_SHARE = { secondary: 0.5, reactionDisabled: 0.5, forcedSecondaryRank: 0.5 };
+function dpsCreditShares({ secondary, forcedSecondary, reactionDisabled }) {
+    let tier = (secondary || forcedSecondary) ? DPS_CREDIT_SHARE.secondary : 1;
+    if (reactionDisabled) tier *= DPS_CREDIT_SHARE.reactionDisabled;
+    const rank = [];
+    if (forcedSecondary) rank.push(DPS_CREDIT_SHARE.forcedSecondaryRank);
+    if (reactionDisabled) rank.push(DPS_CREDIT_SHARE.reactionDisabled);
+    return { tier, titled: forcedSecondary ? tier : 1, rank };
+}
+
 function scoreInherentQuality(team, { lenient = false, debug = false, boss = null } = {}) {
     let score = 0;
     const reactions = computeAnomalyReactions(team, boss);
@@ -3389,10 +3447,7 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
     if (debug) console.log('    DPS Tier:');
     const forcedSecondaryUnits = new Set();
     const reactionDisabledUnits = new Set();
-    // A SECONDARY dps (a subdps standing beside a primary of the same type) already has its TIER
-    // halved below; its RANK is halved too, for consistency. See
-    // documentation/notes/known-pitfalls.md ("Do not halve sub-DPS rank...").
-    const secondaryDPSUnits = new Set();
+    const creditShares = new Map();
     for (const unit of dpsUnits) {
         const tier = unit.tier ?? 2.5;
 
@@ -3414,8 +3469,6 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
             (isRupture(unit) && isForcedSecondaryDPS(unit, team.filter(isRupture))) ||
             (isArmorer(unit) && isForcedSecondaryDPS(unit, armorerUnits));
         if (forcedSecondary) forcedSecondaryUnits.add(unit);
-        if (isSecondaryAttacker || isSecondaryAnomaly) secondaryDPSUnits.add(unit);
-        let tierMult = (isSecondaryAttacker || isSecondaryAnomaly || forcedSecondary) ? 0.5 : 1.0;
         const unitReaction = reactions.get(unit);
         const onElementWeakness = bossWeaknessFactor(getBossWeaknesses(boss), unit) > 0; // [WEAK-01]
         // Native lumen is exempt: it CANNOT produce a reaction (Attribute Mutation fills no
@@ -3424,27 +3477,23 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
         const reactionDisabled = isSubDPS && isAnomaly(unit) && !isNativeLumen(unit) &&
             !(unitReaction?.vortexTier > 0 || unitReaction?.hasDisorder) &&
             !onElementWeakness;
-        if (reactionDisabled) {
-            tierMult *= 0.5;
-            reactionDisabledUnits.add(unit);
-        }
+        if (reactionDisabled) reactionDisabledUnits.add(unit);
+        const shares = dpsCreditShares({
+            secondary: isSecondaryAttacker || isSecondaryAnomaly, forcedSecondary, reactionDisabled,
+        });
+        creditShares.set(unit, shares);
+        const tierMult = shares.tier;
 
-        let tierBonus = 0;
-        if (tier <= 0.5)      tierBonus = (40 - (tier * 10)) * tierMult;
-        else if (tier <= 1.5) tierBonus = (18 - ((tier - 1) * 6)) * tierMult;
-        else if (tier <= 2)   tierBonus = -(lenient ? 5 : 10);
-        else if (tier <= 2.5) tierBonus = -(lenient ? 10 : 25);
-        else if (tier <= 3)   tierBonus = -(lenient ? 25 : 65);
-        else if (tier <= 3.5) tierBonus = -(lenient ? 35 : 90);
-        else                  tierBonus = -(lenient ? 50 : 120);
+        const baseTierCredit = tierCredit(CARRY_TIER_CREDIT, tier, lenient);
+        const tierBonus = baseTierCredit > 0 ? baseTierCredit * tierMult : baseTierCredit;
         score += tierBonus;
 
         if (isTitled(unit)) {
-            const titledBonus = forcedSecondary ? Math.round(15 * tierMult) : 15;
+            const titledBonus = (TITLED_CREDIT * shares.titled);
             score += titledBonus;
-            if (debug) console.log(`      ${unit.name}: T${tier} → ${tierBonus >= 0 ? '+' : ''}${tierBonus}${tierMult < 1 ? ` (${forcedSecondary ? 'forced' : 'subdps'} x0.5)` : ''}, +${titledBonus} titled`);
+            if (debug) console.log(`      ${unit.name}: T${tier} → ${tierBonus >= 0 ? '+' : ''}${fmtPts(tierBonus)}${tierMult < 1 ? ` (${forcedSecondary ? 'forced' : 'subdps'} x0.5)` : ''}, +${fmtPts(titledBonus)} titled`);
         } else if (debug) {
-            console.log(`      ${unit.name}: T${tier} → ${tierBonus >= 0 ? '+' : ''}${tierBonus}${tierMult < 1 ? ` (${forcedSecondary ? 'forced' : 'subdps'} x0.5)` : ''}`);
+            console.log(`      ${unit.name}: T${tier} → ${tierBonus >= 0 ? '+' : ''}${fmtPts(tierBonus)}${tierMult < 1 ? ` (${forcedSecondary ? 'forced' : 'subdps'} x0.5)` : ''}`);
         }
 
         const dpsBuffUtil = computeBuffUtilization(unit, team);
@@ -3453,9 +3502,9 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
             const totalBuffWeight = Object.values(buffs).reduce((sum, v) => sum + w(v), 0);
             if (totalBuffWeight > 0) {
                 const wastedWeight = totalBuffWeight * (1 - dpsBuffUtil);
-                const penalty = Math.round(wastedWeight * 15);
+                const penalty = (wastedWeight * WASTED_DPS_BUFF_PER_WEIGHT);
                 score -= penalty;
-                if (debug) console.log(`      ${unit.name}: wasted DPS buff penalty -${penalty} (util ${Math.round(dpsBuffUtil * 100)}%, wasted ${wastedWeight.toFixed(1)})`);
+                if (debug) console.log(`      ${unit.name}: wasted DPS buff penalty -${fmtPts(penalty)} (util ${Math.round(dpsBuffUtil * 100)}%, wasted ${wastedWeight.toFixed(1)})`);
             }
         }
 
@@ -3475,9 +3524,9 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
 
             if (stunInfra < 2) { 
                 const deficit = 2 - stunInfra;
-                const penalty = Math.round(totalizeWeight * MULT.TOTALIZE_PENALTY * deficit * (1 + deficit));
+                const penalty = (totalizeWeight * MULT.TOTALIZE_PENALTY * totalizeDeficitShape(deficit));
                 score -= penalty;
-                if (debug) console.log(`      ${unit.name}: totalize stun demand -${penalty} (stun infra ${stunInfra.toFixed(1)}, need 2)`);
+                if (debug) console.log(`      ${unit.name}: totalize stun demand -${fmtPts(penalty)} (stun infra ${stunInfra.toFixed(1)}, need 2)`);
             }
         }
     }
@@ -3486,42 +3535,33 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
     const dpsSet = new Set(dpsUnits);
     for (const unit of [...supportUnits, ...defenseUnits, ...stunUnits].filter(u => !dpsSet.has(u))) {
         const tier = unit.tier ?? 2.5;
-        let tierBonus = 0;
-        if (tier <= 0.5)      tierBonus = 15 - (tier * 4);
-        else if (tier <= 1.5) tierBonus = 7 - ((tier - 1) * 4);
-        else if (tier <= 2)   tierBonus = 0;
-        else if (tier <= 2.5) tierBonus = -(lenient ? 8 : 20);
-        else                  tierBonus = -(lenient ? 15 : 35);
+        let tierBonus = tierCredit(SUPPORT_TIER_CREDIT, tier, lenient);
 
+        const rankTable = isStun(unit) ? NONDPS_RANK_CREDIT.stun : NONDPS_RANK_CREDIT.support;
         let rankBonus = 0;
-        if (isStun(unit)) {
-            if (isSRank(unit)) { rankBonus += 6; if (isLimited(unit)) rankBonus += 5; }
-            else if (isARank(unit)) rankBonus = -5;
-        } else {
-            if (isSRank(unit)) { rankBonus += 6; if (isLimited(unit)) rankBonus += 8; }
-            else if (isARank(unit)) rankBonus = -5;
-        }
+        if (isSRank(unit)) { rankBonus += rankTable.sRank; if (isLimited(unit)) rankBonus += rankTable.limited; }
+        else if (isARank(unit)) rankBonus = rankTable.aRank;
 
         if (tier >= 2 && tierBonus < 0 && rankBonus > 0) {
-            rankBonus = Math.min(rankBonus, Math.floor(Math.abs(tierBonus) / 2));
+            rankBonus = Math.min(rankBonus, Math.abs(tierBonus) / 2);
         }
 
         const utilization = computeBuffUtilization(unit, team);
         const relevanceMult = Math.max(BUFF_UTIL_FLOOR, utilization * utilization);
-        if (tierBonus > 0) tierBonus = Math.round(tierBonus * relevanceMult);
-        if (rankBonus > 0) rankBonus = Math.round(rankBonus * relevanceMult);
+        if (tierBonus > 0) tierBonus = (tierBonus * relevanceMult);
+        if (rankBonus > 0) rankBonus = (rankBonus * relevanceMult);
 
         // A codependent unit whose composition need is unmet is not the tier it says it is.
         const codepFactor = codependencyFactor(unit, team);
         if (codepFactor < 1) {
-            tierBonus = Math.round(tierBonus * codepFactor);
-            rankBonus = Math.round(rankBonus * codepFactor);
+            tierBonus = (tierBonus * codepFactor);
+            rankBonus = (rankBonus * codepFactor);
         }
         score += tierBonus + rankBonus;
         if (debug) {
             const role = isStun(unit) ? 'stun' : 'support/def';
             const utilPct = Math.round(utilization * 100);
-            console.log(`      ${unit.name}: T${tier} → tier ${tierBonus >= 0 ? '+' : ''}${tierBonus}, rank ${rankBonus >= 0 ? '+' : ''}${rankBonus} (${role}, util ${utilPct}%)`);
+            console.log(`      ${unit.name}: T${tier} → tier ${tierBonus >= 0 ? '+' : ''}${fmtPts(tierBonus)}, rank ${rankBonus >= 0 ? '+' : ''}${fmtPts(rankBonus)} (${role}, util ${utilPct}%)`);
         }
     }
 
@@ -3533,9 +3573,9 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
     for (const unit of team) {
         const excess = getBasicDamage(unit) - getBasicDamageBaseline(unit);
         if (excess <= 0) continue;
-        const credit = Math.round(excess * MULT.BASIC_DAMAGE_CREDIT);
+        const credit = (excess * MULT.BASIC_DAMAGE_CREDIT);
         score += credit;
-        if (debug) console.log(`      ${unit.name}: basic damage +${credit} (${getBasicDamage(unit)} vs role baseline ${getBasicDamageBaseline(unit)})`);
+        if (debug) console.log(`      ${unit.name}: basic damage +${fmtPts(credit)} (${getBasicDamage(unit)} vs role baseline ${getBasicDamageBaseline(unit)})`);
     }
 
     // --- DPS Rank ---
@@ -3543,23 +3583,19 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
     for (const unit of dpsUnits) {
         let rankBonus = 0;
         if (isSRank(unit)) {
-            rankBonus += 12;
+            rankBonus += DPS_RANK_CREDIT.sRank;
             // The title is paid once, in the tier block above, not again here. [PIPE-06]
-            if (isLimited(unit)) rankBonus += 10;
+            if (isLimited(unit)) rankBonus += DPS_RANK_CREDIT.limited;
         } else if (isARank(unit)) {
             const tier = unit.tier ?? 2.5;
-            rankBonus = (tier >= 2) ? -(lenient ? 12 : 30) : -10;
+            rankBonus = (tier >= 2) ? DPS_RANK_CREDIT.aRankLowTier[lenient ? 1 : 0] : DPS_RANK_CREDIT.aRank;
         }
-        // NOT halved for a plain secondary DPS, despite the tier halving above — see
-        // documentation/notes/known-pitfalls.md ("Do not halve sub-DPS rank...").
-        if (forcedSecondaryUnits.has(unit) && rankBonus > 0) {
-            rankBonus = Math.round(rankBonus * 0.5);
-        }
-        if (reactionDisabledUnits.has(unit) && rankBonus > 0) {
-            rankBonus = Math.round(rankBonus * 0.5);
+        // A plain secondary keeps its full rank; see known-pitfalls ("Do not halve sub-DPS rank"). [PIPE-08]
+        if (rankBonus > 0) {
+            for (const share of creditShares.get(unit).rank) rankBonus = (rankBonus * share);
         }
         score += rankBonus;
-        if (debug) console.log(`      ${unit.name} (DPS): ${rankBonus >= 0 ? '+' : ''}${rankBonus}${forcedSecondaryUnits.has(unit) ? ' (forced x0.5)' : ''}${reactionDisabledUnits.has(unit) ? ' (reaction-disabled x0.5)' : ''}`);
+        if (debug) console.log(`      ${unit.name} (DPS): ${rankBonus >= 0 ? '+' : ''}${fmtPts(rankBonus)}${forcedSecondaryUnits.has(unit) ? ' (forced x0.5)' : ''}${reactionDisabledUnits.has(unit) ? ' (reaction-disabled x0.5)' : ''}`);
     }
 
     return score;
@@ -3568,26 +3604,44 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
 // LAYER 3: BOSS MATCHUP
 
 function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
-    let score = 0;
-
-    // Hoisted: both the disorders-weakness block and the element weakness/resistance block
-    // below need reactions, and this used to be computed twice in one pass.
-    const l3Reactions = computeAnomalyReactions(team, boss);
-
-    const bossWeaknesses = getBossWeaknesses(boss);
-    const bossResistances = getBossResistances(boss);
-    const bossShill = getBossShill(boss);
-    const bossAnti = getBossAnti(boss);
-    const bossAssists = getBossAssists(boss);
-    const shillIntensity = getBossShillIntensity(boss);
-    
-    const dpsUnits = team.filter(isDPS);
-    const stunUnits = team.filter(isStun);
-    const defenseUnits = team.filter(isEffectiveDefense);
-
+    const ctx = {
+        lenient, debug,
+        // Hoisted: the weakness mechanics and the element terms both need reactions.
+        l3Reactions: computeAnomalyReactions(team, boss),
+        bossWeaknesses: getBossWeaknesses(boss),
+        bossResistances: getBossResistances(boss),
+        bossShill: getBossShill(boss),
+        bossAnti: getBossAnti(boss),
+        shillIntensity: getBossShillIntensity(boss),
+        // mechanics.weak is an array; legacy single-string entries are accepted.
+        weakMechanics: [].concat(boss.mechanics?.weak ?? []),
+        cdDebuffVal: w(boss.mechanics?.debuffs?.cd),
+        buildupDebuffVal: w(boss.mechanics?.debuffs?.buildup),
+        dpsUnits: team.filter(isDPS),
+        stunUnits: team.filter(isStun),
+        defenseUnits: team.filter(isEffectiveDefense),
+    };
     if (debug) console.log('\n  LAYER 3: BOSS MATCHUP');
 
-    // --- Shill preference ---
+    const shill = scoreShillPreference(team, boss, ctx);
+    if (shill === null) return { score: -1, disqualified: true };
+    let score = shill;
+    score += scoreFavoredUnits(team, boss, ctx);
+    score += scoreWeaknessMechanics(team, boss, ctx);
+    score += scoreContentDebuffs(team, boss, ctx);
+    score += scoreControlSkills(team, boss, ctx);
+    score += scoreCarryElementTerms(team, boss, ctx);
+    score += scoreStunnerElement(team, boss, ctx);
+    score += scorePseudoRoleAnti(team, boss, ctx);
+    score += scoreSupportSide(team, boss, ctx);
+    return { score, disqualified: false };
+}
+
+// L3: the boss's shill. Returns null when a required role is missing (disqualified).
+function scoreShillPreference(team, boss, ctx) {
+    const { lenient, debug, bossShill, dpsUnits } = ctx;
+    let score = 0;
+
     if (bossShill) {
         const isDPSShill = DPS_ROLES.includes(bossShill);
         if (isDPSShill) {
@@ -3610,7 +3664,7 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
                 // Lenient keeps the team in play at a small cost. [LEN-01]
                 if (!lenient) {
                     if (debug) console.log(`    DISQUALIFIED: Missing required role ${bossShill}`);
-                    return { score: -1, disqualified: true };
+                    return null;
                 }
                 score += LENIENT_MISSING_SHILL_PENALTY;
                 if (debug) console.log(`    Missing required role ${bossShill} (lenient): ${LENIENT_MISSING_SHILL_PENALTY}`);
@@ -3619,12 +3673,19 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
                 // stunner: the stunless carry satisfies it AND keeps the slot for a second support.
                 const shillCredit = stunlessException ? STUNLESS_SHILL_CREDIT : SHILL_MATCH_BONUS;
                 score += shillCredit;
-                if (debug) console.log(`    Non-DPS shill match (${bossShill})${stunlessException ? ' via stunless DPS — stunner slot not spent' : ''}: +${shillCredit}`);
+                if (debug) console.log(`    Non-DPS shill match (${bossShill})${stunlessException ? ' via stunless DPS — stunner slot not spent' : ''}: +${fmtPts(shillCredit)}`);
             }
         }
     }
-    
-    // --- Favored units ---
+
+    return score;
+}
+
+// L3: the flat bonus for a boss's `favored` units, scaled by `shillIntensity`.
+function scoreFavoredUnits(team, boss, ctx) {
+    const { debug, shillIntensity } = ctx;
+    let score = 0;
+
     if (boss.favored && boss.favored.length > 0) {
         let favoredCount = 0;
         for (const unit of team) {
@@ -3633,16 +3694,21 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
                 const multiplier = favoredCount === 1
                     ? shillIntensity
                     : 1 + (shillIntensity - 1) * 0.5;
-                const bonus = Math.round(22 * multiplier);
+                const bonus = (22 * multiplier);
                 score += bonus;
-                if (debug) console.log(`    Favored: ${unit.name} +${bonus} (intensity ${shillIntensity}, #${favoredCount})`);
+                if (debug) console.log(`    Favored: ${unit.name} +${fmtPts(bonus)} (intensity ${shillIntensity}, #${favoredCount})`);
             }
         }
     }
-    
-    // --- Boss-specific weakness mechanics ---
-    // mechanics.weak is an array; support legacy single-string entries gracefully.
-    const weakMechanics = [].concat(boss.mechanics?.weak ?? []);
+
+    return score;
+}
+
+// L3: the boss's mechanic weaknesses (`weak`) and freezability.
+function scoreWeaknessMechanics(team, boss, ctx) {
+    const { debug, l3Reactions, weakMechanics } = ctx;
+    let score = 0;
+
 
     // Disorders weakness (e.g. Butcher): bonus scales with team disorder generation and
     // saturates, sharing `getTeamDisorderSupply` with the rest of the engine (hard cap of 5
@@ -3651,9 +3717,9 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         const supply = getTeamDisorderSupply(team, l3Reactions);
         if (supply > 0) {
             const effective = effectiveDisorderWeakSupply(supply);
-            const bonus = Math.round(effective * BOSS_WEAK.DISORDER_PER_UNIT);
+            const bonus = (effective * BOSS_WEAK.DISORDER_PER_UNIT);
             score += bonus;
-            if (debug) console.log(`    Boss weak(disorders): supply ${supply} → ${effective.toFixed(2)} effective → +${bonus}`);
+            if (debug) console.log(`    Boss weak(disorders): supply ${supply} → ${effective.toFixed(2)} effective → +${fmtPts(bonus)}`);
         }
     }
 
@@ -3664,9 +3730,9 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
             totalVeils += w(unit.mechanics?.utility?.veils);
         }
         if (totalVeils > 0) {
-            const bonus = Math.round(totalVeils * BOSS_WEAK.VEIL_PER_UNIT);
+            const bonus = (totalVeils * BOSS_WEAK.VEIL_PER_UNIT);
             score += bonus;
-            if (debug) console.log(`    Boss weak(veils): total=${totalVeils} → +${bonus}`);
+            if (debug) console.log(`    Boss weak(veils): total=${totalVeils} → +${fmtPts(bonus)}`);
         }
     }
 
@@ -3677,9 +3743,9 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         let totalLuminize = 0;
         for (const unit of team) totalLuminize += damageOfClass(unit, 'luminize');
         if (totalLuminize > 0) {
-            const bonus = Math.round(totalLuminize * BOSS_WEAK.LUMINIZE_PER_UNIT);
+            const bonus = (totalLuminize * BOSS_WEAK.LUMINIZE_PER_UNIT);
             score += bonus;
-            if (debug) console.log(`    Boss weak(luminize): total=${totalLuminize} → +${bonus}`);
+            if (debug) console.log(`    Boss weak(luminize): total=${totalLuminize} → +${fmtPts(bonus)}`);
         }
     }
 
@@ -3706,9 +3772,9 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
             }
         }
         if (totalAbloom > 0) {
-            const bonus = Math.round(totalAbloom * BOSS_WEAK.ABLOOM_PER_UNIT);
+            const bonus = (totalAbloom * BOSS_WEAK.ABLOOM_PER_UNIT);
             score += bonus;
-            if (debug) console.log(`    Boss weak(abloom): total=${totalAbloom} → +${bonus}`);
+            if (debug) console.log(`    Boss weak(abloom): total=${totalAbloom} → +${fmtPts(bonus)}`);
         }
     }
 
@@ -3719,18 +3785,40 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         for (const unit of team) {
             if (isAnomaly(unit) && getElement(unit) === 'ice') {
                 const isPseudo = !unit.tags.includes('anomaly');
-                const bonus = isPseudo ? Math.round(BOSS_WEAK.FREEZE_BONUS * 0.5) : BOSS_WEAK.FREEZE_BONUS;
+                const bonus = isPseudo ? (BOSS_WEAK.FREEZE_BONUS * 0.5) : BOSS_WEAK.FREEZE_BONUS;
                 score += bonus;
-                if (debug) console.log(`    Boss freezable: ${unit.name}${isPseudo ? ' (pseudo, ×0.5)' : ''} → +${bonus}`);
+                if (debug) console.log(`    Boss freezable: ${unit.name}${isPseudo ? ' (pseudo, ×0.5)' : ''} → +${fmtPts(bonus)}`);
             }
         }
     }
+
+    // Crit-damage weakness (e.g. Infernal Revenant): every damage dealer, by crit exposure. [WEAK-02]
+    if (weakMechanics.includes('cd')) {
+        const dealers = team.filter(isDamageDealer)
+            .map(unit => ({ unit, exposure: critDamageExposure(unit) }))
+            .sort((a, b) => b.exposure - a.exposure);
+        let stunners = 0;
+        for (const { unit, exposure: full } of dealers) {
+            const exposure = unit.tags.includes('stun') ? full * (CD_WEAK_STUN_FALLOFF[stunners++] ?? 0) : full;
+            if (exposure <= 0) continue;
+            const bonus = (exposure * BOSS_WEAK.CD_WEAK_PER_UNIT);
+            score += bonus;
+            if (debug) console.log(`    Boss weak(cd): ${unit.name} exposure=${exposure.toFixed(2)} → +${fmtPts(bonus)}`);
+        }
+    }
+
+    return score;
+}
+
+// L3: the boss's debuffs on the team, and the [WEAK-04] blanket on the targeted archetype.
+function scoreContentDebuffs(team, boss, ctx) {
+    const { debug, dpsUnits, cdDebuffVal, buildupDebuffVal } = ctx;
+    let score = 0;
 
     // CD debuff (e.g. Scorched Horizon): each DPS unit with non-zero CD scaling is penalized
     // when the boss's CD debuff exceeds the team's total CD buff supply.
     // Penalty = shortfall × CD_DEBUFF_PER_UNIT, where shortfall = max(0, cdBaseline - effectiveCd).
     // effectiveCd = cdBaseline + teamCdSupply - cdDebuff.
-    const cdDebuffVal = w(boss.mechanics?.debuffs?.cd);
     if (cdDebuffVal > 0) {
         const teamCdSupply = team.reduce((sum, u) =>
             sum + resolveConditionalValue(u.mechanics?.buffs?.cd, { team, self: u, consumer: null }), 0);
@@ -3740,9 +3828,9 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
                 const effectiveCd = cdBaseline + teamCdSupply - cdDebuffVal;
                 const shortfall = Math.max(0, cdBaseline - effectiveCd);
                 if (shortfall > 0) {
-                    const penalty = Math.round(shortfall * BOSS_WEAK.CD_DEBUFF_PER_UNIT);
+                    const penalty = (shortfall * BOSS_WEAK.CD_DEBUFF_PER_UNIT);
                     score -= penalty;
-                    if (debug) console.log(`    Boss CD debuff: ${unit.name} baseline=${cdBaseline} supply=${teamCdSupply} effective=${effectiveCd.toFixed(1)} shortfall=${shortfall.toFixed(1)} → -${penalty}`);
+                    if (debug) console.log(`    Boss CD debuff: ${unit.name} baseline=${cdBaseline} supply=${teamCdSupply} effective=${effectiveCd.toFixed(1)} shortfall=${shortfall.toFixed(1)} → -${fmtPts(penalty)}`);
                 }
             }
         }
@@ -3763,40 +3851,24 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
                 // anomaly damage is less window-dependent and is not penalized.
                 const isWindowDependent = roles.includes('attack') || roles.includes('rupture') || roles.includes('armorer');
                 if (!isWindowDependent || isStunlessUnit(unit)) continue;
-                const penalty = Math.round(shortfall * BOSS_WEAK.DAZE_DEBUFF_PER_UNIT);
+                const penalty = (shortfall * BOSS_WEAK.DAZE_DEBUFF_PER_UNIT);
                 score -= penalty;
-                if (debug) console.log(`    Boss daze debuff: ${unit.name} supply=${teamDazeSupply} shortfall=${shortfall.toFixed(1)} → -${penalty}`);
+                if (debug) console.log(`    Boss daze debuff: ${unit.name} supply=${teamDazeSupply} shortfall=${shortfall.toFixed(1)} → -${fmtPts(penalty)}`);
             }
-        }
-    }
-
-    // Crit-damage weakness (e.g. Infernal Revenant): every damage dealer, by crit exposure. [WEAK-02]
-    if (weakMechanics.includes('cd')) {
-        const dealers = team.filter(isDamageDealer)
-            .map(unit => ({ unit, exposure: critDamageExposure(unit) }))
-            .sort((a, b) => b.exposure - a.exposure);
-        let stunners = 0;
-        for (const { unit, exposure: full } of dealers) {
-            const exposure = unit.tags.includes('stun') ? full * (CD_WEAK_STUN_FALLOFF[stunners++] ?? 0) : full;
-            if (exposure <= 0) continue;
-            const bonus = Math.round(exposure * BOSS_WEAK.CD_WEAK_PER_UNIT);
-            score += bonus;
-            if (debug) console.log(`    Boss weak(cd): ${unit.name} exposure=${exposure.toFixed(2)} → +${bonus}`);
         }
     }
 
     // Buildup debuff (e.g. Infernal Revenant): each proccing anomaly carry pays for what its
     // teammates' buildup buffs leave unoffset. Its own buff does not count; a pseudo-anomaly
     // stunner (Nangong) is not a carry. [WEAK-03]
-    const buildupDebuffVal = w(boss.mechanics?.debuffs?.buildup);
     if (buildupDebuffVal > 0) {
         for (const unit of dpsUnits) {
             if (!unit.tags.includes('anomaly') || getBuffRelevance('buildup', unit) <= 0) continue;
             const shortfall = buildupShortfall(unit, team, buildupDebuffVal);
             if (shortfall <= 0) continue;
-            const penalty = Math.round(shortfall * BOSS_WEAK.BUILDUP_DEBUFF_PER_UNIT);
+            const penalty = (shortfall * BOSS_WEAK.BUILDUP_DEBUFF_PER_UNIT);
             score -= penalty;
-            if (debug) console.log(`    Boss buildup debuff: ${unit.name} shortfall=${shortfall.toFixed(1)} → -${penalty}`);
+            if (debug) console.log(`    Boss buildup debuff: ${unit.name} shortfall=${shortfall.toFixed(1)} → -${fmtPts(penalty)}`);
         }
     }
 
@@ -3806,16 +3878,24 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         const carry = getPrimaryCarry(team);
         const arch = carry ? carryArchetypes(carry) : [];
         if (buildupDebuffVal > 0 && arch.includes('anomaly')) {
-            const penalty = Math.round(BOSS_WEAK.ANTI_SHILL_SHARE * buildupDebuffVal * BOSS_WEAK.BUILDUP_DEBUFF_PER_UNIT);
+            const penalty = (BOSS_WEAK.ANTI_SHILL_SHARE * buildupDebuffVal * BOSS_WEAK.BUILDUP_DEBUFF_PER_UNIT);
             score -= penalty;
-            if (debug) console.log(`    Boss anti-shill (buildup): anomaly team → -${penalty}`);
+            if (debug) console.log(`    Boss anti-shill (buildup): anomaly team → -${fmtPts(penalty)}`);
         }
         if (cdDebuffVal > 0 && (arch.includes('attack') || arch.includes('rupture')) && !arch.includes('armorer')) {
-            const penalty = Math.round(BOSS_WEAK.ANTI_SHILL_SHARE * cdDebuffVal * BOSS_WEAK.CD_DEBUFF_PER_UNIT);
+            const penalty = (BOSS_WEAK.ANTI_SHILL_SHARE * cdDebuffVal * BOSS_WEAK.CD_DEBUFF_PER_UNIT);
             score -= penalty;
-            if (debug) console.log(`    Boss anti-shill (cd): ${arch.join('/')} team → -${penalty}`);
+            if (debug) console.log(`    Boss anti-shill (cd): ${arch.join('/')} team → -${fmtPts(penalty)}`);
         }
     }
+
+    return score;
+}
+
+// L3: counter-assist value against the boss's control skills. [CTR-01]
+function scoreControlSkills(team, boss, ctx) {
+    const { debug } = ctx;
+    let score = 0;
 
     // Control skills (e.g. Discordant Solo): a Counter Assist intercepts a control skill and turns
     // it into a simple quicktime event, so its value rises with how many the boss uses. Scales
@@ -3827,11 +3907,19 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         counterAssisters.forEach((unit, i) => {
             const falloff = COUNTER_ASSIST_FALLOFF[i] ?? 0;
             if (falloff === 0) return;
-            const bonus = Math.round(controlCount * BOSS_WEAK.CONTROL_QUICKTIME * falloff);
+            const bonus = (controlCount * BOSS_WEAK.CONTROL_QUICKTIME * falloff);
             score += bonus;
-            if (debug) console.log(`    Boss control skills (${controlCount}): ${unit.name} quicktime intercept → +${bonus}${i > 0 ? ` (×${falloff})` : ''}`);
+            if (debug) console.log(`    Boss control skills (${controlCount}): ${unit.name} quicktime intercept → +${fmtPts(bonus)}${i > 0 ? ` (×${falloff})` : ''}`);
         });
     }
+
+    return score;
+}
+
+// L3: carry terms that sit beside the element factor: variant premium and titled off-shill.
+function scoreCarryElementTerms(team, boss, ctx) {
+    const { debug, bossWeaknesses, bossShill, dpsUnits } = ctx;
+    let score = 0;
 
     // DPS element is the team element factor, applied to the total, not an L3 points term. [ELEM-01]
     for (const unit of dpsUnits) {
@@ -3848,7 +3936,14 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         }
     }
 
-    // --- Stunner element ---
+    return score;
+}
+
+// L3: a stunner's element against the boss.
+function scoreStunnerElement(team, boss, ctx) {
+    const { debug, bossWeaknesses, bossResistances, stunUnits } = ctx;
+    let score = 0;
+
     for (const unit of stunUnits) {
         const element = getElement(unit);
         if (bossResistances.includes(element)) {
@@ -3858,9 +3953,9 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         const stunWkFactor = bossWeaknessFactor(bossWeaknesses, unit); // [WEAK-01]
         if (stunWkFactor > 0) {
             const util = computeBuffUtilization(unit, team);
-            const scaledBonus = Math.round(15 * util * stunWkFactor);
+            const scaledBonus = (15 * util * stunWkFactor);
             score += scaledBonus;
-            if (debug) console.log(`    ${unit.name} stun on-element: +${scaledBonus} (util ${Math.round(util * 100)}%)`);
+            if (debug) console.log(`    ${unit.name} stun on-element: +${fmtPts(scaledBonus)} (util ${Math.round(util * 100)}%)`);
         } else if (!bossResistances.includes(element) && bossWeaknesses.length > 0) {
             // NO PENALTY for an off-element stunner: an on-element stunner's damage is amplified
             // by the boss's weakness, but the absence of that bonus is not a loss to charge for.
@@ -3872,7 +3967,14 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         }
     }
 
-    // --- Pseudo-role vs boss anti-type ---
+    return score;
+}
+
+// L3: a non-DPS unit whose activated pseudo-role the boss is anti to.
+function scorePseudoRoleAnti(team, boss, ctx) {
+    const { debug, bossAnti } = ctx;
+    let score = 0;
+
     if (bossAnti.length > 0) {
         for (const unit of team) {
             if (isDPS(unit)) continue;
@@ -3886,14 +3988,21 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         }
     }
 
-    // --- Defense element ---
+    return score;
+}
+
+// L3: defense on-element, support/defense damage resisted, and extra defensive assists.
+function scoreSupportSide(team, boss, ctx) {
+    const { debug, bossWeaknesses, bossResistances, defenseUnits } = ctx;
+    let score = 0;
+
     for (const unit of defenseUnits) {
         const element = getElement(unit);
         const defWkFactor = bossWeaknessFactor(bossWeaknesses, unit); // [WEAK-01]
         if (defWkFactor > 0) {
-            const defBonus = Math.round(3 * defWkFactor);
+            const defBonus = (3 * defWkFactor);
             score += defBonus;
-            if (debug) console.log(`    ${unit.name} defense on-element: +${defBonus}`);
+            if (debug) console.log(`    ${unit.name} defense on-element: +${fmtPts(defBonus)}`);
         }
     }
 
@@ -3907,9 +4016,9 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
             typeof v === 'object' ? Math.max(...Object.values(v).map(Number)) : Number(v) || 0
         ));
         if (maxDamage > 1) {
-            const penalty = Math.round(maxDamage * 8);
+            const penalty = (maxDamage * 8);
             score -= penalty;
-            if (debug) console.log(`    ${unit.name} damage-relevant resistance: -${penalty} (damage ${maxDamage})`);
+            if (debug) console.log(`    ${unit.name} damage-relevant resistance: -${fmtPts(penalty)} (damage ${maxDamage})`);
         }
     }
 
@@ -3923,7 +4032,7 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         }
     }
 
-    return { score, disqualified: false };
+    return score;
 }
 
 // LAYER 4: MECHANICAL SYNERGY
@@ -4617,7 +4726,7 @@ function countDiametricPairs(consumer, team, { antiRupture = false } = {}) {
                 const buffW = Math.max(...atkCdSuppliers.values());
                 const debuffW = Math.max(...defDebuffSuppliers.values());
                 if (buffW >= 2 && debuffW >= 2) {
-                    maxFloor = Math.max(maxFloor, Math.min(1.0, 0.4 + (buffW + debuffW) * 0.1));
+                    maxFloor = Math.max(maxFloor, Math.min(1.0, DIAMETRIC_FLOOR_BASE + (buffW + debuffW) * DIAMETRIC_FLOOR_PER_WEIGHT));
                 }
             }
         }
@@ -4634,7 +4743,7 @@ function countDiametricPairs(consumer, team, { antiRupture = false } = {}) {
                 const buffW = Math.max(...buffMap.values());
                 const debuffW = Math.max(...debuffMap.values());
                 if (buffW >= 2 && debuffW >= 2) {
-                    maxFloor = Math.max(maxFloor, Math.min(1.0, 0.4 + (buffW + debuffW) * 0.1));
+                    maxFloor = Math.max(maxFloor, Math.min(1.0, DIAMETRIC_FLOOR_BASE + (buffW + debuffW) * DIAMETRIC_FLOOR_PER_WEIGHT));
                 }
             }
         }
@@ -4915,7 +5024,7 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
         if (supply <= 0) continue;
         const bonus = MAIM_FED_MULT * need * supply;
         consumerScores.set(consumer.name, (consumerScores.get(consumer.name) || 0) + bonus);
-        if (debug) console.log(`    Maim-fed: ${consumer.name} +${bonus} (${supply} teammate armorer(s), need ${need})`);
+        if (debug) console.log(`    Maim-fed: ${consumer.name} +${fmtPts(bonus)} (${supply} teammate armorer(s), need ${need})`);
     }
 
     // Anomaly-quantity scaling: a unit that deals extra damage the more anomaly is on the enemy.
@@ -5244,9 +5353,9 @@ function computeTeamworkMultiplier(team, structureScore, debug, diametricPairs =
             // not, because the rest of the team still executes the matchup. [TWM-02]
             const chargeNeeds = (met, total, view) => {
                 if (!(total > 0 && met < total - 1e-9)) return false;
-                const receptionUtil = 0.7 + 0.3 * (met / total);
+                const receptionUtil = floored(met / total, NEED_RECEPTION_FLOOR, NEED_RECEPTION_SPAN);
                 addTerm(unit, 'needs', `met ${met.toFixed(2)} of ${total.toFixed(2)}`,
-                    receptionUtil * receptionUtil, Math.min(0.5, total * 0.25), view);
+                    receptionUtil * receptionUtil, Math.min(NEED_TERM_WEIGHT_MAX, total * NEED_TERM_WEIGHT_PER_NEED), view);
                 return true;
             };
             // Each view gets exactly one needs term: the full view from every unmet need, the
@@ -5314,7 +5423,7 @@ function computeTeamworkMultiplier(team, structureScore, debug, diametricPairs =
     };
     const cohesion = toCohesion(logSum, totalWeight) * gateFactor;
     const cohesionMatchup = toCohesion(logSumM, totalWeightM) * gateFactor;
-    const toTeamwork = c => structureFactor * (COHESION_FLOOR + (1 - COHESION_FLOOR) * c);
+    const toTeamwork = c => structureFactor * floored(c, COHESION_FLOOR);
     const teamwork = toTeamwork(cohesion);
     const teamworkMatchup = toTeamwork(cohesionMatchup);
 
