@@ -200,7 +200,6 @@ const DAMAGE_TYPE_BUFF_RATE = { abloom: 1.5 };
 const BOSS_WEAK = {
     DISORDER_PER_UNIT: 4,
     VEIL_PER_UNIT: 8,
-    STUN_BONUS: 15,
     ABLOOM_PER_UNIT: 5,
     // Lumenize weakness (Stagnant Aberrant). Priced above the others because it is far narrower:
     // lumen is one element, Remielle is its only agent, and a boss declaring this is stating a
@@ -213,8 +212,6 @@ const BOSS_WEAK = {
     CD_WEAK_PER_UNIT: 30,
     // Buildup debuff, per point of unmitigated debuff on each proccing anomaly DPS. [WEAK-03]
     BUILDUP_DEBUFF_PER_UNIT: 16,
-    // Share of a debuff's full cost the targeted archetype pays however well it mitigates. [WEAK-04]
-    ANTI_SHILL_SHARE: 0.4,
     // Counter Assist quicktime bonus, per control skill the boss uses. A Counter Assist
     // intercepts a control skill and reduces it to a simple quicktime event. Bonus only — a team
     // with no counter-assister is never penalized for it. Sits deliberately just above the rest
@@ -232,13 +229,19 @@ const CD_WEAK_STUN_FALLOFF = [1, 0.15, 0];
 // Second counter-assister adds much less (one interceptor already covers the fight); third adds nothing.
 const COUNTER_ASSIST_FALLOFF = [1, 0.25, 0];
 
-// Boss shill credit: the boss's mechanics reward a specific role or archetype.
-const SHILL_MATCH_BONUS = 8;
-// A TITLED on-element carry on a boss that shills a DIFFERENT DPS archetype. Titled units are
-// worth more off-shill than ordinary ones, so the credit is real -- but it must never exceed the
-// credit for actually matching the shill, or a titled carry prefers the wrong boss. Derived from
-// SHILL_MATCH_BONUS rather than written as a literal so the two cannot drift apart again. [ARCH-05]
-const TITLED_OFF_SHILL_BONUS = SHILL_MATCH_BONUS / 2;
+// Shill factor on the team score, by the boss's rating. Starting values, to be fitted. [SHILL-02]
+// Carry archetypes: -1 is strong (disqualifies by score), +1 mild, +2 the full shill. -2 is
+// disqualified in strict mode; lenient keeps the team and pays the -1 value.
+const ARCHETYPE_SHILL_FACTOR = { '-2': -0.15, '-1': -0.15, 0: 0, 1: 0.03, 2: 0.10 };
+// Roles are judged on whether the team fields one, with their own values per role. [SHILL-02]
+const ROLE_SHILL_FACTOR = {
+    stun:    { '-2': -0.10, '-1': -0.10, 0: 0, 1: 0.03, 2: 0.03 },
+    support: { '-2': -0.10, '-1': -0.10, 0: 0, 1: 0.03, 2: 0.03 },
+    defense: { '-2': -0.10, '-1': -0.10, 0: 0, 1: 0.03, 2: 0.03 },
+};
+// A pseudo-role holder (Caesar as stunner) counts, but is credited one level down;
+// on +1 it earns this share of the +1 value. [SHILL-02]
+const PSEUDO_ROLE_PLUS_ONE_SHARE = 0.5;
 // A stun shill satisfied by a stunless carry rather than a stunner: the requirement is met
 // without spending a slot on one, so the freed slot takes a second support instead. Calibrated
 // against what that replacement support would have contributed, plus the solo-carry bonus the
@@ -3653,7 +3656,6 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         l3Reactions: computeAnomalyReactions(team, boss),
         bossWeaknesses: getBossWeaknesses(boss),
         bossResistances: getBossResistances(boss),
-        shilledKeys: getShillKeysRated(boss, 2),
         shillIntensity: getBossShillIntensity(boss),
         // mechanics.weak is an array; legacy single-string entries are accepted.
         weakMechanics: [].concat(boss.mechanics?.weak ?? []),
@@ -3679,27 +3681,29 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
     return { score, disqualified: false };
 }
 
-// L3: the boss's shill. Returns null when a required role is missing (disqualified).
+// L3: role ratings at +2 are requirements and at -2 bans. Returns null when disqualified. [SHILL-01]
+// The ratings' proportional credit is the shill factor, applied with the element factor. [SHILL-02]
 function scoreShillPreference(team, boss, ctx) {
-    const { lenient, debug, shilledKeys, dpsUnits } = ctx;
+    const { lenient, debug } = ctx;
     let score = 0;
 
-    for (const bossShill of shilledKeys) {
-        const isDPSShill = DPS_ROLES.includes(bossShill);
-        if (isDPSShill) {
-            const hasShilledDPS = dpsUnits.some(u =>
-                (u.tags.includes(bossShill) || (u._activatedRoles?.includes('dps') && u._activatedRoles?.includes(bossShill)))
-                && !isEffectiveSupport(u) && !isEffectiveDefense(u));
-            if (hasShilledDPS) {
-                score += SHILL_MATCH_BONUS;
-                if (debug) console.log(`    Shill match (${bossShill}): +${SHILL_MATCH_BONUS}`);
+    for (const [bossShill, rating] of Object.entries(getBossShillRatings(boss))) {
+        if (DPS_ROLES.includes(bossShill) || Math.abs(rating) !== 2) continue;
+        const { full, pseudo } = roleHolders(team, bossShill);
+        if (rating === -2) {
+            if (full.length + pseudo.length === 0) continue;
+            if (!lenient) {
+                if (debug) console.log(`    DISQUALIFIED: boss bars role ${bossShill}`);
+                return null;
             }
-        } else {
-            // A stun shill is a hard requirement because the boss only takes real damage
-            // inside stun windows, where the stun multiplier applies. A stunless DPS holds
-            // that multiplier permanently and bursts without a window, so it satisfies the
-            // requirement on its own — no stunner needed.
-            const hasShillRole = team.some(u => u.tags.includes(bossShill));
+            score += LENIENT_BLOCKED_DPS_PENALTY;
+            if (debug) console.log(`    Barred role ${bossShill} fielded (lenient): ${LENIENT_BLOCKED_DPS_PENALTY}`);
+            continue;
+        }
+        {
+            // A stun requirement exists because damage only lands in stun windows. A stunless DPS
+            // holds the stun multiplier permanently, so it meets the requirement on its own.
+            const hasShillRole = full.length + pseudo.length > 0;
             const stunlessException = !hasShillRole && bossShill === 'stun'
                 && team.some(u => isDPS(u) && isStunlessUnit(u));
             if (!hasShillRole && !stunlessException) {
@@ -3710,17 +3714,53 @@ function scoreShillPreference(team, boss, ctx) {
                 }
                 score += LENIENT_MISSING_SHILL_PENALTY;
                 if (debug) console.log(`    Missing required role ${bossShill} (lenient): ${LENIENT_MISSING_SHILL_PENALTY}`);
-            } else {
-                // Meeting the requirement intrinsically is not the same as meeting it with a
-                // stunner: the stunless carry satisfies it AND keeps the slot for a second support.
-                const shillCredit = stunlessException ? STUNLESS_SHILL_CREDIT : SHILL_MATCH_BONUS;
-                score += shillCredit;
-                if (debug) console.log(`    Non-DPS shill match (${bossShill})${stunlessException ? ' via stunless DPS — stunner slot not spent' : ''}: +${fmtPts(shillCredit)}`);
+            } else if (stunlessException) {
+                // The stunless carry meets the requirement AND keeps the slot for a second support. [ARCH-01]
+                score += STUNLESS_SHILL_CREDIT;
+                if (debug) console.log(`    Stun requirement met by a stunless DPS — stunner slot not spent: +${STUNLESS_SHILL_CREDIT}`);
             }
         }
     }
 
     return score;
+}
+
+// Who fields a role: native holders, and units that only activate it as a pseudo-role.
+function roleHolders(team, role) {
+    const fields = u => role === 'stun' ? isStun(u)
+        : role === 'support' ? isEffectiveSupport(u)
+        : role === 'defense' ? isEffectiveDefense(u) : false;
+    const full = team.filter(u => u.tags.includes(role));
+    const pseudo = team.filter(u => !u.tags.includes(role) && fields(u));
+    return { full, pseudo };
+}
+
+// The team's shill factor: the primary carry's archetype rating, times one term per rated role
+// the team fields. Applied to the same part of the score as the element factor. [SHILL-02]
+export function computeShillFactor(team, boss, debug = false) {
+    const ratings = getBossShillRatings(boss);
+    let factor = 1;
+    const carry = getPrimaryCarry(team);
+    if (carry) {
+        const rated = carryArchetypes(carry).map(a => ratings[a] ?? 0);
+        const r = rated.length ? Math.max(...rated) : 0;
+        if (r !== 0) {
+            factor *= 1 + ARCHETYPE_SHILL_FACTOR[r];
+            if (debug) console.log(`  Shill factor: ${carry.name}'s archetype rated ${r} → ×${(1 + ARCHETYPE_SHILL_FACTOR[r]).toFixed(3)}`);
+        }
+    }
+    for (const [role, r] of Object.entries(ratings)) {
+        if (DPS_ROLES.includes(role) || r === 0) continue;
+        const table = ROLE_SHILL_FACTOR[role];
+        const { full, pseudo } = roleHolders(team, role);
+        let term = 0;
+        if (full.length > 0) term = table[r];
+        else if (pseudo.length > 0) term = r < 0 ? table[r] : r === 2 ? table[1] : table[1] * PSEUDO_ROLE_PLUS_ONE_SHARE;
+        if (term === 0) continue;
+        factor *= 1 + term;
+        if (debug) console.log(`  Shill factor: role ${role} rated ${r}, fielded${full.length ? '' : ' by a pseudo-role'} → ×${(1 + term).toFixed(3)}`);
+    }
+    return factor;
 }
 
 // L3: the flat bonus for a boss's `favored` units, scaled by `shillIntensity`.
@@ -3791,13 +3831,8 @@ function scoreWeaknessMechanics(team, boss, ctx) {
         }
     }
 
-    // Stun weakness (e.g. Sweeper): flat bonus when team has at least one stunner
-    if (weakMechanics.includes('stun')) {
-        if (team.some(isStun)) {
-            score += BOSS_WEAK.STUN_BONUS;
-            if (debug) console.log(`    Boss weak(stun): stunner present → +${BOSS_WEAK.STUN_BONUS}`);
-        }
-    }
+    // A stun weakness is now a stun rating. [SHILL-01]
+    if (weakMechanics.includes('stun')) throw new Error(`${boss.name}: weak "stun" is retired; rate shill.stun instead`);
 
     // Abloom weakness (e.g. Scorched Horizon): bonus scales with total abloom output on team
     if (weakMechanics.includes('abloom')) {
@@ -3914,22 +3949,6 @@ function scoreContentDebuffs(team, boss, ctx) {
         }
     }
 
-    // A content debuff is a mitigable anti-shill: the targeted archetype pays a blanket share of its
-    // full cost on top of any shortfall, by the primary carry's archetype. [WEAK-04]
-    {
-        const carry = getPrimaryCarry(team);
-        const arch = carry ? carryArchetypes(carry) : [];
-        if (buildupDebuffVal > 0 && arch.includes('anomaly')) {
-            const penalty = (BOSS_WEAK.ANTI_SHILL_SHARE * buildupDebuffVal * BOSS_WEAK.BUILDUP_DEBUFF_PER_UNIT);
-            score -= penalty;
-            if (debug) console.log(`    Boss anti-shill (buildup): anomaly team → -${fmtPts(penalty)}`);
-        }
-        if (cdDebuffVal > 0 && (arch.includes('attack') || arch.includes('rupture')) && !arch.includes('armorer')) {
-            const penalty = (BOSS_WEAK.ANTI_SHILL_SHARE * cdDebuffVal * BOSS_WEAK.CD_DEBUFF_PER_UNIT);
-            score -= penalty;
-            if (debug) console.log(`    Boss anti-shill (cd): ${arch.join('/')} team → -${fmtPts(penalty)}`);
-        }
-    }
 
     return score;
 }
@@ -3960,8 +3979,7 @@ function scoreControlSkills(team, boss, ctx) {
 
 // L3: carry terms that sit beside the element factor: variant premium and titled off-shill.
 function scoreCarryElementTerms(team, boss, ctx) {
-    const { debug, bossWeaknesses, shilledKeys, dpsUnits } = ctx;
-    const shilledArchetypes = shilledKeys.filter(k => DPS_ROLES.includes(k));
+    const { debug, bossWeaknesses, dpsUnits } = ctx;
     let score = 0;
 
     // DPS element is the team element factor, applied to the total, not an L3 points term. [ELEM-01]
@@ -3970,12 +3988,6 @@ function scoreCarryElementTerms(team, boss, ctx) {
         if (isVariantWeaknessMatch(bossWeaknesses, unit) && !hasSubDPSRole(unit)) {
             score += VARIANT_WEAKNESS_PREMIUM;
             if (debug) console.log(`    ${unit.name} variant match (${getElementVariant(unit)}): +${VARIANT_WEAKNESS_PREMIUM}`);
-        }
-        // Only a titled T0 earns it: a titled unit below T0 no longer excels beyond the norm. [ARCH-05]
-        if (bossWeaknessFactor(bossWeaknesses, unit) > 0 && isTitled(unit) && unit.tier === 0
-            && shilledArchetypes.length > 0 && !shilledArchetypes.some(k => unit.tags.includes(k))) {
-            score += TITLED_OFF_SHILL_BONUS;
-            if (debug) console.log(`    ${unit.name} titled on-element vs shill mismatch: +${TITLED_OFF_SHILL_BONUS}`);
         }
     }
 
@@ -4143,11 +4155,9 @@ function scoreConventionalFit(consumer, team, debug) {
     return score;
 }
 
-// A rupture carry with a fit stunner and a fit support is paid for a no-fuss job, on its own scale,
-// not the attack one. A stopgap for flat shill credit: revisit with SCORE-163. [COMP-05]
+// A rupture carry with a fit stunner and a fit support is paid for a no-fuss job, on rupture's own
+// scale. Same principle as the conventional-fit credit. [COMP-05]
 const RUPTURE_NO_FUSS_CREDIT = 18;
-// Rupture-shill bosses (Miasma Priest, Wandering Hunter) are where only rupture does the job. [COMP-05]
-const RUPTURE_SHILL_FIT_MULT = 5;
 function ruptureFitCredit(tier) {
     if (tier <= 1) return RUPTURE_NO_FUSS_CREDIT;
     return tier <= 1.5 ? RUPTURE_NO_FUSS_CREDIT / 2 : 0;
@@ -4172,9 +4182,8 @@ function scoreRuptureFit(consumer, team, boss, debug) {
     if (!team.some(u => isStun(u) && getStunInfraWeight(u) > 0 && fits(u))) return 0;
     if (!team.some(u => (isEffectiveSupport(u) || isEffectiveDefense(u)) && fits(u))) return 0;
     const needFactor = 1 - Math.min(1, ruptureNeedLoad(consumer) / CONVENTIONAL_FIT_NEED_FULL);
-    const shill = boss && getShillRating(boss, 'rupture') >= 2 ? RUPTURE_SHILL_FIT_MULT : 1;
-    const score = ruptureFitCredit(consumer.tier ?? 2.5) * needFactor * shill;
-    if (debug && score > 0) console.log(`      ${consumer.name} (rupture no-fuss fit${shill > 1 ? ', rupture shill' : ''}): ${score.toFixed(1)}`);
+    const score = ruptureFitCredit(consumer.tier ?? 2.5) * needFactor;
+    if (debug && score > 0) console.log(`      ${consumer.name} (rupture no-fuss fit): ${score.toFixed(1)}`);
     return score;
 }
 
@@ -5748,7 +5757,8 @@ function scoreTeamContexts(team, boss, options = {}) {
     const element = teamElementFactor(team, boss, lenient);
     if (debug && element !== 0) console.log(`  Element factor: ×${(1 + element).toFixed(3)}`);
     const l3Part = teamworkMatchup === teamwork ? l3 * teamwork : l3 * teamworkMatchup;
-    score = Math.round(((blended - l3Part) * (1 + element) + l3Part + archetype) * 10) / 10;
+    const shillFactor = computeShillFactor(team, boss, debug);
+    score = Math.round(((blended - l3Part) * (1 + element) * shillFactor + l3Part + archetype) * 10) / 10;
 
     if (trace) {
         trace.disqualified = false;
@@ -5770,6 +5780,7 @@ function scoreTeamContexts(team, boss, options = {}) {
         trace.raw = rawScore;
         trace.teamwork = teamwork;
         trace.element = element;
+        trace.shill = shillFactor - 1;
         trace.final = score;
     }
 

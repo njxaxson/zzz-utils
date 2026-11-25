@@ -117,6 +117,8 @@ claiming it is "scaled by the teamwork multiplier" is stale.
 
 ### [ARCH-05] The titled off-shill bonus is half the shill bonus, and used to be double it
 
+**Retired 2026-11-25** (owner): graded shill ratings [SHILL-02] supersede it. The note below is history.
+
 A titled carry that is on-element against a boss shilling a **different** DPS archetype collects
 `TITLED_OFF_SHILL_BONUS`. The credit is real: a Void Hunter on a boss built for somebody else is
 still worth bringing, where an ordinary carry gets nothing. It is **derived** from

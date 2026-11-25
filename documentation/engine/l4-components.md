@@ -104,6 +104,11 @@ is damage dealt *by buffed teammates* — self-provision does not cover that.
 
 ### [COMP-01] The conventional-fit credit
 
+**The no-fuss principle** (owner). Kits with many particular mechanics have many chances to earn
+emergent score gaps, while a simple-but-strong carry that makes no team-composition demands has
+few. This credit levels that field, so the engine never charges for simplicity relative to
+tactical team-building. [COMP-05] applies the same principle to rupture, on rupture's own scale.
+
 A plain attack carry doing the conventional job earns an L4 credit in proportion to its tier.
 Without it, L4 pays a carry only when a teammate meets a need the carry declared, so a carry that
 declares nothing ranks below a weaker one that does. **The Severian case:** he is a top attack
@@ -216,9 +221,9 @@ Roxy shares a rung with Ju Fufu beside Starlight Billy and Yidhari on Thrall (TE
 sits above Koleda for rupture (TESTs 109, 110). Yixuan's ladder (TEST 107) is held by [ULT-03].
 Resolves [SCORE-157].
 
-### [COMP-05] Rupture no-fuss credit (a stopgap)
+### [COMP-05] Rupture no-fuss credit
 
-Most rupture carries "kick ass and go home" (owner): a rupture carry with a fit stunner and a fit
+The same principle as [COMP-01], on rupture's own scale. Most rupture carries "kick ass and go home" (owner): a rupture carry with a fit stunner and a fit
 support earns an L4 credit for doing the job with no fuss. It has **its own scale**, deliberately not
 derived from the attack credit [COMP-01], because what counts as no fuss differs by archetype.
 
@@ -226,14 +231,12 @@ derived from the attack credit [COMP-01], because what counts as no fuss differs
 * **No fuss:** a `chains` need of weight 1 (Starlight Billy), and a gating need the carry supplies
   itself (Banyue's interrupt-resistance [TWM-04]). Other declared needs scale it down as in [COMP-01],
   which rules Yixuan out (ultimates and greedy).
-* **Rupture-shill bosses** (Miasma Priest, Wandering Hunter) multiply it by
-  `RUPTURE_SHILL_FIT_MULT` (5): only rupture does the job there.
 
 Fitted 2026-11-22 against the owner's targets: Starlight Billy and Banyue at least Great on Priest
 (337.5 / 321.0) under Yixuan (391.3); Billy over Yidhari on Thrall and under Sigrid (Billy may pass
 Severian there); Banyue near Evelyn on Kusarikku. Side effect: the big Priest and Hunter lines raise
 the rupture calibration anchor, shaving a few calibrated points off rupture elsewhere.
 
-**A stopgap for flat shill credit.** It MUST be revisited with SCORE-163 (proportional shill and
-anti): with a proportional shill factor the multiplier should go, and the credit may not be needed.
-Pinned by mechanics TEST 61.
+**The credit is permanent modelling** (owner, 2026-11-25). Only the ×5 rupture-shill multiplier was
+a stopgap, and it was retired with [SHILL-02]. Pinned by mechanics TEST 61. The fitting targets above
+were set under the ×5 and are re-stated in the shill-rating fit.

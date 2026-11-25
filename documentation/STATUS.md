@@ -7,20 +7,20 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-22, after Sunbringer's scar and greed [BURST-02], Knot of Rebirth, the Blasphemer escape hatch (SCORE-165) and one-way calibration pooling [CAL-04].
+**Last verified:** 2026-11-25 on `post34`, after phase 2 of the nuanced-archetype-shill round (shill ratings scored through a proportional factor [SHILL-02]). **Mid-round: rankings is red by design until the fit (phase 3) and the calibration work (phase 5).**
 
 ## Test status
 
 | Suite | State |
 |----|----|
 | mechanics | **62 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **115 pass, 0 fail**, exits 0. **No failures; `KNOWN_RED` is empty.** TEST 83 re-specified on best teams; TEST 114 pins Full AoD within a band of Yixuan on the Fiend; TEST 115 pins Claret Excellent on every electric-weak boss; TEST 116 pins the fire-boss ladders |
+| rankings | **110 pass, 5 fail**, exits 1. `KNOWN_RED` is empty (the failures are deliberately not listed). Red pending the shill fit and calibration phases: TEST 100 (NMY on Revenant Great, not top band), 101 (UCC Promeia/Remielle/Velina 0.3 under Dialyn/Norma/Hugo), 112 (Thrall: Starlight Billy passes Sigrid), 115 (Claret on UCC 352.5, 0.8 under Excellent), 116 (Pompey: Phoenix under Evelyn, SCORE-165) |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
 | bucketing | **10 pass, 0 fail**, exits 0. The search is exact ([BUCK-04], SCORE-159); TEST 10 pins it. TEST 9 pins Ju Fufu going to Yixuan while YSG backfills with Astra; TEST 8 pins Norma's routing [SCAL-07] |
 | cohesion fixture | **12/12** owner judgements hold |
 | calibration freshness | both files match the current engine/data fingerprint **and** the current `pools` map |
-| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 74 (boss × archetype) groups and 93,801 teams |
+| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 82 (boss × archetype) groups and 107,915 teams |
 
 ```bash
 node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-plan.mjs && node test-bucketing.mjs && node test-cohesion.mjs

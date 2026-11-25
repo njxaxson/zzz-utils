@@ -9,6 +9,21 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Shill ratings are scored**, 2026-11-25 [SHILL-02] (resolves SCORE-163's design; fitting pending).
+Ratings now price the team through one proportional factor on the element-factor term. The archetype
+term comes from the primary carry; role terms are per role fielded (a pseudo-stunner counts one
+level down).
+
+* **Retired:** the +8 match, `weak: stun` (+15, now `stun: +1`), the [WEAK-04] blankets (now −1
+  ratings), the ×5 rupture-shill multiplier, and [ARCH-05].
+* **Ratings:** the owner's table for the spec bosses, mechanical for the rest. Priest and Defiler
+  rupture +1, Solo rupture −1, Horizon attack and rupture −1.
+* **Viability:** about 13,000 pairs became viable (UCC anomaly, Girtablullu and Aberrant
+  non-anomaly, Solo rupture, pseudo-stunner teams on stun +2 bosses). 166 Bad-band teams (old score
+  ≤ 27) dropped below zero with the flat credits.
+* **Calibration** anchors on totals: attack −4.2%, anomaly −7.0%, rupture +1.4%.
+* **Tests:** five rankings tests are red pending the fit; see STATUS.
+
 **Boss shill becomes a rating object**, 2026-11-25 [SHILL-01]. `mechanics.shill` is now
 `{ key: −2…+2 }`, and `anti` and the string form are retired. The conversion was mechanical: shill
 became +2 and each anti entry −2.

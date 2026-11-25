@@ -54,21 +54,20 @@ Note that `favored` and `released` are top-level, **not** inside `mechanics`.
 **Variations** replace the whole object (see `variations` below), so a variation spells out every
 non-zero key.
 
-| Rating | Meaning | Scored today |
+| Rating | Carry archetype (the primary carry's) | Role (does the team field it?) |
 |----|----|----|
-| −2 | Heavily anti: a carry of this archetype is disqualified (lenient: penalised) | yes |
-| −1 | A strong penalty that disqualifies by score, not automatically | **not yet** |
-| 0 | Neutral | yes |
-| +1 | A mild bonus | **not yet** |
-| +2 | The full shill: a carry archetype earns the shill credit; a role is a hard requirement | yes |
+| −2 | Any DPS of it is disqualified (lenient: penalised) | Fielding it is disqualified (lenient: penalised) |
+| −1 | A strong factor penalty: disqualified by score, not automatically | A factor penalty when fielded |
+| 0 | Neutral | Neutral |
+| +1 | A mild factor bonus | A mild factor bonus when fielded |
+| +2 | The full shill factor | A hard requirement, plus a small factor when met |
 
-Ratings of ±1 are accepted by the loader but not yet scored: the proportional factor that prices
-them is in progress (`features/nuanced-archetype-shill.md`). The −2 and +2 rules below are the
-ones in force.
-
-**A carry archetype at +2 is a bonus, with no penalty for not matching.** Teams compete on merit.
+The factor values live in `ARCHETYPE_SHILL_FACTOR` and `ROLE_SHILL_FACTOR` and are still being
+fitted [SHILL-02].
 
 **A role at +2 (in practice, stun) is a hard requirement.** No stunner, no score.
+
+**A pseudo-stunner counts** (Caesar), but is credited one level down.
 
 The requirement exists because a stun-shill boss gives you few damage openings. You stun it,
 and the stun multiplier lets you dump a burst into that window. Without a stunner you cannot
@@ -86,14 +85,14 @@ team is still disqualified.
 | Field | Effect |
 |----|----|
 | `weaknesses` / `resistances` | Element match bonus; a resisted carry is disqualified. See [element resistance and role](../engine/element-resistance.md) |
-| `weak` | Array of mechanic weaknesses — `disorders`, `veils`, `stun`, `abloom`, `luminize`, `cd`. A boss can have several |
+| `weak` | Array of mechanic weaknesses — `disorders`, `veils`, `abloom`, `luminize`, `cd`. A boss can have several. `stun` is retired (throws): use `shill.stun` |
 | `assists` | Minimum defensive-assist count. See [defensive assists](../concepts/defensive-assists.md) |
 | `anomaly:state` | The boss permanently carries this element's anomaly. See [anomaly reactions](../concepts/anomaly-reactions.md) |
 | `freezable` | Ice anomaly agents get a large bonus; pseudo-anomaly agents get half |
 | `chainParry` | Blocks the limited-rotation reduction to the assist requirement |
-| `debuffs.cd` | Penalises crit-damage-scaling carries when the debuff exceeds the team's CD supply; every attack- or rupture-carry team also pays a blanket anti-shill share [WEAK-04] |
+| `debuffs.cd` | Penalises crit-damage-scaling carries when the debuff exceeds the team's CD supply |
 | `debuffs.daze` | Slows daze accumulation |
-| `debuffs.buildup` | Slows anomaly buildup. Every anomaly-carry team pays a blanket anti-shill share [WEAK-04]; proccing anomaly carries also pay the shortfall, offset by teammates' `buffs.buildup`. Proc surpluses (Roxy's stat-driven wind, Alice's polarity procs) are untouched. See `[WEAK-03]` |
+| `debuffs.buildup` | Slows anomaly buildup. Proccing anomaly carries pay the shortfall, offset by teammates' `buffs.buildup`. Proc surpluses (Roxy's stat-driven wind, Alice's polarity procs) are untouched. See `[WEAK-03]` |
 | `control` | Number of control skills over the fight |
 | `shillIntensity` | Multiplies the `favored` bonus. See below |
 
@@ -276,6 +275,9 @@ which reads tags.
 
 ### [WEAK-04] A content debuff is a mitigable anti-shill: the targeted archetype always pays part of it
 
+**Retired 2026-11-25.** The blanket became a −1 rating on the targeted archetype (Revenant anomaly,
+Horizon attack and rupture), priced by the shill factor [SHILL-02]. The shortfall charges stay. The note below is history.
+
 Owner (2026-11-18). Scorched Horizon and Infernal Revenant are inverses. Horizon's crit-damage debuff
 is aimed at attack and rupture; Revenant's buildup debuff is aimed at anomaly. Neither is a strict
 `anti` label, because each boss is deliberately left open to a carry that can mitigate it: Horizon is
@@ -331,3 +333,36 @@ to the old scorer on the old data.
 
 The proportional ±1 factor, and the retirement of [WEAK-04] and [ARCH-05], follow in the
 nuanced-archetype-shill work.
+
+### [SHILL-02] Ratings price the team through one proportional factor
+
+`computeShillFactor` multiplies the same part of the score as the element factor [ELEM-01]:
+`(blended − l3Part) × (1 + element) × shillFactor`.
+
+**Two kinds of term:**
+
+* **Archetype term:** the primary carry's archetype rating (`getPrimaryCarry` + `carryArchetypes`;
+  a multi-tag carry takes its best). Looked up in `ARCHETYPE_SHILL_FACTOR`.
+* **Role terms:** one per rated role the team fields, looked up in `ROLE_SHILL_FACTOR[role]`.
+  * A pseudo-role holder counts, but is credited one level down: +2 is paid as +1, and +1 is paid
+    at `PSEUDO_ROLE_PLUS_ONE_SHARE`. It pays a negative rating in full.
+  * A stunless carry with no stunner meets `stun: +2` (it keeps `STUNLESS_SHILL_CREDIT`, [ARCH-01]),
+    but earns no role term.
+
+**Why proportional.** A flat +8 was a rounding error beside a ~500-point score, and landed
+differently per archetype after calibration (SCORE-163). A factor lands alike in every archetype.
+
+**What it replaced:**
+
+* `SHILL_MATCH_BONUS` (+8);
+* the `weak: stun` +15;
+* the [WEAK-04] blankets;
+* the ×5 rupture-shill multiplier on [COMP-05];
+* `TITLED_OFF_SHILL_BONUS` [ARCH-05].
+
+**Starting values (owner):** −1 is strong (−15%), +1 mild (+3%), +2 the full shill (+10%). The
+stun role starts at +3% for +1 and +2, and −10% for −1 and −2. All of these are to be fitted.
+
+**Calibration anchors on totals** (owner): shill is an emergent mechanic, not an escape hatch, so
+it is not excluded the way `favored` is. On the first run this moved the factors as simulated:
+attack −4.2%, anomaly −7.0%, rupture +1.4%.

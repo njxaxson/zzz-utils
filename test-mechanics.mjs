@@ -2609,8 +2609,8 @@ async function main() {
 
     // TEST 61: rupture no-fuss credit — a rupture carry with a fit stunner and support is paid on its
     // own scale; one chain and a self-fed gating need are no fuss; Yixuan's appetites rule her out;
-    // a rupture-shill boss multiplies it. A stopgap: revisit with SCORE-163. [COMP-05]
-    run('TEST 61: rupture no-fuss credit — no-fuss rules, Yixuan excluded, rupture-shill multiplier', () => {
+    // the boss's rupture rating does not touch it (that is the shill factor's job). [COMP-05] [SHILL-02]
+    run('TEST 61: rupture no-fuss credit — no-fuss rules, Yixuan excluded, independent of the rupture rating', () => {
         const fit = (names, boss) => {
             const line = traceLines(names.map(unitNamed), boss).find(l => l.includes('rupture no-fuss fit'));
             return line ? Number(/: ([\d.]+)$/.exec(line.trim())[1]) : 0;
@@ -2626,9 +2626,9 @@ async function main() {
         assert(fit(['Dialyn', 'Yixuan', 'Lucia'], NEUTRAL_BOSS) === 0, 'Yixuan must earn no rupture no-fuss credit');
         // (d) No fit stunner, no credit.
         assert(fit(['Yidhari', 'Lucia', 'Astra'], NEUTRAL_BOSS) === 0, 'Yidhari with two supports and no stunner must earn nothing');
-        // (e) A rupture-shill boss multiplies it.
+        // (e) A rupture-shill boss leaves it unchanged: the old x5 stopgap is retired.
         const onShill = fit(['Norma', 'Yidhari', 'Lucia'], shillRupture);
-        assert(onShill > yid, `the credit must rise on a rupture-shill boss: ${onShill} vs ${yid}`);
+        assert(onShill === yid, `the credit must not change on a rupture-shill boss: ${onShill} vs ${yid}`);
     });
 
     // TEST 62: a scar returns a share of the burst already dealt, so it multiplies the burst weight

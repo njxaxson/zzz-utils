@@ -108,7 +108,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS; in the element factor a pseudo-DPS counts a quarter rate, never as the carry |
 | `[ARCH-03]` | `../archetypes/README.md` | The monoshock calibration override |
 | `[ARCH-04]` | `../archetypes/README.md` | Archetype fit calibration (`intended` = 0, `avoid` = -40); notes a stale comment contradiction |
-| `[ARCH-05]` | `../archetypes/README.md` | The titled off-shill bonus is half the shill bonus, used to be double it, and is paid only to a titled T0 |
+| `[ARCH-05]` | `../archetypes/README.md` | **Retired 2026-11-25** — the titled off-shill bonus; superseded by [SHILL-02] |
 | `[ARCH-06]` | `../data-model/declared-archetypes.md` | Archetype declarations can be narrowed by the carry's element or variant (`rupture:!ice`) |
 | `[BUFF-01]` | `../data-model/buffs-and-debuffs.md` | Supplier buffs a damage type the consumer deals — not a need/provision channel |
 | `[BUFF-02]` | `../data-model/buffs-and-debuffs.md` | Anomaly crit-damage efficiency is 30%, not 0% |
@@ -159,8 +159,9 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[WEAK-01]` | `../data-model/boss-object.md` | A boss weakness understands element variants: a plain element is a full plain match; a full variant match adds a flat L3 premium (80) |
 | `[WEAK-02]` | `../data-model/boss-object.md` | The crit-damage weakness pays every damage dealer by an uncapped crit exposure; stunner, sub-DPS and self-CD rulings |
 | `[WEAK-03]` | `../data-model/boss-object.md` | The buildup debuff excludes a unit's own buff, charges native anomaly carries only, and leaves kit-applied proc surpluses alone |
-| `[WEAK-04]` | `../data-model/boss-object.md` | A content debuff is a mitigable anti-shill: the targeted archetype pays 0.4 of its full cost on top of any shortfall |
+| `[WEAK-04]` | `../data-model/boss-object.md` | **Retired 2026-11-25** — the blanket anti-shill share; now a −1 rating priced by [SHILL-02] |
 | `[SHILL-01]` | `../data-model/boss-object.md` | A boss rates each archetype and role from −2 to +2; `anti` and string `shill` are retired |
+| `[SHILL-02]` | `../data-model/boss-object.md` | Ratings price the team through one proportional factor, archetype and role terms |
 | `[AP-01]` | `../data-model/stats.md` | Effective Proficiency is a property of the UNIT: base `ap` plus what its own `scaling.am` converts from its own `stats.am` |
 | `[AP-02]` | `../data-model/stats.md` | Disorder damage reads proc damage; the disorder NEED deliberately does not |
 | `[AP-03]` | `../data-model/stats.md` | Luminize and Refringe scale on Proficiency, never on raw proc damage |

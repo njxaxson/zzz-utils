@@ -677,10 +677,9 @@ async function main() {
         );
     });
 
-    // TEST 29: UCC (Corruption Complex) defaults to anti-anomaly, so Miyabi teams are
-    // disqualified there; checked on Marionettes instead, then the UCC open variation confirmed
-    // to re-enable anomaly teams.
-    run('TEST 29: Miyabi/Astra/Nicole 290+ on Marionettes; UCC open variant re-enables anomaly', () => {
+    // TEST 29: UCC (Corruption Complex) rates anomaly -1: Miyabi teams stay viable but pay for it,
+    // so they score below the UCC open variation, which rates nothing. Checked on Marionettes too. [SHILL-01]
+    run('TEST 29: Miyabi/Astra/Nicole 290+ on Marionettes; UCC anomaly -1 costs Miyabi against the open variant', () => {
         const miyabi = scoreForTeamString('Miyabi/Astra/Nicole', allUnits)[0];
         const zy = scoreForTeamString('Zhu Yuan/Astra/Nicole', allUnits)[0];
 
@@ -692,15 +691,17 @@ async function main() {
             assert(zs >= 100, `${b.name} Zhu Yuan/Astra/Nicole: got ${zs}, want 100+`);
         }
 
-        // UCC default: anti-anomaly → Miyabi disqualified
+        // UCC open variation: anomaly unrated → Miyabi at full strength
         const ucc = bosses.find(b => b.id === 'ucc');
-        const uccDefault = scoreTeamForBoss(miyabi.team, ucc, {});
-        assert(uccDefault <= 0, `Default UCC should disqualify Miyabi (anti-anomaly), got ${uccDefault}`);
-
-        // UCC open variation: no anti → Miyabi viable again
         const uccOpen = resolveBossVariation(ucc, 'og');
         const uccOpenScore = scoreTeamForBoss(miyabi.team, uccOpen, {});
         assert(uccOpenScore >= 290, `UCC open variation Miyabi/Astra/Nicole: got ${uccOpenScore}, want >= 290`);
+
+        // UCC default: anomaly -1 → viable, but below the open variation
+        const uccDefault = scoreTeamForBoss(miyabi.team, ucc, {});
+        assert(uccDefault > 0, `Default UCC rates anomaly -1, which must not disqualify Miyabi, got ${uccDefault}`);
+        assert(uccDefault < uccOpenScore,
+            `Default UCC (anomaly -1) must cost Miyabi against the open variation: ${uccDefault} vs ${uccOpenScore}`);
     });
 
     // TEST 30: disorder scaling sanity — Nangong > MVY > Astra
@@ -2720,16 +2721,25 @@ async function main() {
     const has = (row, name) => row.team.some(u => u.name === name);
     const teamOf = (rows, names) => rows.find(r => r.team.length === names.length && names.every(n => has(r, n)));
 
-    // TEST 103: Sunbringer (3.4, fire armorer void hunter). Closed to fire-resistant and
-    // anti-armorer bosses; tops Kusarikku and contends on Truvia; Norma's Roscaelifer join reaches her.
+    // TEST 103: Sunbringer (3.4, fire armorer void hunter). Closed to fire-resistant bosses and
+    // bosses rating armorer -2; on armorer -1 bosses (Girtablullu, Aberrant) viable but below the
+    // best anomaly team; tops Kusarikku and contends on Truvia; Norma's Roscaelifer join reaches her.
     // Her best team is Roxy/Sunbringer/Robin where nothing is on element; on fire-weak bosses
     // (Kusarikku, Truvia, Pompey) Norma/Sunbringer/Robin may lead instead by about 1.6, since
     // Norma is fire and her free chains are priced properly (owner, 2026-11-17, [SCORE-156]). Claret does not
     // out-partner a stunner, even on Kusarikku where Claret is favored. [ARM-06]
-    run('TEST 103: Sunbringer — DQ where fire is resisted or armorers are anti, #1 on Kusarikku, top 3 on Truvia, best team Roxy/Robin', () => {
-        for (const id of ['typhon', 'fiend', 'vesper', 'sweeper', 'hunter', 'girta', 'aberrant']) {
+    run('TEST 103: Sunbringer — DQ where fire is resisted or armorers are -2, under anomaly where -1, #1 on Kusarikku, top 3 on Truvia, best team Roxy/Robin', () => {
+        for (const id of ['typhon', 'fiend', 'vesper', 'sweeper', 'hunter']) {
             const row = rankedOn(id).find(r => has(r, 'Sunbringer'));
             assert(!row, `${id}: no Sunbringer team should be viable, got ${row?.label}`);
+        }
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        for (const id of ['girta', 'aberrant']) {
+            const rows = rankedOn(id).sort((a, b) => b.cal - a.cal);
+            const sun = rows.find(r => has(r, 'Sunbringer'));
+            const anomaly = rows.find(r => r.team.some(u => u.tags.includes('anomaly')));
+            assert(sun && anomaly && sun.cal < anomaly.cal,
+                `${id} (armorer -1): Sunbringer must be viable but under the best anomaly team, got ${sun?.label} ${sun?.cal?.toFixed(1)} vs ${anomaly?.label} ${anomaly?.cal?.toFixed(1)}`);
         }
         const kusa = rankedOn('kusa');
         // #1 across archetypes, so ranked calibrated, as the product shows it (owner, 2026-11-22).

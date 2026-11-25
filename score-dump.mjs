@@ -46,7 +46,7 @@ const NEUTRAL_BOSS = {
 
 // The numeric columns after `score`. Kept in one place because score-delta.mjs reads the
 // header rather than hard-coding them, so adding a layer here needs no change over there.
-const LAYERS = ['base', 'avoid', 'structure', 'fieldTime', 'contention', 'l2', 'l3', 'l4raw', 'l4', 'l5', 'archetype', 'raw', 'teamwork'];
+const LAYERS = ['base', 'avoid', 'structure', 'fieldTime', 'contention', 'l2', 'l3', 'l4raw', 'l4', 'l5', 'archetype', 'raw', 'teamwork', 'shill'];
 
 // Non-numeric columns, kept separate from LAYERS so score-delta.mjs's numeric diffing (which
 // auto-derives its layer list from the header) does not have to special-case them.
