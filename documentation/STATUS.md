@@ -7,14 +7,14 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-25 on `post34`, after phase 2 of the nuanced-archetype-shill round (shill ratings scored through a proportional factor [SHILL-02]). **Mid-round: rankings is red by design until the fit (phase 3) and the calibration work (phase 5).**
+**Last verified:** 2026-11-25 on `post34`, after phase 4 of the nuanced-archetype-shill round (shill factor fitted [SHILL-02]; SCORE-170 dominant clash [SCAL-09]; SCORE-145 Zhao). Calibration work (SCORE-165/167) is next.
 
 ## Test status
 
 | Suite | State |
 |----|----|
-| mechanics | **62 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **110 pass, 5 fail**, exits 1. `KNOWN_RED` is empty (the failures are deliberately not listed). Red pending the shill fit and calibration phases: TEST 100 (NMY on Revenant Great, not top band), 101 (UCC Promeia/Remielle/Velina 0.3 under Dialyn/Norma/Hugo), 112 (Thrall: Starlight Billy passes Sigrid), 115 (Claret on UCC 352.5, 0.8 under Excellent), 116 (Pompey: Phoenix under Evelyn, SCORE-165) |
+| mechanics | **63 pass, 0 fail**, exits 0. `KNOWN_RED` empty. TEST 63 pins the dominant clash [SCAL-09] |
+| rankings | **114 pass, 1 known red**, exits 0. No unexpected failures. `KNOWN_RED`: TEST 116 (Pompey: Phoenix under Evelyn), parked by the owner until SCORE-165. TEST 112 lets Starlight Billy edge Sigrid on Thrall by under a rank band, and TEST 115 accepts Claret Great on the Sweeper (owner, 2026-11-25) |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
 | bucketing | **10 pass, 0 fail**, exits 0. The search is exact ([BUCK-04], SCORE-159); TEST 10 pins it. TEST 9 pins Ju Fufu going to Yixuan while YSG backfills with Astra; TEST 8 pins Norma's routing [SCAL-07] |
@@ -49,7 +49,6 @@ why an empty map still matters, and why a green suite is not evidence on its own
 | [Claret only OK on Nightmare (SCORE-167)](issues/open/SCORE-167-HIGH-claret-only-ok-on-nightmare.md) | high | After release (owner) |
 | [Full AoD too high on Horizon (SCORE-168)](issues/open/SCORE-168-MEDIUM-full-aod-too-high-on-horizon.md) | medium | After release (owner) |
 | [Sunbringer overcredited on Revenant (SCORE-169)](issues/open/SCORE-169-MEDIUM-sunbringer-overcredited-on-revenant.md) | medium | After release (owner) |
-| [Seed pairs with attackers she should not (SCORE-170)](issues/open/SCORE-170-MEDIUM-seed-pairs-with-attackers-she-should-not.md) | medium | After release (owner) |
 
 ## Deferred
 
@@ -67,7 +66,6 @@ Thirteen. Known, understood, and deliberately not being chased.
 | [Greed value-scaling cannot be tested](issues/deferred/SCORE-141-LOW-greed-value-scaling-cannot-be-tested-on-todays-roster.md) | low | No fixture can distinguish it until a `greedy: 2` unit exists |
 | [Ye Shunguang under-paid on veils](issues/deferred/SCORE-142-LOW-ye-shunguang-underpaid-four-points-on-veils.md) | low | One pair type, about four points, in the safe direction |
 | [`utility.kaleidoscope` is read only by the UI](issues/deferred/ENG-010-LOW-kaleidoscope-is-read-only-by-the-ui.md) | low | Only a support declares it, so no fixture could tell a fix from a no-op |
-| [Zhao avoids every rupture carry](issues/deferred/SCORE-145-LOW-zhao-avoids-every-rupture-carry.md) | low | Owner-deferred, not yet measured; probably should not avoid them, and follows the Soukaku `rupture:!ice` change |
 | [The `ultimate:double` weight is discarded](issues/deferred/ENG-011-LOW-ultimate-double-weight-is-discarded.md) | low | Every declarer means the same thing, so grading it would move nothing |
 | [Enhanced credit ignores unmet scaling](issues/deferred/SCORE-155-LOW-enhanced-credit-ignores-unmet-scaling.md) | low | Owner: likely too big an impact for now (nine carries); reassess after the next release |
 

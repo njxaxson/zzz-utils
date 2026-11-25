@@ -21,7 +21,7 @@
  */
 
 import { loadAllData, deepFreeze } from './lib/data.js';
-import { getPrimaryCarry, scoreTeamForBoss, resolveBossVariation, getBossResistances, getBossWeaknesses } from './app/public/lib/common/team-scorer.js';
+import { getPrimaryCarry, scoreTeamForBoss, resolveBossVariation, getBossResistances, getBossWeaknesses, hasSubDPSRole, getElement } from './app/public/lib/common/team-scorer.js';
 import { NEUTRAL_BOSS, assert, makeAllViableTeamEntries, filterIncludeOneOf, getTopViableTeams, scoreForTeamString, scoreMapForBoss, withBosses } from './lib/scoring-test-utils.js';
 import { rankBandEpsilon } from './app/public/lib/common/team-builder.js';
 import { getStrengthRating } from './app/public/lib/common/strength-rating.js';
@@ -45,6 +45,9 @@ const KNOWN_RED = new Map([
     // anything — which is exactly what makes an empty one worth reporting.
     //
     // Entries from the element rework [ELEM-01], parked by the owner:
+    //
+    // Parked by the owner (2026-11-25) until SCORE-165 (calibration sets every archetype's ceiling equal):
+    [116, 'Pompey: Phoenix under Evelyn — SCORE-165, cleared by the calibration-ceiling fix'],
 ]);
 
 async function main() {
@@ -2546,10 +2549,10 @@ async function main() {
         }
     });
 
-    // TEST 100: Infernal Revenant. Weak to crit damage, buildup debuff 6: Strong Miyabi teams (NMY, NMS, etc.) are the only good
-    // anomaly answers, and attack and rupture are favored over NON-Miyabi anomaly. Sigrid and
-    // Severian lead, and Yidhari is level with Miyabi or above (owner, 2026-11-18). Calibrated,
-    // because it compares archetypes. [WEAK-02] [WEAK-03] [WEAK-04]
+    // TEST 100: Infernal Revenant. Weak to crit damage, buildup debuff 6, anomaly rated -1: Strong Miyabi teams (NMY, NMS, etc.)
+    // are the only good anomaly answers, and attack and rupture are favored over NON-Miyabi anomaly. Sigrid and
+    // Severian lead, and Yidhari is level with Miyabi or above (owner, 2026-11-18). No Miyabi team is Excellent
+    // there; NMY is Great (owner, 2026-11-25). Calibrated, because it compares archetypes. [WEAK-02] [WEAK-03] [SHILL-02]
     run('TEST 100: Revenant — Strong Miyabi teams are the only good anomaly teams; attack and rupture lead the rest', () => {
         const boss = bosses.find(b => b.id === 'revenant');
         assert(boss, 'Infernal Revenant not found');
@@ -2566,12 +2569,15 @@ async function main() {
         const nmy = byLabel.get('Nangong / Miyabi / Yuzuha');
         assert(nmy, 'Nangong/Miyabi/Yuzuha must be viable');
 
-        // (a) NMY is the best anomaly team by a clear margin, and rates Excellent.
+        // (a) NMY is the best anomaly team by a clear margin, and rates Great; no Miyabi team is Excellent.
         const [top, next] = best('anomaly');
         assert(top === nmy, `NMY must be the best anomaly team, got ${top.label} (${top.cal.toFixed(1)})`);
         assert(nmy.cal - next.cal >= 20, `NMY (${nmy.cal.toFixed(1)}) must clear ${next.label} (${next.cal.toFixed(1)}) by 20+`);
         const rating = getStrengthRating(nmy.cal, nmy.team).label;
-        assert(rating === getStrengthRating(Infinity, nmy.team).label, `NMY must rate in the top band, got ${rating} at ${nmy.cal.toFixed(1)}`);
+        assert(rating === 'Great', `NMY must rate Great, got ${rating} at ${nmy.cal.toFixed(1)}`);
+        const topBand = getStrengthRating(Infinity, nmy.team).label;
+        const excellentMiyabi = rows.find(r => r.team.some(u => u.name === 'Miyabi') && getStrengthRating(r.cal, r.team).label === topBand);
+        assert(!excellentMiyabi, `no Miyabi team may rate ${topBand} on Revenant, got ${excellentMiyabi?.label} (${excellentMiyabi?.cal.toFixed(1)})`);
 
         // (b) No NON-Miyabi anomaly team sits above the best attack or the best rupture team.
         // Where Miyabi's own lines may sit is pinned by (e) and (f).
@@ -2637,9 +2643,10 @@ async function main() {
     // pays Ju Fufu's +50% crit damage beside Hugo). It is the one case where Hugo beats Promeia,
     // so it is pinned that way round; everywhere else Hugo never beats her (owner, 2026-11-11).
     //
-    // ONE CARVE-OUT: Hugo/Roxy teams on Scorched Horizon don't count as Hugo's team. Roxy is a full
-    // on-weakness sub-DPS there and does more of the lifting than Hugo, so Miyabi against
-    // Hugo-plus-Roxy is not a fair Hugo comparison (owner, 2026-11-17).
+    // ONE CARVE-OUT: a Hugo team with an on-weakness sub-DPS beside him does not count as Hugo's
+    // team, on any boss. That teammate does much of the lifting, so it is not Hugo himself competing.
+    // "Hugo in a vacuum loses to Miyabi" still holds (owner, 2026-11-17 for Roxy on Horizon;
+    // generalised 2026-11-25 after Norma/Roxy/Hugo passed a Great Miyabi on Revenant).
     run('TEST 101: on every boss, every ice DPS but Ellen beats Hugo, and Hugo beats Ellen', () => {
         const hugoWins = (name, boss) => name === 'Ellen' || (name === 'Promeia' && boss.id === 'revenant');
         assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
@@ -2658,7 +2665,8 @@ async function main() {
                 const attackers = team.filter(u => u.tags.includes('attack')).length;
                 for (const u of team) {
                     if (!ice.includes(u.name) || (u.tags.includes('attack') && attackers > 1)) continue;
-                    if (u.name === 'Hugo' && boss.id === 'horizon' && team.some(m => m.name === 'Roxy')) continue;
+                    if (u.name === 'Hugo' && team.some(m => m !== u && hasSubDPSRole(m)
+                        && getBossWeaknesses(boss).some(wk => wk.split(':')[0] === getElement(m)))) continue;
                     if (!(best.get(u.name)?.cal >= cal)) best.set(u.name, { cal, label });
                 }
             }
@@ -3073,12 +3081,13 @@ async function main() {
     // TEST 112: the Thrall & Sobek carry ladder, best team per carry, calibrated (owner, 2026-11-16):
     //   Ye Shunguang     sheer power
     //   Severian, Sigrid effortless clears, within two rank bands (owner, 2026-11-19)
-    //   Starlight Billy  a cakewalk, below Sigrid; may pass Severian here, his best matchup beside
+    //   Starlight Billy  a cakewalk, at Sigrid's level: may edge her by less than a rank band, as both
+    //                    are near-400 here (owner, 2026-11-25); may pass Severian, his best matchup beside
     //                    Defiler, where seasonal buffs swing between rupture and attack (owner, 2026-11-22)
     //   Yidhari          an easy clear, below Billy
     //   Nekomata (P6)    at or under Yidhari
     // Ellen and Hugo rate at least OK and sit under the top five; Hugo is not ordered against Nekomata.
-    run('TEST 112: Thrall carry ladder — YSG > Severian ≈ Sigrid > Starlight Billy > Yidhari ≥ Nekomata', () => {
+    run('TEST 112: Thrall carry ladder — YSG > Severian ≈ Sigrid ≈ Starlight Billy > Yidhari ≥ Nekomata', () => {
         const boss = bosses.find(b => b.name.includes('Thrall'));
         assert(boss, 'Thrall & Sobek not found');
         assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
@@ -3101,7 +3110,7 @@ async function main() {
         const band = rankBandEpsilon(Math.max(s('Severian'), s('Sigrid')));
         want(s('Ye Shunguang') > Math.max(s('Severian'), s('Sigrid')), 'Ye Shunguang must top Severian and Sigrid');
         want(Math.abs(s('Severian') - s('Sigrid')) < 2 * band, `Severian and Sigrid must sit within two rank bands (${(2 * band).toFixed(1)})`);
-        want(s('Sigrid') > s('Starlight Billy'), 'Sigrid must beat Starlight Billy');
+        want(s('Sigrid') > s('Starlight Billy') - band, 'Starlight Billy may edge Sigrid by less than a rank band, no more');
         want(s('Starlight Billy') > s('Yidhari'), 'Starlight Billy must beat Yidhari');
         want(s('Yidhari') >= s('Nekomata'), 'Nekomata must sit at or under Yidhari');
         const fifth = Math.min(...['Ye Shunguang', 'Severian', 'Sigrid', 'Starlight Billy', 'Yidhari'].map(s));
@@ -3189,10 +3198,11 @@ async function main() {
         assert(yixuan - aod < band, `Full AoD (${aod.toFixed(1)}) must sit within one band (${band.toFixed(1)}) of the best Yixuan team (${yixuan.toFixed(1)})`);
     });
 
-    // TEST 115: Claret's best team rates Excellent on every electric-weak boss (owner, 2026-11-22). With
+    // TEST 115: Claret's best team rates Excellent on every electric-weak boss (owner, 2026-11-22), except
+    // Sanguine Sweeper, a serious anomaly boss, where Great is enough (owner, 2026-11-25). With
     // Robin (3.4) her best line is a stunner, Claret and Robin; on the released roster alone she is Great
     // on UCC, The Defiler and the Sweeper. An anchor for the armorer raw scale against attack [CAL-04].
-    run('TEST 115: Claret rates Excellent on every electric-weak boss', () => {
+    run('TEST 115: Claret rates Excellent on every electric-weak boss, Great+ on the Sweeper', () => {
         assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
         const electricWeak = bosses.filter(b => b.name !== NEUTRAL_BOSS.name
             && (b.mechanics?.weaknesses ?? []).some(w => w.split(':')[0] === 'electric'));
@@ -3209,9 +3219,10 @@ async function main() {
                 if (!best || cal > best.cal) best = { cal, label, team };
             }
             const rating = best ? getStrengthRating(best.cal, best.team).label : 'none';
-            if (rating !== 'Excellent') misses.push(`${boss.name}: best Claret team ${best?.label ?? '-'} rates ${rating} (${best?.cal.toFixed(1) ?? '-'})`);
+            const accepted = boss.id === 'sweeper' ? ['Excellent', 'Great'] : ['Excellent'];
+            if (!accepted.includes(rating)) misses.push(`${boss.name}: best Claret team ${best?.label ?? '-'} rates ${rating} (${best?.cal.toFixed(1) ?? '-'})`);
         }
-        assert(misses.length === 0, `Claret must rate Excellent on every electric-weak boss:\n      ${misses.join('\n      ')}`);
+        assert(misses.length === 0, `Claret must rate Excellent on every electric-weak boss (Great on the Sweeper):\n      ${misses.join('\n      ')}`);
     });
 
     // TEST 116: fire-boss carry ladders, best team per carry, calibrated (owner, 2026-11-22). A rung in

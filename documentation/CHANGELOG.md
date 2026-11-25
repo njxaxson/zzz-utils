@@ -9,6 +9,28 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Dominant clash; Zhao backfills rupture; two ladders accepted**, 2026-11-25.
+
+* **SCORE-170** [SCAL-09]: `scaling.dominant` on YSG, Sigrid, Severian, Seed and Hugo. Two on one
+  team take a ×0.6 factor, so Seed no longer pairs well with Sigrid or Severian.
+* **SCORE-145:** Zhao no longer avoids rupture. Her rupture teams rise +40 to a viable OK, and the
+  pull engine is unchanged.
+* **Owner acceptances:**
+  * Starlight Billy may edge Sigrid on Thrall by under a rank band (TEST 112).
+  * Claret Great on the Sweeper (TEST 115).
+  * TEST 116 is parked in `KNOWN_RED` until SCORE-165.
+
+**Shill factor fitted (first pass)**, 2026-11-25 [SHILL-02].
+
+* **Values:** archetype −1 / +1 / +2 = −12% / +3% / +7%, chosen from a full-corpus sweep with
+  calibration refitted per candidate.
+* **Rulings, recorded in adjudications:**
+  * No Miyabi team is Excellent on Revenant; NMY is Great (rankings TEST 100).
+  * A Hugo team with an on-weakness sub-DPS is not Hugo's team (TEST 101 carve-out, now on
+    every boss).
+* **Still red:** three rankings tests, all calibration drift.
+* **Deferred:** Priest's T1 rupture target waits for the calibration phase.
+
 **Shill ratings are scored**, 2026-11-25 [SHILL-02] (resolves SCORE-163's design; fitting pending).
 Ratings now price the team through one proportional factor on the element-factor term. The archetype
 term comes from the primary carry; role terms are per role fielded (a pseudo-stunner counts one

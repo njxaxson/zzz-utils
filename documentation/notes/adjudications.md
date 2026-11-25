@@ -122,6 +122,26 @@ electric-weak bosses, a Claret-led double-armorer team may still win (rankings T
 **Rejected:** weighting stunners above armorers as Gash builders ("definitively incorrect"). An
 armorer counts the same as a stunner toward another armorer's Maim builder count.
 
+### Hugo in a vacuum loses to Miyabi; a Hugo team carried by an on-weakness sub-DPS may not
+
+**Complaint:** Norma/Roxy/Hugo beats Miyabi's best team on Infernal Revenant, which breaks the rule
+that every ice DPS except Ellen beats Hugo (rankings TEST 101).
+
+**Ruling (owner, first stated 2026-11-17 for Roxy on Horizon, generalised 2026-11-25):** a Hugo team
+with an on-weakness sub-DPS beside him is not Hugo himself competing. On Revenant, Roxy (wind) is
+on-weakness, and Norma is a high-tier sub-DPS too. Any such team may beat Miyabi. The principle that
+holds is narrower: Hugo in a vacuum loses to Miyabi. TEST 101 excludes those teams from Hugo's best
+on every boss.
+
+### No Miyabi team is Excellent on Infernal Revenant
+
+**Complaint:** Nangong/Miyabi/Yuzuha dropped from Excellent to Great on Revenant when anomaly
+became a −1 rating there [SHILL-02].
+
+**Ruling (owner, 2026-11-25):** that is the correct result, and the old Excellent was "always a bit of
+a bug". NMY in Great is within expectation, and no Miyabi team should be Excellent there. It is still
+the best anomaly team by a clear margin. Pinned by rankings TEST 100 (a).
+
 ### 3.3 second-banner tier moves
 
 Norma T0, Trigger T1, Nicole T0.5, Seed and Cissia T1. The per-agent reasons are in

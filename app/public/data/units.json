@@ -412,6 +412,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "damage": { "totalize": 3, "chain": 1 },
+            "scaling": { "dominant": true },
             "onfield": false
         },
         "faction": "Mockingbird",
@@ -1072,7 +1073,8 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "damage": { "ultimate:strong": 4, "chain": 2 },
-            "buffs": { "atk": 3, "cd": 3, "dmg": 2 }
+            "buffs": { "atk": 3, "cd": 3, "dmg": 2 },
+            "scaling": { "dominant": true }
         },
         "faction": "Obol Squad",
         "displayText": "Electric attack agent that demands a second attack agent on the team. Can also work well on relatively low-investment teams.",
@@ -1115,7 +1117,7 @@
         "mechanics": {
             "damage": { "enhanced": 3, "ultimate:strong": 3, "chain": 3 },
             "buffs": { "dmg": {"target":"self","cases":[{"when":{"countTag":"wind","minCount":2},"value":6},{"value":0}]} },
-            "scaling": { "quick-assists": 1 }
+            "scaling": { "dominant": true, "quick-assists": 1 }
         },
         "faction": "PubSec",
         "displayText": "Seth's older brother and Cissia's boss, who frequently refers to him as a demon. He gets boosted when he has a fellow wind-element teammate.",
@@ -1135,7 +1137,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "damage": { "enhanced": 4, "ultimate:strong": 2, "chain": 3 },
-            "scaling": { "chains": 2, "anomaly:wind": 1, "greedy": 1 }
+            "scaling": { "dominant": true, "chains": 2, "anomaly:wind": 1, "greedy": 1 }
         },
         "faction": "Airspace Patrol Department",
         "displayText": "Horse lady with spear is a strong ice attack agent and one of the best attackers in the game.",
@@ -1365,7 +1367,7 @@
             "elementalVariant": "honedEdge",
             "damage": { "ultimate:strong": 4, "ultimate:double": 3, "chain": 3 },
             "utility": { "stunless": true },
-            "scaling": { "ultimates": 3, "veils": 2, "codependent": 3 }
+            "scaling": { "dominant": true, "ultimates": 3, "veils": 2, "codependent": 3 }
         },
         "faction": "Yunkui Summit",
         "displayText": "Void Hunter Ye Shunguang is currently the strongest DPS agent in the game. Wants lots of ether veils to help push her into her enlightened state, though - you will need either Sunna or Zhao to fully leverage her damage output.",
@@ -1450,7 +1452,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "stats": { "atk": 1, "hp": 3 },
-            "archetypes" : { "intended" : ["attack", "anomaly"], "avoid": ["armorer", "rupture"] },
+            "archetypes" : { "intended" : ["attack", "anomaly"], "avoid": ["armorer"] },
             "buffs": { "atk": 3, "dmg" : 4 },
             "utility": { "heal:team": 2, "veils": 2, "quick-assists": true },
             "scaling": { "hp": 2 }

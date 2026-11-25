@@ -153,6 +153,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[SCAL-06]` | `../data-model/scaling.md` | `scaling.abloom` is fed by every abloom applier on the team, the consumer included |
 | `[SCAL-07]` | `../data-model/scaling.md` | A chain need's rate scales with its weight: 0.4 at 1, 0.7 at 2, 1.0 at 3 |
 | `[SCAL-08]` | `../data-model/scaling.md` | Declared carve-out: Sigrid's wind-anomaly need is a flat kit switch (40) when any wind source is present; refit if another unit uses it |
+| `[SCAL-09]` | `../data-model/scaling.md` | Two `scaling.dominant` carries clash: ×0.6 team factor, not a disqualification; one alone is inert |
 | `[CODEP-01]` | `../recommendations/codependency-gating.md` | The scorer reads `scaling.codependent` as a discount, not a gate |
 | `[CLS-01]` | `../data-model/mechanics-overview.md` | `:` is a classifier, and `ultimate` is exempt because its keys are orthogonal axes |
 | `[FIELD-01]` | `../data-model/pseudorole.md` | Conditional `onfield` needs a raw resolver, and `isSharedField` reads it too |

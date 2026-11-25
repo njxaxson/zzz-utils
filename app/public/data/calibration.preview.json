@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-25T10:10:38.014Z",
+  "generated": "2026-11-25T12:10:37.127Z",
   "method": "linear",
   "target": 400,
   "k": 10,
@@ -7,46 +7,46 @@
   "pools": {
     "armorer": "attack"
   },
-  "engineFingerprint": "58382165dc8f907616e106582e8c680a5304fa044874565e46cdaabc1012250a",
+  "engineFingerprint": "9907fccae701dc88e8bf0f067a66cb0fb7d2ac8130ea15aa966d4744f5f2ec6d",
   "corpus": {
     "teams": 8963,
     "bosses": 22,
     "totalPairs": 197186,
-    "viablePairs": 103499
+    "viablePairs": 103542
   },
   "archetypes": {
     "anomaly": {
-      "anchor": 708,
-      "factor": 0.56498,
-      "n": 25878,
+      "anchor": 689.2,
+      "factor": 0.5804,
+      "n": 25883,
       "excluded": 1651,
-      "anchorPoolN": 24227,
+      "anchorPoolN": 24232,
       "distinctCarries": 14
     },
     "rupture": {
-      "anchor": 582.7,
-      "factor": 0.686448,
-      "n": 18280,
+      "anchor": 580.1,
+      "factor": 0.689596,
+      "n": 18302,
       "excluded": 121,
-      "anchorPoolN": 18159,
+      "anchorPoolN": 18181,
       "distinctCarries": 5
     },
     "armorer": {
-      "anchor": 540.8,
-      "factor": 0.739618,
-      "n": 7074,
-      "excluded": 382,
-      "anchorPoolN": 6692,
+      "anchor": 535,
+      "factor": 0.747719,
+      "n": 7075,
+      "excluded": 381,
+      "anchorPoolN": 6694,
       "distinctCarries": 2,
       "pooledInto": "attack",
-      "selfAnchor": 566.5
+      "selfAnchor": 560.4
     },
     "attack": {
-      "anchor": 540.8,
-      "factor": 0.739618,
-      "n": 52267,
+      "anchor": 535,
+      "factor": 0.747719,
+      "n": 52282,
       "excluded": 1007,
-      "anchorPoolN": 51260,
+      "anchorPoolN": 51275,
       "distinctCarries": 18,
       "pooledFrom": [
         "armorer"

@@ -35,7 +35,7 @@ const FOUNDATIONAL_STAT_KEYS = new Set(STAT_KEYS);
 // `greedy` (wants the stun window to itself) can never be supplied by a teammate, so it's
 // skipped rather than producing a nameless "Needs  to reach full potential".
 const CODEPENDENT_SKIP_KEYS = new Set([
-    ...NATURALLY_AVAILABLE_KEYS, ...FOUNDATIONAL_STAT_KEYS, 'codependent', 'buffs', 'greedy'
+    ...NATURALLY_AVAILABLE_KEYS, ...FOUNDATIONAL_STAT_KEYS, 'codependent', 'buffs', 'greedy', 'dominant'
 ]);
 
 // A real team need, handled by anomalyProcSupply() below rather than skipped.

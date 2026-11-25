@@ -2642,6 +2642,29 @@ async function main() {
         assert(Math.abs(a / b - 1.4) < 1e-9, `scar 3 must multiply burst weight by 1.4, got ${a.toFixed(3)} / ${b.toFixed(3)}`);
     });
 
+    // TEST 63: two dominant carries (scaling.dominant) clash: a heavy team factor, not a disqualification.
+    // One dominant carry alone is inert, and the flag is never read as a need. [SCAL-09] (SCORE-170)
+    run('TEST 63: dominant clash — two dominant carries pay the factor; one alone is inert', () => {
+        const strip = name => { const u = structuredClone(unitNamed(name)); delete u.mechanics.scaling.dominant; return u; };
+        const score = (team, trace = {}) => scoreTeamForBoss(team, NEUTRAL_BOSS, { trace });
+        // (a) Seed beside Sigrid, both dominant: the factor applies, and it is not a disqualification.
+        const pair = ['Norma', 'Seed', 'Sigrid'].map(unitNamed);
+        const t = {};
+        const clashed = score(pair, t);
+        assert(clashed > 0 && t.dominant === 0.6, `Norma/Seed/Sigrid must stay viable with the 0.6 factor, got ${clashed} x${t.dominant}`);
+        // (b) Removing either flag removes the clash, and the factor is the whole difference.
+        const free = score([unitNamed('Norma'), strip('Seed'), unitNamed('Sigrid')]);
+        assert(Math.abs(clashed / free - 0.6) < 0.002, `the clash must cost exactly the factor: ${clashed} vs ${free}`);
+        // (c) Seed beside a non-dominant attacker pays nothing.
+        const t2 = {};
+        const neko = score(['Nekomata', 'Seed', 'Nicole'].map(unitNamed), t2);
+        assert(neko > 0 && t2.dominant === 1, `Nekomata/Seed/Nicole must not pay the clash, got x${t2.dominant}`);
+        // (d) One dominant carry alone is inert: the flag is not a need anywhere in the score.
+        const solo = ['Norma', 'Sigrid', 'Sunna'];
+        assert(score(solo.map(unitNamed)) === score([unitNamed('Norma'), strip('Sigrid'), unitNamed('Sunna')]),
+            'a lone dominant carry must score exactly as without the flag');
+    });
+
     // Summary
     console.log('');
 

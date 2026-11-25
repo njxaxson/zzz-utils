@@ -360,8 +360,16 @@ differently per archetype after calibration (SCORE-163). A factor lands alike in
 * the ×5 rupture-shill multiplier on [COMP-05];
 * `TITLED_OFF_SHILL_BONUS` [ARCH-05].
 
-**Starting values (owner):** −1 is strong (−15%), +1 mild (+3%), +2 the full shill (+10%). The
-stun role starts at +3% for +1 and +2, and −10% for −1 and −2. All of these are to be fitted.
+**Fitted values, first pass (2026-11-25):**
+
+* **Archetype:** −1 is −12%, +1 is +3%, +2 is +7%. Owner intent: −1 strong (disqualifies by
+  score), +1 mild, +2 the full shill.
+* **Fitting method:** a full-corpus sweep that refits calibration for each candidate, judged by
+  bands and orderings, not absolute scores.
+* **Why these values:** against −15/+3/+10, they put Sigrid on Horizon in Great (the owner's
+  target), keep UCC anomaly and Girtablullu attack at Good or under, and inflate the anchors
+  less.
+* **Stun role:** still on starting values, +3% for +1 and +2 and −10% for −1 and −2.
 
 **Calibration anchors on totals** (owner): shill is an emergent mechanic, not an escape hatch, so
 it is not excluded the way `favored` is. On the first run this moved the factors as simulated:

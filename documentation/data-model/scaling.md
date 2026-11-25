@@ -104,12 +104,25 @@ only Lighter shortens recovery, and Evelyn declares a recovery need outright.
 ### What this does not reach
 
 It fires on two units annotated greedy above 1 — a *window* collision. Two attack carries who
-cannot both hold the field are a **role** collision, and nothing charges for that. See
-[deliberately unmodeled](../engine/deliberately-unmodeled.md).
+will not share a team are a **role** collision, charged separately by `scaling.dominant` (below).
 
 The value-scaling is also unverifiable on today's roster: every contender is annotated 3, so
 every clash is 3+3 and no fixture can tell scaling from a flat charge. See
 [the deferred issue](../issues/deferred/SCORE-141-LOW-greed-value-scaling-cannot-be-tested-on-todays-roster.md).
+
+## `scaling.dominant` — a carry the team is built around
+
+`"dominant": true` marks an attack carry that wants to be *the* carry. Two dominant carries on one
+team clash, and the team takes a heavy factor (`DOMINANT_CLASH_FACTOR`, 0.6). This is not a
+disqualification [SCAL-09].
+
+One dominant carry alone is inert. The flag is a meta-flag like `greedy`, never a need.
+
+**Dominant today:** Ye Shunguang, Sigrid, Severian, Seed and Hugo.
+
+**Seed's pairings.** Seed is dominant, so she still pairs normally with suboptimal-but-suitable
+attackers (Nekomata, Pyrois, Evelyn, SAnby, Soldier 11, Ellen, Harumasa, Zhu Yuan, Corin, Billy,
+Anton). Her best partners are Cissia and Orphie.
 
 ## `scaling.maim` — fed by a teammate's Maim
 
@@ -295,3 +308,21 @@ Sigrid sits within two bands of Severian on Thrall (TEST 112, owner) and level o
 
 **Known gap.** Players also say Ju Fufu is "not so far down" from Norma beside Sigrid; she is still
 about four bands under. Norma's chain credit is deliberately left alone ([SCORE-156]).
+
+### [SCAL-09] Two dominant carries clash: a heavy team factor, not a disqualification
+
+Resolves SCORE-170 (owner design, 2026-11-25). Seed was scored as a good partner for Sigrid,
+Severian and other attackers she should never be paired with: Norma/Seed/Sigrid was Great on
+Revenant, which the owner called "totally whack". Nothing in the engine could express "this carry
+will not share a team with that one".
+
+**The factor.** `DOMINANT_CLASH_FACTOR` (0.6) multiplies the whole team score when two or more
+members declare `scaling.dominant`. 0.6 is the weight the engine already gives an "unconventional,
+no interaction" structure, which drops a Great team about two bands. A factor rather than a
+points charge, so it bites the same however strong the pair is.
+
+**Isolated from the rest of the score.** The flag is skipped by every loop that reads `scaling` as
+needs (`declaredNeedLoad`, `ruptureNeedLoad`, and the pull engine's `CODEPENDENT_SKIP_KEYS`).
+
+**Measured.** 1,159 rows moved, every one with two dominant carries, each at 0.598–0.602× its old
+score; 0 exceptions. Pinned by mechanics TEST 63.

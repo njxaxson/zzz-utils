@@ -229,10 +229,10 @@ const CD_WEAK_STUN_FALLOFF = [1, 0.15, 0];
 // Second counter-assister adds much less (one interceptor already covers the fight); third adds nothing.
 const COUNTER_ASSIST_FALLOFF = [1, 0.25, 0];
 
-// Shill factor on the team score, by the boss's rating. Starting values, to be fitted. [SHILL-02]
+// Shill factor on the team score, by the boss's rating. Archetype values fitted (first pass); role values are starting values. [SHILL-02]
 // Carry archetypes: -1 is strong (disqualifies by score), +1 mild, +2 the full shill. -2 is
 // disqualified in strict mode; lenient keeps the team and pays the -1 value.
-const ARCHETYPE_SHILL_FACTOR = { '-2': -0.15, '-1': -0.15, 0: 0, 1: 0.03, 2: 0.10 };
+const ARCHETYPE_SHILL_FACTOR = { '-2': -0.12, '-1': -0.12, 0: 0, 1: 0.03, 2: 0.07 };
 // Roles are judged on whether the team fields one, with their own values per role. [SHILL-02]
 const ROLE_SHILL_FACTOR = {
     stun:    { '-2': -0.10, '-1': -0.10, 0: 0, 1: 0.03, 2: 0.03 },
@@ -2173,6 +2173,13 @@ function scoreArchetypeFit(team, debug) {
 // DIFFICULTY, not damage size — so the greedy list is not the biggest-burst list. ONLY GREED
 // ABOVE 1 CONTENDS. See documentation/data-model/scaling.md ("scaling.greedy").
 const GREED_CONTENTION_FLOOR = 1;
+
+// Two DOMINANT carries (scaling.dominant) will not share a team: each wants to be the attack
+// carry the team is built around. A heavy team factor, not a disqualification. [SCAL-09]
+const DOMINANT_CLASH_FACTOR = 0.6;
+function dominantClashFactor(team) {
+    return team.filter(u => u.mechanics?.scaling?.dominant === true).length >= 2 ? DOMINANT_CLASH_FACTOR : 1;
+}
 
 /** How much of the stun window this unit needs to itself, 0-3. */
 function getGreed(unit) {
@@ -4133,7 +4140,7 @@ const CONVENTIONAL_FIT_NEED_FULL = 2;
 function declaredNeedLoad(unit) {
     let load = 0;
     for (const [key, spec] of Object.entries(unit.mechanics?.scaling || {})) {
-        if (key === 'codependent' || key === 'quick-assists') continue;
+        if (key === 'codependent' || key === 'quick-assists' || key === 'dominant') continue;
         load += maxConditionalValue(spec);
     }
     return load;
@@ -4166,7 +4173,7 @@ function ruptureFitCredit(tier) {
 function ruptureNeedLoad(unit) {
     let load = 0;
     for (const [key, spec] of Object.entries(unit.mechanics?.scaling || {})) {
-        if (key === 'codependent' || key === 'quick-assists') continue;
+        if (key === 'codependent' || key === 'quick-assists' || key === 'dominant') continue;
         const weight = maxConditionalValue(spec);
         if (key === 'chains' && weight <= 1) continue;
         if (RARE_GATING_NEEDS.has(key) && w(unit.mechanics?.utility?.[key]) >= weight) continue;
@@ -5758,7 +5765,9 @@ function scoreTeamContexts(team, boss, options = {}) {
     if (debug && element !== 0) console.log(`  Element factor: ×${(1 + element).toFixed(3)}`);
     const l3Part = teamworkMatchup === teamwork ? l3 * teamwork : l3 * teamworkMatchup;
     const shillFactor = computeShillFactor(team, boss, debug);
-    score = Math.round(((blended - l3Part) * (1 + element) * shillFactor + l3Part + archetype) * 10) / 10;
+    const dominant = dominantClashFactor(team);
+    if (debug && dominant < 1) console.log(`  Dominant clash: two dominant carries → ×${dominant}`);
+    score = Math.round(((blended - l3Part) * (1 + element) * shillFactor + l3Part + archetype) * dominant * 10) / 10;
 
     if (trace) {
         trace.disqualified = false;
@@ -5781,6 +5790,7 @@ function scoreTeamContexts(team, boss, options = {}) {
         trace.teamwork = teamwork;
         trace.element = element;
         trace.shill = shillFactor - 1;
+        trace.dominant = dominant;
         trace.final = score;
     }
 
