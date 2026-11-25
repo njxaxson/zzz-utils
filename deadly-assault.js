@@ -13,7 +13,7 @@ import { buildAvailableUnits } from './lib/roster-builder.js';
 import { filterBosses } from './lib/boss-filter.js';
 import { buildTeams } from './lib/team-pipeline.js';
 import { parseTeams } from './lib/team-parser.js';
-import { scoreTeamForBoss, getBossWeaknesses, getBossResistances, getBossShill, getBossAssists } from './app/public/lib/common/team-scorer.js';
+import { scoreTeamForBoss, getBossWeaknesses, getBossResistances, formatShillRatings, getBossAssists } from './app/public/lib/common/team-scorer.js';
 import { teamsOverlap } from './app/public/lib/common/team-builder.js';
 import { isPrimaryDps, unitFingerprint, getTeamDpsBuckets } from './app/public/lib/common/dps-buckets.js';
 import { solveDeadlyAssault } from './app/public/lib/common/deadly-assault-solver.js';
@@ -277,7 +277,7 @@ async function main() {
         if (DEBUG) {
             const weakStr = getBossWeaknesses(boss).join(", ") || "none";
             const resStr = getBossResistances(boss).join(", ") || "none";
-            const shillStr = getBossShill(boss) || "none";
+            const shillStr = formatShillRatings(boss);
             console.log(`  ${boss.name}`);
             console.log(`    Weak: ${weakStr} | Resist: ${resStr} | Shill: ${shillStr} | Assists: ${getBossAssists(boss)}`);
         } else {

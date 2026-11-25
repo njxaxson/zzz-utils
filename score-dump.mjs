@@ -39,8 +39,7 @@ const NEUTRAL_BOSS = {
     mechanics: {
         weaknesses: [],
         resistances: [],
-        shill: null,
-        anti: [],
+        shill: {},
         assists: 0
     }
 };

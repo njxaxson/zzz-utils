@@ -9,8 +9,7 @@
         "mechanics": {
             "weaknesses": ["ice", "ether"],
             "resistances": [],
-            "shill": "anomaly",
-            "anti": [],
+            "shill": { "anomaly": 2 },
             "assists": 0,
             "weak": ["disorders"],
             "debuffs": { "daze": 2 }
@@ -22,7 +21,7 @@
                 "shortName": "Dead End Butcher",
                 "image": "./assets/bosses/butcher_alt.webp",
                 "mechanics": {
-                    "shill": "stun",
+                    "shill": { "stun": 2 },
                     "debuffs": null,
                     "weak": ["stun"]
                 }
@@ -39,15 +38,14 @@
         "mechanics": {
             "weaknesses": ["electric", "ether"],
             "resistances": [],
-            "shill": null,
-            "anti": ["anomaly"],
+            "shill": { "anomaly": -2 },
             "assists": 0
         },
         "variations": {
             "og": {
                 "enabled": false,
                 "mechanics": {
-                    "anti": null
+                    "shill": {}
                 }
             }
         }
@@ -62,8 +60,7 @@
         "mechanics": {
             "weaknesses": ["ice", "ether"],
             "resistances": [],
-            "shill": null,
-            "anti": [],
+            "shill": {},
             "assists": 0
         }
     },
@@ -77,8 +74,7 @@
         "mechanics": {
             "weaknesses": ["fire"],
             "resistances": ["electric"],
-            "shill": null,
-            "anti": [],
+            "shill": {},
             "assists": 0,
             "weak" : ["stun"]
         }
@@ -93,8 +89,7 @@
         "mechanics": {
             "weaknesses": ["electric", "wind"],
             "resistances": ["fire"],
-            "shill": null,
-            "anti": [],
+            "shill": {},
             "assists": 3
         }
     },
@@ -108,8 +103,7 @@
         "mechanics": {
             "weaknesses": ["ice:frost"],
             "resistances": ["physical"],
-            "shill": "anomaly",
-            "anti": [],
+            "shill": { "anomaly": 2 },
             "assists": 0,
             "freezable": true
 
@@ -125,8 +119,7 @@
         "mechanics": {
             "weaknesses": ["ether"],
             "resistances": ["ice"],
-            "shill": "rupture",
-            "anti": [],
+            "shill": { "rupture": 2 },
             "assists": 2
         }
     },
@@ -140,8 +133,7 @@
         "mechanics": {
             "weaknesses": ["ether", "physical"],
             "resistances": ["fire"],
-            "shill": "anomaly",
-            "anti": [],
+            "shill": { "anomaly": 2 },
             "assists": 0
         }
     },
@@ -155,8 +147,7 @@
         "mechanics": {
             "weaknesses": ["electric", "physical"],
             "resistances": ["ice"],
-            "shill": "attack",
-            "anti": ["anomaly"],
+            "shill": { "attack": 2, "anomaly": -2 },
             "assists": 2
         }
     },
@@ -170,8 +161,7 @@
         "mechanics": {
             "weaknesses": ["fire", "ice"],
             "resistances": ["physical"],
-            "shill": "rupture",
-            "anti": ["anomaly", "attack", "armorer"],
+            "shill": { "attack": -2, "anomaly": -2, "rupture": 2, "armorer": -2 },
             "assists": 2
         }
     },
@@ -185,8 +175,7 @@
         "mechanics": {
             "weaknesses": ["ice", "physical", "wind"],
             "resistances": ["electric"],
-            "shill": "stun",
-            "anti": ["anomaly"],
+            "shill": { "anomaly": -2, "stun": 2 },
             "assists": 2
         }
     },
@@ -200,8 +189,7 @@
         "mechanics": {
             "weaknesses": ["physical"],
             "resistances": ["ice", "ether"],
-            "shill": "attack",
-            "anti": ["rupture", "anomaly"],
+            "shill": { "attack": 2, "anomaly": -2, "rupture": -2 },
             "assists": 0,
             "control": 1
         }
@@ -216,8 +204,7 @@
         "mechanics": {
             "weaknesses": ["ether", "wind"],
             "resistances": ["ice", "fire"],
-            "shill": "anomaly",
-            "anti": ["rupture"],
+            "shill": { "anomaly": 2, "rupture": -2 },
             "assists": 2,
             "weak": ["veils"],
             "control": 2
@@ -233,8 +220,7 @@
         "mechanics": {
             "weaknesses": ["electric", "ether"],
             "resistances": ["fire", "wind"],
-            "shill": "anomaly",
-            "anti": ["rupture"],
+            "shill": { "anomaly": 2, "rupture": -2 },
             "assists": 2,
             "weak": ["stun"],
             "control": 1
@@ -250,8 +236,7 @@
         "mechanics": {
             "weaknesses": ["wind", "ice"],
             "resistances": ["electric"],
-            "shill": "anomaly",
-            "anti": [],
+            "shill": { "anomaly": 2 },
             "assists": 2,
             "anomaly:state": "wind",
             "weak": ["abloom"],
@@ -269,8 +254,7 @@
         "mechanics": {
             "weaknesses": ["wind"],
             "resistances": [],
-            "shill": "anomaly",
-            "anti": ["attack", "rupture", "armorer"],
+            "shill": { "attack": -2, "anomaly": 2, "rupture": -2, "armorer": -2 },
             "assists": 3,
             "chainParry": true
         }
@@ -285,8 +269,7 @@
         "mechanics": {
             "weaknesses": [],
             "resistances": [],
-            "shill": "anomaly",
-            "anti": ["attack", "rupture", "armorer"],
+            "shill": { "attack": -2, "anomaly": 2, "rupture": -2, "armorer": -2 },
             "assists": 2,
             "weak": ["luminize"],
             "control": 1
@@ -302,8 +285,7 @@
         "mechanics": {
             "weaknesses": ["fire", "electric"],
             "resistances": ["ice"],
-            "shill": "armorer",
-            "anti": ["anomaly"],
+            "shill": { "anomaly": -2, "armorer": 2 },
             "assists": 3,
             "chainParry": true,
             "control": 1
@@ -319,8 +301,7 @@
         "mechanics": {
             "weaknesses": ["wind", "ice"],
             "resistances": ["physical"],
-            "shill": "attack",
-            "anti": [],
+            "shill": { "attack": 2 },
             "assists": 3,
             "weak": ["cd"],
             "debuffs": { "buildup": 6 },
@@ -338,8 +319,7 @@
         "mechanics": {
             "weaknesses": ["fire"],
             "resistances": ["ice"],
-            "shill": "anomaly",
-            "anti": [],
+            "shill": { "anomaly": 2 },
             "assists": 3,
             "chainParry": true,
             "control": 2,
@@ -357,8 +337,7 @@
         "mechanics": {
             "weaknesses": ["fire"],
             "resistances": ["ice"],
-            "shill": "armorer",
-            "anti": ["anomaly"],
+            "shill": { "anomaly": -2, "armorer": 2 },
             "assists": 3,
             "chainParry": true
         }

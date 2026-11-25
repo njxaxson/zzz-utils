@@ -101,8 +101,7 @@ async function main() {
         mechanics: {
             weaknesses: [],
             resistances: [],
-            shill: null,
-            anti: [],
+            shill: {},
             assists: 0
         }
     };

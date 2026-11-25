@@ -4,7 +4,7 @@
  */
 
 import { writeStorage, isShown } from '../common/preview.js';
-import { getBossWeaknesses, getBossShill, resolveBossVariation } from '../common/team-scorer.js';
+import { getBossWeaknesses, getTopShilledKey, resolveBossVariation } from '../common/team-scorer.js';
 import { createStrengthLabelHtml, getStrengthRating } from '../common/strength-rating.js';
 import { getRosterUnits, buildRosterTeams, scoreCalibrated, scoreTeamsForBoss, requireCalibration } from '../common/team-pool.js';
 import { createAgentPicker } from '../common/agent-picker.js';
@@ -209,7 +209,7 @@ function getBossEnabledVariationKeys(boss) {
 function getBossVariationLabel(boss, variationId) {
     if (!variationId) return null;
     const resolved = resolveBossVariation(boss, variationId);
-    const shill = getBossShill(resolved);
+    const shill = getTopShilledKey(resolved);
     if (shill) return shill.charAt(0).toUpperCase() + shill.slice(1);
     return variationId.charAt(0).toUpperCase() + variationId.slice(1);
 }

@@ -105,20 +105,15 @@ function loadPageFromStorage() {
 // BOSS OBJECT CONSTRUCTION
 // ============================================================================
 
+// The archetype filter is a pure filter: deselected archetypes are rated -2, the rest stay neutral.
 function buildCustomBoss() {
-    let shill = null;
-    let anti = [];
+    const shill = {};
     
     const allSelected = selectedArchetypes.length === DPS_ARCHETYPES.length;
     const noneSelected = selectedArchetypes.length === 0;
     
     if (!allSelected && !noneSelected) {
-        const deselected = DPS_ARCHETYPES.filter(a => !selectedArchetypes.includes(a));
-        anti = deselected;
-        
-        if (selectedArchetypes.length === 1) {
-            shill = selectedArchetypes[0];
-        }
+        for (const a of DPS_ARCHETYPES) if (!selectedArchetypes.includes(a)) shill[a] = -2;
     }
     
     return {
@@ -130,7 +125,6 @@ function buildCustomBoss() {
             weaknesses: [...selectedWeaknesses],
             resistances: [...selectedResistances],
             shill,
-            anti,
             assists: 1,
             shillIntensity: 1
         }

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-25T09:31:00.040Z",
+  "generated": "2026-11-25T09:53:05.013Z",
   "method": "linear",
   "target": 400,
   "k": 10,
@@ -7,7 +7,7 @@
   "pools": {
     "armorer": "attack"
   },
-  "engineFingerprint": "b9147705d7c8f098d8efec922d61b92e7058df3b2e9697a34cea2dae8cd01392",
+  "engineFingerprint": "61639ac1bff1f0ac62015fbf5c7610303a1710073354e183763ae39936f99112",
   "corpus": {
     "teams": 8963,
     "bosses": 22,

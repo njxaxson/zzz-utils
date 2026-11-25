@@ -14,8 +14,7 @@ export const NEUTRAL_BOSS = {
     name: 'neutral',
     weaknesses: [],
     resistances: [],
-    shill: null,
-    anti: [],
+    shill: {},
     favored: [],
     assists: 0
 };

@@ -14,13 +14,13 @@ applied to a team that has already been scored on its own merits.
   "available": true,
   "mechanics": {
     "weaknesses": ["ether", "wind"], "resistances": ["ice", "fire"],
-    "shill": "anomaly", "anti": ["rupture"], "assists": 2,
+    "shill": { "anomaly": 2, "rupture": -2 }, "assists": 2,
     "weak": ["veils"], "anomaly:state": "wind",
     "freezable": true, "chainParry": false, "shillIntensity": 2,
     "control": 2,
     "debuffs": { "cd": 2, "daze": 2 }
   },
-  "variations": { "raging": { "enabled": false, "mechanics": { "anti": null } } }
+  "variations": { "raging": { "enabled": false, "mechanics": { "shill": { "stun": 2 } } } }
 }
 ```
 
@@ -34,13 +34,41 @@ Note that `favored` and `released` are top-level, **not** inside `mechanics`.
 | `favored` | Array of unit IDs that gain a bonus on this boss |
 | `available` | If false, the boss is unreleased and hidden from the UI |
 
-## `shill` — the role this boss prefers
+## `shill` — how the boss rates each archetype and role
 
-The rule differs by role type, and the difference matters a lot.
+`shill` is an object of ratings from −2 to +2 [SHILL-01].
 
-**A DPS shill is a bonus with no penalty for mismatching.** Teams compete on merit.
+**Keys.**
 
-**A non-DPS shill — in practice, stun — is a hard requirement.** No stunner, no score.
+* Carry archetypes: `attack`, `anomaly`, `rupture`, `armorer`.
+* Roles: `stun`, plus `support` and `defense`, which are reserved.
+* A missing key is 0.
+
+**Rejected.** The loader throws on:
+
+* a string `shill`;
+* a leftover `anti`;
+* an unknown key;
+* a rating outside −2…+2.
+
+**Variations** replace the whole object (see `variations` below), so a variation spells out every
+non-zero key.
+
+| Rating | Meaning | Scored today |
+|----|----|----|
+| −2 | Heavily anti: a carry of this archetype is disqualified (lenient: penalised) | yes |
+| −1 | A strong penalty that disqualifies by score, not automatically | **not yet** |
+| 0 | Neutral | yes |
+| +1 | A mild bonus | **not yet** |
+| +2 | The full shill: a carry archetype earns the shill credit; a role is a hard requirement | yes |
+
+Ratings of ±1 are accepted by the loader but not yet scored: the proportional factor that prices
+them is in progress (`features/nuanced-archetype-shill.md`). The −2 and +2 rules below are the
+ones in force.
+
+**A carry archetype at +2 is a bonus, with no penalty for not matching.** Teams compete on merit.
+
+**A role at +2 (in practice, stun) is a hard requirement.** No stunner, no score.
 
 The requirement exists because a stun-shill boss gives you few damage openings. You stun it,
 and the stun multiplier lets you dump a burst into that window. Without a stunner you cannot
@@ -58,7 +86,6 @@ team is still disqualified.
 | Field | Effect |
 |----|----|
 | `weaknesses` / `resistances` | Element match bonus; a resisted carry is disqualified. See [element resistance and role](../engine/element-resistance.md) |
-| `anti` | Carry archetypes disqualified outright |
 | `weak` | Array of mechanic weaknesses — `disorders`, `veils`, `stun`, `abloom`, `luminize`, `cd`. A boss can have several |
 | `assists` | Minimum defensive-assist count. See [defensive assists](../concepts/defensive-assists.md) |
 | `anomaly:state` | The boss permanently carries this element's anomaly. See [anomaly reactions](../concepts/anomaly-reactions.md) |
@@ -75,7 +102,7 @@ team is still disqualified.
 Penalises attack, rupture and armorer carries in proportion to the shortfall. Anomaly carries
 are exempt, being less window-dependent.
 
-Unlike an `anti` entry, this is **fully mitigable** — bring a high-daze stunner and it goes
+Unlike a −2 rating, this is **fully mitigable** — bring a high-daze stunner and it goes
 away.
 
 ### `weak: cd`
@@ -155,17 +182,17 @@ the scoring code.
 
 | Boss | Why it is interesting |
 |----|----|
-| **Infernal Revenant** | The inverse of Scorched Horizon. Weak to crit damage (a bonus) where Horizon debuffs it, and debuffs anomaly buildup where Horizon shills anomaly. `shill: "attack"`, `favored: ["Sigrid", "Severian"]`: built as their season-3 home, while the other season-3 bosses shill anomaly or armorer. Neutral to rupture, which gains naturally from the crit weakness. `Nangong/Miyabi/Yuzuha` is the one anomaly answer: Nangong and Yuzuha only return Miyabi to baseline, and she works because she scales on crit damage. She should not beat the best Sigrid or Severian team, and since [WEAK-04] Yidhari's best is level with hers or above |
+| **Infernal Revenant** | The inverse of Scorched Horizon. Weak to crit damage (a bonus) where Horizon debuffs it, and debuffs anomaly buildup where Horizon shills anomaly. `shill: { "attack": 2 }`, `favored: ["Sigrid", "Severian"]`: built as their season-3 home, while the other season-3 bosses shill anomaly or armorer. Neutral to rupture, which gains naturally from the crit weakness. `Nangong/Miyabi/Yuzuha` is the one anomaly answer: Nangong and Yuzuha only return Miyabi to baseline, and she works because she scales on crit damage. She should not beat the best Sigrid or Severian team, and since [WEAK-04] Yidhari's best is level with hers or above |
 | **Scorched Horizon** | The wind `anomaly:state` boss. Team-side reactions suppressed, disorders replaced by vortex, polarity damage gutted, plus a CD debuff. Designed to favour Promeia (pure ice vortex) over Miyabi (frost, a much weaker multiplier) |
-| **Thrall & Sobek** | `shill: stun`, a hard requirement. No stunner is a disqualification unless the team fields a stunless carry |
+| **Thrall & Sobek** | `stun: +2`, a hard requirement. No stunner is a disqualification unless the team fields a stunless carry |
 | **Notorious Dead End Butcher** | The first boss with a variation, one that favors non-anomaly stun-based teams and another that favors anomaly-based disorder teams |
 | **Typhon Slugger** | `assists: 3` — every unit must have `assist:defensive` |
 | **Girtablullu** | `chainParry: true` — the assist requirement cannot be reduced by limited-rotation units |
 | **Sacrifice Bringer** | `freezable`, so ice anomaly agents get a large bonus. Weak to `ice:frost` specifically, which favours Miyabi over Promeia |
 | **Discordant Solo** | `weak: veils`, built around Sunna's ether veil stacking. Also `control: 2`, the highest in the roster, so it is the best showcase for the Counter Assist quicktime bonus |
-| **Primordial Nightmare / Wandering Hunter / Stagnant Aberrant** | Multiple `anti` entries narrow the field to a single viable archetype |
+| **Primordial Nightmare / Wandering Hunter / Stagnant Aberrant** | Several −2 ratings narrow the field to a single viable archetype |
 
-Full weakness and resistance lists and current `anti` sets belong in `bosses.json`, not here.
+Full weakness and resistance lists and current shill ratings belong in `bosses.json`, not here.
 ## Code notes
 
 ### [WEAK-01] A boss weakness understands element variants
@@ -281,3 +308,26 @@ led Yidhari by 2.6. On Horizon, rupture's best (345.4) now sits 1.6 under the ex
 4,349 rows moved, all down: Revenant anomaly-carry teams and Horizon attack/rupture-carry teams (44
 monoshock teams on Revenant are calibrated as attack but led by an anomaly carry, and pay). Pinned
 by rankings TEST 100 (e) and (f).
+
+### [SHILL-01] A boss rates each archetype and role, from −2 to +2
+
+`mechanics.shill` replaced the old single `shill` string and the `anti` list (2026-11-25). The
+conversion was mechanical: the old shill became +2 and each old `anti` entry −2. It was proven
+score-neutral: 412,298 scores (strict and lenient, preview units, every variation) were identical
+to the old scorer on the old data.
+
+**Read only through the accessors.** `getBossShillRatings` validates and caches; on top of it sit
+`getShillRating`, `getShillKeysRated`, `getTopShilledKey` and `formatShillRatings`.
+
+**Current rules, all expressed in ratings:**
+
+| Rule | Rating it reads |
+|----|----|
+| L1 disqualification | carry archetypes at −2 |
+| L3 shill credit | keys at +2 |
+| Pseudo-role penalty | 15 per point below 0, so −2 keeps the old −30 |
+| L4 anti-rupture discount | rupture ≤ −1 |
+| [COMP-05] rupture-shill multiplier | rupture ≥ 2 |
+
+The proportional ±1 factor, and the retirement of [WEAK-04] and [ARCH-05], follow in the
+nuanced-archetype-shill work.

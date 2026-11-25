@@ -5,6 +5,7 @@
 
 import { parseArgs } from './lib/cli.js';
 import { loadBosses } from './lib/data.js';
+import { getBossShillRatings } from './app/public/lib/common/team-scorer.js';
 import { filterByUpdate } from './lib/version-filter.js';
 
 const options = parseArgs({
@@ -43,10 +44,10 @@ async function main() {
             byElement[element].push(name);
         }
 
-        const archetype = boss.mechanics?.shill;
-        if (archetype) {
+        for (const [archetype, rating] of Object.entries(getBossShillRatings(boss))) {
+            if (rating <= 0) continue;
             if (!byArchetype[archetype]) byArchetype[archetype] = [];
-            byArchetype[archetype].push(name);
+            byArchetype[archetype].push(rating === 1 ? `${name} (+1)` : name);
         }
     }
 

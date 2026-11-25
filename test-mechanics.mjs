@@ -21,7 +21,7 @@
  */
 
 import { loadAllData, deepFreeze } from './lib/data.js';
-import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, CHAIN_BUFF_CENTRALITY, ELEMENT_MATCH_RATE, VARIANT_WEAKNESS_PREMIUM, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist, evaluatePredicate, isCodependent } from './app/public/lib/common/team-scorer.js';
+import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, getShillRating, getBossShillRatings, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, CHAIN_BUFF_CENTRALITY, ELEMENT_MATCH_RATE, VARIANT_WEAKNESS_PREMIUM, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist, evaluatePredicate, isCodependent } from './app/public/lib/common/team-scorer.js';
 import { filterBosses } from './lib/boss-filter.js';
 import { getStrengthRating } from './app/public/lib/common/strength-rating.js';
 import { buildRosterTeams, canFormTeam } from './app/public/lib/common/team-pool.js';
@@ -87,30 +87,39 @@ async function main() {
         const defaultBoss = resolveBossVariation(butcher, null);
         assert(defaultBoss === butcher, 'null variationId should return the base object itself');
 
-        // Raging variation: shill changes to stun, debuffs are erased
+        // Raging variation: its shill object replaces the base one whole, debuffs are erased
         const ragingBoss = resolveBossVariation(butcher, 'raging');
         assert(ragingBoss !== butcher, 'resolved variation must be a new object');
-        assert(ragingBoss.mechanics.shill === 'stun',
-            `Raging Butcher shill should be "stun", got "${ragingBoss.mechanics.shill}"`);
+        assert(getShillRating(ragingBoss, 'stun') === 2,
+            `Raging Butcher should rate stun +2, got ${getShillRating(ragingBoss, 'stun')}`);
+        assert(getShillRating(ragingBoss, 'anomaly') === 0,
+            `Raging Butcher replaces the shill object, so anomaly falls back to 0, got ${getShillRating(ragingBoss, 'anomaly')}`);
         assert(!('debuffs' in ragingBoss.mechanics),
             'Raging Butcher should have no debuffs key (erased by null override)');
         assert(ragingBoss._variationId === 'raging', '_variationId should be set');
 
         // Base object is not mutated
-        assert(butcher.mechanics.shill === 'anomaly', 'Base Butcher shill must remain "anomaly"');
+        assert(getShillRating(butcher, 'anomaly') === 2 && getShillRating(butcher, 'stun') === 0, 'Base Butcher must still rate anomaly +2 and stun 0');
         assert('debuffs' in butcher.mechanics, 'Base Butcher debuffs must still exist');
     });
 
-    // TEST 2: resolveBossVariation — UCC anti-anomaly + open variation
-    run('TEST 2: UCC default has anti-anomaly; open variation erases it', () => {
+    // TEST 2: UCC rates anomaly; the og variation clears it; legacy shapes are rejected. [SHILL-01]
+    run('TEST 2: UCC default rates anomaly; og variation clears it; legacy shill/anti rejected', () => {
         const ucc = bosses.find(b => b.id === 'ucc');
         assert(ucc, 'UCC must be found');
-        assert(Array.isArray(ucc.mechanics.anti) && ucc.mechanics.anti.includes('anomaly'),
-            'Default UCC must have anti=["anomaly"]');
+        assert(getShillRating(ucc, 'anomaly') < 0, `Default UCC must rate anomaly below 0, got ${getShillRating(ucc, 'anomaly')}`);
 
         const openUcc = resolveBossVariation(ucc, 'og');
-        assert(!('anti' in openUcc.mechanics),
-            'UCC open variation should have no "anti" key (erased by null)');
+        assert(getShillRating(openUcc, 'anomaly') === 0,
+            `UCC og variation must clear the anomaly rating, got ${getShillRating(openUcc, 'anomaly')}`);
+
+        // Legacy shapes and bad values throw, naming the boss.
+        const throws = mechanics => { try { getBossShillRatings({ name: 'Probe', mechanics }); return false; } catch { return true; } };
+        assert(throws({ shill: 'anomaly' }), 'a string shill must be rejected');
+        assert(throws({ shill: {}, anti: ['anomaly'] }), 'a present anti must be rejected');
+        assert(throws({ shill: { anomaly: 3 } }), 'a rating above 2 must be rejected');
+        assert(throws({ shill: { anomlay: 1 } }), 'an unknown key must be rejected');
+        assert(!throws({ shill: { stun: -1, support: 1 } }), 'role keys take the full range');
     });
 
     // TEST 3: filterBosses supports boss:variation syntax
@@ -118,14 +127,14 @@ async function main() {
         const ragingBosses = filterBosses(bosses, 'butcher:raging');
         assert(ragingBosses.length === 1, `Expected 1 result for "butcher:raging", got ${ragingBosses.length}`);
         const rb = ragingBosses[0];
-        assert(rb.mechanics.shill === 'stun',
-            `Raging Butcher from filterBosses should have shill="stun", got "${rb.mechanics.shill}"`);
+        assert(getShillRating(rb, 'stun') === 2,
+            `Raging Butcher from filterBosses should rate stun +2, got ${getShillRating(rb, 'stun')}`);
 
         // Plain filter still returns default
         const defaultBosses = filterBosses(bosses, 'butcher');
         assert(defaultBosses.length === 1, 'Plain butcher filter should return 1');
-        assert(defaultBosses[0].mechanics.shill === 'anomaly',
-            'Default Butcher should remain anomaly shill');
+        assert(getShillRating(defaultBosses[0], 'anomaly') === 2,
+            'Default Butcher should still rate anomaly +2');
     });
 
     // TEST 4: Unified conditional framework — recipient-scoped + team-scoped
@@ -1761,7 +1770,7 @@ async function main() {
 
         // Anti-type: Miyabi is an anomaly DPS, and Wandering Hunter is anti-anomaly. Players clear it on weakness alone.
         const miyabi = ['Miyabi', 'Yuzuha', 'Nicole'];
-        const antiAnomaly = bossWith({ anti: ['anomaly'] });
+        const antiAnomaly = bossWith({ shill: { anomaly: -2 } });
         assert(score(miyabi, antiAnomaly, false) <= 0, 'strict must disqualify an anti-typed DPS');
         const lenientAnti = score(miyabi, antiAnomaly, true);
         assert(lenientAnti > 0, `lenient must score an anti-typed DPS, got ${lenientAnti}`);
@@ -2606,7 +2615,7 @@ async function main() {
             const line = traceLines(names.map(unitNamed), boss).find(l => l.includes('rupture no-fuss fit'));
             return line ? Number(/: ([\d.]+)$/.exec(line.trim())[1]) : 0;
         };
-        const shillRupture = { ...NEUTRAL_BOSS, mechanics: { ...(NEUTRAL_BOSS.mechanics || {}), shill: 'rupture' } };
+        const shillRupture = { ...NEUTRAL_BOSS, mechanics: { ...(NEUTRAL_BOSS.mechanics || {}), shill: { rupture: 2 } } };
         const yid = fit(['Norma', 'Yidhari', 'Lucia'], NEUTRAL_BOSS);
         assert(yid > 0, `Yidhari (no declared needs) must earn the credit, got ${yid}`);
         // (a) Starlight Billy's chains: 1 is no fuss: the same credit as Yidhari (both T0.5).

@@ -733,8 +733,50 @@ export function isVariantWeaknessMatch(weaknesses, unit) {
     return weaknesses.some(wk => classifierBase(wk) !== wk && wk === variant);
 }
 export function getBossResistances(boss) { return boss.mechanics?.resistances ?? []; }
-export function getBossShill(boss) { return boss.mechanics?.shill ?? null; }
-export function getBossAnti(boss) { return boss.mechanics?.anti ?? []; }
+// A boss rates each carry archetype and role from -2 to +2; a missing key is 0. [SHILL-01]
+export const SHILL_ROLE_KEYS = ['stun', 'support', 'defense'];
+const SHILL_KEYS = new Set([...DPS_ROLES, ...SHILL_ROLE_KEYS]);
+const shillCache = new WeakMap();
+export function getBossShillRatings(boss) {
+    const mech = boss?.mechanics;
+    if (!mech) return {};
+    const cached = shillCache.get(mech);
+    if (cached) return cached;
+    const name = boss.name ?? boss.id ?? 'boss';
+    if ('anti' in mech) throw new Error(`${name}: mechanics.anti is retired; rate the archetype -2 in mechanics.shill`);
+    const raw = mech.shill ?? {};
+    if (typeof raw !== 'object' || Array.isArray(raw)) {
+        throw new Error(`${name}: mechanics.shill must be an object of ratings, got ${JSON.stringify(raw)}`);
+    }
+    for (const [key, value] of Object.entries(raw)) {
+        if (!SHILL_KEYS.has(key)) throw new Error(`${name}: unknown shill key "${key}"`);
+        if (!Number.isInteger(value) || value < -2 || value > 2) throw new Error(`${name}: shill.${key} must be an integer from -2 to 2, got ${value}`);
+    }
+    const ratings = Object.freeze({ ...raw });
+    shillCache.set(mech, ratings);
+    return ratings;
+}
+export function getShillRating(boss, key) { return getBossShillRatings(boss)[key] ?? 0; }
+// The boss's highest positive rating's key, carry archetypes before roles on a tie; null if none.
+const SHILL_KEY_ORDER = [...DPS_ROLES, ...SHILL_ROLE_KEYS];
+export function getTopShilledKey(boss) {
+    let best = null, bestRating = 0;
+    for (const key of SHILL_KEY_ORDER) {
+        const r = getShillRating(boss, key);
+        if (r > bestRating) { best = key; bestRating = r; }
+    }
+    return best;
+}
+// "anomaly +2, rupture -2", or "none".
+export function formatShillRatings(boss) {
+    const parts = SHILL_KEY_ORDER.map(k => [k, getShillRating(boss, k)]).filter(([, r]) => r !== 0)
+        .map(([k, r]) => `${k} ${r > 0 ? '+' : ''}${r}`);
+    return parts.length ? parts.join(', ') : 'none';
+}
+// The keys a boss rates at exactly `rating`.
+export function getShillKeysRated(boss, rating) {
+    return Object.entries(getBossShillRatings(boss)).filter(([, v]) => v === rating).map(([k]) => k);
+}
 export function getBossAssists(boss) { return boss.mechanics?.assists ?? 0; }
 export function getBossChainParry(boss) { return boss.mechanics?.chainParry === true; }
 export function getBossShillIntensity(boss) { return boss.mechanics?.shillIntensity ?? 1; }
@@ -2993,9 +3035,10 @@ function checkDisqualifications(team, boss, debug, lenient = false) {
         return DQ;
     }
 
-    const bossAnti = getBossAnti(boss);
-    if (bossAnti.length > 0) {
-        for (const antiType of bossAnti) {
+    // A DPS whose archetype the boss rates -2 is disqualified (lenient: penalised). [SHILL-01]
+    const barredArchetypes = getShillKeysRated(boss, -2).filter(k => DPS_ROLES.includes(k));
+    if (barredArchetypes.length > 0) {
+        for (const antiType of barredArchetypes) {
             for (const unit of dpsUnits.filter(u => u.tags.includes(antiType))) {
                 if (!lenient) {
                     if (debug) console.log(`  DISQUALIFIED: DPS matches boss anti-type ${antiType}`);
@@ -3610,8 +3653,7 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
         l3Reactions: computeAnomalyReactions(team, boss),
         bossWeaknesses: getBossWeaknesses(boss),
         bossResistances: getBossResistances(boss),
-        bossShill: getBossShill(boss),
-        bossAnti: getBossAnti(boss),
+        shilledKeys: getShillKeysRated(boss, 2),
         shillIntensity: getBossShillIntensity(boss),
         // mechanics.weak is an array; legacy single-string entries are accepted.
         weakMechanics: [].concat(boss.mechanics?.weak ?? []),
@@ -3639,10 +3681,10 @@ function scoreBossMatchup(team, boss, { lenient = false, debug = false } = {}) {
 
 // L3: the boss's shill. Returns null when a required role is missing (disqualified).
 function scoreShillPreference(team, boss, ctx) {
-    const { lenient, debug, bossShill, dpsUnits } = ctx;
+    const { lenient, debug, shilledKeys, dpsUnits } = ctx;
     let score = 0;
 
-    if (bossShill) {
+    for (const bossShill of shilledKeys) {
         const isDPSShill = DPS_ROLES.includes(bossShill);
         if (isDPSShill) {
             const hasShilledDPS = dpsUnits.some(u =>
@@ -3918,7 +3960,8 @@ function scoreControlSkills(team, boss, ctx) {
 
 // L3: carry terms that sit beside the element factor: variant premium and titled off-shill.
 function scoreCarryElementTerms(team, boss, ctx) {
-    const { debug, bossWeaknesses, bossShill, dpsUnits } = ctx;
+    const { debug, bossWeaknesses, shilledKeys, dpsUnits } = ctx;
+    const shilledArchetypes = shilledKeys.filter(k => DPS_ROLES.includes(k));
     let score = 0;
 
     // DPS element is the team element factor, applied to the total, not an L3 points term. [ELEM-01]
@@ -3930,7 +3973,7 @@ function scoreCarryElementTerms(team, boss, ctx) {
         }
         // Only a titled T0 earns it: a titled unit below T0 no longer excels beyond the norm. [ARCH-05]
         if (bossWeaknessFactor(bossWeaknesses, unit) > 0 && isTitled(unit) && unit.tier === 0
-            && bossShill && DPS_ROLES.includes(bossShill) && !unit.tags.includes(bossShill)) {
+            && shilledArchetypes.length > 0 && !shilledArchetypes.some(k => unit.tags.includes(k))) {
             score += TITLED_OFF_SHILL_BONUS;
             if (debug) console.log(`    ${unit.name} titled on-element vs shill mismatch: +${TITLED_OFF_SHILL_BONUS}`);
         }
@@ -3970,20 +4013,21 @@ function scoreStunnerElement(team, boss, ctx) {
     return score;
 }
 
-// L3: a non-DPS unit whose activated pseudo-role the boss is anti to.
+// L3: a non-DPS unit whose activated pseudo-role the boss rates below 0.
+const PSEUDO_ROLE_DISFAVOR_PER_POINT = 15;
 function scorePseudoRoleAnti(team, boss, ctx) {
-    const { debug, bossAnti } = ctx;
+    const { debug } = ctx;
     let score = 0;
 
-    if (bossAnti.length > 0) {
-        for (const unit of team) {
-            if (isDPS(unit)) continue;
-            const activatedRoles = unit._activatedRoles || [];
-            for (const antiType of bossAnti) {
-                if (activatedRoles.includes(antiType) && !unit.tags.includes(antiType)) {
-                    score -= 30;
-                    if (debug) console.log(`    ${unit.name} pseudo-role '${antiType}' matches boss anti: -30`);
-                }
+    const disfavored = Object.entries(getBossShillRatings(boss)).filter(([, r]) => r < 0);
+    for (const unit of team) {
+        if (isDPS(unit)) continue;
+        const activatedRoles = unit._activatedRoles || [];
+        for (const [antiType, rating] of disfavored) {
+            if (activatedRoles.includes(antiType) && !unit.tags.includes(antiType)) {
+                const penalty = PSEUDO_ROLE_DISFAVOR_PER_POINT * -rating;
+                score -= penalty;
+                if (debug) console.log(`    ${unit.name} pseudo-role '${antiType}' rated ${rating} by the boss: -${penalty}`);
             }
         }
     }
@@ -4128,7 +4172,7 @@ function scoreRuptureFit(consumer, team, boss, debug) {
     if (!team.some(u => isStun(u) && getStunInfraWeight(u) > 0 && fits(u))) return 0;
     if (!team.some(u => (isEffectiveSupport(u) || isEffectiveDefense(u)) && fits(u))) return 0;
     const needFactor = 1 - Math.min(1, ruptureNeedLoad(consumer) / CONVENTIONAL_FIT_NEED_FULL);
-    const shill = boss && getBossShill(boss) === 'rupture' ? RUPTURE_SHILL_FIT_MULT : 1;
+    const shill = boss && getShillRating(boss, 'rupture') >= 2 ? RUPTURE_SHILL_FIT_MULT : 1;
     const score = ruptureFitCredit(consumer.tier ?? 2.5) * needFactor * shill;
     if (debug && score > 0) console.log(`      ${consumer.name} (rupture no-fuss fit${shill > 1 ? ', rupture shill' : ''}): ${score.toFixed(1)}`);
     return score;
@@ -5667,7 +5711,7 @@ function scoreTeamContexts(team, boss, options = {}) {
     score += bossResult.score;
 
     // Layer 4: Mechanical Synergy. NOT compressed — see documentation/notes/adjudications.md.
-    const antiRupture = getBossAnti(boss).includes('rupture');
+    const antiRupture = getShillRating(boss, 'rupture') <= -1;
     const adjustedL4 = scoreMechanicalSynergy(team, debug, { antiRupture, boss });
     score += adjustedL4;
 
@@ -5679,7 +5723,7 @@ function scoreTeamContexts(team, boss, options = {}) {
     const rawScore = score;
     let maxDiametricPairs = 0;
     let maxDiametricFloor = 0;
-    const antiRuptureBoss = getBossAnti(boss).includes('rupture');
+    const antiRuptureBoss = antiRupture;
     for (const unit of team) {
         const { count, floor } = countDiametricPairs(unit, team, { antiRupture: antiRuptureBoss });
         maxDiametricPairs = Math.max(maxDiametricPairs, count);

@@ -18,7 +18,7 @@ import { buildAvailableUnits } from './lib/roster-builder.js';
 import { filterBosses } from './lib/boss-filter.js';
 import { buildTeams } from './lib/team-pipeline.js';
 import { parseTeams } from './lib/team-parser.js';
-import { scoreTeamForBoss, getBossWeaknesses, getBossShill } from './app/public/lib/common/team-scorer.js';
+import { scoreTeamForBoss, getBossWeaknesses, getShillRating } from './app/public/lib/common/team-scorer.js';
 import { rawScorePassesFilter } from './lib/score-filter.js';
 import { ELEMENTS } from './app/public/lib/common/constants.js';
 import { filterByUpdate } from './lib/version-filter.js';
@@ -54,14 +54,13 @@ function slugify(name) {
  * Butcher, but nobody picks them over the ice/ether/anomaly options, so listing
  * them is noise. An agent qualifies on any one of:
  *   - element weakness: the agent's element is one the boss is weak to
- *   - archetype shill: the boss shills a role the agent natively has
+ *   - archetype shill: the boss rates a role the agent natively has at +1 or more
  *   - named favor: the boss's `favored` list names the agent
  */
 function isFavoredMatchup(agent, boss) {
     const tags = agent.tags || [];
     if (getBossWeaknesses(boss).some(w => tags.includes(w))) return true;
-    const shill = getBossShill(boss);
-    if (shill && tags.includes(shill)) return true;
+    if (tags.some(t => getShillRating(boss, t) >= 1)) return true;
     if (boss.favored && boss.favored.includes(agent.name)) return true;
     return false;
 }

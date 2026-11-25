@@ -9,6 +9,17 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Boss shill becomes a rating object**, 2026-11-25 [SHILL-01]. `mechanics.shill` is now
+`{ key: −2…+2 }`, and `anti` and the string form are retired. The conversion was mechanical: shill
+became +2 and each anti entry −2.
+
+* **Readers updated:** the engine, three pages and the CLIs.
+* **Custom boss:** team-recommendations rates deselected archetypes −2 and leaves selected ones
+  neutral, and the page's help text now says so.
+
+Scores are identical to the old scorer on the old data (strict and lenient, every variation).
+Ratings of ±1 are accepted by the loader but not yet scored.
+
 **Scorer cleanup, score-neutral part**, 2026-11-25 (post-3.4 branch; the first phase of the
 nuanced-archetype-shill round):
 

@@ -66,6 +66,7 @@ isn't something else**, it becomes a tag.
 | `BUFF` | `../data-model/buffs-and-debuffs.md` |
 | `BOSS` | `../data-model/boss-object.md` |
 | `WEAK` | `../data-model/boss-object.md` |
+| `SHILL` | `../data-model/boss-object.md` |
 | `ELEM` | `../engine/element-resistance.md` |
 | `LEN` | `../engine/element-resistance.md` |
 | `PIPE` | `../engine/layers.md` |
@@ -159,6 +160,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[WEAK-02]` | `../data-model/boss-object.md` | The crit-damage weakness pays every damage dealer by an uncapped crit exposure; stunner, sub-DPS and self-CD rulings |
 | `[WEAK-03]` | `../data-model/boss-object.md` | The buildup debuff excludes a unit's own buff, charges native anomaly carries only, and leaves kit-applied proc surpluses alone |
 | `[WEAK-04]` | `../data-model/boss-object.md` | A content debuff is a mitigable anti-shill: the targeted archetype pays 0.4 of its full cost on top of any shortfall |
+| `[SHILL-01]` | `../data-model/boss-object.md` | A boss rates each archetype and role from −2 to +2; `anti` and string `shill` are retired |
 | `[AP-01]` | `../data-model/stats.md` | Effective Proficiency is a property of the UNIT: base `ap` plus what its own `scaling.am` converts from its own `stats.am` |
 | `[AP-02]` | `../data-model/stats.md` | Disorder damage reads proc damage; the disorder NEED deliberately does not |
 | `[AP-03]` | `../data-model/stats.md` | Luminize and Refringe scale on Proficiency, never on raw proc damage |

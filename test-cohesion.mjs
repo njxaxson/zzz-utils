@@ -39,7 +39,7 @@ const NEUTRAL_BOSS = {
     id: 'neutral',
     name: 'Synthetic Neutral Boss',
     favored: [],
-    mechanics: { weaknesses: [], resistances: [], shill: null, anti: [], assists: 0 },
+    mechanics: { weaknesses: [], resistances: [], shill: {}, assists: 0 },
 };
 
 const VERBOSE = process.argv.includes('--verbose') || process.argv.includes('-v');

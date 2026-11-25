@@ -5,7 +5,7 @@
  */
 
 import { writeStorage, isShown } from '../common/preview.js';
-import { getBossShill, getBossWeaknesses, resolveBossVariation } from '../common/team-scorer.js';
+import { getTopShilledKey, getShillRating, getBossWeaknesses, resolveBossVariation } from '../common/team-scorer.js';
 import { getStrengthRating } from '../common/strength-rating.js';
 import { generateShareUrl } from '../common/roster-share.js';
 import {
@@ -167,7 +167,7 @@ function getBossEntries() {
         for (const [variationId, variation] of Object.entries(boss.variations || {})) {
             if (variation.enabled === false) continue;
             const resolved = resolveBossVariation(boss, variationId);
-            const shill = getBossShill(resolved);
+            const shill = getTopShilledKey(resolved);
             const tag = shill ? shill.charAt(0).toUpperCase() + shill.slice(1) : variationId;
             entries.push({
                 key: `${boss.id}:${variationId}`,
@@ -187,8 +187,8 @@ function bandIndex(score, team, lenient = false) {
     return BAND_ORDER.indexOf(getStrengthRating(score, team, { lenient }).label);
 }
 
-// Best band first; within a band a boss that shills the team's archetype outranks a
-// higher-scoring one that doesn't; then score.
+// Best band first; within a band a boss that rates the team's archetype higher outranks a
+// higher-scoring one that rates it lower; then score.
 function byMatchup(a, b) {
     return a.band - b.band || b.shillMatch - a.shillMatch || b.score - a.score;
 }
@@ -200,7 +200,7 @@ function scoreEntry(team, entry, calibration, scoreOptions = {}) {
         entry,
         score: result.score,
         band: bandIndex(result.score, team, !!scoreOptions.lenient),
-        shillMatch: !!result.archetype && getBossShill(entry.boss) === result.archetype,
+        shillMatch: result.archetype ? getShillRating(entry.boss, result.archetype) : 0,
         lenient: !!scoreOptions.lenient
     };
 }
