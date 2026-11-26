@@ -299,7 +299,7 @@
         "mechanics": {
             "weaknesses": ["wind", "ice"],
             "resistances": ["physical"],
-            "shill": { "attack": 2, "anomaly": -1, "rupture": 1 },
+            "shill": { "attack": 2, "anomaly": -1, "rupture": 1, "armorer": -1 },
             "assists": 3,
             "weak": ["cd"],
             "debuffs": { "buildup": 6 },
@@ -320,8 +320,7 @@
             "shill": { "anomaly": 2 },
             "assists": 3,
             "chainParry": true,
-            "control": 2,
-            "shillIntensity": 5
+            "control": 2
         }
     },
     {

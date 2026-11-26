@@ -51,6 +51,25 @@ Traced on Nightmare, best lines:
 
 So the fix is in Claret's raw credit or in Nightmare's armorer rating, not in calibration.
 
+**Post-shill-round walk (2026-11-26).**
+
+| Team | Score | Band |
+|----|----|----|
+| Dialyn/YSG/Sunna | 418.7 | Excellent |
+| Dialyn/Severian/Sunna | 349.0 | Great |
+| Roxy/Sunbringer/Robin | 346.1 | Great |
+| Norma/Evelyn/Astra | 345.1 | Great |
+| Norma/Nekomata/Sunna | 330.1 | Great |
+| Roxy/Claret/Robin | **308.6** | **Good** (was OK, 285.0) |
+
+Owner:
+
+* Claret's placement is now fine. She should probably edge Seed + Orphie (308.7, 0.1 above).
+* Evelyn being so much better than Claret is a very significant red flag. It reads as Evelyn
+  over-credit (see SCORE-174, greedy 3).
+* **Expected board:** Excellent is YSG only; Great is Severian, Sunbringer and Nekomata; Evelyn
+  should fall out of Great.
+
 ## Resolution
 
 -

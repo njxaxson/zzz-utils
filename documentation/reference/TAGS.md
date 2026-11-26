@@ -206,6 +206,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[PIPE-06]` | `../engine/layers.md` | The title is paid once, in the L2 tier block, not again in the DPS rank block |
 | `[PIPE-07]` | `../engine/layers.md` | L2 tier credit is a per-role table, strict and lenient, half-steps only |
 | `[PIPE-08]` | `../engine/layers.md` | One function gives a DPS unit's tier, titled and rank credit shares |
+| `[PIPE-09]` | `../engine/layers.md` | The engine scores a unit at `mechanics.tiershift` (capability), not its displayed tier |
 | `[ARM-07]` | `../concepts/armorer-laceration-gash-maim.md` | Maim is a burst fired at will; `MAIM_BASE` 24 lifts Claret to Excellent on The Defiler; armorer pooling costs attack about 3% calibrated |
 | `[COMP-05]` | `../engine/l4-components.md` | Rupture no-fuss credit, its own scale; one chain and self-fed gating needs are no fuss; x5 on rupture-shill bosses (stopgap, SCORE-163) |
 | `[AOD-01]` | `../data-model/unit-object.md` | Angels of Delusion are declared, not modelled; `CONJUNCTIVE_SYNERGY_BONUS` re-derived 55 → 45 → 40 against them |

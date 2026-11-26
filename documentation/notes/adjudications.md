@@ -179,9 +179,10 @@ Both uses were converted to real mechanics (Bringer → `weaknesses: ["ice:frost
 to ship 3.2 on time… we should not be removing these capabilities, they are CRITICAL as a backup
 mechanism." `favored` is a separate claim, and a real one.
 
-**First use (2026-11-22, owner):** The Blasphemer carries `shillIntensity: 5` as the release-deadline
-escape hatch, so the favoured Phoenix beats Sunbringer there (464.9 to 449.1). It exists because calibration
-sets every archetype's ceiling equal (SCORE-165) and must be revisited with that fix.
+**First use (2026-11-22 to 2026-11-26):** The Blasphemer carried `shillIntensity: 5` as the
+release-deadline escape hatch, so the favoured Phoenix would beat Sunbringer (464.9 to 449.1). It was retired
+by SCORE-171 once calibration targets [CAL-05] and the tier shift [PIPE-09] made it unnecessary: Phoenix
+434.5 vs Sunbringer 433.0 without it. **The field stays available**, per the ruling above.
 
 ### Rupture's mid-range sitting 28% below attack is not a defect
 

@@ -45,6 +45,9 @@ compares strategies, so the board collapses each strategy to its best team.
   a profile.
 * **Full AoD is its own profile.** Aria/Nangong/Sunna, all three from the Angels of Delusion faction,
   has whole-team synergies. Don't fold it into other Aria or Nangong teams.
+* **Norma + Roxy is its own profile.** A team with both is a Norma/Roxy result: the two Season 3
+  sub-DPS stunners carry it. The third unit is shown as their filler, so Pyrois or Hugo beside them
+  doesn't read as a Pyrois or Hugo result. The carry's own row shows its best line without the pair.
 * **Some cores have named partners plus an "others" bucket.** A named partner makes a distinct
   strategy. Every other partner is the same strategy, collapsed into one row:
   * **Seed**: `Seed + Cissia`, `Seed + Orphie`, and `Seed + others` (Harumasa, Nekomata, Severian,
@@ -151,11 +154,14 @@ STATUS's "Before the release" list.
 ### [WALK-01] Profiles collapse supports, not strategies
 
 A profile is the set of damage dealers, because supports and stunners are swappable and the walk is
-about which strategies the engine prefers. The three special cases come from the owner, each because
+about which strategies the engine prefers. The special cases come from the owner, each because
 the general rule grouped the wrong teams:
 
 * **Orphie** is tagged attack but plays as a support.
 * **Full AoD** earns synergies that no other Aria or Nangong team gets.
+* **Norma + Roxy** (owner, 2026-11-26): Pyrois and Hugo reached Excellent on Revenant only beside both
+  of them, the same concept as "Hugo in a vacuum" in the adjudications. Profiling by the carry made it
+  read as the carry's result.
 * **Named partners plus "others".** Seed (Cissia, Orphie, others) and the Remielle/Velina core
   (Phoenix, Aria, Promeia, others) have a few partners that make genuinely different strategies.
   Every other partner is interchangeable, so listing each one separately only buried the real

@@ -11,6 +11,16 @@ Older history: `git log -p -- documentation/CHANGELOG.md`.
 
 **Boss walk documented**, 2026-11-25. New [boss walk guide](tooling/boss-walk.md) and `top-teams.mjs` (the walk probe, moved into the repo). Seed (Cissia, Orphie, others) and Remielle/Velina (Phoenix, Aria, Promeia, others) group as named partners plus an others row [WALK-01].
 
+**Tier shift; Revenant armorer −1; Blasphemer escape hatch retired**, 2026-11-26 (owner: "ironclad principled").
+
+* **Tier shift** [PIPE-09] (`features/tier-shift.md`): `mechanics.tiershift` is the tier the engine scores
+  a unit at; the displayed tier is unchanged. Phoenix is scored as T0 and Banyue as T0.5.
+* **Revenant** rates armorer −1: Sunbringer 373.1 → 332.6 Great, Claret Good (SCORE-169).
+* **The Blasphemer's `shillIntensity: 5`** is gone: Phoenix still leads Sunbringer, 434.5 to 433.0
+  (SCORE-171).
+* **Carried over:** Phoenix still trails Sunbringer on Pompey, moved to SCORE-174 (greedy).
+* **Tests:** mechanics TEST 65 pins the tier shift; every suite is green and `KNOWN_RED` is empty.
+
 **Shill round closed out**, 2026-11-25. SCORE-163 resolved (the round itself); SCORE-164 (Promeia on
 Revenant, now OK) and SCORE-166 (Kafka, now Excellent on the Sweeper and viable on UCC) closed by the owner.
 SCORE-169 and SCORE-171 linked as one Sunbringer raw-credit problem. Feature spec marked implemented.

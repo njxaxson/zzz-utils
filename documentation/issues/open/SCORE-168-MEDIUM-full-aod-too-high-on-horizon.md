@@ -30,6 +30,16 @@ team on three bosses. Calibrated, best line each, bands relative to AoD:
 | Scorched Horizon | 432.5 (−1.8) | 448.3 | **bug.** Promeia/Velina/Remielle is the ideal team there |
 | Sanguine Sweeper | 373.8 (−5.6) | 421.4 | possibly legitimate, at least until Kafka is available |
 
+**Post-shill-round walk (2026-11-26):** Horizon got worse. Full AoD is now #1 at 448.3, over
+Promeia/Remielle/Vivian 432.5 and Promeia/Remielle/Velina 417.3.
+
+* Owner: the top slots should be Promeia with Velina or Vivian plus Remielle, "literally the teams this
+  boss was made for". AoD shouldn't even be close.
+* **Sweeper** shows the same symptom: AoD's lead over the next team (Kafka/Vivian 378.5) is about
+  5.5 bands. It is more explainable there, but the size of the gap points at the same problem.
+* The off-element waiver [SHILL-03] relieves Aria (ether) on anomaly +2 bosses, so it is a suspect
+  here alongside AoD's sizing.
+
 Rankings TEST 94 (re-specified 2026-11-25) tolerates these through its average and >75% rule; this
 issue owns the per-boss fix.
 

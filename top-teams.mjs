@@ -27,6 +27,10 @@ const { threeCharTeams, teamLabels } = buildTeams([...units], ['Nicole']);
 function profileOf(team) {
     const names = team.map(u => u.name);
     if (team.every(u => u.faction === 'Angels of Delusion')) return { profile: 'FULL AoD (Aria/Nangong/Sunna)', fill: '—' };
+    // Norma and Roxy together carry the team, so the third unit is their filler, not the profile. [WALK-01]
+    if (names.includes('Norma') && names.includes('Roxy')) {
+        return { profile: 'Norma + Roxy', fill: names.filter(n => n !== 'Norma' && n !== 'Roxy').join('/') || '—' };
+    }
     if (names.includes('Seed')) {
         const rest = names.filter(n => n !== 'Seed');
         const partner = names.includes('Cissia') ? 'Cissia' : names.includes('Orphie') ? 'Orphie' : null;

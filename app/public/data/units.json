@@ -111,6 +111,7 @@
         "join": ["support", "stun"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "tiershift": 0.5,
             "utility": { "interrupt-resistance": 2 },
             "scaling": { "interrupt-resistance": 2 }
         },
@@ -786,6 +787,7 @@
         "join": ["anomaly", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "tiershift": 0,
             "stats": { "am": 2.5, "ap": 3 },
             "damage": { "abloom": 3, "chain": 2 },
             "buffs": { "anomaly-crit": 4 },

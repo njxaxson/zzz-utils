@@ -312,3 +312,24 @@ keeps:
 **Rank shares apply one after another, and each step is rounded.** This reproduces the old
 arithmetic exactly. Removing the intermediate rounding is a separate, score-moving step (scorer
 math, round only for display).
+
+### [PIPE-09] The engine scores a unit at its scoring tier, not its displayed tier
+
+Every tier read in `team-scorer.js` goes through `scoringTier(unit)`, which is
+`mechanics.tiershift ?? tier`. That covers L2 tier and rank credit [PIPE-07], primary-carry selection,
+and the conventional and rupture no-fuss fit credits. The displayed `tier` is untouched; the tier
+list and the pull engine keep reading it. The spec is `features/tier-shift.md` (SCORE-171, owner,
+2026-11-26).
+
+**Initial shifts:** Phoenix 0.5 → 0, Banyue 1 → 0.5.
+
+**Measured.** Introducing the helper was byte-identical. The data then moved 6,791 rows, every one
+containing Phoenix or Banyue; 6,508 went up. The 283 that went down are all double-carry teams whose
+primary carry flipped (Phoenix now outranks Miyabi; Banyue outranks a T1 partner). The largest drop
+was 2.4 points.
+
+**Small for Phoenix by design.** The carry tier table pays 40 at T0 and 35 at T0.5, so Phoenix's shift is
+worth +5 raw. Banyue's is worth +17 (35 against 18), because the table's big step is between T0.5 and
+T1. Phoenix's remaining gap to Sunbringer on Pompey is Sunbringer over-credit (SCORE-174), not tier.
+
+Pinned by mechanics TEST 65.

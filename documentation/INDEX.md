@@ -156,6 +156,8 @@ One spec per feature. An idea with no spec here has likely been considered and r
 [first-visit roster setup](features/first-visit-roster-setup.md) ·
 [flex compatibility](features/flex-compatibility.md) ·
 [intent-sized ranking tests](features/intent-sized-ranking-tests.md) ·
+[nuanced archetype shill](features/nuanced-archetype-shill.md) (implemented) ·
+[tier shift](features/tier-shift.md) (implemented) ·
 [every curve in the scorer earns its place](features/scorer-math-every-curve-earns-its-place.md) ·
 [upcoming 3.4 unit changes](features/upcoming-3-4-unit-changes.md)
 

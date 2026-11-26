@@ -144,8 +144,9 @@ ordinary ice. This is what lets Sacrifice Bringer favour Miyabi through a mechan
 `shillIntensity` multiplies the flat `favored` bonus. It defaults to 1, so most bosses are
 unaffected.
 
-**One boss sets it: The Blasphemer, `shillIntensity: 5` (2026-11-22),** so the favoured Phoenix beats
-Sunbringer there until SCORE-165 (per-archetype calibration ceilings) is resolved. It is the release-deadline
+**No boss sets it today.** The Blasphemer carried `shillIntensity: 5` from 2026-11-22 to 2026-11-26, so
+the favoured Phoenix would beat Sunbringer. It was retired once calibration targets [CAL-05] and the
+tier shift [PIPE-09] put Phoenix ahead without it (SCORE-171). It is the release-deadline
 escape hatch: when a ladder has to come out right before a patch ships and the mechanic that
 would produce it does not exist yet, this is the lever that buys the time — until a real
 mechanic replaces it, as `weaknesses: ["ice:frost"]` did on Sacrifice Bringer and

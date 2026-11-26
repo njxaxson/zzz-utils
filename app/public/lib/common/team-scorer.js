@@ -506,6 +506,12 @@ export function isNonDPS(unit) {
     return NON_DPS_ROLES.some(role => unit.tags.includes(role));
 }
 
+// The tier the engine scores a unit at: its capability (mechanics.tiershift) where that differs from
+// the holistic tier the tier list shows. [PIPE-09]
+export function scoringTier(unit) {
+    return unit.mechanics?.tiershift ?? unit.tier ?? 2.5;
+}
+
 export function isTitled(unit) {
     return unit.tags.includes("title");
 }
@@ -1524,7 +1530,7 @@ export function hasSubDPSRole(unit) {
 // Same-type carries, primary first: by tier, then titled, then S-rank.
 function rankSameTypeDPS(sameTypeUnits) {
     return [...sameTypeUnits].sort((a, b) => {
-        const ta = a.tier ?? 2.5, tb = b.tier ?? 2.5;
+        const ta = scoringTier(a), tb = scoringTier(b);
         if (ta !== tb) return ta - tb;
         if (isTitled(a) !== isTitled(b)) return isTitled(a) ? -1 : 1;
         if (isSRank(a) !== isSRank(b)) return isSRank(a) ? -1 : 1;
@@ -2007,7 +2013,7 @@ export function getPrimaryCarry(team) {
     const carries = team.filter(u => DPS_ROLES.some(r => u.tags.includes(r)));
     if (carries.length === 0) return null;
     return [...carries].sort((a, b) => {
-        const ta = a.tier ?? 2.5, tb = b.tier ?? 2.5;
+        const ta = scoringTier(a), tb = scoringTier(b);
         if (ta !== tb) return ta - tb;
         if (isTitled(a) !== isTitled(b)) return isTitled(a) ? -1 : 1;
         if (isSRank(a) !== isSRank(b)) return isSRank(a) ? -1 : 1;
@@ -3511,7 +3517,7 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
     const reactionDisabledUnits = new Set();
     const creditShares = new Map();
     for (const unit of dpsUnits) {
-        const tier = unit.tier ?? 2.5;
+        const tier = scoringTier(unit);
 
         const isSubDPS = hasSubDPSRole(unit);
         const isSecondaryAttacker = isSubDPS && isAttacker(unit) &&
@@ -3596,7 +3602,7 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
     // --- Non-DPS Tier + Rank (gated by buff utilization) ---
     const dpsSet = new Set(dpsUnits);
     for (const unit of [...supportUnits, ...defenseUnits, ...stunUnits].filter(u => !dpsSet.has(u))) {
-        const tier = unit.tier ?? 2.5;
+        const tier = scoringTier(unit);
         let tierBonus = tierCredit(SUPPORT_TIER_CREDIT, tier, lenient);
 
         const rankTable = isStun(unit) ? NONDPS_RANK_CREDIT.stun : NONDPS_RANK_CREDIT.support;
@@ -3649,7 +3655,7 @@ function scoreInherentQuality(team, { lenient = false, debug = false, boss = nul
             // The title is paid once, in the tier block above, not again here. [PIPE-06]
             if (isLimited(unit)) rankBonus += DPS_RANK_CREDIT.limited;
         } else if (isARank(unit)) {
-            const tier = unit.tier ?? 2.5;
+            const tier = scoringTier(unit);
             rankBonus = (tier >= 2) ? DPS_RANK_CREDIT.aRankLowTier[lenient ? 1 : 0] : DPS_RANK_CREDIT.aRank;
         }
         // A plain secondary keeps its full rank; see known-pitfalls ("Do not halve sub-DPS rank"). [PIPE-08]
@@ -4166,7 +4172,7 @@ function scoreConventionalFit(consumer, team, debug) {
     if (!parts.stunners.some(u => getStunInfraWeight(u) > 0 && fits(u))) return 0;
     if (!parts.supports.some(fits)) return 0;
     const needFactor = 1 - Math.min(1, declaredNeedLoad(consumer) / CONVENTIONAL_FIT_NEED_FULL);
-    const score = fitTierCredit(consumer.tier ?? 2.5) * needFactor * MULT.CONVENTIONAL_FIT;
+    const score = fitTierCredit(scoringTier(consumer)) * needFactor * MULT.CONVENTIONAL_FIT;
     if (debug && score > 0) console.log(`      ${consumer.name} (conventional fit): ${score.toFixed(1)}`);
     return score;
 }
@@ -4198,7 +4204,7 @@ function scoreRuptureFit(consumer, team, boss, debug) {
     if (!team.some(u => isStun(u) && getStunInfraWeight(u) > 0 && fits(u))) return 0;
     if (!team.some(u => (isEffectiveSupport(u) || isEffectiveDefense(u)) && fits(u))) return 0;
     const needFactor = 1 - Math.min(1, ruptureNeedLoad(consumer) / CONVENTIONAL_FIT_NEED_FULL);
-    const score = ruptureFitCredit(consumer.tier ?? 2.5) * needFactor;
+    const score = ruptureFitCredit(scoringTier(consumer)) * needFactor;
     if (debug && score > 0) console.log(`      ${consumer.name} (rupture no-fuss fit): ${score.toFixed(1)}`);
     return score;
 }

@@ -38,6 +38,9 @@ why an empty map still matters, and why a green suite is not evidence on its own
   every boss's top teams and archetype order need an eyeball pass once the ladder work settles.
   **Done 2026-11-23:** three walks (notes in `matchups/top-teams-review.md`, gitignored). Final walk
   verdict: good enough for release. Its flags are filed as SCORE-166 to SCORE-170, all after release.
+  **Post-shill-round walk done 2026-11-26** (same log). 15 boards approved; problem boards are
+  Marionettes, Typhon, Thrall (revisit), Nightmare, Horizon and Revenant. Filed SCORE-172, -173 and
+  -174; updated SCORE-167, -168, -169 and -171.
 * **Tier notes changes** (owner, 2026-11-22). [CONFIRM: which entries]
 
 ## Open
@@ -46,8 +49,9 @@ why an empty map still matters, and why a green suite is not evidence on its own
 |----|----|----|
 | [Claret only OK on Nightmare (SCORE-167)](issues/open/SCORE-167-HIGH-claret-only-ok-on-nightmare.md) | high | After release (owner) |
 | [Full AoD over the ideal Remielle teams on Horizon and Solo (SCORE-168)](issues/open/SCORE-168-MEDIUM-full-aod-too-high-on-horizon.md) | medium | Widened 2026-11-25 after the element re-fit; Sweeper may be legitimate |
-| [Sunbringer overcredited on Revenant (SCORE-169)](issues/open/SCORE-169-MEDIUM-sunbringer-overcredited-on-revenant.md) | medium | Worse after the shill round (373.1 Excellent); one Sunbringer raw-credit problem with SCORE-171 |
-| [Blasphemer still needs its shillIntensity escape hatch (SCORE-171)](issues/open/SCORE-171-MEDIUM-blasphemer-still-needs-its-shill-intensity-escape-hatch.md) | medium | Calibration has no room left (CAL-05); same Sunbringer root as SCORE-169, fix there first |
+| [Sigrid 20 under Yixuan on Marionettes; Yixuan over-credited (SCORE-172)](issues/open/SCORE-172-HIGH-sigrid-twenty-under-yixuan-on-marionettes.md) | high | Post-shill-round walk; rupture calibration rose, Yixuan over-credited (owner) |
+| [On-element T0/T0.5 carries not Excellent on neutral bosses (SCORE-173)](issues/open/SCORE-173-HIGH-on-element-t0-carries-not-excellent-on-neutral-bosses.md) | high | Post-shill-round walk (Typhon: Severian, Kafka Great); owner: serious engine flaw |
+| [Greedy-3 carries with recovery stunners over-credited (SCORE-174)](issues/open/SCORE-174-HIGH-greedy-carries-with-recovery-stunners-overcredited.md) | high | Owner hypothesis, post-shill-round walk; carries the Sunbringer over-credit (from SCORE-169/171), may explain SCORE-172 and the Miyabi lines. Next up |
 
 ## Deferred
 

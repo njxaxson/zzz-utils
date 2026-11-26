@@ -2705,6 +2705,22 @@ async function main() {
         assert(elem({ rupture: 1 }) === plain && elem({ anomaly: 2 }) === plain, 'only the carry\'s own +2 rating waives anything');
     });
 
+    // TEST 65: tier shift — the engine scores a unit at mechanics.tiershift; the displayed tier is
+    // untouched. A shifted unit scores exactly as an unshifted copy whose tier IS the shift. [PIPE-09]
+    run('TEST 65: tier shift — scored as the shifted tier, displayed tier unchanged', () => {
+        for (const [name, team] of [['Phoenix', ['Phoenix', 'Remielle', 'Velina']], ['Banyue', ['Norma', 'Banyue', 'Lucia']]]) {
+            const u = unitNamed(name);
+            assert(u.mechanics.tiershift != null && u.mechanics.tiershift < u.tier, `fixture: ${name} declares a tier shift below its tier`);
+            const asShift = structuredClone(u); asShift.tier = u.mechanics.tiershift; delete asShift.mechanics.tiershift;
+            const asDisplay = structuredClone(u); delete asDisplay.mechanics.tiershift;
+            const members = n => n === name ? null : unitNamed(n);
+            const score = who => scoreTeamForBoss(team.map(n => members(n) ?? who), NEUTRAL_BOSS, {});
+            assert(score(u) === score(asShift), `${name} must score exactly as tier ${u.mechanics.tiershift}: ${score(u)} vs ${score(asShift)}`);
+            assert(score(u) > score(asDisplay), `${name}'s shift must raise the score over the displayed tier ${u.tier}: ${score(u)} vs ${score(asDisplay)}`);
+            assert(u.tier !== u.mechanics.tiershift, `${name}'s displayed tier must stay ${u.tier}`);
+        }
+    });
+
     // Summary
     console.log('');
 
