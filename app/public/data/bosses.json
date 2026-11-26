@@ -118,7 +118,7 @@
         "mechanics": {
             "weaknesses": ["ether"],
             "resistances": ["ice"],
-            "shill": { "rupture": 1 },
+            "shill": { "rupture": 2 },
             "assists": 2
         }
     },

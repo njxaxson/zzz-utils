@@ -232,7 +232,7 @@ const COUNTER_ASSIST_FALLOFF = [1, 0.25, 0];
 // Shill factor on the team score, by the boss's rating. Archetype values fitted (first pass); role values are starting values. [SHILL-02]
 // Carry archetypes: -1 is strong (disqualifies by score), +1 mild, +2 the full shill. -2 is
 // disqualified in strict mode; lenient keeps the team and pays the -1 value.
-const ARCHETYPE_SHILL_FACTOR = { '-2': -0.12, '-1': -0.12, 0: 0, 1: 0.03, 2: 0.07 };
+const ARCHETYPE_SHILL_FACTOR = { '-2': -0.12, '-1': -0.12, 0: 0, 1: 0.03, 2: 0.10 };
 // Roles are judged on whether the team fields one, with their own values per role. [SHILL-02]
 const ROLE_SHILL_FACTOR = {
     stun:    { '-2': -0.10, '-1': -0.10, 0: 0, 1: 0.03, 2: 0.03 },
@@ -674,7 +674,7 @@ export function getBossWeaknesses(boss) { return boss.mechanics?.weaknesses ?? [
 const VARIANT_WEAKNESS_PARTIAL = 0.5;
 
 // The element matchup is one factor on the team's score, decided once per team. [ELEM-01]
-export const ELEMENT_MATCH_RATE = 0.12;
+export const ELEMENT_MATCH_RATE = 0.08;
 // A full variant match (frost on frost-weak) is a deeper match: a flat L3 premium on top of the
 // plain match, so it lifts the carry's teams without inflating what partners add. [WEAK-01]
 export const VARIANT_WEAKNESS_PREMIUM = 80;
@@ -710,12 +710,21 @@ export function teamElementFactor(team, boss, lenient = false) {
         }
         carries++;
         if (on > 0) carrySum += on;
-        else if (!lenient && !(windVortex && isAnomaly(unit))) carrySum -= 1;
+        else if (!lenient && !(windVortex && isAnomaly(unit))) carrySum -= 1 - offElementShillWaiver(boss, unit);
     }
     const carryTerm = carries > 0 ? carrySum / carries : 0;
     // Sub-DPS together move the factor by at most half a rate either way. [ELEM-01]
     const subTerm = Math.max(-1, Math.min(1, subs));
     return ELEMENT_MATCH_RATE * (carryTerm + ELEMENT_SUBDPS_WEIGHT * subTerm);
+}
+
+// On-archetype outweighs on-weakness: a carry whose archetype the boss rates +2 has this share of
+// its off-element penalty waived. [SHILL-03]
+const OFF_ELEMENT_SHILL_WAIVER = 0.5;
+function offElementShillWaiver(boss, unit) {
+    if (OFF_ELEMENT_SHILL_WAIVER === 0) return 0;
+    const ratings = getBossShillRatings(boss);
+    return carryArchetypes(unit).some(a => ratings[a] === 2) ? OFF_ELEMENT_SHILL_WAIVER : 0;
 }
 
 export function bossWeaknessFactor(weaknesses, unit) {

@@ -61,6 +61,7 @@ Each script enables a subset. Two scripts — `pulled.js` and `tiers.js` — ena
 | `generate-calibration.mjs` | `--check` (exit 1 if the committed file is stale), `--preview` / `-p` (writes `calibration.preview.json`) |
 | `calibration-check.mjs` | `--boss NAME`, `--top N`, `--mix`, `--alignment`, `--preview`, `--json` |
 | `test-cohesion.mjs` | `--verbose` / `-v`, `--fail`, `--stated` |
+| `top-teams.mjs` | `boss <id> [profiles] [variants]` or `tiercheck [K]`, plus `--released`. Best team per profile on one boss, calibrated, with rating and fillers. Built for the [boss walk](boss-walk.md) |
 | `scoring-diff.js` | Two positional saved ranking files. Does **not** use `lib/cli.js` |
 | `test-mechanics.mjs` | Engine-mechanics assertion suite (isolated rules, not roster rankings). Accepts a `-N` test filter |
 | `test-rankings.mjs` | Roster-ranking assertion suite (score floors/orderings/ladders). Accepts a `-N` test filter |

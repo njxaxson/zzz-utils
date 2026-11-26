@@ -7,20 +7,20 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-25 on `post34`, after phase 4 of the nuanced-archetype-shill round (shill factor fitted [SHILL-02]; SCORE-170 dominant clash [SCAL-09]; SCORE-145 Zhao). Calibration work (SCORE-165/167) is next.
+**Last verified:** 2026-11-25 on `post34`, during the nuanced-archetype-shill round, after the element re-fit: element rate 0.08 [ELEM-01], +2 at 10%, half off-element waiver [SHILL-03], calibration targets anomaly 420 / armorer 405 [CAL-05]. Band cutoffs checked and kept deliberately. Rankings TEST 94 re-specified by the owner (per-boss assertions instead of a median).
 
 ## Test status
 
 | Suite | State |
 |----|----|
-| mechanics | **63 pass, 0 fail**, exits 0. `KNOWN_RED` empty. TEST 63 pins the dominant clash [SCAL-09] |
-| rankings | **114 pass, 1 known red**, exits 0. No unexpected failures. `KNOWN_RED`: TEST 116 (Pompey: Phoenix under Evelyn), parked by the owner until SCORE-165. TEST 112 lets Starlight Billy edge Sigrid on Thrall by under a rank band, and TEST 115 accepts Claret Great on the Sweeper (owner, 2026-11-25) |
+| mechanics | **64 pass, 0 fail**, exits 0. `KNOWN_RED` empty. TEST 63 pins the dominant clash [SCAL-09]; TEST 64 pins the shill rating semantics and the off-element waiver [SHILL-02] [SHILL-03] |
+| rankings | **115 pass, 0 fail**, exits 0. **No failures; `KNOWN_RED` is empty.** TEST 94 re-specified (owner, 2026-11-25): AoD over Alice everywhere, level with Miyabi on equal footing, under Remielle on average and on >75% of bosses. TEST 112 and 115 encode owner acceptances (2026-11-25) |
 | recommendations | **55 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
 | bucketing | **10 pass, 0 fail**, exits 0. The search is exact ([BUCK-04], SCORE-159); TEST 10 pins it. TEST 9 pins Ju Fufu going to Yixuan while YSG backfills with Astra; TEST 8 pins Norma's routing [SCAL-07] |
 | cohesion fixture | **12/12** owner judgements hold |
 | calibration freshness | both files match the current engine/data fingerprint **and** the current `pools` map |
-| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 82 (boss × archetype) groups and 107,915 teams |
+| calibration certification | **CERTIFIED** — 0 within-archetype rank inversions across 82 (boss × archetype) groups and 107,958 teams |
 
 ```bash
 node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-plan.mjs && node test-bucketing.mjs && node test-cohesion.mjs
@@ -44,11 +44,10 @@ why an empty map still matters, and why a green suite is not evidence on its own
 
 | Issue | Priority | State |
 |----|----|----|
-| [Calibration sets every archetype's ceiling equal (SCORE-165)](issues/open/SCORE-165-HIGH-phoenix-only-level-with-evelyn-on-pompey.md) | high | After release (owner); the Blasphemer `shillIntensity: 5` escape hatch rides on it |
-| [Kafka's teams too low on Typhon and Sweeper (SCORE-166)](issues/open/SCORE-166-HIGH-kafka-teams-under-excellent-on-typhon.md) | high | After 3.4.1, before Kafka ships in the second half (owner) |
 | [Claret only OK on Nightmare (SCORE-167)](issues/open/SCORE-167-HIGH-claret-only-ok-on-nightmare.md) | high | After release (owner) |
-| [Full AoD too high on Horizon (SCORE-168)](issues/open/SCORE-168-MEDIUM-full-aod-too-high-on-horizon.md) | medium | After release (owner) |
-| [Sunbringer overcredited on Revenant (SCORE-169)](issues/open/SCORE-169-MEDIUM-sunbringer-overcredited-on-revenant.md) | medium | After release (owner) |
+| [Full AoD over the ideal Remielle teams on Horizon and Solo (SCORE-168)](issues/open/SCORE-168-MEDIUM-full-aod-too-high-on-horizon.md) | medium | Widened 2026-11-25 after the element re-fit; Sweeper may be legitimate |
+| [Sunbringer overcredited on Revenant (SCORE-169)](issues/open/SCORE-169-MEDIUM-sunbringer-overcredited-on-revenant.md) | medium | Worse after the shill round (373.1 Excellent); one Sunbringer raw-credit problem with SCORE-171 |
+| [Blasphemer still needs its shillIntensity escape hatch (SCORE-171)](issues/open/SCORE-171-MEDIUM-blasphemer-still-needs-its-shill-intensity-escape-hatch.md) | medium | Calibration has no room left (CAL-05); same Sunbringer root as SCORE-169, fix there first |
 
 ## Deferred
 
@@ -56,9 +55,7 @@ Thirteen. Known, understood, and deliberately not being chased.
 
 | Issue | Priority | Why it is parked |
 |----|----|----|
-| [Shill and anti are flat raw terms (SCORE-163)](issues/deferred/SCORE-163-HIGH-priest-pays-rupture-a-flat-8-for-its-shill.md) | high | Right direction, too risky before 3.4; the rupture no-fuss stopgap MUST be revisited with it |
 | [Sub-DPS tier halved beside a same-type carry](issues/deferred/SCORE-016-HIGH-sub-dps-tier-is-halved-beside-a-same-type-carry.md) | high | Wide blast radius; post-release |
-| [Promeia/Remielle/Velina Good on Revenant (SCORE-164)](issues/deferred/SCORE-164-MEDIUM-promeia-remielle-velina-rates-good-on-revenant.md) | medium | Owner to test in game whether this team is genuinely Good there |
 | [Crit damage buffs look overpriced](issues/deferred/SCORE-150-MEDIUM-crit-damage-buff-looks-overpriced.md) | medium | Owner: not now; a candidate reprice and possibly a foundational correction lever |
 | [Neutral and avoided verdicts use different mechanisms](issues/deferred/SCORE-144-MEDIUM-intended-neutral-avoided-use-different-mechanisms.md) | medium | A cohesion ceiling for one, a flat −40 for the other; explained in [TWM-03] but not yet justified |
 | [Velina and Vivian unnamed beside a T1 partner off banner](issues/deferred/PULL-014-LOW-velina-and-vivian-hidden-beside-a-t1-partner-off-banner.md) | low | Banner-T0 covers Velina today; the [GAP-06] threshold touches every anomaly roster |

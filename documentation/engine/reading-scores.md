@@ -104,7 +104,7 @@ the top band is a near-optimal matchup, not a good one.
 ### Why this is not a recurring chore
 
 The cutoffs sit on the calibrated scale, and calibration pins every archetype's top-10 anchor to a
-**fixed target of 400** — `factor[a] = 400 / anchor[a]`. An ordinary retune moves the anchor and
+**fixed target** — 400, or the archetype's own target where one is set [CAL-05] — `factor[a] = target[a] / anchor[a]`. An ordinary retune moves the anchor and
 the factor moves with it, so calibrated scores stay put by construction. That is the whole job of
 the transform, and it means these thresholds do **not** need revisiting every time a constant
 changes.

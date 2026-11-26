@@ -45,9 +45,6 @@ const KNOWN_RED = new Map([
     // anything — which is exactly what makes an empty one worth reporting.
     //
     // Entries from the element rework [ELEM-01], parked by the owner:
-    //
-    // Parked by the owner (2026-11-25) until SCORE-165 (calibration sets every archetype's ceiling equal):
-    [116, 'Pompey: Phoenix under Evelyn — SCORE-165, cleared by the calibration-ceiling fix'],
 ]);
 
 async function main() {
@@ -2369,50 +2366,64 @@ async function main() {
     // sized by `CONJUNCTIVE_SYNERGY_BONUS`. This test guards that sizing.
     //
     // The references are defined by WHO is on the team, not by fixed teams, so a meta shift cannot
-    // rot them (the old fixed references were 3.3's premier teams, and 3.4 turned the test red
-    // without AoD moving). On each boss, the best team with Remielle; the best with Miyabi but
-    // not Remielle; the best with Alice but neither. AoD sits under the Remielle line, near the
-    // Miyabi line, and above the Alice line.
-    //
-    // Gaps are measured in RANK BANDS at each boss's own scores, and asserted on the MEDIAN:
-    // matchup swings a single boss by 15 bands either way (Bringer and Revenant are Miyabi's home,
-    // Sweeper and Horizon are bad for her). Re-specified by the owner 2026-11-22 with the bonus at 40:
-    // comfortably under Remielle (at least 4 bands), on the Miyabi line (within 2), comfortably over
-    // Alice (at least 4). Measured then: Remielle -5.4, Miyabi 0.0, Alice +11.4. The Miyabi bound is
-    // the one that catches an undersized declaration; the other two only bound one side. [AOD-01]
-    run('TEST 94: Angels of Delusion — under the Remielle line, near the Miyabi line, above the Alice line', () => {
+    // rot them. On each boss: the best team with Remielle; the best with Miyabi but not Remielle;
+    // the best with Alice but neither. Gaps are in RANK BANDS, calibrated, at each boss's scores.
+    // Re-specified by the owner 2026-11-25, replacing a MEDIAN over bosses, which flipped whenever
+    // the middle boss changed (it once rested on Horizon):
+    //   (a) Alice: on every boss where both are viable, AoD is at least 3 bands better.
+    //   (b) Miyabi: on every boss where both are viable and on equal footing (the boss is weak to
+    //       both ice and ether, or to neither), they are within 1.5 bands of each other.
+    //   (c) Remielle: the average Remielle lead over AoD is at least 3 bands, and Remielle leads on
+    //       more than 75% of bosses. AoD over Remielle on Solo and Horizon is a known bug (SCORE-168);
+    //       Sweeper may be a legitimate AoD win until Kafka is available. [AOD-01]
+    run('TEST 94: Angels of Delusion — over Alice everywhere, level with Miyabi on equal footing, under Remielle on average', () => {
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
         const has = (team, n) => team.some(u => u.name === n);
-        const REFS = [
-            { key: 'Remielle', pick: t => has(t, 'Remielle'), min: -Infinity, max: -4, bosses: 10 },
-            { key: 'Miyabi (no Remielle)', pick: t => has(t, 'Miyabi') && !has(t, 'Remielle'), min: -2, max: 2, bosses: 8 },
-            { key: 'Alice (no Remielle or Miyabi)', pick: t => has(t, 'Alice') && !has(t, 'Remielle') && !has(t, 'Miyabi'), min: 4, max: Infinity, bosses: 8 },
-        ];
-        const gaps = new Map(REFS.map(r => [r.key, []]));
+        const LINES = {
+            rem: t => has(t, 'Remielle'),
+            miyabi: t => has(t, 'Miyabi') && !has(t, 'Remielle'),
+            alice: t => has(t, 'Alice') && !has(t, 'Remielle') && !has(t, 'Miyabi'),
+        };
+        const bands = (x, aod) => (x - aod) / rankBandEpsilon(Math.max(x, aod));
+        const violations = [], remLeads = [];
+        let miyabiCompared = 0, aliceCompared = 0;
         // Real fights only: the synthetic neutral boss is not a matchup.
         for (const boss of bosses.filter(b => b.name !== NEUTRAL_BOSS.name)) {
             let aod = null;
-            const best = new Map();
+            const best = {};
             for (const { label, team } of allTeamEntries) {
-                const score = scoreTeamForBoss(team, boss, {});
-                if (score <= 0) continue;
-                if (label === 'Nangong / Aria / Sunna') { aod = score; continue; }
-                const ref = REFS.find(r => r.pick(team));
-                if (ref && !(best.get(ref.key) >= score)) best.set(ref.key, score);
+                const trace = {};
+                const raw = scoreTeamForBoss(team, boss, { trace });
+                if (raw <= 0 || !trace.carryArchetype) continue;
+                const cal = calibrate(raw, trace.carryArchetype, calibration);
+                if (label === 'Nangong / Aria / Sunna') { aod = cal; continue; }
+                for (const [k, pick] of Object.entries(LINES)) if (pick(team) && !(best[k] >= cal)) { best[k] = cal; break; }
             }
             if (aod == null) continue;
-            for (const [key, score] of best) gaps.get(key).push((aod - score) / rankBandEpsilon(Math.max(aod, score)));
-        }
-        const median = a => { const s = [...a].sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-        const violations = [];
-        for (const ref of REFS) {
-            const g = gaps.get(ref.key);
-            if (g.length < ref.bosses) { violations.push(`only ${g.length} boss(es) compare AoD with the best ${ref.key} team (need ${ref.bosses}) — this part has gone vacuous`); continue; }
-            const m = median(g);
-            if (!(m >= ref.min && m <= ref.max)) {
-                violations.push(`AoD's median gap to the best ${ref.key} team is ${m.toFixed(2)} bands; want ${ref.min} to ${ref.max}. ` +
-                    'Too high means the conjunctive declaration is oversized; too low, undersized.');
+            // (a) Alice: AoD at least 3 bands better.
+            if (best.alice != null) {
+                aliceCompared++;
+                const g = bands(best.alice, aod);
+                if (!(g <= -3)) violations.push(`(a) ${boss.name}: Alice line ${best.alice.toFixed(1)} is only ${(-g).toFixed(1)} bands under AoD ${aod.toFixed(1)} (want 3+)`);
             }
+            // (b) Miyabi: within 1.5 bands where ice and ether stand alike.
+            const weak = getBossWeaknesses(boss).map(w => w.split(':')[0]);
+            if (best.miyabi != null && weak.includes('ice') === weak.includes('ether')) {
+                miyabiCompared++;
+                const g = bands(best.miyabi, aod);
+                if (!(Math.abs(g) <= 1.5)) violations.push(`(b) ${boss.name}: Miyabi line ${best.miyabi.toFixed(1)} is ${g.toFixed(1)} bands from AoD ${aod.toFixed(1)} (want within 1.5)`);
+            }
+            if (best.rem != null) remLeads.push({ boss: boss.name, g: bands(best.rem, aod) });
         }
+        // (c) Remielle: ahead on average by 3+ bands, and ahead on more than 75% of bosses.
+        const avg = remLeads.reduce((s, r) => s + r.g, 0) / remLeads.length;
+        const ahead = remLeads.filter(r => r.g > 0).length;
+        if (!(avg >= 3)) violations.push(`(c) Remielle leads AoD by ${avg.toFixed(2)} bands on average (want 3+)`);
+        if (!(ahead / remLeads.length > 0.75)) violations.push(`(c) Remielle leads AoD on ${ahead} of ${remLeads.length} bosses (want more than 75%): behind on ${remLeads.filter(r => r.g <= 0).map(r => r.boss).join(', ')}`);
+        // Guard against the parts going vacuous.
+        if (aliceCompared < 8) violations.push(`(a) only ${aliceCompared} boss(es) compare Alice — vacuous`);
+        if (miyabiCompared < 4) violations.push(`(b) only ${miyabiCompared} equal-footing boss(es) compare Miyabi — vacuous`);
+        if (remLeads.length < 10) violations.push(`(c) only ${remLeads.length} boss(es) compare Remielle — vacuous`);
         assert(violations.length === 0, `Angels of Delusion:\n      ${violations.join('\n      ')}`);
     });
 

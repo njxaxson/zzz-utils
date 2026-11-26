@@ -37,6 +37,7 @@ thing that will make the rest make sense, and [GLOSSARY.md](GLOSSARY.md) defines
 | Adding a page, or changing colours, fonts, `<head>` meta or base styles | [ux/style-guide](ux/style-guide.md) |
 | About to restyle a layout that seems obviously better | [ux/decisions](ux/decisions.md) — several have been tried and rejected |
 | Running or debugging a CLI script | [CLI reference](tooling/cli-reference.md) |
+| Doing a **boss walk** (top-teams review with the owner) | [boss walk](tooling/boss-walk.md) |
 | **Verifying a change** | [verification loop](tooling/verification-loop.md) and [measuring a change](tooling/measuring-a-change.md) |
 | Chasing a `[TAG]` you found in the source | [reference/TAGS.md](reference/TAGS.md) |
 | Deciding whether something is already settled | [adjudications](notes/adjudications.md) — do not re-litigate these |
@@ -132,7 +133,8 @@ defined by slot count rather than by carry:
 
 [CLI reference](tooling/cli-reference.md) ·
 [verification loop](tooling/verification-loop.md) ·
-[measuring a change](tooling/measuring-a-change.md)
+[measuring a change](tooling/measuring-a-change.md) ·
+[boss walk](tooling/boss-walk.md)
 
 ### `notes/` — what the code cannot tell you
 

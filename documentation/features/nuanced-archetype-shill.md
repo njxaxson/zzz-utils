@@ -1,6 +1,9 @@
 # FEATURE: Nuanced Archetype Shill
 
-**Status:** proposed, **high priority**.  For post-3.4 release. 
+**Status:** **implemented** on `post34` (2026-11-25), resolving SCORE-163. Details and the values in force:
+[SHILL-01], [SHILL-02], [SHILL-03] in [boss object](../data-model/boss-object.md), [ELEM-01] and
+[CAL-05]. The examples below are the original proposal; several ratings changed after review
+(Priest and Defiler rupture, UCC rupture 0, Solo rupture −1), and `bosses.json` is the source of truth.
 
 ## The problem
 

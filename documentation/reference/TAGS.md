@@ -84,6 +84,7 @@ isn't something else**, it becomes a tag.
 | `CODEP` | `../recommendations/codependency-gating.md` |
 | `BUCK` | `../bucketing/deadly-assault.md` |
 | `TEST` | `../tooling/verification-loop.md` |
+| `WALK` | `../tooling/boss-walk.md` |
 
 ## Registry
 
@@ -163,6 +164,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[WEAK-04]` | `../data-model/boss-object.md` | **Retired 2026-11-25** — the blanket anti-shill share; now a −1 rating priced by [SHILL-02] |
 | `[SHILL-01]` | `../data-model/boss-object.md` | A boss rates each archetype and role from −2 to +2; `anti` and string `shill` are retired |
 | `[SHILL-02]` | `../data-model/boss-object.md` | Ratings price the team through one proportional factor, archetype and role terms |
+| `[SHILL-03]` | `../data-model/boss-object.md` | On its own +2 boss a carry pays half its off-element penalty: on-archetype outweighs on-weakness |
 | `[AP-01]` | `../data-model/stats.md` | Effective Proficiency is a property of the UNIT: base `ap` plus what its own `scaling.am` converts from its own `stats.am` |
 | `[AP-02]` | `../data-model/stats.md` | Disorder damage reads proc damage; the disorder NEED deliberately does not |
 | `[AP-03]` | `../data-model/stats.md` | Luminize and Refringe scale on Proficiency, never on raw proc damage |
@@ -194,7 +196,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[LEN-03]` | `../engine/element-resistance.md` | Lenient mode prices a resisted or anti-typed DPS at -40 instead of disqualifying it |
 | `[LEN-04]` | `../engine/element-resistance.md` | A lenient result is labelled no better than OK, whatever it scores |
 | `[LEN-05]` | `../engine/element-resistance.md` | Lenient mode never charges for element; only a weakness match moves the factor |
-| `[ELEM-01]` | `../engine/element-resistance.md` | The element matchup is one proportional factor per team: carry +-k, sub-DPS a share, L3 not scaled |
+| `[ELEM-01]` | `../engine/element-resistance.md` | The element matchup is one proportional factor per team: carry +-k (k = 0.08 since 2026-11-25), sub-DPS a share, L3 not scaled |
 | `[ELEM-02]` | `../engine/element-resistance.md` | On a wind-weak boss an anomaly carry beside wind anomaly is neutral, not off-element (vortexes) |
 | `[PIPE-01]` | `../engine/layers.md` | The solo-carry bonus is sized against the mechanics it sits beside |
 | `[PIPE-02]` | `../engine/layers.md` | The supportless structure factor is the whole judgement now the L4 cap is gone |
@@ -226,5 +228,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[CAL-02]` | `../engine/calibration.md` | Archetype pooling, and why the map is a second staleness axis |
 | `[CAL-03]` | `../engine/calibration.md` | `MIN_SELF_ANCHOR_CARRIES` is 3 |
 | `[CAL-04]` | `../engine/calibration.md` | Pooling is one-way: a pooled archetype borrows the host's factor but never enters its anchor |
+| `[CAL-05]` | `../engine/calibration.md` | Per-archetype targets (anomaly 420; pooled armorer 405 on attack's anchor): a ruling about the meta, checked for staleness like the pools map |
 | `[CTX-01]` | `../engine/unit-context.md` | Resolving onto the unit was shared mutable state, and nothing pinned the cleanup |
 | `[FAV-01]` | `../ux/favorites.md` | A favorite is three ids sorted; ids only, newest first, capped at 12 |
+| `[WALK-01]` | `../tooling/boss-walk.md` | A walk profile is the team's damage dealers; Orphie is a filler, Full AoD is its own profile; Seed (Cissia / Orphie / others) and Remielle+Velina (Phoenix / Aria / Promeia / others) have named partners plus an others bucket |

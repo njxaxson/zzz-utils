@@ -42,7 +42,7 @@ import { dirname, join } from 'node:path';
 import { loadAllData } from './lib/data.js';
 import { buildTeams } from './lib/team-pipeline.js';
 import { scoreTeamForBoss, resolveBossVariation } from './app/public/lib/common/team-scorer.js';
-import { computeEngineFingerprint, isStale, poolsDiffer } from './lib/calibration.js';
+import { computeEngineFingerprint, isStale, poolsDiffer, targetsDiffer } from './lib/calibration.js';
 import { DPS_ROLES } from './app/public/lib/common/constants.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -60,6 +60,13 @@ const K = 10;
 // The scale every archetype's anchor is mapped onto. One field, so widening it later (e.g. if
 // rank-band granularity needs breathing room) is a one-line change.
 const TARGET = 400;
+
+// Per-archetype targets: where an archetype's best teams land, when the game's meta says its
+// ceiling really is higher than the others'. A human ruling, like ARCHETYPE_POOLS; unlisted
+// archetypes take TARGET. A pooled archetype may set its own target, applied to its HOST's anchor
+// (pooling stays one-way); otherwise it takes the host's. [CAL-05]
+const ARCHETYPE_TARGETS = { anomaly: 420, armorer: 405 };
+const targetOf = archetype => ARCHETYPE_TARGETS[archetype] ?? ARCHETYPE_TARGETS[ARCHETYPE_POOLS[archetype]] ?? TARGET;
 
 // An archetype's anchor is only as trustworthy as the sample it is drawn from. Below this many
 // non-excluded viable teams, the top-K mean is close to meaningless statistically — flag it rather
@@ -181,7 +188,7 @@ async function computeAnchors() {
         const host = hostOf(archetype);
         if (!fit[host]) continue;
         const { anchor } = fit[host];
-        const factor = TARGET / anchor;
+        const factor = targetOf(archetype) / anchor;
         const ownPool = scores[`${archetype}:anchor-pool`] ?? [];
         const pooledInto = host === archetype ? null : host;
 
@@ -194,7 +201,7 @@ async function computeAnchors() {
         const pooledFrom = Object.keys(ARCHETYPE_POOLS).filter(a => ARCHETYPE_POOLS[a] === archetype);
 
         archetypes[archetype] = {
-            // The anchor this archetype is calibrated AGAINST, so `factor === TARGET / anchor` holds
+            // The anchor this archetype is calibrated AGAINST, so `factor === target / anchor` holds
             // for every row including pooled ones. A pooled archetype's own top-K mean is reported
             // separately as `selfAnchor` and is diagnostic only.
             anchor: Math.round(anchor * 10) / 10,
@@ -237,6 +244,13 @@ async function main() {
         // fingerprint cannot see a pooling change at all: edit ARCHETYPE_POOLS, forget to
         // regenerate, and --check would report OK on a file whose factors no longer match the map.
         // Checked separately for exactly that reason. [CAL-02]
+        if (targetsDiffer(existing, ARCHETYPE_TARGETS)) {
+            console.error(`STALE: ${OUT_PATH} was generated with a different per-archetype target map.`);
+            console.error(`  committed targets: ${JSON.stringify(existing.targets ?? {})}`);
+            console.error(`  current targets:   ${JSON.stringify(ARCHETYPE_TARGETS)}`);
+            console.error(`  regenerate with: node generate-calibration.mjs${INCLUDE_PREVIEW ? ' --preview' : ''}`);
+            process.exit(1);
+        }
         if (poolsDiffer(existing, ARCHETYPE_POOLS)) {
             console.error(`STALE: ${OUT_PATH} was generated with a different archetype pooling map.`);
             console.error(`  committed pools: ${JSON.stringify(existing.pools ?? {})}`);
@@ -262,6 +276,7 @@ async function main() {
         generated: new Date().toISOString(),
         method: 'linear',
         target: TARGET,
+        targets: ARCHETYPE_TARGETS,
         k: K,
         anchorRule: "top-K mean, global across all real bosses (the synthetic neutral boss is a "
             + "diagnostic reference and is excluded), excluding teams containing a boss favored unit; "

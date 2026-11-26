@@ -120,7 +120,8 @@ above is the original 3.3 fit. Rankings TEST 94 guards the sizing from both side
 the owner on 2026-11-18 after 3.4 turned the old test red without AoD moving (its two fixed
 references were 3.3's premier teams). It now compares AoD on every real boss with three references
 defined by who is on the team: the best team with Remielle, the best with Miyabi but not Remielle,
-and the best with Alice but neither. Gaps are in rank bands, asserted on the median:
+and the best with Alice but neither. Gaps are in rank bands. (Until 2026-11-25 they were asserted on
+the median; see the re-specification at the end of this note.)
 
 **Re-sized 45 -> 40 (owner, 2026-11-22),** after the element rework [ELEM-01] left Full AoD on top
 of the Butcher, 6 above Miyabi. 40 puts it about 4 under Miyabi there, lets Kafka/Remielle/Vivian pass
@@ -138,6 +139,22 @@ Too high means the declaration is oversized, too low undersized. The median, not
 bands either way; the synthetic neutral boss is excluded because it is not a fight. Mechanics TEST 32 pins the *gating* and deliberately knows nothing
 about the amount; it used to assert `>= 55` and broke on this re-derivation, which was a hidden
 pin rather than a real failure.
+
+
+**TEST 94 re-specified, bonus unchanged at 40 (owner, 2026-11-25).** After the element re-fit [SHILL-03]
+the median-based test went red, but no bonus value could pass it: the Remielle and Miyabi lines had
+moved to under a band apart, so "4+ under Remielle" and "within 2 of Miyabi" could not both hold. The
+old pass had rested on the median boss being Horizon, one of the bosses where Aria is off-element.
+The owner replaced the median with three per-boss assertions:
+
+* **Alice:** on every boss where both are viable, AoD is at least 3 bands better.
+* **Miyabi:** on equal footing (both viable, and the boss is weak to both ice and ether or to
+  neither), within 1.5 bands.
+* **Remielle:** its lead over AoD averages at least 3 bands, and it leads on more than 75% of bosses.
+
+At 40: every Alice gap is 6+ bands, the equal-footing Miyabi gaps are within 0.5, and Remielle leads
+by 3.7 on average and on 12 of 15 bosses. AoD over Remielle on Solo and Horizon is a bug (SCORE-168);
+Sweeper may be legitimate. Verified non-vacuous: at a bonus of 80 the Miyabi part fails on every equal-footing boss.
 
 ### The other two
 

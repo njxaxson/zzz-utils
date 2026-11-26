@@ -122,6 +122,23 @@ electric-weak bosses, a Claret-led double-armorer team may still win (rankings T
 **Rejected:** weighting stunners above armorers as Gash builders ("definitively incorrect"). An
 armorer counts the same as a stunner toward another armorer's Maim builder count.
 
+### On-archetype beats on-weakness; Starlight Billy and Aria are equals on Priest
+
+**Complaint:** on Miasma Priest (weak to ether, rupture +2), off-element Starlight Billy and Banyue sat
+in Good, under on-element Pyrois (Great) and Aria (Excellent).
+
+**Ruling (owner, 2026-11-25):**
+
+* In ZZZ, being on-archetype matters much more than being on-weakness, though hitting a resisted
+  element is worse than a resisted archetype. A 4:1 weight of element over archetype is
+  unprincipled. Re-fitted as [ELEM-01] 0.12 → 0.08, +2 at 10% and [SHILL-03].
+* Priest is **not** anti-attack or anti-anomaly. It is ice-resistant to shaft Miyabi, Zhu Yuan was
+  the intended fallback for players without Yixuan, and Vivian teams were meant to stay usable. Do
+  not rate Priest's attack or anomaly negative.
+* After the re-fit, Aria sits about 4 ahead of Starlight Billy, both Excellent. Accepted: in
+  practice Aria is pulled to an anomaly team to make room for Billy, and same-band carries bucket
+  fine.
+
 ### Hugo in a vacuum loses to Miyabi; a Hugo team carried by an on-weakness sub-DPS may not
 
 **Complaint:** Norma/Roxy/Hugo beats Miyabi's best team on Infernal Revenant, which breaks the rule

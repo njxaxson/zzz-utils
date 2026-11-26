@@ -11,11 +11,39 @@ Anomaly has more mechanics than attack or rupture, so an anomaly team accumulate
 events and ceilings far higher. That is a difference in how much there is to score, not in how
 good the team is — see [reading scores](reading-scores.md).
 
-Each archetype's factor is fitted so that its best teams land near the same target score.
+**Calibration aligns each archetype's scale breadth, not its score.** The factor removes the
+difference in *how much there is to score*, so one point means the same in every archetype. It
+does **not** force every archetype onto the same score: an archetype whose average power really is
+higher should land higher. That is what the per-archetype **target** expresses. Each archetype's
+factor is fitted so its best teams land near its target: 400 by default, higher where the
+archetype's power level really is higher [CAL-05].
 
 It sits outside the scorer on purpose. Inside it, regenerating anchors from a score dump would
 be a fixed-point problem (the anchors would change the scores they are fitted to), and the
 suites' absolute thresholds would stop meaning anything.
+
+## Why targets differ: power creep by recency (owner, 2026-11-25)
+
+Archetypes don't age evenly. An archetype's power level is the level of the units that make it up,
+and newer units are stronger.
+
+* **Anomaly (420).** Season 3 brought a suite of powerful new anomaly mechanics: Velina's vortexes,
+  Remielle's lumen and Luminize, and Phoenix's anomaly crit. They give anomaly teams a much higher
+  ceiling than any other archetype.
+* **Armorer (405, on attack's anchor).** Season 3 delivered Sunbringer and Claret deliberately
+  overtuned relative to attack, their closest comparison.
+  * **The overtuning.** Claret plays in the same T0/T0.5 band as Severian and Sigrid, so the two
+    archetypes' best units are comparable.
+  * **The dilution.** Attack's pool also carries a long tail of older and lower-tier units (Anton,
+    Corin, and good Season 2 attackers like Seed who aren't quite at that level) that dilute the
+    archetype's collective power. Armorer has no such tail.
+  * **Result.** avg(armorers) > avg(attackers), so on attack's scale armorer sits slightly higher.
+* **Attack and rupture (400)** take the default.
+
+The specific values are sized against owner-pinned orderings; the numbers are in the code note below.
+**When the meta moves** (a new season, new units in an archetype, older units falling off), revisit
+the targets. They are a statement about power levels, not a fit, and nothing re-derives them
+automatically.
 
 ## How the anchor is chosen
 
@@ -212,3 +240,52 @@ rupture unchanged; certification passes. **Distortion check:** armorer's own top
 calibrates to about 407 with attack's factor, about 1.8% above the 400 a self-anchored archetype's top
 teams land on; under two-way pooling it sat about 1.3% below. Same size, opposite sign, within the
 "top teams land slightly above target" behaviour calibration already allows.
+
+### [CAL-05] Per-archetype targets: an archetype's ceiling can sit above the others
+
+Resolves SCORE-165 (2026-11-25). With one target, every archetype's best teams landed near 400 by
+construction, so the engine could not say "the best anomaly teams out-damage the best attack teams".
+Phoenix's Pompey line, about 28% above Evelyn's in raw score, landed under it after calibration.
+
+**`ARCHETYPE_TARGETS`** in `generate-calibration.mjs` gives an archetype its own target. Unlisted
+archetypes take `TARGET` (400); a pooled archetype takes its host's unless it sets its own, which is
+then applied to the host's anchor. It is a **ruling**, like `ARCHETYPE_POOLS`: a statement about each
+archetype's power level ("Why targets differ" above), revisited when the meta moves, never fitted
+automatically. The values below were *sized* against pinned orderings; the *reason* they differ is
+the power-level argument, not the orderings. `--check` reports a changed map as stale (`targetsDiffer`), for the same reason as
+the pools map [CAL-02].
+
+**Anomaly: 420** (415 before the element re-fit [SHILL-03]). The value is bounded by two orderings:
+
+* **Lower bound, about 417:** Phoenix must clear Evelyn on Pompey (rankings TEST 116).
+* **Upper bound, about 415:** Starlight Billy over Aria on Priest, at equal tier.
+
+The window is empty, so the owner accepted Aria about 4 ahead of Starlight Billy, in the same band
+(2026-11-25), and the target went to 420. Nangong/Miyabi/Yuzuha stays Great on Revenant.
+
+**Armorer: 405, on attack's anchor.** A pooled archetype may now set its own target, applied to its
+host's anchor, so pooling stays one-way [CAL-04]. Owner, 2026-11-25: Claret sat about 1% under
+Excellent on UCC and The Defiler (rankings TEST 115) after the element re-fit, "a rounding error on
+calibration".
+It is still one positive constant per archetype, so it cannot reorder anything within an archetype;
+certification is unaffected.
+
+**Not done with it:**
+
+* **The Blasphemer's `shillIntensity: 5` stays.** Without it Phoenix and Sunbringer tie there.
+* **SCORE-167 (Claret on Nightmare) is not a calibration problem.** Claret shares her factor with
+  Sunbringer, who is already over-credited (SCORE-169), so no factor can lift one without the other.
+  See the issue.
+
+**Bands were not re-derived, deliberately.** After the element re-fit, the top bands grew against
+phase 1 of the shill round: Excellent 344 → 379, Great 649 → 762, Good 1,185 → 1,413 (released corpus,
+real bosses). The growth is entirely in shilled matchups:
+
+| Carry's archetype rating on that boss | Good+ pairs |
+|----|----|
+| +2 | 768 → 1,255 |
+| 0 | 1,136 → 983 |
+| −1 | 66 → 54 |
+
+That is the intended lift. Count-preserving cutoffs (355.8 / 323.1 / 296.9) would take it back and
+push neutral matchups further down.

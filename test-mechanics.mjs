@@ -2665,6 +2665,46 @@ async function main() {
             'a lone dominant carry must score exactly as without the flag');
     });
 
+    // TEST 64: shill rating semantics. Carry archetype: -2 disqualifies (lenient penalises), -1 lowers
+    // but stays viable, 0 is neutral, and +1 < +2 both raise, by the primary carry's archetype. Role
+    // (stun): +2 is a requirement a stunless carry also meets; -2 bars a fielded stunner; a pseudo-
+    // stunner counts, at a level down. [SHILL-01] [SHILL-02]
+    run('TEST 64: shill ratings — archetype ladder -2..+2, carry-keyed, stun requirement/ban, pseudo-stunner', () => {
+        const rated = shill => ({ ...NEUTRAL_BOSS, mechanics: { ...NEUTRAL_BOSS.mechanics, shill } });
+        const sc = (names, shill, opts = {}) => scoreTeamForBoss(names.map(unitNamed), rated(shill), opts);
+        const sig = ['Norma', 'Sigrid', 'Sunna'];          // attack carry, real stunner
+        const s = r => sc(sig, { attack: r });
+        // (a) The archetype ladder.
+        assert(s(-2) <= 0, `attack -2 must disqualify Sigrid, got ${s(-2)}`);
+        assert(sc(sig, { attack: -2 }, { lenient: true }) > 0, 'lenient must keep a -2 carry in play');
+        assert(s(-1) > 0 && s(-1) < s(0), `attack -1 must lower but not disqualify: ${s(-1)} vs ${s(0)}`);
+        assert(s(0) < s(1) && s(1) < s(2), `attack +1 and +2 must rise in order: ${s(0)} < ${s(1)} < ${s(2)}`);
+        // (b) Keyed on the PRIMARY carry: rating another archetype leaves the team untouched.
+        assert(sc(sig, { anomaly: 2, rupture: -1 }) === s(0), 'ratings on other archetypes must not move an attack team');
+        // (c) Stun +2 is a requirement: no stunner, no score; a stunless carry meets it.
+        assert(sc(['Sigrid', 'Sunna', 'Astra'], { stun: 2 }) <= 0, 'stun +2 must disqualify a stunnerless team');
+        assert(sc(['Ye Shunguang', 'Zhao', 'Sunna'], { stun: 2 }) > 0, 'a stunless carry must meet stun +2');
+        // (d) Stun -2 bars a fielded stunner; -1 only charges it; +1 credits it.
+        assert(sc(sig, { stun: -2 }) <= 0, 'stun -2 must disqualify a team that fields a stunner');
+        assert(sc(sig, { stun: -1 }) < s(0) && sc(sig, { stun: 1 }) > s(0), 'stun -1 must charge and +1 credit a fielded stunner');
+        // (e) A pseudo-stunner (Caesar) counts for the requirement, and is credited a level down.
+        const caesar = ['Sigrid', 'Caesar', 'Sunna'];
+        assert(sc(caesar, { stun: 2 }) > 0, 'a pseudo-stunner must meet stun +2');
+        const base = sc(caesar, {});
+        const viaPseudo2 = sc(caesar, { stun: 2 }) / base, viaPseudo1 = sc(caesar, { stun: 1 }) / base;
+        const real1 = sc(sig, { stun: 1 }) / s(0);
+        assert(Math.abs(viaPseudo2 - real1) < 0.002, `pseudo-stunner on +2 must earn the real +1 share: x${viaPseudo2.toFixed(4)} vs x${real1.toFixed(4)}`);
+        assert(viaPseudo1 > 1 && viaPseudo1 < viaPseudo2, `pseudo-stunner on +1 must earn a part of it: x${viaPseudo1.toFixed(4)}`);
+        // (f) Off-element waiver [SHILL-03]: a carry whose archetype the boss rates +2 pays half its
+        // off-element penalty; +1 and other archetypes' ratings waive nothing. Billy is physical.
+        const elem = shill => { const t = {}; scoreTeamForBoss(['Norma', 'Starlight Billy', 'Lucia'].map(unitNamed),
+            { ...NEUTRAL_BOSS, mechanics: { ...NEUTRAL_BOSS.mechanics, weaknesses: ['ice'], shill } }, { trace: t }); return t.element; };
+        const plain = elem({});
+        assert(Math.abs(elem({ rupture: 2 }) - plain - ELEMENT_MATCH_RATE / 2) < 1e-9,
+            `rupture +2 must waive half the carry's off-element penalty: ${elem({ rupture: 2 })} vs ${plain}`);
+        assert(elem({ rupture: 1 }) === plain && elem({ anomaly: 2 }) === plain, 'only the carry\'s own +2 rating waives anything');
+    });
+
     // Summary
     console.log('');
 

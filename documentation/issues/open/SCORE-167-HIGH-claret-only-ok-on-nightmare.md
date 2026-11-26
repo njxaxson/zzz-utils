@@ -31,6 +31,26 @@ none of the armorer credits is engaging her answer to `control`.
 
 Owner highly suspects that the partial detachment of armorer calibration from attack (and just a generally poor alignment of armorer vs. attack scales) is the cause. 
 
+**Measured 2026-11-25 (shill-rating round, calibration phase): not a calibration problem.**
+
+Traced on Nightmare, best lines:
+
+| Team | Raw before factors | Element | Shill factor | Final raw |
+|----|----|----|----|----|
+| Roxy/Claret/Robin | 420.1 | ×0.88 | ×1.03 (armorer +1) | 380.6 |
+| Norma/Evelyn/Astra | 426.8 | ×0.88 | ×1.07 (attack +2) | 401.9 |
+| Dialyn/Severian/Sunna | 432.4 | ×0.88 | ×1.07 | 408.0 |
+
+* **Control is credited.** Claret's counter-assist answer to control *is* paid (+17, and Robin +4.3),
+  so the old note above no longer holds.
+* **Most of the gap is the ratings.** Nightmare rates armorer +1 and attack +2. At armorer +2 Claret
+  would reach about 395, still under Evelyn.
+* **Calibration can't separate her from Sunbringer.** Armorer shares one factor (pooled into attack,
+  [CAL-04]), and Sunbringer is already over-credited (SCORE-169). Lifting armorer's factor would
+  widen that; lowering it would bury Claret further.
+
+So the fix is in Claret's raw credit or in Nightmare's armorer rating, not in calibration.
+
 ## Resolution
 
 -

@@ -1,11 +1,11 @@
 ---
 id: SCORE-168
-title: Full AoD (Aria/Nangong/Sunna) still ranks too high on Scorched Horizon
+title: Full AoD (Aria/Nangong/Sunna) ranks over the ideal Remielle teams on Scorched Horizon and Discordant Solo
 priority: medium
 area: scoring
 status: open
 opened: 2026-11-23
-tags: [AOD-01, ELEM-02]
+tags: [AOD-01, ELEM-02, SHILL-03]
 related: [SCORE-166-HIGH-kafka-teams-under-excellent-on-typhon.md]
 ---
 
@@ -20,6 +20,18 @@ Trimming CONJUNCTIVE_SYNERGY_BONUS 45 -> 40 [AOD-01] moved it only 381.9 -> 377.
 comes from the boss (wind anomaly state, abloom), not the AoD synergy.
 
 **To resolve after the 3.4 release** (owner: no upheavals this close to release).
+
+**Widened 2026-11-25 (owner).** After the element re-fit [SHILL-03], AoD sits **over** the best Remielle
+team on three bosses. Calibrated, best line each, bands relative to AoD:
+
+| Boss | Best Remielle line | AoD | Owner |
+|----|----|----|----|
+| Discordant Solo | 437.3 (−3.4) | 469.4 | **bug.** Aria/Velina/Remielle is the ideal team there |
+| Scorched Horizon | 432.5 (−1.8) | 448.3 | **bug.** Promeia/Velina/Remielle is the ideal team there |
+| Sanguine Sweeper | 373.8 (−5.6) | 421.4 | possibly legitimate, at least until Kafka is available |
+
+Rankings TEST 94 (re-specified 2026-11-25) tolerates these through its average and >75% rule; this
+issue owns the per-boss fix.
 
 ## Reproduction
 

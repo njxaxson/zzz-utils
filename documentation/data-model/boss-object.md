@@ -362,8 +362,9 @@ differently per archetype after calibration (SCORE-163). A factor lands alike in
 
 **Fitted values, first pass (2026-11-25):**
 
-* **Archetype:** −1 is −12%, +1 is +3%, +2 is +7%. Owner intent: −1 strong (disqualifies by
-  score), +1 mild, +2 the full shill.
+* **Archetype:** −1 is −12%, +1 is +3%, +2 is **+10%** (+7% until the element re-fit, 2026-11-25).
+  Owner intent: −1 strong (disqualifies by score), +1 mild, +2 the full shill. +2 must outweigh
+  the element bonus, so on its own boss archetype beats weakness ([ELEM-01], [SHILL-03]).
 * **Fitting method:** a full-corpus sweep that refits calibration for each candidate, judged by
   bands and orderings, not absolute scores.
 * **Why these values:** against −15/+3/+10, they put Sigrid on Horizon in Great (the owner's
@@ -374,3 +375,31 @@ differently per archetype after calibration (SCORE-163). A factor lands alike in
 **Calibration anchors on totals** (owner): shill is an emergent mechanic, not an escape hatch, so
 it is not excluded the way `favored` is. On the first run this moved the factors as simulated:
 attack −4.2%, anomaly −7.0%, rupture +1.4%.
+
+### [SHILL-03] On its own +2 boss, a carry pays half its off-element penalty
+
+`OFF_ELEMENT_SHILL_WAIVER` (0.5): in `teamElementFactor`, an off-element primary carry whose
+archetype the boss rates +2 pays half the off-element share. Its rating's factor applies as usual.
+Sub-DPS, other ratings and on-element carries are untouched.
+
+**Why (owner, 2026-11-25).** In ZZZ, being on-archetype matters more than being on-weakness. On
+Miasma Priest (weak to ether, rupture +2), the off-element rupture carries were under on-element
+outsiders (Pyrois, Aria) because element outweighed archetype about 4:1. Re-fitted together with
+[ELEM-01] (0.12 → 0.08) and +2 at 10%.
+
+**Why half, not full.** The owner's principle is archetype over element *across* archetypes. With
+the full waiver, element nearly stopped separating two carries of the shilled archetype: Miyabi
+lines rose against on-element anomaly on Fiend and Girtablullu, and Alice on Solo (rankings TESTs 28,
+47, 83 and 90). At half, those orderings hold. Priest stays where the owner wants it in bands:
+
+| Carry on Priest | Band |
+|----|----|
+| Yixuan | Excellent |
+| Aria | Excellent |
+| Starlight Billy | Excellent (Aria about 4 ahead in the same band; accepted, they are about equal in practice) |
+| Pyrois | Great |
+| Banyue | Great (level with Pyrois) |
+
+**The package landed in four measured steps** (element rate, waiver, +2 value, anomaly target), each
+with its predicted movers checked against `score-delta`. Every exception was a Bad-band row where a
+negative part of the score flips the factor's direction. Pinned by mechanics TEST 64 (f).

@@ -9,6 +9,42 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Boss walk documented**, 2026-11-25. New [boss walk guide](tooling/boss-walk.md) and `top-teams.mjs` (the walk probe, moved into the repo). Seed (Cissia, Orphie, others) and Remielle/Velina (Phoenix, Aria, Promeia, others) group as named partners plus an others row [WALK-01].
+
+**Shill round closed out**, 2026-11-25. SCORE-163 resolved (the round itself); SCORE-164 (Promeia on
+Revenant, now OK) and SCORE-166 (Kafka, now Excellent on the Sweeper and viable on UCC) closed by the owner.
+SCORE-169 and SCORE-171 linked as one Sunbringer raw-credit problem. Feature spec marked implemented.
+
+**Rankings TEST 94 re-specified**, 2026-11-25 [AOD-01] (owner). The Angels of Delusion test no longer
+takes a median over bosses, which had flipped whenever the middle boss changed. It now asserts
+per boss:
+
+* **Alice:** AoD at least 3 bands better.
+* **Miyabi:** within 1.5 bands on equal footing.
+* **Remielle:** at least 3 bands ahead on average, and ahead on more than 75% of bosses.
+
+Bonus unchanged at 40. SCORE-168 widened to AoD over the ideal Remielle teams on Horizon and Solo.
+Every suite is green and `KNOWN_RED` is empty.
+
+**Element re-fit: on-archetype beats on-weakness**, 2026-11-25 [ELEM-01] [SHILL-03] (owner principle).
+
+* **Changes:** element rate 0.12 → 0.08; +2 shill 7% → 10%; a carry on its own +2 boss pays half its
+  off-element penalty; Priest rates rupture +2; calibration targets anomaly 420 and armorer 405 (a
+  pooled archetype may now set its own target on its host's anchor).
+* **Priest:** Starlight Billy is Excellent and Banyue Great, level with Pyrois. Aria is in the same
+  band as Billy, about 4 ahead, which the owner accepted.
+* **Bands:** the top bands grew only on +2 matchups (Good+ 768 → 1,255) and shrank on unrated ones,
+  so the cutoffs were kept.
+* **Tests:** rankings TEST 94 (AoD sizing) is red, held for the owner.
+
+**Per-archetype calibration targets**, 2026-11-25 [CAL-05] (resolves SCORE-165). Anomaly's best teams land
+at 415, the others at 400. Phoenix now leads Evelyn and Banyue on Pompey; no Miyabi team is Excellent on
+Revenant. The Blasphemer escape hatch stays (Phoenix and Sunbringer tie without it).
+
+* **SCORE-167** is diagnosed as a raw-credit and rating question, not calibration.
+* **Band cutoffs** checked and kept: Excellent 344 → 347, Great 649 → 587, Good 1,185 → 1,110.
+* **Tests:** every suite green and `KNOWN_RED` empty.
+
 **Dominant clash; Zhao backfills rupture; two ladders accepted**, 2026-11-25.
 
 * **SCORE-170** [SCAL-09]: `scaling.dominant` on YSG, Sigrid, Severian, Seed and Hugo. Two on one
