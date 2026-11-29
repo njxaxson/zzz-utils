@@ -227,7 +227,7 @@ The same principle as [COMP-01], on rupture's own scale. Most rupture carries "k
 support earns an L4 credit for doing the job with no fuss. It has **its own scale**, deliberately not
 derived from the attack credit [COMP-01], because what counts as no fuss differs by archetype.
 
-* `RUPTURE_NO_FUSS_CREDIT` 18 for T1 and above, half at T1.5, nothing below.
+* `RUPTURE_NO_FUSS_CREDIT` 50 for T1 and above, half at T1.5, nothing below. It was 18 until 2026-11-29.
 * **No fuss:** a `chains` need of weight 1 (Starlight Billy), and a gating need the carry supplies
   itself (Banyue's interrupt-resistance [TWM-04]). Other declared needs scale it down as in [COMP-01],
   which rules Yixuan out (ultimates and greedy).
@@ -236,6 +236,22 @@ Fitted 2026-11-22 against the owner's targets: Starlight Billy and Banyue at lea
 (337.5 / 321.0) under Yixuan (391.3); Billy over Yidhari on Thrall and under Sigrid (Billy may pass
 Severian there); Banyue near Evelyn on Kusarikku. Side effect: the big Priest and Hunter lines raise
 the rupture calibration anchor, shaving a few calibrated points off rupture elsewhere.
+
+**Raised to 50** (2026-11-29, SCORE-173), with rupture's calibration target at 394 [CAL-05]. The owner's
+invariant (an on-element T0/T0.5 carry on a 0-or-better boss is Excellent) covers Yidhari and Starlight Billy,
+and one calibration factor scales them together with Yixuan. Because Yixuan doesn't earn this credit, raising it
+is the one lever that lifts them without lifting her:
+
+| Case | Before | After |
+|----|----|----|
+| Yidhari, Butcher | 337 Great | 355 Excellent |
+| Starlight Billy, Fiend | 340 Great | 358 Excellent |
+| Starlight Billy, Priest | 346 Great | 363 Excellent |
+| Yixuan, Marionettes | 367 | 361 (Sigrid 376) |
+| Yixuan, Butcher (still under the invariant) | 360 | 354 Excellent |
+
+Yidhari and Banyue lines now set 8 of rupture's 10 anchor teams (Yixuan was 5). Side effect: Billy (394)
+edges Severian (392) on Thrall, under Sigrid (395). Yixuan on Discordant Solo is still Great (325).
 
 **The credit is permanent modelling** (owner, 2026-11-25). Only the ×5 rupture-shill multiplier was
 a stopgap, and it was retired with [SHILL-02]. Pinned by mechanics TEST 61. The fitting targets above

@@ -38,6 +38,9 @@ and newer units are stronger.
     Corin, and good Season 2 attackers like Seed who aren't quite at that level) that dilute the
     archetype's collective power. Armorer has no such tail.
   * **Result.** avg(armorers) > avg(attackers), so on attack's scale armorer sits slightly higher.
+* **Rupture (394).** Rupture's ceiling is a Season 2 agent, so by the same principle it sits below the 400
+  default (owner, 2026-11-26, at 385). Raised to 394 on 2026-11-29 together with the rupture no-fuss credit
+  [COMP-05].
 * **Attack and rupture (400)** take the default.
 
 The specific values are sized against owner-pinned orderings; the numbers are in the code note below.
@@ -267,6 +270,15 @@ The window is empty, so the owner accepted Aria about 4 ahead of Starlight Billy
 host's anchor, so pooling stays one-way [CAL-04]. Owner, 2026-11-25: Claret sat about 1% under
 Excellent on UCC and The Defiler (rankings TEST 115) after the element re-fit, "a rounding error on
 calibration".
+**Rupture: 385** (owner, 2026-11-26, SCORE-172). Yixuan sets rupture's anchor, so cutting her raw credit
+comes straight back through the factor; the target is the lever. Costs Starlight Billy his Excellent on Priest
+(346, Great), which the owner accepted. Kusarikku (Seed/Cissia over Yixuan) and Thrall (Severian over Yidhari)
+come out right; Marionettes narrows to Sigrid 362 vs Yixuan 367.
+
+**Rupture: 394** (2026-11-29, SCORE-173), with the no-fuss credit at 50 [COMP-05]. The value sits in a narrow
+window. The factor must stay at or above 0.663 to keep Yixuan Excellent on Butcher, and under 0.666 to keep
+Banyue under Phoenix on Pompey (rankings TEST 116). 394 gives 0.665.
+
 It is still one positive constant per archetype, so it cannot reorder anything within an archetype;
 certification is unaffected.
 
@@ -289,3 +301,10 @@ real bosses). The growth is entirely in shilled matchups:
 
 That is the intended lift. Count-preserving cutoffs (355.8 / 323.1 / 296.9) would take it back and
 push neutral matchups further down.
+
+### [CAL-06] Excellent starts at 353.0, not the derived 353.3
+
+Owner, 2026-11-29 (SCORE-173). Trigger/Claret/Robin on Sweeper scored 353.04, the last case under the
+invariant that an on-element T0/T0.5 carry on a 0-or-better boss is Excellent. No other team in the corpus
+scored between 353.0 and 353.3, so the move changes exactly one rating and no score. The other cutoffs are
+unchanged.

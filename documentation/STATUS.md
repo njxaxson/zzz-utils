@@ -7,7 +7,7 @@ re-run the commands and update the numbers.
 change belongs in [CHANGELOG.md](CHANGELOG.md); anything that explains a settled ruling belongs
 in [notes/adjudications.md](notes/adjudications.md) behind a tag.
 
-**Last verified:** 2026-11-25 on `post34`, during the nuanced-archetype-shill round, after the element re-fit: element rate 0.08 [ELEM-01], +2 at 10%, half off-element waiver [SHILL-03], calibration targets anomaly 420 / armorer 405 [CAL-05]. Band cutoffs checked and kept deliberately. Rankings TEST 94 re-specified by the owner (per-boss assertions instead of a median).
+**Last verified:** 2026-11-29 on `post34`, after the SCORE-173 round (rupture no-fuss 50, rupture target 394, Marionettes attack +1, Kafka implied disorder need, off-element waiver a fifth, −1 rating −14%, Excellent cutoff 353.0). Before that: SCORE-174 round two (recovery stacking, Sunbringer greedy 2). Earlier this round: element rate 0.08 [ELEM-01], +2 at 10%, half off-element waiver [SHILL-03], calibration targets anomaly 420 / armorer 405 [CAL-05]. Band cutoffs checked and kept deliberately. Rankings TEST 94 re-specified by the owner (per-boss assertions instead of a median).
 
 ## Test status
 
@@ -47,24 +47,21 @@ why an empty map still matters, and why a green suite is not evidence on its own
 
 | Issue | Priority | State |
 |----|----|----|
-| [Claret only OK on Nightmare (SCORE-167)](issues/open/SCORE-167-HIGH-claret-only-ok-on-nightmare.md) | high | After release (owner) |
-| [Full AoD over the ideal Remielle teams on Horizon and Solo (SCORE-168)](issues/open/SCORE-168-MEDIUM-full-aod-too-high-on-horizon.md) | medium | Widened 2026-11-25 after the element re-fit; Sweeper may be legitimate |
-| [Sigrid 20 under Yixuan on Marionettes; Yixuan over-credited (SCORE-172)](issues/open/SCORE-172-HIGH-sigrid-twenty-under-yixuan-on-marionettes.md) | high | Post-shill-round walk; rupture calibration rose, Yixuan over-credited (owner) |
-| [On-element T0/T0.5 carries not Excellent on neutral bosses (SCORE-173)](issues/open/SCORE-173-HIGH-on-element-t0-carries-not-excellent-on-neutral-bosses.md) | high | Post-shill-round walk (Typhon: Severian, Kafka Great); owner: serious engine flaw |
-| [Greedy-3 carries with recovery stunners over-credited (SCORE-174)](issues/open/SCORE-174-HIGH-greedy-carries-with-recovery-stunners-overcredited.md) | high | Owner hypothesis, post-shill-round walk; carries the Sunbringer over-credit (from SCORE-169/171), may explain SCORE-172 and the Miyabi lines. Next up |
+| [Full AoD over the ideal Remielle teams on Horizon and Solo (SCORE-168)](issues/open/SCORE-168-MEDIUM-full-aod-too-high-on-horizon.md) | medium | 2026-11-29: Horizon gap down to 4.9 (waiver cut), Sweeper 10 (Kafka rose); Solo still 32 over Aria/Remielle/Velina |
 
 ## Deferred
 
-Thirteen. Known, understood, and deliberately not being chased.
+Eleven. Known, understood, and deliberately not being chased.
 
 | Issue | Priority | Why it is parked |
 |----|----|----|
 | [Sub-DPS tier halved beside a same-type carry](issues/deferred/SCORE-016-HIGH-sub-dps-tier-is-halved-beside-a-same-type-carry.md) | high | Wide blast radius; post-release |
+| [Resisted support pays up to −24 for its damage (SCORE-175)](issues/deferred/SCORE-175-MEDIUM-resisted-support-damage-penalty-too-large.md) | medium | Owner, 2026-11-29: defer, not critical. Robin's −24 on Nightmare is far too big for a defense agent |
 | [Crit damage buffs look overpriced](issues/deferred/SCORE-150-MEDIUM-crit-damage-buff-looks-overpriced.md) | medium | Owner: not now; a candidate reprice and possibly a foundational correction lever |
 | [Neutral and avoided verdicts use different mechanisms](issues/deferred/SCORE-144-MEDIUM-intended-neutral-avoided-use-different-mechanisms.md) | medium | A cohesion ceiling for one, a flat −40 for the other; explained in [TWM-03] but not yet justified |
 | [Velina and Vivian unnamed beside a T1 partner off banner](issues/deferred/PULL-014-LOW-velina-and-vivian-hidden-beside-a-t1-partner-off-banner.md) | low | Banner-T0 covers Velina today; the [GAP-06] threshold touches every anomaly roster |
 | [Velina listed only as a Wind fallback](issues/deferred/PULL-011-LOW-velina-listed-only-as-a-wind-fallback.md) | low | No verdict depends on it now |
-| [Greed value-scaling cannot be tested](issues/deferred/SCORE-141-LOW-greed-value-scaling-cannot-be-tested-on-todays-roster.md) | low | No fixture can distinguish it until a `greedy: 2` unit exists |
+| [Greed value-scaling cannot be tested](issues/deferred/SCORE-141-LOW-greed-value-scaling-cannot-be-tested-on-todays-roster.md) | low | Sunbringer became the first `greedy: 2` unit (2026-11-26), so a fixture is now possible |
 | [Ye Shunguang under-paid on veils](issues/deferred/SCORE-142-LOW-ye-shunguang-underpaid-four-points-on-veils.md) | low | One pair type, about four points, in the safe direction |
 | [`utility.kaleidoscope` is read only by the UI](issues/deferred/ENG-010-LOW-kaleidoscope-is-read-only-by-the-ui.md) | low | Only a support declares it, so no fixture could tell a fix from a no-op |
 | [The `ultimate:double` weight is discarded](issues/deferred/ENG-011-LOW-ultimate-double-weight-is-discarded.md) | low | Every declarer means the same thing, so grading it would move nothing |

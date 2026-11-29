@@ -96,6 +96,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[LUM-01]` | `../concepts/lumen.md` | Lumen is exempt from the subdps "no reaction" cohesion charge |
 | `[LUM-02]` | `../concepts/lumen.md` | No proc-damage buff reaches lumen, by any route (anomaly crit is the one exception, `[BUFF-10]`) |
 | `[DISO-01]` | `../concepts/disorder-supply.md` | Do not net polarity provision against element-cycling supply |
+| `[DISO-02]` | `../concepts/disorder-supply.md` | A carry's own disorder buff implies a disorder need: paid in L4, never a teamwork need |
 | `[ARM-01]` | `../concepts/armorer-laceration-gash-maim.md` | Defense shred is a full-value armorer lever, not a `pen`-tier one |
 | `[ARM-03]` | `../concepts/armorer-laceration-gash-maim.md` | A DEF buff is a primary lever in the damage-lever dependency |
 | `[ARM-04]` | `../concepts/armorer-laceration-gash-maim.md` | The second armorer is paid like a sub-DPS |
@@ -164,7 +165,8 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[WEAK-04]` | `../data-model/boss-object.md` | **Retired 2026-11-25** — the blanket anti-shill share; now a −1 rating priced by [SHILL-02] |
 | `[SHILL-01]` | `../data-model/boss-object.md` | A boss rates each archetype and role from −2 to +2; `anti` and string `shill` are retired |
 | `[SHILL-02]` | `../data-model/boss-object.md` | Ratings price the team through one proportional factor, archetype and role terms |
-| `[SHILL-03]` | `../data-model/boss-object.md` | On its own +2 boss a carry pays half its off-element penalty: on-archetype outweighs on-weakness |
+| `[SHILL-03]` | `../data-model/boss-object.md` | On its own +2 boss a carry pays 80% of its off-element penalty: on-archetype outweighs on-weakness |
+| `[SHILL-04]` | `../data-model/boss-object.md` | On a wind-state boss an anomaly carry whose element can't vortex is rated −1, not the boss's rating |
 | `[AP-01]` | `../data-model/stats.md` | Effective Proficiency is a property of the UNIT: base `ap` plus what its own `scaling.am` converts from its own `stats.am` |
 | `[AP-02]` | `../data-model/stats.md` | Disorder damage reads proc damage; the disorder NEED deliberately does not |
 | `[AP-03]` | `../data-model/stats.md` | Luminize and Refringe scale on Proficiency, never on raw proc damage |
@@ -229,6 +231,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[CAL-02]` | `../engine/calibration.md` | Archetype pooling, and why the map is a second staleness axis |
 | `[CAL-03]` | `../engine/calibration.md` | `MIN_SELF_ANCHOR_CARRIES` is 3 |
 | `[CAL-04]` | `../engine/calibration.md` | Pooling is one-way: a pooled archetype borrows the host's factor but never enters its anchor |
+| `[CAL-06]` | `../engine/calibration.md` | Excellent starts at 353.0 (derived 353.3), to take in Claret on Sweeper; it moved no other rating |
 | `[CAL-05]` | `../engine/calibration.md` | Per-archetype targets (anomaly 420; pooled armorer 405 on attack's anchor): a ruling about the meta, checked for staleness like the pools map |
 | `[CTX-01]` | `../engine/unit-context.md` | Resolving onto the unit was shared mutable state, and nothing pinned the cleanup |
 | `[FAV-01]` | `../ux/favorites.md` | A favorite is three ids sorted; ids only, newest first, capped at 12 |

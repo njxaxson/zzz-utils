@@ -16,7 +16,7 @@ thing that will make the rest make sense, and [GLOSSARY.md](GLOSSARY.md) defines
 | Choosing the **weight** for a chain, ultimate or enhanced attack from its in-game multiplier | [burst weights](data-model/burst-weights.md) (draft) |
 | Editing a unit's **stat line** (`ap`, `am`, ATK…) | [stats](data-model/stats.md) — and note it is *not* `damage.basic` |
 | Writing a conditional (`when`, `cases`) | [predicates](data-model/predicates.md) |
-| Adding or editing a boss | [boss-object](data-model/boss-object.md) |
+| Adding or editing a boss | [boss-object](data-model/boss-object.md); for its `shill` ratings, [boss design levers](concepts/boss-design-levers.md) |
 | Giving a unit a second role | [pseudoRole](data-model/pseudorole.md) + [role activation ripple](engine/role-activation-ripple.md) |
 | Changing **cohesion** | [cohesion](engine/cohesion.md), then [known pitfalls](notes/known-pitfalls.md) — this has been rebuilt once and the wrong designs are recorded |
 | Changing **disorders** | [disorder supply](concepts/disorder-supply.md) + [known pitfalls](notes/known-pitfalls.md) |
@@ -62,7 +62,8 @@ What the game does, independent of how this engine models it.
 [Armorer, laceration, gash and maim](concepts/armorer-laceration-gash-maim.md) ·
 [Additional abilities (`join`)](concepts/additional-abilities-join.md) ·
 [Defensive assists](concepts/defensive-assists.md) ·
-[Investment assumptions](concepts/investment-assumptions.md)
+[Investment assumptions](concepts/investment-assumptions.md) ·
+[Boss design levers](concepts/boss-design-levers.md)
 
 ### `archetypes/` — the seven classes and the team shapes
 
@@ -153,6 +154,7 @@ defined by slot count rather than by carry:
 One spec per feature. An idea with no spec here has likely been considered and rejected.
 [Accessibility pass](features/accessibility.md) ·
 [boss mechanics on Deadly Assault](features/da-show-weakness-resistance-shill.md) ·
+[classification baseline](features/classification-baseline.md) (idea) ·
 [first-visit roster setup](features/first-visit-roster-setup.md) ·
 [flex compatibility](features/flex-compatibility.md) ·
 [intent-sized ranking tests](features/intent-sized-ranking-tests.md) ·

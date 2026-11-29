@@ -1023,12 +1023,14 @@ async function main() {
         // greedy-1 carry past the gate and checking the score responds — a fixture assertion on
         // the annotation alone passes with the gate deleted, which was tried and caught here.
         const greedOf = (name) => allUnits.find(u => u.name === name)?.mechanics?.scaling?.greedy ?? 0;
-        assert(greedOf('Sigrid') === 1, 'fixture intent: Sigrid sits below the gate');
+        // Aria: greedy 1 and no chains need, so the gate is isolated on her real data. Chains and
+        // greed are rival reasons for one window [SCAL-03], so a chains-scaling carry would mask it.
+        assert(greedOf('Aria') === 1, 'fixture intent: Aria sits below the gate');
         const scoreWith = (roster) => {
-            const parsed = scoreForTeamString('Lighter/Sigrid/Astra', roster);
+            const parsed = scoreForTeamString('Lighter/Aria/Astra', roster);
             return scoreTeamForBoss(parsed[0].team, boss, {});
         };
-        const withGreed = (g) => allUnits.map(u => u.name !== 'Sigrid' ? u : ({
+        const withGreed = (g) => allUnits.map(u => u.name !== 'Aria' ? u : ({
             ...u, mechanics: { ...u.mechanics, scaling: { ...u.mechanics.scaling, greedy: g } }
         }));
         const atZero = scoreWith(withGreed(0));
@@ -1041,7 +1043,7 @@ async function main() {
             `${atOne.toFixed(2)} vs ${atZero.toFixed(2)}`);
         // ABOVE it, greed must pay.
         assert(atThree > atOne,
-            `promoting Sigrid past the gate must raise Lighter/Sigrid/Astra: ` +
+            `promoting Aria past the gate must raise Lighter/Aria/Astra: ` +
             `${atOne.toFixed(1)} at greed 1, ${atThree.toFixed(1)} at greed 3`);
     });
 
@@ -2695,13 +2697,13 @@ async function main() {
         const real1 = sc(sig, { stun: 1 }) / s(0);
         assert(Math.abs(viaPseudo2 - real1) < 0.002, `pseudo-stunner on +2 must earn the real +1 share: x${viaPseudo2.toFixed(4)} vs x${real1.toFixed(4)}`);
         assert(viaPseudo1 > 1 && viaPseudo1 < viaPseudo2, `pseudo-stunner on +1 must earn a part of it: x${viaPseudo1.toFixed(4)}`);
-        // (f) Off-element waiver [SHILL-03]: a carry whose archetype the boss rates +2 pays half its
+        // (f) Off-element waiver [SHILL-03]: a carry whose archetype the boss rates +2 pays 80% of its
         // off-element penalty; +1 and other archetypes' ratings waive nothing. Billy is physical.
         const elem = shill => { const t = {}; scoreTeamForBoss(['Norma', 'Starlight Billy', 'Lucia'].map(unitNamed),
             { ...NEUTRAL_BOSS, mechanics: { ...NEUTRAL_BOSS.mechanics, weaknesses: ['ice'], shill } }, { trace: t }); return t.element; };
         const plain = elem({});
-        assert(Math.abs(elem({ rupture: 2 }) - plain - ELEMENT_MATCH_RATE / 2) < 1e-9,
-            `rupture +2 must waive half the carry's off-element penalty: ${elem({ rupture: 2 })} vs ${plain}`);
+        assert(Math.abs(elem({ rupture: 2 }) - plain - ELEMENT_MATCH_RATE / 5) < 1e-9,
+            `rupture +2 must waive a fifth of the carry's off-element penalty: ${elem({ rupture: 2 })} vs ${plain}`);
         assert(elem({ rupture: 1 }) === plain && elem({ anomaly: 2 }) === plain, 'only the carry\'s own +2 rating waives anything');
     });
 

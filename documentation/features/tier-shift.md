@@ -38,7 +38,8 @@ unchanged; the tier list, the pull engine and every account-value consumer keep 
 * **Initial set (owner):**
   * Phoenix `tiershift: 0` (tier 0.5).
   * Banyue `tiershift: 0.5` (tier 1).
-  * Severian is a later candidate (T0.5 → 0), left as-is for now.
+  * Severian (T0.5 → 0), applied 2026-11-26: after Nightmare's re-rating to attack +1, he fell 0.2 under
+    Great there; the owner: "Severian is REALLY strong".
 
 ## Rules for adding one
 

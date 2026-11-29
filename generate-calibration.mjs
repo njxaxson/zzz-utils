@@ -65,7 +65,7 @@ const TARGET = 400;
 // ceiling really is higher than the others'. A human ruling, like ARCHETYPE_POOLS; unlisted
 // archetypes take TARGET. A pooled archetype may set its own target, applied to its HOST's anchor
 // (pooling stays one-way); otherwise it takes the host's. [CAL-05]
-const ARCHETYPE_TARGETS = { anomaly: 420, armorer: 405 };
+const ARCHETYPE_TARGETS = { anomaly: 420, armorer: 405, rupture: 394 };
 const targetOf = archetype => ARCHETYPE_TARGETS[archetype] ?? ARCHETYPE_TARGETS[ARCHETYPE_POOLS[archetype]] ?? TARGET;
 
 // An archetype's anchor is only as trustworthy as the sample it is drawn from. Below this many

@@ -6,7 +6,7 @@ area: scoring
 status: open
 opened: 2026-11-23
 tags: [AOD-01, ELEM-02, SHILL-03]
-related: [SCORE-166-HIGH-kafka-teams-under-excellent-on-typhon.md]
+related: [../resolved/SCORE-166-HIGH-kafka-teams-under-excellent-on-typhon.md]
 ---
 
 ## Symptom
@@ -42,6 +42,16 @@ Promeia/Remielle/Vivian 432.5 and Promeia/Remielle/Velina 417.3.
 
 Rankings TEST 94 (re-specified 2026-11-25) tolerates these through its average and >75% rule; this
 issue owns the per-boss fix.
+
+**Re-measured 2026-11-29**, after the off-element waiver went from half to a fifth [SHILL-03]:
+
+| Boss | Full AoD | Best Remielle or Kafka line | Gap |
+|----|----|----|----|
+| Scorched Horizon | 438.1 #1 | Promeia/Remielle/Vivian 433.2 | 4.9 (was 15.8) |
+| Discordant Solo | 470.2 #1 | Aria/Remielle/Velina 438.1 | 32.1 (unchanged: Aria is on-element there) |
+| Sanguine Sweeper | 422.1 #1 | Kafka/Vivian/Yuzuha 411.9 | 10.2 (was about 43; Kafka rose [DISO-02]) |
+
+The waiver was half the Horizon story. Solo is untouched by it, so its gap comes from AoD itself or the boss.
 
 ## Reproduction
 

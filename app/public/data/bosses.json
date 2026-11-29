@@ -60,7 +60,7 @@
         "mechanics": {
             "weaknesses": ["ice", "ether"],
             "resistances": [],
-            "shill": {},
+            "shill": { "attack": 1 },
             "assists": 0
         }
     },
@@ -188,7 +188,7 @@
         "mechanics": {
             "weaknesses": ["physical"],
             "resistances": ["ice", "ether"],
-            "shill": { "attack": 2, "anomaly": -2, "rupture": -2, "armorer": 1 },
+            "shill": { "attack": 1, "anomaly": -2, "rupture": -2, "armorer": 1 },
             "assists": 0,
             "control": 1
         }

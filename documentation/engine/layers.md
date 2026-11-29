@@ -321,7 +321,11 @@ and the conventional and rupture no-fuss fit credits. The displayed `tier` is un
 list and the pull engine keep reading it. The spec is `features/tier-shift.md` (SCORE-171, owner,
 2026-11-26).
 
-**Initial shifts:** Phoenix 0.5 → 0, Banyue 1 → 0.5.
+**Initial shifts:** Phoenix 0.5 → 0, Banyue 1 → 0.5. **Added 2026-11-26:** Severian 0.5 → 0. It's worth about 9
+raw to him (5 from the carry tier table, the rest from conventional fit). 7,356 rows rose. The 205 that
+dropped are all Severian beside Aria or Promeia: he now outranks them as primary carry, so the team scores as
+attack, which flips its rating on anomaly bosses. Those teams sit around 150–200 raw, and their calibrated
+scores barely move.
 
 **Measured.** Introducing the helper was byte-identical. The data then moved 6,791 rows, every one
 containing Phoenix or Banyue; 6,508 went up. The 283 that went down are all double-carry teams whose

@@ -1,56 +1,57 @@
 {
-  "generated": "2026-11-26T08:14:02.835Z",
+  "generated": "2026-11-29T10:01:16.489Z",
   "method": "linear",
   "target": 400,
   "targets": {
     "anomaly": 420,
-    "armorer": 405
+    "armorer": 405,
+    "rupture": 394
   },
   "k": 10,
   "anchorRule": "top-K mean, global across all real bosses (the synthetic neutral boss is a diagnostic reference and is excluded), excluding teams containing a boss favored unit; archetypes listed in `pools` do not anchor themselves - their scores join the host pool and they take the host factor",
   "pools": {
     "armorer": "attack"
   },
-  "engineFingerprint": "4b55ea98456fe60101dcfac753e8cc132553522f8208c6b37f35119cedd8c45d",
+  "engineFingerprint": "4a645288d62bd9eae86fc4067b541fc0686db04c258b7e9b62f7d47534107b4e",
   "corpus": {
     "teams": 8963,
     "bosses": 22,
     "totalPairs": 197186,
-    "viablePairs": 103596
+    "viablePairs": 103578
   },
   "archetypes": {
     "anomaly": {
-      "anchor": 685.8,
-      "factor": 0.612441,
-      "n": 25830,
-      "excluded": 1651,
-      "anchorPoolN": 24179,
+      "anchor": 684.6,
+      "factor": 0.61347,
+      "n": 25391,
+      "excluded": 1591,
+      "anchorPoolN": 23800,
       "distinctCarries": 14
     },
     "rupture": {
-      "anchor": 572.2,
-      "factor": 0.699032,
-      "n": 19144,
+      "anchor": 592.8,
+      "factor": 0.664654,
+      "n": 19140,
       "excluded": 130,
-      "anchorPoolN": 19014,
+      "anchorPoolN": 19010,
       "distinctCarries": 5
     },
     "armorer": {
-      "anchor": 522.4,
-      "factor": 0.775268,
+      "anchor": 518.1,
+      "factor": 0.781763,
       "n": 6945,
       "excluded": 372,
       "anchorPoolN": 6573,
       "distinctCarries": 2,
       "pooledInto": "attack",
-      "selfAnchor": 547.4
+      "selfAnchor": 540.4
     },
     "attack": {
-      "anchor": 522.4,
-      "factor": 0.765697,
-      "n": 51677,
-      "excluded": 1007,
-      "anchorPoolN": 50670,
+      "anchor": 518.1,
+      "factor": 0.772111,
+      "n": 52102,
+      "excluded": 1067,
+      "anchorPoolN": 51035,
       "distinctCarries": 18,
       "pooledFrom": [
         "armorer"

@@ -245,6 +245,24 @@ debuff's longer stun window. Both gates are about whether the window is real, no
    accident. The team still earns the BASE recovery credit; this gate only withholds the greedy
    EXTRA, which is about repeatedly getting a longer window.
 
+**Reasons to want a longer window don't add up** (2026-11-26, SCORE-174). A recovery debuff is credited at
+`burst + scaling.recovery + max(scaling.chains, greed extra)`. Chains and greed are two reasons to want the
+same longer window, so only the stronger counts. `scaling.recovery` is a direct need for the debuff itself
+and still adds. Before this, all of them added, and the carries that stacked them (Evelyn: chains 3,
+recovery 1, greed 3) were credited more than once for one window. Mechanics TEST 25 pins it: Lighter must still
+beat Trigger as Evelyn's stunner, which is why `scaling.recovery` stays outside the max.
+
+**The greedy extra is 0.67 of the carry's greed** (`GREED_RECOVERY_SHARE`, 2026-11-26, SCORE-174). The full
+greed over-credited greedy-3 carries beside recovery stunners across bosses: Miyabi beside Nangong, Sunbringer
+and Evelyn beside Norma or Roxy. **It can't go lower** without breaking owner-stated ladders that rest on it:
+
+* Nangong/Miyabi/Yuzuha must stay Miyabi's best team (rankings TESTs 79 and 82; Girtablullu is the tightest).
+* Nangong must stay Miyabi's best partner (TEST 81).
+* The two-greedy contention case (mechanics TEST 24).
+
+At 0 those failed; 0.58 is the floor, and 0.67 leaves a margin. The greedy free-ultimate doubling [ULT-03]
+stays at ×2: any cut flips Dialyn under Norma as Yixuan's stunner (rankings TESTs 61 and 107).
+
 ### [SCAL-04] A need of 1 is an appetite, not a dependency
 
 The cohesion needs charge starts **above** weight 1. A `scaling.<key>: 1` says "this feeds me,

@@ -1117,6 +1117,7 @@
         "join": ["stun", "support", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "tiershift": 0,
             "damage": { "enhanced": 3, "ultimate:strong": 3, "chain": 3 },
             "buffs": { "dmg": {"target":"self","cases":[{"when":{"countTag":"wind","minCount":2},"value":6},{"value":0}]} },
             "scaling": { "dominant": true, "quick-assists": 1 }
@@ -1207,7 +1208,7 @@
             "damage": { "enhanced": 2, "ultimate:double": 3, "chain:extra": 1, "chain": 1, "scar": 3 },
             "buffs": { "laceration": 2 },
             "utility": { "rotations": "selfish" },
-            "scaling": { "maim": 1, "greedy": 3 }
+            "scaling": { "maim": 1, "greedy": 2 }
         },
         "faction": "Roscaelifer",
         "displayText": "Eldreda, Lindverne and Dracaene Sunbringer ride together as one slot in your team. Sword, spear and shield wrapped in mysterious powers, this void-hunter-class team serves as a single premier DPS role you take into battle.",

@@ -109,3 +109,21 @@ disorders AND Nangong's polarity disorders on top — the two sources are indepe
 be added, never netted off each other. (This used to be a hardcoded `2` gated on a boolean, so
 supply never varied with composition and Miyabi's need of 3 was permanently stuck at 67%
 coverage, unreachable by any team.)
+### [DISO-02] A carry's own disorder buff implies a disorder need, paid but never required
+
+`impliedDisorderNeed`: a DPS that isn't playing sub-DPS on the team, carries its own `buffs.disorders`,
+and has `scaling.buffs` wants disorders that much. `scaling.buffs` already says how badly it suffers when
+its own buff goes unconsumed, and a disorder buff is consumed only by disorders. Today that means Kafka
+(need 2). Yanagi would get 1, but beside Miyabi he plays sub-DPS and is excluded (rankings TEST 81).
+
+**It feeds only the L4 disorder-need payment.** It is never a teamwork need and never counts toward the
+declared-need load. With no disorder supply the payment is 0, so a vortex team costs Kafka nothing beyond
+the cohesion charge she already pays for her unused buff. Owner, 2026-11-29: Kafka is disorder-centric but
+should keep some vortex viability.
+
+| Kafka team | Board | Before | After |
+|----|----|----|----|
+| Kafka/Remielle/Vivian | Typhon | 334 Great, #11 | 363 Excellent, #3 |
+| Kafka/Vivian/Yuzuha | Sweeper | 379 | 411, #2 |
+| Kafka/Remielle/Vivian | Aberrant | 370 | 398 |
+| Kafka/Velina/Remielle (vortex) | Typhon | unchanged | unchanged |

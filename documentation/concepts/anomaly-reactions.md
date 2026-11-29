@@ -156,6 +156,9 @@ that is all. Agents sharing the boss's element get nothing.
 > entry and does nothing at all to anomaly reactions. A boss having *wind anomaly state* is a
 > different field and changes everything. A boss can have either without the other.
 
+An anomaly carry whose element can't vortex is rated anomaly −1 on a wind-state boss, whatever the
+boss's own rating [SHILL-04].
+
 ## Polarity disorders
 
 Polarity disorders are a subclass of disorder. Yuzuha's `buffs.disorders` amplifies them, and

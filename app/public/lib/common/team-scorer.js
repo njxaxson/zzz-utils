@@ -232,7 +232,7 @@ const COUNTER_ASSIST_FALLOFF = [1, 0.25, 0];
 // Shill factor on the team score, by the boss's rating. Archetype values fitted (first pass); role values are starting values. [SHILL-02]
 // Carry archetypes: -1 is strong (disqualifies by score), +1 mild, +2 the full shill. -2 is
 // disqualified in strict mode; lenient keeps the team and pays the -1 value.
-const ARCHETYPE_SHILL_FACTOR = { '-2': -0.12, '-1': -0.12, 0: 0, 1: 0.03, 2: 0.10 };
+const ARCHETYPE_SHILL_FACTOR = { '-2': -0.14, '-1': -0.14, 0: 0, 1: 0.03, 2: 0.10 };
 // Roles are judged on whether the team fields one, with their own values per role. [SHILL-02]
 const ROLE_SHILL_FACTOR = {
     stun:    { '-2': -0.10, '-1': -0.10, 0: 0, 1: 0.03, 2: 0.03 },
@@ -726,7 +726,7 @@ export function teamElementFactor(team, boss, lenient = false) {
 
 // On-archetype outweighs on-weakness: a carry whose archetype the boss rates +2 has this share of
 // its off-element penalty waived. [SHILL-03]
-const OFF_ELEMENT_SHILL_WAIVER = 0.5;
+const OFF_ELEMENT_SHILL_WAIVER = 0.2;
 function offElementShillWaiver(boss, unit) {
     if (OFF_ELEMENT_SHILL_WAIVER === 0) return 0;
     const ratings = getBossShillRatings(boss);
@@ -2188,6 +2188,8 @@ function scoreArchetypeFit(team, debug) {
 // DIFFICULTY, not damage size — so the greedy list is not the biggest-burst list. ONLY GREED
 // ABOVE 1 CONTENDS. See documentation/data-model/scaling.md ("scaling.greedy").
 const GREED_CONTENTION_FLOOR = 1;
+// Share of a greedy carry's greed added to a recovery debuff's burst weight. [SCAL-03]
+const GREED_RECOVERY_SHARE = 0.67;
 
 // Two DOMINANT carries (scaling.dominant) will not share a team: each wants to be the attack
 // carry the team is built around. A heavy team factor, not a disqualification. [SCAL-09]
@@ -3759,13 +3761,26 @@ function roleHolders(team, role) {
 
 // The team's shill factor: the primary carry's archetype rating, times one term per rated role
 // the team fields. Applied to the same part of the score as the element factor. [SHILL-02]
+// On a wind-state boss the anomaly rating rewards vortex: an anomaly carry whose own element makes a
+// sub-threshold vortex is rated this instead. Wind and lumen don't react with the state. [SHILL-04]
+const OFF_STATE_ANOMALY_RATING = -1;
+function isOffStateAnomalyCarry(carry, boss) {
+    if (!isVortexBoss(boss) || !carryArchetypes(carry).includes('anomaly')) return false;
+    if (getElement(carry) === 'wind' || isNativeLumen(carry)) return false;
+    return getVortexTierForVariant(getElementVariant(carry)) < VORTEX_PRIMARY_MIN;
+}
+
 export function computeShillFactor(team, boss, debug = false) {
     const ratings = getBossShillRatings(boss);
     let factor = 1;
     const carry = getPrimaryCarry(team);
     if (carry) {
         const rated = carryArchetypes(carry).map(a => ratings[a] ?? 0);
-        const r = rated.length ? Math.max(...rated) : 0;
+        let r = rated.length ? Math.max(...rated) : 0;
+        if (r > OFF_STATE_ANOMALY_RATING && isOffStateAnomalyCarry(carry, boss)) {
+            r = OFF_STATE_ANOMALY_RATING;
+            if (debug) console.log(`  Shill: ${carry.name}'s element can't use the boss's anomaly state → rated ${r}`);
+        }
         if (r !== 0) {
             factor *= 1 + ARCHETYPE_SHILL_FACTOR[r];
             if (debug) console.log(`  Shill factor: ${carry.name}'s archetype rated ${r} → ×${(1 + ARCHETYPE_SHILL_FACTOR[r]).toFixed(3)}`);
@@ -4179,7 +4194,7 @@ function scoreConventionalFit(consumer, team, debug) {
 
 // A rupture carry with a fit stunner and a fit support is paid for a no-fuss job, on rupture's own
 // scale. Same principle as the conventional-fit credit. [COMP-05]
-const RUPTURE_NO_FUSS_CREDIT = 18;
+const RUPTURE_NO_FUSS_CREDIT = 50;
 function ruptureFitCredit(tier) {
     if (tier <= 1) return RUPTURE_NO_FUSS_CREDIT;
     return tier <= 1.5 ? RUPTURE_NO_FUSS_CREDIT / 2 : 0;
@@ -4482,13 +4497,14 @@ function scoreBaselineAffinity(supplier, consumer, debug, options = {}) {
             const burstWeight = getMaxBurstWeight(consumer);
             const chainsScaling = w(consumer.mechanics?.scaling?.chains);
             const recoveryScaling = w(consumer.mechanics?.scaling?.recovery);
-            // A GREEDY carry (>= 2) gets more out of a longer window than anyone else — the
-            // reason Lighter beats Trigger as Evelyn's stunner. See documentation/data-model/
-            // scaling.md ("scaling.greedy").
+            // A GREEDY carry (>= 2) gets more out of a longer window than anyone else, at a share of
+            // its greed: the full greed over-credited greedy carries beside recovery stunners. [SCAL-03]
             const team = options?.team ?? [supplier, consumer];
             const greedBonus = (getGreed(consumer) >= 2 && canExploitLongWindow(consumer, team))
-                ? getGreed(consumer) : 0;
-            const effectiveBurst = burstWeight + chainsScaling + recoveryScaling + greedBonus;
+                ? getGreed(consumer) * GREED_RECOVERY_SHARE : 0;
+            // A longer window is one benefit: chains and greed are two reasons to want it, so only
+            // the stronger counts. scaling.recovery is a direct need for the debuff and adds. [SCAL-03]
+            const effectiveBurst = burstWeight + recoveryScaling + Math.max(chainsScaling, greedBonus);
             const val = w(supplierDebuffs.recovery) * effectiveBurst * MULT.RECOVERY_DEBUFF;
             score += val;
             dbg('recovery', val);
@@ -5021,11 +5037,21 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
         }
     }
 
+    // A carry (not a sub-DPS here) whose own disorder buff must land wants disorders as much as its
+    // scaling.buffs. Paid here only, never a teamwork need, so a team without disorders costs it
+    // nothing extra. [DISO-02]
+    function impliedDisorderNeed(unit) {
+        if (!isDPS(unit) || hasSubDPSRole(unit) || !(w(unit.mechanics?.buffs?.disorders) > 0)) return 0;
+        return maxConditionalValue(unit.mechanics?.scaling?.buffs ?? 0);
+    }
+
     // Disorder need, priced ONCE against the team's aggregate disorder supply, looping the whole
     // team (not just anomaly agents) since a disorder is a team-wide event on the target. See
     // documentation/concepts/disorder-supply.md.
     for (const unit of team) {
-        const need = w(getEffectiveScaling(unit).disorders);
+        const declared = w(getEffectiveScaling(unit).disorders);
+        const implied = impliedDisorderNeed(unit);
+        const need = Math.max(declared, implied);
         if (need <= 0) continue;
         const supply = getDisorderSupply(unit, team, reactions);
         if (supply <= 0) continue;
@@ -5043,7 +5069,7 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
         // in the flat channel above; this is a different question. [AP-02]
         const val = effective * need * MULT.NEED_FULFILLMENT * damp;
         consumerScores.set(unit.name, (consumerScores.get(unit.name) || 0) + val);
-        if (debug) console.log(`    Disorder need: ${unit.name} +${val.toFixed(1)} (supply ${supply} → ${effective.toFixed(2)} effective, need ${need}${coverage < 1 ? `, undersupplied x${damp.toFixed(2)}` : ''})`);
+        if (debug) console.log(`    Disorder need: ${unit.name} +${val.toFixed(1)} (supply ${supply} → ${effective.toFixed(2)} effective, need ${need}${implied > declared ? ' implied' : ''}${coverage < 1 ? `, undersupplied x${damp.toFixed(2)}` : ''})`);
     }
 
     // Refringe bonus: a lumen agent's Lumiflux is consumed when a non-lumen anomaly teammate

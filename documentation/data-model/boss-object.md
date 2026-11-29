@@ -183,14 +183,15 @@ the scoring code.
 | Boss | Why it is interesting |
 |----|----|
 | **Infernal Revenant** | The inverse of Scorched Horizon. Weak to crit damage (a bonus) where Horizon debuffs it, and debuffs anomaly buildup where Horizon shills anomaly. `shill: { "attack": 2 }`, `favored: ["Sigrid", "Severian"]`: built as their season-3 home, while the other season-3 bosses shill anomaly or armorer. Neutral to rupture, which gains naturally from the crit weakness. `Nangong/Miyabi/Yuzuha` is the one anomaly answer: Nangong and Yuzuha only return Miyabi to baseline, and she works because she scales on crit damage. She should not beat the best Sigrid or Severian team, and since [WEAK-04] Yidhari's best is level with hers or above |
-| **Scorched Horizon** | The wind `anomaly:state` boss. Team-side reactions suppressed, disorders replaced by vortex, polarity damage gutted, plus a CD debuff. Designed to favour Promeia (pure ice vortex) over Miyabi (frost, a much weaker multiplier) |
+| **Scorched Horizon** | The wind `anomaly:state` boss. Team-side reactions suppressed, disorders replaced by vortex, polarity damage gutted, plus a CD debuff. Designed to favour Promeia (pure ice vortex) over Miyabi (frost, a much weaker multiplier). Miyabi is rated anomaly −1 there [SHILL-04] |
 | **Thrall & Sobek** | `stun: +2`, a hard requirement. No stunner is a disqualification unless the team fields a stunless carry |
 | **Notorious Dead End Butcher** | The first boss with a variation, one that favors non-anomaly stun-based teams and another that favors anomaly-based disorder teams |
+| **Notorious Marionettes** | Rates attack +1 (owner, 2026-11-29, SCORE-172) so Sigrid handily leads Yixuan on her best boss. It is from 1.0 and resists nothing, so this goes against the [boss design levers](../concepts/boss-design-levers.md) rule for pre-Season-3 bosses; the owner proposed it |
 | **Typhon Slugger** | `assists: 3` — every unit must have `assist:defensive` |
 | **Girtablullu** | `chainParry: true` — the assist requirement cannot be reduced by limited-rotation units |
 | **Sacrifice Bringer** | `freezable`, so ice anomaly agents get a large bonus. Weak to `ice:frost` specifically, which favours Miyabi over Promeia |
 | **Discordant Solo** | `weak: veils`, built around Sunna's ether veil stacking. Also `control: 2`, the highest in the roster, so it is the best showcase for the Counter Assist quicktime bonus |
-| **Primordial Nightmare / Wandering Hunter / Stagnant Aberrant** | Several −2 ratings narrow the field to a single viable archetype |
+| **Primordial Nightmare / Wandering Hunter / Stagnant Aberrant** | Several −2 ratings narrow the field to a single viable archetype. Nightmare rates attack and armorer +1 each: a pre-Season-3 "attack" boss only resists the others ([boss design levers](../concepts/boss-design-levers.md)) |
 
 Full weakness and resistance lists and current shill ratings belong in `bosses.json`, not here.
 ## Code notes
@@ -371,16 +372,20 @@ differently per archetype after calibration (SCORE-163). A factor lands alike in
 * **Why these values:** against −15/+3/+10, they put Sigrid on Horizon in Great (the owner's
   target), keep UCC anomaly and Girtablullu attack at Good or under, and inflate the anchors
   less.
+* **−1 is −14% since 2026-11-29** (was −12%; SCORE-172). Yixuan on Discordant Solo drops to Good (317.5),
+  while Sigrid on Horizon stays Great (322). The owner accepted the side effects: Severian to Good on
+  Horizon (317) and Girtablullu (314), Yidhari to Good on Horizon, and the attack and rupture lines on
+  Stagnant Aberrant to OK. Lenient mode charges −2 at the same value.
 * **Stun role:** still on starting values, +3% for +1 and +2 and −10% for −1 and −2.
 
 **Calibration anchors on totals** (owner): shill is an emergent mechanic, not an escape hatch, so
 it is not excluded the way `favored` is. On the first run this moved the factors as simulated:
 attack −4.2%, anomaly −7.0%, rupture +1.4%.
 
-### [SHILL-03] On its own +2 boss, a carry pays half its off-element penalty
+### [SHILL-03] On its own +2 boss, a carry pays part of its off-element penalty
 
-`OFF_ELEMENT_SHILL_WAIVER` (0.5): in `teamElementFactor`, an off-element primary carry whose
-archetype the boss rates +2 pays half the off-element share. Its rating's factor applies as usual.
+`OFF_ELEMENT_SHILL_WAIVER` (0.2 since 2026-11-29; 0.5 before): in `teamElementFactor`, an off-element
+primary carry whose archetype the boss rates +2 pays 80% of the off-element share. Its rating's factor applies as usual.
 Sub-DPS, other ratings and on-element carries are untouched.
 
 **Why (owner, 2026-11-25).** In ZZZ, being on-archetype matters more than being on-weakness. On
@@ -388,7 +393,26 @@ Miasma Priest (weak to ether, rupture +2), the off-element rupture carries were 
 outsiders (Pyrois, Aria) because element outweighed archetype about 4:1. Re-fitted together with
 [ELEM-01] (0.12 → 0.08) and +2 at 10%.
 
-**Why half, not full.** The owner's principle is archetype over element *across* archetypes. With
+**Lowered to a quarter (2026-11-29, SCORE-174).** At half, off-element carries on their own +2 boss kept
+Excellent the owner disagreed with: Evelyn on Revenant and Yixuan on Wandering Hunter. The rupture no-fuss
+change [COMP-05] had already lifted Starlight Billy and Banyue on Priest, so half was no longer what held Priest:
+
+| Carry | Waiver 0.5 | Waiver 0.25 |
+|----|----|----|
+| Evelyn, Revenant | 355 Excellent | 349 Great |
+| Yixuan, Hunter (off-element) | 359 Excellent | 352 Great |
+| Starlight Billy, Priest | 363 Excellent | 355 Excellent |
+| Banyue / Pyrois, Priest | 355 Excellent / 344 Great | 348 / 344, both Great |
+| Claret, Knot (armorer +2) | 354 Excellent | 347 Great |
+| Miyabi, Fiend | 360 Excellent | 353.4 Excellent, 0.1 over |
+
+Priest lands on the owner's table below. At 0 the waiver drops Billy out of Excellent on Priest.
+
+**Then to a fifth (owner, same day)** for Miyabi on Fiend: 353.4 → 352.1 Great. Two other carries slip a band
+on Blasphemer: Alice 319.1 Great → 317.9 Good, and Yanagi 292.3 Good → 291.1 OK. Billy on Priest stays
+Excellent (353.9).
+
+**Why half, not full (2026-11-25).** The owner's principle is archetype over element *across* archetypes. With
 the full waiver, element nearly stopped separating two carries of the shilled archetype: Miyabi
 lines rose against on-element anomaly on Fiend and Girtablullu, and Alice on Solo (rankings TESTs 28,
 47, 83 and 90). At half, those orderings hold. Priest stays where the owner wants it in bands:
@@ -404,3 +428,20 @@ lines rose against on-element anomaly on Fiend and Girtablullu, and Alice on Sol
 **The package landed in four measured steps** (element rate, waiver, +2 value, anomaly target), each
 with its predicted movers checked against `score-delta`. Every exception was a Bad-band row where a
 negative part of the score flips the factor's direction. Pinned by mechanics TEST 64 (f).
+
+### [SHILL-04] On a wind-state boss, an anomaly carry that can't use the state is rated −1
+
+`OFF_STATE_ANOMALY_RATING` (−1): in `computeShillFactor`, on an `anomaly:state: wind` boss, an anomaly
+primary carry whose own element makes a sub-threshold vortex (stored tier below `VORTEX_PRIMARY_MIN`) is
+rated anomaly −1 there instead of the boss's rating. Wind and lumen carries are excluded: they don't react
+with the state. Today it touches only Miyabi (frost, 0.8) on Scorched Horizon.
+
+**Why (owner, 2026-11-26).** Horizon is Promeia's release boss, built to block Miyabi: her frost doesn't
+detonate with wind, and her disorders are shut off. That's the anomaly-reaction equivalent of resistance,
+the inverse of SCORE-173. "Less credit" isn't enough; the play should be actively discouraged, like a
+cohesion hit. The boss's anomaly +2 rewards vortex anomaly, so a carry who can't vortex is off-archetype for
+it in practice, and −1 is the existing "disqualified by score" level.
+
+**Measured.** 158 rows moved, every one a Horizon team with Miyabi as primary carry; 0 exceptions (4
+already non-viable rows moved toward 0). Nangong/Miyabi/Astra 350 Great → 291 OK. Promeia/Remielle/Vivian
+stays 433.

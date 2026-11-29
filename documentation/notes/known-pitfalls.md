@@ -182,3 +182,17 @@ Measure both engines separately and rule on each.
 +22 of favored survives a 0.80 demotion as +17.6, which is enough to lift a supportless team over
 a supported one. That's by design, and it's why those fields are changed deliberately rather
 than reached for to move one row.
+
+## An armorer no-fuss credit can't move Sunbringer without moving Claret
+
+Tried 2026-11-26 (SCORE-174): lower armorer's calibration target so Phoenix leads Sunbringer on Pompey, and
+pay a conventional-fit credit to need-free armorers so Claret (a thin kit) keeps her placements. There are
+only two armorers, on one factor, so the credit is the only thing separating them:
+
+* Phoenix ahead on Pompey needs armorer's target under about 382.
+* Claret Excellent on UCC and Defiler (rankings TEST 115) then needs a credit of 26 or more.
+* Sunbringer "clear and away" ahead of Claret where they're on equal footing (owner; rankings TEST 103
+  pins her #1 on Kusarikku) needs it under about 5. Before any credit she led by 29 raw there.
+
+No pair satisfies all three, and the owner's Sunbringer ruling decides it. Reverted. The Pompey gap is
+Phoenix under-credited on a neutral boss, which belongs with SCORE-173.

@@ -11,6 +11,47 @@ Older history: `git log -p -- documentation/CHANGELOG.md`.
 
 **Boss walk documented**, 2026-11-25. New [boss walk guide](tooling/boss-walk.md) and `top-teams.mjs` (the walk probe, moved into the repo). Seed (Cissia, Orphie, others) and Remielle/Velina (Phoenix, Aria, Promeia, others) group as named partners plus an others row [WALK-01].
 
+**Invariant round: rupture no-fuss 50, Kafka's implied disorder need**, 2026-11-29 (SCORE-173, SCORE-172 partly).
+
+* **Rupture no-fuss credit** 18 → 50 [COMP-05], **rupture target** 385 → 394 [CAL-05]. Yidhari, Starlight Billy
+  and Banyue Excellent wherever on-element; Yixuan stays Excellent but drops relative to them.
+* **Notorious Marionettes** rates attack +1 (owner). Sigrid 376 vs Yixuan 361.
+* **Kafka**: her own disorder buff implies a disorder need of 2, paid only when disorders arrive [DISO-02].
+  Typhon 334 Great → 363 Excellent. Her vortex teams are unchanged.
+* **Off-element waiver** a fifth, was half [SHILL-03]. Evelyn Great on Revenant, Miyabi Great on Fiend, Yixuan Great
+  on Hunter; Priest keeps the owner's table.
+* **−1 rating** −14%, was −12% [SHILL-02]. Yixuan Good on Solo; Severian Good on Horizon and Girtablullu (accepted).
+* **Excellent cutoff** 353.0, was 353.3 [CAL-06]: takes in Claret on Sweeper, and nothing else.
+* **New feature idea:** [classification baseline](features/classification-baseline.md).
+
+**Recovery stacking, Sunbringer greedy 2, rupture target 385**, 2026-11-26 (SCORE-174 partly, SCORE-172 partly).
+
+* **Recovery credit** [SCAL-03]: chains and greed are rival reasons for one longer window, so only the stronger
+  counts. Evelyn: Excellent → Great on Revenant (352).
+* **Sunbringer** is greedy 2 (owner, kit accuracy).
+* **Rupture's calibration target** is 385 [CAL-05]. Starlight Billy is Great on Priest (owner accepted);
+  Seed/Cissia over Yixuan on Kusarikku; Severian over Yidhari on Thrall.
+* **Miyabi on Horizon** [SHILL-04]: on a wind-state boss an anomaly carry whose element can't vortex is
+  rated anomaly −1. Nangong/Miyabi/Astra 350 Great → 291 OK.
+* **Primordial Nightmare** rates attack +1, armorer +1 (was attack +2): a pre-Season-3 "attack" boss only
+  resists the others ([boss design levers](concepts/boss-design-levers.md)). Evelyn 339 Great → 304 Good, under
+  Claret (312). Nekomata drops to Good (accepted).
+* **Severian** is scored as T0 [PIPE-09] (owner: "REALLY strong"): Nightmare 324 Great, Typhon 364 Excellent.
+* **Tried and rejected:** a lower armorer target with an armorer no-fuss credit (known pitfalls).
+* **Tests:** mechanics TEST 25's greed-gate fixture now uses Aria (greedy 1, no chains need) instead of
+  Sigrid, whose chains need would mask greed. Every suite is green and `KNOWN_RED` is empty.
+
+**Greedy recovery credit trimmed**, 2026-11-26 [SCAL-03] (SCORE-174, partly). A greedy carry now adds 0.67
+of its greed to a recovery debuff's credit, not all of it.
+
+* **Fixed:** Kafka over Nangong/Miyabi/Yuzuha on Sweeper, Miyabi Great on Horizon, Evelyn Good and Banyue
+  Great on Thrall, and a wider Blasphemer margin for Phoenix.
+* **Floor:** the share can't go lower without breaking Miyabi's owner-stated ladder. The [ULT-03] doubling
+  stays.
+* **Still open:** Yixuan's cross-archetype over-credit (SCORE-172, rupture target) and Evelyn's and
+  Sunbringer's remaining over-credit.
+* **Tests:** every suite is green.
+
 **Tier shift; Revenant armorer −1; Blasphemer escape hatch retired**, 2026-11-26 (owner: "ironclad principled").
 
 * **Tier shift** [PIPE-09] (`features/tier-shift.md`): `mechanics.tiershift` is the tier the engine scores

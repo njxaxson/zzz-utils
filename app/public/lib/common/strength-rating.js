@@ -3,9 +3,10 @@ const DPS_TAGS = ['attack', 'anomaly', 'rupture', 'armorer'];
 // Derived against the CALIBRATED score (see lib/calibration.js / generate-calibration.mjs)
 // These six cutoffs were chosen against the full released corpus (19 real bosses,
 // ~55.5k viable (boss, team) pairs) and checked boss-by-boss and archetype-by-archetype before
-// being fixed — see documentation/engine/calibration.md.
+// being fixed — see documentation/engine/calibration.md. Excellent moved 353.3 → 353.0 (owner,
+// 2026-11-29) to take in Claret on Sweeper; no other team sat in between. [CAL-06]
 const STRENGTH_TIERS = [
-    { min: 353.3, label: 'Excellent', cssClass: 'strength-excellent', color: '#00e676' },
+    { min: 353.0, label: 'Excellent', cssClass: 'strength-excellent', color: '#00e676' },
     { min: 318.2, label: 'Great',     cssClass: 'strength-great',     color: '#64dd17' },
     { min: 291.3, label: 'Good',      cssClass: 'strength-good',      color: '#00d4aa' },
     { min: 172.7, label: 'OK',        cssClass: 'strength-ok',        color: '#ffca28' },
