@@ -981,10 +981,16 @@ async function main() {
             `Nangong/Miyabi/Yuzuha is Miyabi's best team and must outrank Miyabi/Remielle/Vivian: ` +
             `${best.toFixed(1)} vs ${contended.toFixed(1)}`);
 
-        // NOT COVERED, deliberately: the penalty SCALES with the greed values, but every
-        // contender on the current roster is annotated 3, so every clash is 3+3 and no fixture
-        // can distinguish scaling from a flat charge. This becomes testable when a greedy-2 unit
-        // exists; until then the scaling is unverified by design, not by oversight.
+        // The charge SCALES with the greed squeezed out, not a flat per-clash cost (SCORE-141).
+        // Sunbringer (greedy 2) beside Evelyn (greedy 3) loses 2 units of window; two greedy-3
+        // carries lose 3. Viability doesn't matter: the term is asserted directly.
+        assert(greedOf('Sunbringer') === 2 && greedOf('Evelyn') === 3,
+            `fixture needs Sunbringer greedy 2 and Evelyn greedy 3, got ${greedOf('Sunbringer')} and ${greedOf('Evelyn')}`);
+        const partialCharge = contentionOf('Sunbringer/Evelyn/Robin');
+        assert(partialCharge < 0 && partialCharge > contendedCharge,
+            `a greedy-2 clash must cost less than a greedy-3 clash: ${partialCharge} vs ${contendedCharge}`);
+        assert(Math.abs(partialCharge / contendedCharge - 2 / 3) < 1e-9,
+            `the charge must scale with the squeezed greed (2 of 3), got ${partialCharge} vs ${contendedCharge}`);
     });
 
     // TEST 25: a greedy carry gets more out of a shortened enemy recovery

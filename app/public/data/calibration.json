@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T10:00:47.920Z",
+  "generated": "2026-11-29T17:34:00.060Z",
   "method": "linear",
   "target": 400,
   "targets": {
@@ -12,7 +12,7 @@
   "pools": {
     "armorer": "attack"
   },
-  "engineFingerprint": "4a645288d62bd9eae86fc4067b541fc0686db04c258b7e9b62f7d47534107b4e",
+  "engineFingerprint": "fe9e8a5b716b1985c6ecc338201cee559d9621cd06adf1d1c5236c987ff26639",
   "corpus": {
     "teams": 8534,
     "bosses": 22,
@@ -21,8 +21,8 @@
   },
   "archetypes": {
     "anomaly": {
-      "anchor": 683.3,
-      "factor": 0.614691,
+      "anchor": 678.1,
+      "factor": 0.619414,
       "n": 22363,
       "excluded": 1471,
       "anchorPoolN": 20892,

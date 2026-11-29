@@ -11,6 +11,12 @@ Older history: `git log -p -- documentation/CHANGELOG.md`.
 
 **Boss walk documented**, 2026-11-25. New [boss walk guide](tooling/boss-walk.md) and `top-teams.mjs` (the walk probe, moved into the repo). Seed (Cissia, Orphie, others) and Remielle/Velina (Phoenix, Aria, Promeia, others) group as named partners plus an others row [WALK-01].
 
+**Full AoD trimmed** (SCORE-168), 2026-11-29.
+
+* **AoD synergy** 40 → 35 per member [AOD-01]. Promeia/Remielle/Vivian over AoD on Horizon, Kafka over AoD on Sweeper.
+* **Favored units** on one team earn +22, +6, +2 in order [SHILL-05]. Solo: Aria/Remielle/Velina 441 over AoD 440
+  (AoD led by 32). Rankings TEST 98 tolerance 25 → 27 (owner).
+
 **Invariant round: rupture no-fuss 50, Kafka's implied disorder need**, 2026-11-29 (SCORE-173, SCORE-172 partly).
 
 * **Rupture no-fuss credit** 18 → 50 [COMP-05], **rupture target** 385 → 394 [CAL-05]. Yidhari, Starlight Billy

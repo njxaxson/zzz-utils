@@ -106,9 +106,9 @@ only Lighter shortens recovery, and Evelyn declares a recovery need outright.
 It fires on two units annotated greedy above 1 — a *window* collision. Two attack carries who
 will not share a team are a **role** collision, charged separately by `scaling.dominant` (below).
 
-The value-scaling is also unverifiable on today's roster: every contender is annotated 3, so
-every clash is 3+3 and no fixture can tell scaling from a flat charge. See
-[the deferred issue](../issues/deferred/SCORE-141-LOW-greed-value-scaling-cannot-be-tested-on-todays-roster.md).
+**The charge scales with the greed squeezed out**, and mechanics TEST 24 pins it: Sunbringer (greedy 2) beside
+Evelyn (greedy 3) costs 2 units, two greedy-3 carries cost 3. Until Sunbringer went to greedy 2 every contender
+was annotated 3, so no fixture could tell scaling from a flat charge (SCORE-141).
 
 ## `scaling.dominant` — a carry the team is built around
 

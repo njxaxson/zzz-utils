@@ -2206,8 +2206,7 @@ function getGreed(unit) {
 /**
  * How much burst window this team is short of, in greed units. Zero unless at least TWO units
  * need the window above the floor; the greediest keeps it, everyone else's greed is squeezed
- * out. The value-scaling is unverifiable on today's roster — see
- * documentation/issues/deferred/SCORE-141-LOW-greed-value-scaling-cannot-be-tested-on-todays-roster.md.
+ * out, so the charge scales with the greed squeezed out (mechanics TEST 24).
  */
 function getBurstContention(team) {
     const greeds = team.map(getGreed).filter(g => g > GREED_CONTENTION_FLOOR);
@@ -3801,6 +3800,8 @@ export function computeShillFactor(team, boss, debug = false) {
 }
 
 // L3: the flat bonus for a boss's `favored` units, scaled by `shillIntensity`.
+// The 1st, 2nd and 3rd favored unit on one team earn diminishing bonuses (owner). [SHILL-05]
+const FAVORED_BONUS_BY_ORDER = [22, 6, 2];
 function scoreFavoredUnits(team, boss, ctx) {
     const { debug, shillIntensity } = ctx;
     let score = 0;
@@ -3813,7 +3814,8 @@ function scoreFavoredUnits(team, boss, ctx) {
                 const multiplier = favoredCount === 1
                     ? shillIntensity
                     : 1 + (shillIntensity - 1) * 0.5;
-                const bonus = (22 * multiplier);
+                const base = FAVORED_BONUS_BY_ORDER[Math.min(favoredCount, FAVORED_BONUS_BY_ORDER.length) - 1];
+                const bonus = base * multiplier;
                 score += bonus;
                 if (debug) console.log(`    Favored: ${unit.name} +${fmtPts(bonus)} (intensity ${shillIntensity}, #${favoredCount})`);
             }
@@ -5211,8 +5213,8 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
 
 // A "+"-joined `synergy.units` entry is a CONJUNCTIVE group: pays only when EVERY named unit is
 // on the team. See documentation/data-model/unit-object.md ("synergy.units").
-// Re-derived against Angels of Delusion, now its only user: 55 -> 45 -> 40. [AOD-01]
-const CONJUNCTIVE_SYNERGY_BONUS = 40;
+// Re-derived against Angels of Delusion, now its only user: 55 -> 45 -> 40 -> 35. [AOD-01]
+const CONJUNCTIVE_SYNERGY_BONUS = 35;
 
 function scoreAdditionalSynergies(team, debug) {
     let score = 0;

@@ -83,7 +83,7 @@ Both forms are deliberate exceptions to
 too granular to model — Aria's and Alice's edge beside Remielle and Velina was anomaly-buildup
 cadence, and this engine does not simulate cadence.
 
-### `[AOD-01]` Why the Angels of Delusion are declared, and how the bonus is sized (now 40)
+### `[AOD-01]` Why the Angels of Delusion are declared, and how the bonus is sized (now 35)
 
 `Nangong/Aria/Sunna` is the one team in the game carried by declaration rather than by modelled
 mechanics. Owner's reasoning: much of its real strength is innate faction synergy that is very
@@ -155,6 +155,19 @@ The owner replaced the median with three per-boss assertions:
 At 40: every Alice gap is 6+ bands, the equal-footing Miyabi gaps are within 0.5, and Remielle leads
 by 3.7 on average and on 12 of 15 bosses. AoD over Remielle on Solo and Horizon is a bug (SCORE-168);
 Sweeper may be legitimate. Verified non-vacuous: at a bonus of 80 the Miyabi part fails on every equal-footing boss.
+
+**Re-sized 40 -> 35 (2026-11-29, SCORE-168),** together with the favored repeat share [SHILL-05]. At 40 Full AoD
+led the teams its bosses were built for:
+
+| Board | Before | After |
+|----|----|----|
+| Scorched Horizon | AoD 438 over Promeia/Remielle/Vivian 433 | Promeia/Remielle/Vivian 436 over AoD 431 |
+| Sanguine Sweeper | AoD 422 over Kafka/Vivian/Yuzuha 412 | Kafka/Vivian/Yuzuha 415 over AoD 413 |
+| Discordant Solo | AoD 470 over Aria/Remielle/Velina 438 | Aria/Remielle/Velina 441 over AoD 440 |
+
+**35 is the floor.** At 32, AoD falls more than 1.5 bands under Miyabi on Butcher and Marionettes, both
+equal-footing bosses (rankings TEST 94 b). On Solo the favored schedule [SHILL-05] does the rest; what remains is Solo's veil weakness, which
+the boss is built around (Sunna), and Nangong as an on-element stunner.
 
 ### The other two
 

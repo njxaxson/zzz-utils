@@ -167,6 +167,21 @@ the excess above 1. With the base favored bonus at 22 and an intensity of 6, tha
 That is a large number, so if a boss's ladder looks lopsided toward one favored unit, this field
 is the first thing to check.
 
+### [SHILL-05] Each further favored unit on one team earns less
+
+`FAVORED_BONUS_BY_ORDER` (owner, 2026-11-29): the first favored unit on a team earns +22, the second +6,
+the third +2, each times the multiplier above.
+
+**Why (2026-11-29, SCORE-168).** Discordant Solo favors Aria, Sunna and Nangong, the whole of Full AoD, so
+AoD collected +66 where Aria/Remielle/Velina (the owner's ideal team there) collected +22. A boss favoring
+several agents rewards each of them for being there, not a team for stacking all of them. Only teams with
+two or more favored units move, and those are outside the calibration anchors, so no factor changes.
+
+**Measured.** On Solo, Aria/Remielle/Velina (440.9) now leads Full AoD (439.9); AoD had led by 32.
+Nangong/Pyrois/Sunna sits 25.7 raw under Dialyn/Pyrois/Sunna, because Nangong and Sunna are both Solo-favored,
+so rankings TEST 98's tolerance went from 25 to 27 (owner). Tried first: a half per step left AoD 4 ahead,
+and +22/+8/+3 left it 0.8 ahead.
+
 ## `variations`
 
 Named alternate configurations, shallow-merged onto the base. An explicit `null` **erases** a

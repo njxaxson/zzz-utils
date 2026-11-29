@@ -166,6 +166,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[SHILL-01]` | `../data-model/boss-object.md` | A boss rates each archetype and role from −2 to +2; `anti` and string `shill` are retired |
 | `[SHILL-02]` | `../data-model/boss-object.md` | Ratings price the team through one proportional factor, archetype and role terms |
 | `[SHILL-03]` | `../data-model/boss-object.md` | On its own +2 boss a carry pays 80% of its off-element penalty: on-archetype outweighs on-weakness |
+| `[SHILL-05]` | `../data-model/boss-object.md` | Favored units on one team earn +22, +6, +2 in order |
 | `[SHILL-04]` | `../data-model/boss-object.md` | On a wind-state boss an anomaly carry whose element can't vortex is rated −1, not the boss's rating |
 | `[AP-01]` | `../data-model/stats.md` | Effective Proficiency is a property of the UNIT: base `ap` plus what its own `scaling.am` converts from its own `stats.am` |
 | `[AP-02]` | `../data-model/stats.md` | Disorder damage reads proc damage; the disorder NEED deliberately does not |
@@ -211,7 +212,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[PIPE-09]` | `../engine/layers.md` | The engine scores a unit at `mechanics.tiershift` (capability), not its displayed tier |
 | `[ARM-07]` | `../concepts/armorer-laceration-gash-maim.md` | Maim is a burst fired at will; `MAIM_BASE` 24 lifts Claret to Excellent on The Defiler; armorer pooling costs attack about 3% calibrated |
 | `[COMP-05]` | `../engine/l4-components.md` | Rupture no-fuss credit, its own scale; one chain and self-fed gating needs are no fuss; x5 on rupture-shill bosses (stopgap, SCORE-163) |
-| `[AOD-01]` | `../data-model/unit-object.md` | Angels of Delusion are declared, not modelled; `CONJUNCTIVE_SYNERGY_BONUS` re-derived 55 → 45 → 40 against them |
+| `[AOD-01]` | `../data-model/unit-object.md` | Angels of Delusion are declared, not modelled; `CONJUNCTIVE_SYNERGY_BONUS` re-derived 55 → 45 → 40 → 35 against them |
 | `[PULL-03]` | `../recommendations/mechanics-fit-score.md` | The recovery debuff reads the scorer's burst model, not a MAX over `damage` values |
 | `[PULL-04]` | `../recommendations/mechanics-fit-score.md` | A carry's self-targeted buff is credited to the teammate who switches it on |
 | `[GAP-01]` | `../recommendations/coverage-and-gaps.md` | An element covered only by a sub-DPS gets its own reason line, not "no DPS options" |

@@ -2374,8 +2374,8 @@ async function main() {
     //   (b) Miyabi: on every boss where both are viable and on equal footing (the boss is weak to
     //       both ice and ether, or to neither), they are within 1.5 bands of each other.
     //   (c) Remielle: the average Remielle lead over AoD is at least 3 bands, and Remielle leads on
-    //       more than 75% of bosses. AoD over Remielle on Solo and Horizon is a known bug (SCORE-168);
-    //       Sweeper may be a legitimate AoD win until Kafka is available. [AOD-01]
+    //       more than 75% of bosses. Since SCORE-168 (2026-11-29) AoD trails the intended teams on
+    //       Solo, Horizon and Sweeper. [AOD-01] [SHILL-05]
     run('TEST 94: Angels of Delusion — over Alice everywhere, level with Miyabi on equal footing, under Remielle on average', () => {
         assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
         const has = (team, n) => team.some(u => u.name === n);
@@ -2521,7 +2521,8 @@ async function main() {
     // Owner rulings (2026-10-15):
     // (a) Nangong/Pyrois/Sunna belongs alongside Dialyn/Pyrois/Sunna on Vesper. Nangong is a
     //     stunner doing her base job with her anomaly half idle — capped, not discounted. Both are
-    //     attack, so raw scores compare. [TWM-03]
+    //     attack, so raw scores compare. [TWM-03] Tolerance 27, was 25: both Nangong and Sunna are
+    //     Solo-favored, and the second favored unit now earns +6 [SHILL-05] (owner, 2026-11-29).
     // (b) Soukaku is an adequate backfill for ice rupture Yidhari — "objectively better than Lucy"
     //     — on the ice-weak bosses. Her avoid is `rupture:!ice`. Zhao's ordering is deliberately not
     //     pinned: her `avoid: rupture` is under review. [ARCH-06]
@@ -2532,8 +2533,8 @@ async function main() {
         const nps = mv.get('Nangong / Pyrois / Sunna');
         const dps = mv.get('Dialyn / Pyrois / Sunna');
         assert(nps > 0 && dps > 0, `${v.name}: both teams must be viable (NPS ${nps}, DPS ${dps})`);
-        assert(Math.abs(nps - dps) <= 25,
-            `${v.name}: Nangong/Pyrois/Sunna (${nps.toFixed(1)}) must sit within 25 of Dialyn/Pyrois/Sunna (${dps.toFixed(1)})`);
+        assert(Math.abs(nps - dps) <= 27,
+            `${v.name}: Nangong/Pyrois/Sunna (${nps.toFixed(1)}) must sit within 27 of Dialyn/Pyrois/Sunna (${dps.toFixed(1)})`);
 
         const ice = withBosses(bosses, 'Butcher,Marionettes,Hunter,Revenant,Bringer');
         assert(ice.length >= 5, `expected the five ice-weak bosses, got ${ice.length}`);
