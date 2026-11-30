@@ -206,7 +206,7 @@ the scoring code.
 | **Girtablullu** | `chainParry: true` — the assist requirement cannot be reduced by limited-rotation units |
 | **Sacrifice Bringer** | `freezable`, so ice anomaly agents get a large bonus. Weak to `ice:frost` specifically, which favours Miyabi over Promeia |
 | **Discordant Solo** | `weak: veils`, built around Sunna's ether veil stacking. Also `control: 2`, the highest in the roster, so it is the best showcase for the Counter Assist quicktime bonus |
-| **Primordial Nightmare / Wandering Hunter / Stagnant Aberrant** | Several −2 ratings narrow the field to a single viable archetype. Nightmare rates attack and armorer +1 each: a pre-Season-3 "attack" boss only resists the others ([boss design levers](../concepts/boss-design-levers.md)) |
+| **Primordial Nightmare / Wandering Hunter / Stagnant Aberrant** | Several −2 ratings narrow the field to a single viable archetype. Nightmare rates attack +1: a pre-Season-3 "attack" boss only resists the others ([boss design levers](../concepts/boss-design-levers.md)); armorer +1 came off with SCORE-175 |
 
 Full weakness and resistance lists and current shill ratings belong in `bosses.json`, not here.
 ## Code notes

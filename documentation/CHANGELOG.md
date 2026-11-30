@@ -11,6 +11,14 @@ Older history: `git log -p -- documentation/CHANGELOG.md`.
 
 **Boss walk documented**, 2026-11-25. New [boss walk guide](tooling/boss-walk.md) and `top-teams.mjs` (the walk probe, moved into the repo). Seed (Cissia, Orphie, others) and Remielle/Velina (Phoenix, Aria, Promeia, others) group as named partners plus an others row [WALK-01].
 
+**Robin's aftershock corrected; Nightmare armorer back to 0**, 2026-11-30 (SCORE-175, owner).
+
+* **Robin** `damage.aftershock` 3 → 1: her multipliers are high but her attack stat is rock bottom. The L3
+  resisted-support charge (−24 on Nightmare, the only ether-resisting boss) no longer fires; SAnby + Robin
+  teams lose 12–22 raw, none of them SAnby's best.
+* **Primordial Nightmare** rates attack +1 only; armorer +1 would have put Sunbringer in Excellent.
+  Sunbringer 352.7 Great, Severian 324.3, Claret Good → Great 320.8.
+
 **Full AoD trimmed** (SCORE-168), 2026-11-29.
 
 * **AoD synergy** 40 → 35 per member [AOD-01]. Promeia/Remielle/Vivian over AoD on Horizon, Kafka over AoD on Sweeper.

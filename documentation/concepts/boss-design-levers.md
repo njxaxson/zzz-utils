@@ -41,8 +41,10 @@ That also sank Hugo, Ellen and Zhu Yuan. What was left was a boss built for one 
 * **Nekomata** matched on paper, but before P6 she was a T3 attacker, rescued only at high investment.
 * **Otherwise** you brought an off-element fire or electric carry: Seed, Soldier 0 Anby, Evelyn or Banyue.
 
-So its rating is **attack +1, armorer +1** (2026-11-26; it was attack +2). The +2 gave attackers the
-off-element waiver [SHILL-03], which put Evelyn over Claret on a boss that treats them the same.
+So its rating is **attack +1** (2026-11-30). It was attack +2, then attack +1 and armorer +1 (2026-11-26).
+The +2 gave attackers the off-element waiver [SHILL-03], which put Evelyn over Claret on a boss that treats
+them the same. Armorer +1 came off once Robin's damage annotation was corrected (SCORE-175): her best
+partner no longer paid a resisted-damage charge, so the +1 had put Sunbringer in Excellent.
 
 ## High HP magnifies the element gap (not modelled)
 

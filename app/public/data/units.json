@@ -997,7 +997,7 @@
             "counterAssist": true,
             "archetypes" : { "intended" : ["armorer"], "avoid": ["attack", "anomaly", "rupture"] },
             "stats": { "atk": 1, "hp": 3 },
-            "damage": { "aftershock": 3 },
+            "damage": { "aftershock": 1 },
             "buffs": {
                 "dmg": 2,
                 "def": 3,
