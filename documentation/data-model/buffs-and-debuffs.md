@@ -195,10 +195,8 @@ above Ju Fufu for Evelyn. (Weight 3 was first taken as 30%, worth 1.5; the owner
 chain magnitude (her largest drop is −22.9, on `Koleda/Norma/Pyrois`, where two consumers
 carry `damage.chain: 3`), and Ju Fufu's rose by 2. Owner rulings on the fallout: Ju Fufu now
 beats Koleda for Evelyn on Pompey and the neutral boss. Koleda > Trigger for Evelyn holds on
-Pompey and Blasphemer, where Trigger is resisted or off-element, and may flip on the neutral boss
-and Kusarikku: Trigger was recently dropped to T1 and Koleda gained a potential unlock. Holding
-Koleda > Trigger on the neutral boss would need a price of about 14.6, which breaks the YSG and
-SAnby ladders. Pinned by mechanics TEST 59 and rankings TEST 7.
+Pompey, where Trigger is resisted, and may flip on the neutral boss. Pinned by mechanics TEST 59 
+and rankings TEST 7.
 
 ### [BUFF-11] A chain buff reaches a sub-DPS stunner at the sub-DPS share
 
@@ -519,3 +517,25 @@ free chains at 8.7. Cutting `CHAINS_BUFF` to 6 fixed Severian but broke Ju Fufu 
 matchups: at 0.75 Soldier 11 snapped back to 13 of 13 and Severian to 5 of 16. At 0.6–0.7, rankings
 TESTs 4 and 71 hold. Mechanics TEST 27 pins magnitude × centrality and nothing else.
 11,296 rows moved, all with Ju Fufu or Koleda, all down, 0 exceptions.
+
+### [BUFF-19] Trigger's kit is modeled with two stand-ins: an always-on damage buff and `damage.basic: 2.5`
+
+Neither field is in Trigger's kit text. Both are the closest thing the engine has to what her kit does.
+
+**`buffs.dmg: 3`.** Trigger's +35% stun multiplier is one buff. Unlike everyone else's, it also applies outside
+stun (owner, 2026-12-01). The engine prices `stun-multiplier` as damage *during* stun windows only. So the part
+that applies outside stun is declared as a general damage buff at the weight a +35% `dmg` buff gets (Koleda).
+Her `stun-multiplier: 3` stays for the stun window. The two cover different stretches of the fight, so nothing is
+paid twice. Don't remove the `dmg` entry because her kit text never mentions a damage buff: in effect it is one.
+
+**`damage.basic: 2.5`.** She deals real off-field aftershock damage: more than a stunner's default, less than
+Norma or Roxy (owner, 2026-12-01: "almost a sub-DPS but not quite"). `damage.basic` sits between the stunner
+default (2) and sub-DPS (3), and is paid through the same L2 line as Sunna's and Yuzuha's off-field attacks. It
+isn't a literal mapping (her damage is aftershock, not basic attacks), but it's the field the engine reads for
+"how much damage does this unit deal". It also scales aftershock buffs into her (Orphie) through the damage share.
+**Why not 2.8:** it added about 2 raw to most Trigger teams but 6–7 to Trigger/Orphie/SAnby, widening SAnby's
+neutral-boss lead over Seed. **Why not extend [COMP-04]:** that pays a stunner's *burst* (chains, ultimates), and
+Trigger's damage is sustained aftershock.
+
+Measured 2026-12-01 (SCORE-178): 8,581 rows moved, all with Trigger, all up, L2 and L4 only, 0 exceptions;
+median +6.3, max +23.2 (Trigger/Orphie/SAnby). 17 near-zero junk teams became viable (e.g. Trigger/Hugo/Severian on Pompey).

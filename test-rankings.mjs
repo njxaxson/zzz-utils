@@ -158,35 +158,42 @@ async function main() {
     // though a stunner beside a stunless carry holds a second support's slot. [PIPE-05]
     // Measured order accepted by the owner, 2026-11-11, and re-confirmed 2026-11-17 after the
     // stunless chain-buff cut [BUFF-17]: Ju Fufu/YSG/Sunna stays above Dialyn/YSG/Astra, which pays
-    // the zero-veil gating factor [TWM-04]. YSG/Zhao/Astra sits above Trigger/YSG/Sunna (owner,
-    // 2026-11-17). Astra/YSG/Sunna sits 3.4 bands above Trigger/YSG/Sunna, so Trigger is not an
-    // Astra backfill; bucketing TEST 9 has Astra backfill Ju Fufu instead.
+    // the zero-veil gating factor [TWM-04]. Astra/YSG/Sunna sits above Trigger/YSG/Sunna, so Trigger
+    // is not an Astra backfill; bucketing TEST 9 has Astra backfill Ju Fufu instead.
+    // Owner, 2026-12-02 (SCORE-178): once Trigger's stun multiplier counts outside stun [BUFF-19],
+    // Trigger/YSG/Sunna passes YSG/Zhao/Astra and shares a rung with Ju Fufu/YSG/Zhao, as long as
+    // Ju Fufu/YSG/Sunna stays above it. Trigger/YSG/Zhao passes Ju Fufu/YSG/Astra: Ju Fufu is the far
+    // stronger stunner, but Astra leaves YSG with no ether veils (owner: "sad but correct").
+    // Each inner array is a rung; order within a rung is free.
     run('TEST 4: YSG support ordering (Nightmare)', () => {
         const YSG = 'Ye Shunguang';
         const ladder = [
-            `Dialyn/${YSG}/Sunna`,
-            `Dialyn/${YSG}/Zhao`,
-            `${YSG}/Zhao/Sunna`,
-            `Ju Fufu/${YSG}/Sunna`,
-            `Dialyn/${YSG}/Astra`,
-            `${YSG}/Astra/Sunna`,
-            `Ju Fufu/${YSG}/Zhao`,
-            `${YSG}/Zhao/Astra`,
-            `Trigger/${YSG}/Sunna`,
-            `Ju Fufu/${YSG}/Astra`,
-            `Trigger/${YSG}/Zhao`,
-            `Qingyi/${YSG}/Sunna`,
-            `Lycaon/${YSG}/Sunna`
+            [`Dialyn/${YSG}/Sunna`],
+            [`Dialyn/${YSG}/Zhao`],
+            [`${YSG}/Zhao/Sunna`],
+            [`Ju Fufu/${YSG}/Sunna`],
+            [`Dialyn/${YSG}/Astra`],
+            [`${YSG}/Astra/Sunna`],
+            [
+                `Ju Fufu/${YSG}/Zhao`,
+                `Trigger/${YSG}/Sunna`,
+            ],
+            [`${YSG}/Zhao/Astra`],
+            [`Trigger/${YSG}/Zhao`],
+            [`Ju Fufu/${YSG}/Astra`],
+            [`Qingyi/${YSG}/Sunna`],
+            [`Lycaon/${YSG}/Sunna`],
         ];
         const b = withBosses(bosses, 'Nightmare').find(Boolean);
-        const scored = ladder.map(spec => {
+        const scored = ladder.map(rung => rung.map(spec => {
             const parsed = scoreForTeamString(spec, allUnits)[0];
             assert(parsed, `fixture must parse to a legal team: ${spec}`);
             return { label: parsed.label, score: scoreTeamForBoss(parsed.team, b, {}) };
-        });
+        }));
         for (let i = 0; i + 1 < scored.length; i++) {
-            const hi = scored[i], lo = scored[i + 1];
-            assert(hi.score > lo.score, `Nightmare ladder: want ${hi.label} (${hi.score}) > ${lo.label} (${lo.score})`);
+            for (const hi of scored[i]) for (const lo of scored[i + 1]) {
+                assert(hi.score > lo.score, `Nightmare ladder: want ${hi.label} (${hi.score}) > ${lo.label} (${lo.score})`);
+            }
         }
     });
 
@@ -226,7 +233,7 @@ async function main() {
     // TEST 7: Evelyn stunner ordering — Pompey (fire-weak) ladder Norma > {Ju Fufu, Dialyn} >
     // Lighter > Koleda, rest unordered but below Koleda. Ju Fufu and Dialyn are an unordered rung
     // since her P6 (owner, 2026-11-11). On Neutral: Ju Fufu > Koleda. Koleda > Trigger holds where
-    // Trigger is resisted or off-element (Pompey, Blasphemer). [BUFF-03]
+    // Trigger is resisted (Pompey). [BUFF-03]
     run('TEST 7: Evelyn stunner ordering (Pompey, Neutral)', () => {
         for (const b of withBosses(bosses, 'Pompey')) {
             const spec =
@@ -267,11 +274,11 @@ async function main() {
             assert(juFufu > koleda, `${b.name}: want Ju Fufu (${juFufu}) > Koleda (${koleda})`);
         }
 
-        // Koleda over Trigger where Trigger is resisted or off-element. Sunna, since Astra is barred on Blasphemer.
-        for (const b of withBosses(bosses, 'Pompey,Blasphemer')) {
-            const m = scoreMapForBoss(scoreForTeamString('Koleda/Evelyn/Sunna,Trigger/Evelyn/Sunna', allUnits), b);
-            const koleda = m.get('Koleda / Evelyn / Sunna'), trigger = m.get('Trigger / Evelyn / Sunna');
-            assert(koleda > 0 && koleda > trigger, `${b.name}: want Koleda (${koleda}) > Trigger (${trigger}) for Evelyn/Sunna`);
+        // Koleda over Trigger where Trigger is resisted.
+        for (const b of withBosses(bosses, 'Pompey')) {
+            const m = scoreMapForBoss(scoreForTeamString('Koleda/Evelyn/Astra,Trigger/Evelyn/Astra', allUnits), b);
+            const koleda = m.get('Koleda / Evelyn / Astra'), trigger = m.get('Trigger / Evelyn / Astra');
+            assert(koleda > 0 && koleda > trigger, `${b.name}: want Koleda (${koleda}) > Trigger (${trigger}) for Evelyn/Astra`);
         }
     });
 
@@ -3298,6 +3305,38 @@ async function main() {
             }
         }
         assert(violations.length === 0, `fire-boss ladders:\n      ${violations.join('\n      ')}`);
+    });
+
+    // TEST 117: on Typhon (weak to electric and wind, no shill), Seed + Cissia's best team rates at
+    // least Great and beats the best teams of off-weakness Sigrid and YSG (owner, SCORE-178). Best
+    // team per carry, calibrated. Seed's attacker need [SCAL-10] and Trigger's stand-ins [BUFF-19].
+    run('TEST 117: Seed + Cissia Great on Typhon, over off-weakness Sigrid and YSG', () => {
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const boss = bosses.find(b => b.id === 'typhon');
+        assert(boss, 'fixture: Typhon not found');
+        const bestOf = (pred) => {
+            let best = null;
+            for (const { label, team } of allTeamEntries) {
+                if (!pred(team.map(u => u.name))) continue;
+                const trace = {};
+                const raw = scoreTeamForBoss(team, boss, { trace });
+                if (raw <= 0 || trace.carryArchetype == null) continue;
+                const cal = calibrate(raw, trace.carryArchetype, calibration);
+                if (!best || cal > best.cal) best = { cal, label, team };
+            }
+            assert(best, 'fixture: no viable team for a carry');
+            return best;
+        };
+        const seed = bestOf(n => n.includes('Seed') && n.includes('Cissia'));
+        const sigrid = bestOf(n => n.includes('Sigrid'));
+        const ysg = bestOf(n => n.includes('Ye Shunguang'));
+        const rating = getStrengthRating(seed.cal, seed.team).label;
+        assert(['Excellent', 'Great'].includes(rating),
+            `Typhon: best Seed + Cissia team ${seed.label} must rate at least Great, got ${rating} (${seed.cal.toFixed(1)})`);
+        for (const other of [sigrid, ysg]) {
+            assert(seed.cal > other.cal,
+                `Typhon: ${seed.label} (${seed.cal.toFixed(1)}) must beat ${other.label} (${other.cal.toFixed(1)})`);
+        }
     });
 
     // Summary

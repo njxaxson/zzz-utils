@@ -13,3 +13,4 @@ SEE IF ZZZ-TOOLS CAN BECOME AN MCP PLUGIN!
 test-rankings is getting massive, needs to be broken up into test suites by ladder cases 
 
 Consider on/off field as a +/-2 gradation rather than a boolean. 
+Consider elemental weakness & resistance as a +/-2 gradation

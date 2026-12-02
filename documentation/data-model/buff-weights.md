@@ -77,7 +77,7 @@ Lengthens the stun window.
 | +20% | 2 | Lucia, Norma, Astra, Robin (beta 3.4.4; was +25%) |
 | +25% | 2 | Nangong, Seed |
 | +30% | 3 | Pulchra |
-| +35% | 3 | Koleda |
+| +35% | 3 | Koleda; Trigger (the part of her stun multiplier that applies outside stun, [BUFF-19]) |
 | +40% | 4 | Dialyn, Zhao |
 | +30% | **6** (tuned) | Severian, only to self, only beside another wind unit |
 

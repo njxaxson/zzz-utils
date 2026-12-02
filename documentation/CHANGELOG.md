@@ -9,6 +9,15 @@ ruling, a rejected approach) goes to [adjudications](notes/adjudications.md),
 [known pitfalls](notes/known-pitfalls.md) or the owning code note, before the entry ages out.
 Older history: `git log -p -- documentation/CHANGELOG.md`.
 
+**Seed + Cissia Great on Typhon; Evelyn dominant**, 2026-12-02 (SCORE-178, owner).
+
+* **Trigger** gains `buffs.dmg` 3 (her stun-multiplier bonus applies out of stun too) and `damage.basic` 2.5
+  (her off-field aftershock), both stand-ins [BUFF-19].
+* **Seed** declares `scaling.attacker` 1, fed only by a non-dominant attack teammate [SCAL-10].
+  Seed never gets the conventional-fit credit ([adjudication](notes/adjudications.md)).
+* **Evelyn** is `scaling.dominant` [SCAL-09]. Trigger/Seed/Cissia rates Great on Typhon; Seed + Cissia is
+  Great or better on every electric-weak boss.
+
 **Boss walk documented**, 2026-11-25. New [boss walk guide](tooling/boss-walk.md) and `top-teams.mjs` (the walk probe, moved into the repo). Seed (Cissia, Orphie, others) and Remielle/Velina (Phoenix, Aria, Promeia, others) group as named partners plus an others row [WALK-01].
 
 **Robin's aftershock corrected; Nightmare armorer back to 0**, 2026-11-30 (SCORE-175, owner).
@@ -374,103 +383,3 @@ runs the page's pipeline: calibrated scores and the default flex unit (Nicole).
 which joins the verification loop (now six suites). Bucketing is renumbered: contended units
 Dialyn (1), Remielle (2: Promeia/Velina over Miyabi/Vivian), Sunna (3: Ye Shunguang against
 Nangong/Miyabi), Velina/Remielle across Promeia, Phoenix and Aria (4), then solver rules (5-7).
-
-**`?preview=true` works on every roster page**, 2026-10-29. One module, `lib/common/preview.js`:
-unreleased units and bosses are selectable and scored with `calibration.preview.json`, Share is
-hidden, and storage is read-only. Display only. See [preview mode](ux/pages.md#preview-mode).
-
-**Roxy/Sunbringer/Robin is Sunbringer's best team (SCORE-148)**, 2026-10-29 [ARM-04] [ARM-05]
-[ARM-06]. A second armorer beside Sunbringer was paid as a full carry and collected a second Maim.
-It now takes teammates' pay at the sub-DPS share and adds no Maim, and two armorers + support with
-no stunner is a no-stunner tier (0.85). Rejected: weighting stunners above armorers as Gash
-builders (owner: definitively incorrect).
-
-**Phoenix stops reading High beside Burnice/Velina/Remielle**, 2026-10-29 [GAP-07] [GAP-08]
-[GAP-09]. Owned units with a conditional sub-DPS role are judged against legal teams, so Burnice
-beside Velina covers fire anomaly. The titled-T0 Depth bypass lifts only titled units. A promoted
-carry covers only candidates whose assist is no better than its own, so evasive Grace no longer
-stands in for defensive anomaly carries. Pull engine only.
-
-**The partner ladder is data (PULL-009)**, 2026-10-29 [CODEP-04] [CODEP-05] [PULL-01] [PRED-04].
-`scaling.codependent` is one 0–3 pull ceiling (`0` never recommends), or a `{ cases }` spec taking
-the best legal team's level. Remielle's hand-coded ladder became her spec, with parity checked on
-every roster subset. Phoenix moved to the owner's 3/2/1/0 table. SAnby drops a rank with no
-aftershock dealer. No score moved.
-
-**Limited units sit out the defensive-assist rotation (SCORE-147)**, 2026-10-29 [DEFA-01]. A
-`rotations: "limited"` unit was subtracted from the requirement *and* counted. The requirement is
-now `min(R, rotation)` and only defensive units in the rotation count, so Remielle teams fail
-Typhon and Astra teams on 2-assist bosses need both partners defensive.
-
-**Tier moves and tier notes**, 2026-10-25 [PULL-06]. Owner tier changes: Norma 0, Trigger 1,
-Nicole 0.5, Seed and Cissia 1. Each banner T0 now gets its own pull entry. The Tier List page gains
-`data/tier-notes.json`: per-agent notes, band definitions, ↑/↓/NEW badges and Recent Changes. See
-[tier notes](issues/resolved/tier-notes.md).
-
-**Hugo stops outranking Sigrid**, 2026-10-22 [COMP-02] [BUFF-11] [WEAK-02]. Owner: among ice DPS
-Hugo beats only Ellen. Three over-credits fixed. Recovery counted totalize twice. Koleda's chain
-buff paid sub-DPS Norma as a carry. Revenant's crit weakness paid a second stunner in full (now 15%).
-
-**Infernal Revenant gets its mechanics**, 2026-10-22 [WEAK-02] [WEAK-03]. Two generic boss
-mechanics. `weak: ["cd"]` pays each damage dealer by its crit-damage exposure. `debuffs.buildup`
-charges native anomaly carries their shortfall and cuts `utility["anomaly:*"]` surpluses. The native tag
-is required so Nangong pays nothing (owner ruling). Alice's polarity surplus is knowingly cut too
-(deferred).
-
-**A plain attacker doing the conventional job is credited by tier**, 2026-10-21 [COMP-01].
-Severian ranked below Evelyn because L4 paid a carry only for feeding declared needs, and he
-declares none. An attacker + stunner + support team now pays the attacker by tier
-(`MULT.CONVENTIONAL_FIT`). The conditions: no teammate avoids the carry, no declared `scaling`, no team-scoped
-conditional damage, no totalize, and no `join` that mandates a second carry.
-
-**Phoenix's and Jane's anomaly crit stops posing as proc damage**, 2026-10-21 [BUFF-10]
-[LUM-02]. Now `buffs["anomaly-crit"]` / `["anomaly-crit:physical"]`. These land only on covered
-anomaly damage (including Remielle's luminize on a covered morph), are cut by proc persistence on
-disorders, and are charged when they land on nobody. Jane drops to T1.5. Owner re-ruled the Vivian
-ladder to Yanagi > Aria > Jane.
-
-**Phoenix's codependency reaches the pull engine**, 2026-10-18 [CODEP-03]. `scaling.codependent`
-may be a `{ cases }` spec resolved against the best legal team. Pull engine only.
-
-**An idle pseudo-role is a cohesion ceiling, not a discount; archetype declarations take element
-qualifiers**, 2026-10-15 [TWM-03] [ARCH-06]. `Nangong/Pyrois/Sunna` lost 35% cohesion because
-Nangong's buildup buff missed. A non-DPS unit with an idle DPS pseudo-role is now capped at 0.85,
-and only when the carry is neutral for it. Declarations accept qualifiers (`rupture:!ice`,
-`anomaly:ice:!frost`), and Soukaku avoids `rupture:!ice`. `--debug` prints every cohesion term.
-
-**A team with no on-field carry is not CONVENTIONAL**, 2026-10-13 [PIPE-04].
-`Nangong/Vivian/Sunna` read as conventional with off-field Vivian as its carry. Such teams now
-drop to ×0.85. A totalize ≥ 2 carry (Hugo) counts as an off-field primary.
-
-**Roxy and Norma count as sub-DPS; Grace no longer holds the anomaly sub-DPS slot shut**,
-2026-10-12 [GAP-05] [GAP-06]. Pull engine only.
-
-**Rankings TEST 94 asserts the median AoD gap**, 2026-10-12. One home-turf boss (Miyabi on
-Bringer) could drag the mean past the floor. The median can't be moved that way. Test only.
-
-**Recommendations tests renumbered 1–51**, 2026-10-12. The numbers had gaps. Older commits
-cite the numbers of their day.
-
-**Pull engine: a priority budget**, 2026-10-12 [PULL-08]. Entries are ranked greedily the way a
-player picks pulls, and at most 2 keep High and 4 keep Medium, so a needy roster isn't a wall of
-High. `absoluteVerdicts` keeps per-unit verdicts for the owner's rulings.
-
-**Pull engine: banner T0s, join-aware coverage, the narrow-roster rating**, 2026-10-11
-[PULL-01] [PULL-05] [PULL-06] [PULL-07] [GAP-02] [GAP-03] [GAP-04]. A banner T0 is High unless
-codependency or a missing team says otherwise. One verdict per candidate feeds cards and tiles.
-Who plays together is decided by legal teams. Remielle no longer holds the anomaly sub-DPS slot.
-Support and stun are rated per team type ("Narrow: Anomaly").
-
-**Variant weaknesses wired through every layer**, 2026-10-08 [WEAK-01]. L4, the L3 stunner and
-defense bonuses, and the L2 reaction exemption still matched weaknesses by exact name, so Miyabi was
-charged off-element on Bringer. Owner ruling: full variant match ×1.30, plain ×1.15, none ×0.85,
-with a ×2.25 variant premium on the L3 DPS bonus.
-
-**UX, 2026-10-08.** A grouped header menu (**More** dropdown). [Favorite teams](ux/favorites.md):
-a ☆ on every team card, a Favorites page and a share link. Agent Teams offers unowned agents. A
-[custom Deadly Assault plan](bucketing/deadly-assault.md#custom-plans-pins) with pins, fixed teams,
-a `plan=` link, the shared `agent-picker.js` and an **Abysmal** band. No engine change.
-
-**Lenient mode no longer disqualifies where the game does not**, 2026-10-08 [LEN-01..04]. Four
-strict disqualifications become lenient-only costs. A lenient result is never labelled better than
-**OK**. Strict scoring is unchanged. See [lenient mode](engine/element-resistance.md#lenient-mode).

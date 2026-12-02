@@ -128,6 +128,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[BUFF-16]` | `../data-model/buffs-and-debuffs.md` | Flat ATK priced as its own damage multiplier (`MULT.ATK_BUFF` 1.4) |
 | `[BUFF-17]` | `../data-model/buffs-and-debuffs.md` | A stunless carry keeps 0.7 of a chain-damage buff: her teams rarely stun, and chains follow stuns |
 | `[BUFF-18]` | `../data-model/buffs-and-debuffs.md` | A chain-damage buff scales with the carry's chain centrality: 0.7 / 0.8 / 0.9 / 1.0 by `scaling.chains` |
+| `[BUFF-19]` | `../data-model/buffs-and-debuffs.md` | Trigger's stand-ins: `buffs.dmg: 3` for her stun multiplier outside stun, `damage.basic: 2.5` for her off-field damage |
 | `[BUFF-15]` | `../data-model/buffs-and-debuffs.md` | A stun multiplier is priced by percentage (weight 2 = 30% stays 2), not linearly in weight |
 | `[BUFF-14]` | `../data-model/buffs-and-debuffs.md` | A weight-1 damage tag is a third of a recipient for a matching damage-type buff, as L4 prices it |
 | `[COH-01]` | `../engine/cohesion.md` | A unit PLAYING support is judged as one, even with a DPS tag (Remielle/Orphie/Cissia) |
@@ -156,6 +157,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[SCAL-07]` | `../data-model/scaling.md` | A chain need's rate scales with its weight: 0.4 at 1, 0.7 at 2, 1.0 at 3 |
 | `[SCAL-08]` | `../data-model/scaling.md` | Declared carve-out: Sigrid's wind-anomaly need is a flat kit switch (40) when any wind source is present; refit if another unit uses it |
 | `[SCAL-09]` | `../data-model/scaling.md` | Two `scaling.dominant` carries clash: ×0.6 team factor, not a disqualification; one alone is inert |
+| `[SCAL-10]` | `../data-model/scaling.md` | `scaling.attacker` (Seed) is fed only by a non-dominant attack teammate; keep it at weight 1 |
 | `[CODEP-01]` | `../recommendations/codependency-gating.md` | The scorer reads `scaling.codependent` as a discount, not a gate |
 | `[CLS-01]` | `../data-model/mechanics-overview.md` | `:` is a classifier, and `ultimate` is exempt because its keys are orthogonal axes |
 | `[FIELD-01]` | `../data-model/pseudorole.md` | Conditional `onfield` needs a raw resolver, and `isSharedField` reads it too |

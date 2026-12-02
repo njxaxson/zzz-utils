@@ -98,8 +98,10 @@ neutral boss, one step higher breaks a different one.
 Gated at greed 2 and above. Most units have plenty of time to land a burst inside a normal stun;
 a greedy carry is the one running out of window.
 
-This is why **Lighter beats Trigger as Evelyn's stunner**. Both raise her stun multiplier, but
-only Lighter shortens recovery, and Evelyn declares a recovery need outright.
+Mechanics TEST 25 pins it on Yixuan (greedy 3, no chains need) beside Dialyn's recovery debuff. Not
+Evelyn: her chains need outranks her greed (see below), so for her the greedy extra is moot. It used to be
+pinned as "Lighter beats Trigger as Evelyn's stunner", but since [BUFF-19] Trigger edges Lighter beside
+Evelyn on a neutral boss (SCORE-178).
 
 ### What this does not reach
 
@@ -118,11 +120,26 @@ disqualification [SCAL-09].
 
 One dominant carry alone is inert. The flag is a meta-flag like `greedy`, never a need.
 
-**Dominant today:** Ye Shunguang, Sigrid, Severian, Seed and Hugo.
+**Dominant today:** Ye Shunguang, Sigrid, Severian, Seed, Hugo and Evelyn (Evelyn added 2026-12-02, owner).
 
 **Seed's pairings.** Seed is dominant, so she still pairs normally with suboptimal-but-suitable
-attackers (Nekomata, Pyrois, Evelyn, SAnby, Soldier 11, Ellen, Harumasa, Zhu Yuan, Corin, Billy,
+attackers (Nekomata, Pyrois, SAnby, Soldier 11, Ellen, Harumasa, Zhu Yuan, Corin, Billy,
 Anton). Her best partners are Cissia and Orphie.
+
+## `scaling.attacker` — fed by a non-dominant attack teammate
+
+"This carry gets more out of its team when another attacker is beside it." Paid in the L4 need
+channel, `NEED_FULFILLMENT` per weight, once per attack-role teammate that is **not** dominant.
+A dominant attacker wants to be the carry, so it feeds nothing [SCAL-10].
+
+**Declared today:** Seed, weight 1. Owner: she "succeeds or fails based on the strength of the
+mechanical interactions she forces you to use", and her `join` forces a second attacker. Her designed
+partners (Cissia, Orphie) and the suitable ones (Nekomata, Pyrois, A-rank Billy...) all pay it. Rank
+doesn't matter. Sigrid, Severian, YSG, Hugo and Evelyn don't, and they also trigger the dominant clash [SCAL-09].
+
+**Keep it at 1.** A need above 1 is charged when unmet ([SCAL-04]), and nothing *supplies* `attacker`
+through buffs or utility, so a weight of 2+ would be paid in L4 and charged in the teamwork multiplier
+at the same time.
 
 ## `scaling.maim` — fed by a teammate's Maim
 
@@ -249,8 +266,8 @@ debuff's longer stun window. Both gates are about whether the window is real, no
 `burst + scaling.recovery + max(scaling.chains, greed extra)`. Chains and greed are two reasons to want the
 same longer window, so only the stronger counts. `scaling.recovery` is a direct need for the debuff itself
 and still adds. Before this, all of them added, and the carries that stacked them (Evelyn: chains 3,
-recovery 1, greed 3) were credited more than once for one window. Mechanics TEST 25 pins it: Lighter must still
-beat Trigger as Evelyn's stunner, which is why `scaling.recovery` stays outside the max.
+recovery 1, greed 3) were credited more than once for one window. `scaling.recovery` stays outside the max
+because it is a need for the debuff itself, not a reason to want the window.
 
 **The greedy extra is 0.67 of the carry's greed** (`GREED_RECOVERY_SHARE`, 2026-11-26, SCORE-174). The full
 greed over-credited greedy-3 carries beside recovery stunners across bosses: Miyabi beside Nangong, Sunbringer
@@ -344,3 +361,24 @@ needs (`declaredNeedLoad`, `ruptureNeedLoad`, and the pull engine's `CODEPENDENT
 
 **Measured.** 1,159 rows moved, every one with two dominant carries, each at 0.598–0.602× its old
 score; 0 exceptions. Pinned by mechanics TEST 63.
+
+### [SCAL-10] The attacker need is fed only by a non-dominant attacker
+
+Resolves the last part of SCORE-178 (owner design, 2026-12-02). Seed declared `scaling: { attacker: 3 }`
+from the first mechanics milestone. The declaration was removed in a later fill-in pass on the belief that
+the engine never read it. In fact the L4 block (`need(attacker-role)`) had been there all along with no
+declarer. At weight 3 it would also have been charged as an unmet need, since nothing supplies
+`attacker` ([SCAL-04]).
+
+**The gate.** Reinstated at weight 1, paid only by attack-role teammates that are not `scaling.dominant`.
+Owner: dominant was added to tell Seed who is a suitable partner, so it should decide this too, not a
+named list. Cissia and Orphie pay it through their effective roles (pseudo-roles keep `attack`).
+
+**Measured.** 2,189 rows moved, every one a Seed team, all up, L4 only, 0 exceptions; median +5.9.
+No Seed team with a dominant partner moved, and every viable Seed team without one did. Two non-dominant
+partners pay twice (Anton/Cissia/Seed +13–15, still bottom-of-board). Typhon Trigger/Seed/Cissia 317.3 Good
+→ 323.3 Great, over Sigrid (319.5) and YSG (318.3). Calibration anchors unchanged. Pinned by mechanics
+TEST 66 and rankings TEST 117.
+
+**Evelyn made dominant** (owner, 2026-12-02). 693 rows moved, all Evelyn teams, all down, 0 exceptions: Evelyn beside
+another dominant carry took the ×0.6 clash (0.597–0.615 of the old score), and Seed + Evelyn teams lost Seed's attacker need.

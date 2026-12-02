@@ -4666,7 +4666,8 @@ function scoreNeedFulfillment(supplier, consumer, debug, options = {}) {
     const scalingAttacker = w(scaling.attacker);
     if (scalingAttacker > 0) {
         const supplierRoles = getEffectiveRoles(supplier);
-        if (supplierRoles.includes('attack')) {
+        // Only a non-dominant attacker feeds it: a dominant one wants to be the carry. [SCAL-10]
+        if (supplierRoles.includes('attack') && supplier.mechanics?.scaling?.dominant !== true) {
             const val = scalingAttacker * MULT.NEED_FULFILLMENT;
             score += val;
             if (debug) console.log(`        need(attacker-role): ${val.toFixed(1)}`);

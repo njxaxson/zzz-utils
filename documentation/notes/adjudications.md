@@ -241,6 +241,13 @@ is the worst lever. It lands only on Velina (lumen never receives it [LUM-02], a
 are already realised as vortex [BUFF-05]). **Buffing a key that lands on one teammate is not a
 way to price a unit.**
 
+### Seed never gets the conventional-fit credit
+
+Owner, 2026-12-01 (SCORE-178): the conventional-fit credit [COMP-01] means "don't penalise me for being straightforward;
+I do my job exactly as expected". Seed is not straightforward. She "succeeds or fails based on the strength of the
+mechanical interactions she forces you to use". When Seed lines look low, look at how her partner interactions are
+paid, not at the fit gate.
+
 ### Pyrois edging Seed/Cissia on UCC is correct, though unintuitive
 
 On Unknown Corruption Complex (2026-11-22, after [ELEM-01]) Norma/Pyrois/Roxy sits above Ju Fufu/Cissia/Seed.

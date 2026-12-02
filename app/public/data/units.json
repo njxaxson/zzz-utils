@@ -349,7 +349,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "damage": { "chain": 3, "chain:extra": 2, "ultimate:strong": 1 },
-            "scaling": { "chains": 3, "recovery": 1, "greedy": 3 }
+            "scaling": { "dominant": true, "chains": 3, "recovery": 1, "greedy": 3 }
         },
         "faction": "Stars of Lyra",
         "displayText": "This fire attacker specializes in chain attacks and does well when paired with her faction member Astra.",
@@ -1076,7 +1076,7 @@
         "mechanics": {
             "damage": { "ultimate:strong": 4, "chain": 2 },
             "buffs": { "atk": 3, "cd": 3, "dmg": 2 },
-            "scaling": { "dominant": true }
+            "scaling": { "dominant": true, "attacker": 1 }
         },
         "faction": "Obol Squad",
         "displayText": "Electric attack agent that demands a second attack agent on the team. Can also work well on relatively low-investment teams.",
@@ -1267,8 +1267,8 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "onfield": false,
-            "damage": { "aftershock": 3 },
-            "buffs": { "stun-multiplier": 3 },
+            "damage": { "aftershock": 3, "basic": 2.5 },
+            "buffs": { "stun-multiplier": 3, "dmg": 3 },
             "debuffs": { "defense": 2 },
             "scaling": { "cr": 3 },
             "utility": { "quick-assists": true }

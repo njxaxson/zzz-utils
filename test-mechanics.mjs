@@ -999,26 +999,37 @@ async function main() {
     // is a modest bonus. A GREEDY carry is the one that was actually running out of window, and
     // extending it lets them land damage they otherwise could not.
     //
-    // The case: Lighter and Trigger both raise Evelyn's stun multiplier, but only Lighter
-    // shortens the enemy's recovery — and Evelyn is greedy 3 and the one carry who declares
-    // `scaling.recovery` outright.
+    // The case: Yixuan (greedy 3, no chains need) beside Dialyn's recovery debuff, against a
+    // clone of herself with greed stripped. Difference of differences: how much the debuff is
+    // worth to her, minus how much it is worth to the clone, is the greed share and nothing else.
+    // Not Evelyn: her chains need outranks her greed, and only the stronger counts [SCAL-03].
+    // Not "Lighter vs Trigger": that compared two whole kits, and broke when Trigger's did. (SCORE-178)
     run('TEST 25: a recovery debuff is worth more to a greedy carry than to an ordinary one', () => {
         const boss = withBosses(bosses, 'Neutral')[0];
-        const scoreOf = (spec) => {
-            const parsed = scoreForTeamString(spec, allUnits);
+        const scoreOf = (spec, roster = allUnits) => {
+            const parsed = scoreForTeamString(spec, roster);
             assert(parsed.length === 1, `fixture ${spec} did not resolve to exactly one team`);
             return scoreTeamForBoss(parsed[0].team, boss, {});
         };
+        const patch = (roster, name, fn) => roster.map(u => u.name !== name ? u : fn(u));
+        const noGreed = u => ({ ...u, mechanics: { ...u.mechanics, scaling: { ...u.mechanics.scaling, greedy: 0 } } });
+        const noRecovery = u => ({ ...u, mechanics: { ...u.mechanics, debuffs: { ...u.mechanics.debuffs, recovery: 0 } } });
 
-        // Lighter (recovery 3) must beat Trigger (no recovery debuff) as Evelyn's stunner.
+        const yixuan = allUnits.find(u => u.name === 'Yixuan');
+        assert(yixuan.mechanics.scaling.greedy === 3 && !yixuan.mechanics.scaling.chains,
+            'fixture intent: Yixuan is greedy 3 with no chains need, so greed alone drives the bonus');
+        const spec = 'Dialyn/Yixuan/Lucia';
+        const worth = (roster) => scoreOf(spec, roster) - scoreOf(spec, patch(roster, 'Dialyn', noRecovery));
+        const greedyWorth = worth(allUnits);
+        const plainWorth = worth(patch(allUnits, 'Yixuan', noGreed));
+        assert(plainWorth > 0,
+            `Dialyn's recovery debuff must be worth something to any burst carry: ${plainWorth.toFixed(2)}`);
+        assert(greedyWorth > plainWorth,
+            `Dialyn's recovery debuff must be worth more to greedy Yixuan than to a greed-0 clone: ` +
+            `${greedyWorth.toFixed(2)} vs ${plainWorth.toFixed(2)}`);
+
+        // Dialyn keeps the top slot for Evelyn over Lighter — free ultimates plus his own recovery debuff.
         const lighter = scoreOf('Lighter/Evelyn/Astra');
-        const trigger = scoreOf('Trigger/Evelyn/Astra');
-        assert(lighter > trigger,
-            `Evelyn is greedy and wants the longer window Lighter's recovery debuff buys her, ` +
-            `so Lighter/Evelyn/Astra must beat Trigger/Evelyn/Astra: ` +
-            `${lighter.toFixed(1)} vs ${trigger.toFixed(1)}`);
-
-        // But Dialyn keeps the top slot — free ultimates plus his own recovery debuff.
         const dialyn = scoreOf('Dialyn/Evelyn/Astra');
         assert(dialyn > lighter,
             `Dialyn still outclasses Lighter for Evelyn on a neutral boss: ` +
@@ -2727,6 +2738,32 @@ async function main() {
             assert(score(u) > score(asDisplay), `${name}'s shift must raise the score over the displayed tier ${u.tier}: ${score(u)} vs ${score(asDisplay)}`);
             assert(u.tier !== u.mechanics.tiershift, `${name}'s displayed tier must stay ${u.tier}`);
         }
+    });
+
+    // TEST 66: the attacker need is fed only by a non-dominant attacker. Seed declares
+    // `scaling.attacker`; a partner pays it unless the partner is itself dominant. Gated on the
+    // flag, not on names: marking a non-dominant partner dominant switches it off. [SCAL-10]
+    run('TEST 66: attacker need — paid by a non-dominant attacker, never by a dominant one', () => {
+        const without = name => { const u = structuredClone(unitNamed(name)); delete u.mechanics.scaling.attacker; return u; };
+        const dominant = name => { const u = structuredClone(unitNamed(name)); u.mechanics.scaling = { ...u.mechanics.scaling, dominant: true }; return u; };
+        const score = team => scoreTeamForBoss(team, NEUTRAL_BOSS, {});
+        assert(unitNamed('Seed').mechanics.scaling.attacker > 0, 'fixture intent: Seed declares scaling.attacker');
+        const worth = (stunner, partner) => score([unitNamed(stunner), unitNamed('Seed'), partner])
+            - score([unitNamed(stunner), without('Seed'), partner]);
+        // (a) Non-dominant partners pay it: Cissia and Orphie (her designed partners), Nekomata, A-rank Billy.
+        // Dialyn, because Trigger/Norma/Ju Fufu leave Seed + Nekomata or Billy with no legal join arrangement.
+        for (const p of ['Cissia', 'Orphie', 'Nekomata', 'Billy']) {
+            const v = worth('Dialyn', unitNamed(p));
+            assert(v > 0, `Seed's attacker need must be paid beside ${p}, got ${v.toFixed(2)}`);
+        }
+        // (b) A dominant partner pays nothing.
+        for (const p of ['Sigrid', 'Evelyn']) {
+            const v = worth('Norma', unitNamed(p));
+            assert(v === 0, `Seed's attacker need must not be paid beside dominant ${p}, got ${v}`);
+        }
+        // (c) It is the flag that gates it: Nekomata made dominant pays nothing.
+        const domNeko = worth('Dialyn', dominant('Nekomata'));
+        assert(domNeko === 0, `the gate must read scaling.dominant, not names: dominant Nekomata paid ${domNeko}`);
     });
 
     // Summary

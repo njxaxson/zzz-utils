@@ -144,7 +144,7 @@ which is why need load switches the credit off rather than stacking on it.
 
 | Unit | Why |
 |----|----|
-| Seed | Her `join` is `["attack"]`. With Cissia or Orphie resolving as the support, `Trigger/Cissia/Seed` *is* the conventional shape, so the shape gate alone would let her through |
+| Seed | Not a straightforward carry. Owner, 2026-12-01: she "succeeds or fails based on the strength of the mechanical interactions she forces you to use". Her `join` is `["attack"]`, and with Cissia or Orphie resolving as the support, `Trigger/Cissia/Seed` *is* the conventional shape, so the `join` gate is what keeps her out. Settled; see adjudications |
 | Cissia | `scaling.buffs: 2` |
 | Pyrois | Their strong ultimate turns on only beside a wind provisioner, and they are totalize |
 | Hugo | Totalize. His real team is totalize plus double stun anyway |
