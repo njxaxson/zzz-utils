@@ -325,11 +325,10 @@
     },
     {
         "id": "knot",
-        "name": "Knot of Rebirth",
-        "shortName": "Knot of Rebirth",
-        "image": "./assets/bosses/placeholder.webp",
+        "name": "Newborn Chain",
+        "shortName": "Newborn Chain",
+        "image": "./assets/bosses/knot.webp",
         "released": 3.4,
-        "available": false,
         "favored": ["Sunbringer"],
         "mechanics": {
             "weaknesses": ["fire"],
