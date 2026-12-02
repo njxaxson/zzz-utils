@@ -8,67 +8,45 @@ Keys: `atk`, `def`, `hp`, `cr`, `cd`, `pen`, `am`, `ap`. The canonical list is `
 
 ## Scale
 
-The house 0–3 convention, **with half steps**, exactly like `tier`. Seven rungs, which is enough
-to say that Miyabi's Anomaly Proficiency is low without saying it is absent.
+The house 0–3 convention, **with half steps**, exactly like `tier`: enough to say Miyabi's Anomaly
+Proficiency is low without saying it is absent.
 
-A value **above 3** is legal for a unit deliberately off the conventional scale, the same
-licence `mechanics` already grants elsewhere. Remielle's `atk: 4` is the only one today, and it
-is not decoration: her buff is 40% of her own ATK and she needs 4,000 ATK to reach its cap,
-which is genuinely off the top of the range.
+A value **above 3** is legal for a unit deliberately off the conventional scale. Remielle's
+`atk: 4` is the only one: her buff is 40% of her own ATK and needs 4,000 ATK to cap.
 
-> **Half steps must only ever be used arithmetically.** Several tables in the scorer are
-> integer-*indexed* with no fallback — `BURST_ULTIMATE`, `CHAIN_MAGNITUDE` and friends. A 2.5
-> handed to one of those returns `undefined` and then propagates `NaN`. Never key a table by a
-> stat value.
+> **Half steps must only ever be used arithmetically.** Several scorer tables are
+> integer-*indexed* with no fallback (`BURST_ULTIMATE`, `CHAIN_MAGNITUDE` and friends); a 2.5
+> returns `undefined` and propagates `NaN`. Never key a table by a stat value.
 
 ## Defaults come from the CLASS, not the role
-
-These are different things and the difference decides what inherits what.
 
 | | what it is | examples | carries stat defaults? |
 |----|----|----|----|
 | **Class** | the one thing a unit *is*; read from tags, never changes | attack, anomaly, rupture, armorer, stun, support, defense | **Yes** |
 | **Role** | what a unit is *doing on this team*; a superset of classes | all of the above, plus `subdps`, plus pseudo-roles | **No** |
 
-A stat line is a property of the unit, not of the team it is on. Being played as a sub-DPS
-changes how much damage you deal — which is why `BASIC_DAMAGE_BY_ROLE` **does** have a `subdps`
-entry — but it does not change your ATK stat, so `STAT_BASELINE_BY_CLASS` deliberately does not.
-A load-time assertion rejects any non-class key in the table, because "add the missing `subdps`
-row" looks like an obvious tidy-up and is wrong.
+A stat line belongs to the unit, not the team: sub-DPS play changes damage dealt
+(`BASIC_DAMAGE_BY_ROLE` has a `subdps` entry) but not ATK, so `STAT_BASELINE_BY_CLASS` has none. A
+load-time assertion rejects non-class keys; "add the missing `subdps` row" is wrong.
 
 ### Always the NATIVE class, never a pseudo-role
 
-Baselines read the unit's own class tag directly. They do **not** read `getEffectiveRoles`, so a
-pseudo-role never restats a unit: Soukaku beside Miyabi is playing an anomaly agent, and her stat
-line is still a support's.
+Baselines read the unit's own class tag, **not** `getEffectiveRoles`: Soukaku beside Miyabi plays
+an anomaly agent with a support's stat line. `getStatBaseline` takes no team and cannot vary by one.
 
-The corollary is worth protecting. `getStatBaseline` takes no team and cannot vary by one,
-unlike almost everything else in the scorer. A base stat is fixed; the team-dependent part lives
-downstream, where a unit's *effective* Anomaly Proficiency rises with the Mastery its team
-supplies while its base `ap` does not move.
-
-A pseudo-role unit is genuinely somewhere between its two classes and rarely matches either, so
-the right answer is for it to **declare the overrides that matter** rather than to inherit an
-average of the two. Nangong and Soukaku both do.
-
-A unit that declares nothing takes its class row, the way `mechanics: {}` is already a complete
-kit.
+A pseudo-role unit should **declare the overrides that matter** (Nangong and Soukaku do); a unit
+that declares nothing takes its class row.
 
 ## Every anomaly agent declares `am` and `ap`
 
-Twelve native anomaly agents, plus the two pseudo-anomaly units Nangong and Soukaku. Not for
-style: those two hold *effective* anomaly roles, so they already collect reaction credit, and
-leaving their proficiency to a default would have them behaving like full anomaly agents in the
-channels that read it.
+All native anomaly agents, plus pseudo-anomaly Nangong and Soukaku: they collect reaction credit,
+so a default proficiency would make them behave like full anomaly agents.
 
 ## This is not `damage.basic`, and the two must not be collapsed
 
-They look like the same question and are not.
-
-Nearly every S-rank support's buff is **computed from one of their own stats**, so their stat
-line is the engine of what they hand out — not a claim about how hard they hit.
-
-For most of them that stat is ATK, which is why a support's ATK sits close to a carry's:
+Nearly every S-rank support's buff is **computed from one of their own stats**, so their stat line
+is the engine of what they hand out, not a claim about how hard they hit. Usually that stat is ATK,
+which is why a support's ATK sits close to a carry's:
 
 | unit | buff | needs |
 |----|----|----|
@@ -79,9 +57,8 @@ For most of them that stat is ATK, which is why a support's ATK sits close to a 
 | Soukaku | +1000 ATK | 20% of base, capped at 500, then doubled |
 | Pan Yinhu | +540 sheer | 18% of base ATK |
 
-So `stats.atk` on one of those is the **engine of their buff**. `damage.basic` is the separate,
-very low modifier that turns that ATK into damage they personally deal. They read `atk: 3` in one
-and `basic: 0` in the other, and both are correct.
+`damage.basic` is the separate, very low modifier that turns that ATK into damage they personally
+deal. `atk: 3` and `basic: 0` on the same unit are both correct.
 
 ### Two supports run on HP instead, and must override ATK down
 
@@ -90,25 +67,17 @@ and `basic: 0` in the other, and both are correct.
 | Lucia | max sheer buff | 24,000 **HP** |
 | Zhao | +1000 ATK | 27,000 **HP** |
 
-Both declare `scaling.hp` already, and both would otherwise inherit their class's high ATK
-baseline and read as ATK-driven supports. They carry an explicit `atk: 1, hp: 3` instead.
+Both carry an explicit `atk: 1, hp: 3` rather than inherit the ATK baseline. **A future support
+whose buff runs off another stat needs the same override**; nothing will warn you.
 
-Lucia's own damage is aftershock, also HP-scaled, though it is small enough not to matter here.
-
-**If a future support's buff runs off a third stat, it needs the same override.** Inheriting the
-class row silently attributes their buff to the wrong stat, and nothing will fail to warn you.
-
-The engine assumes a player has maxed these out, so a unit's declared buff weight already
-encodes the capped value. Rina is the exception that proves the rule: her buff scales off Pen
-Ratio, which only equipment supplies and which maxes easily.
+The engine assumes these stats are maxed, so a buff weight encodes the capped value (Rina's Pen
+Ratio buff maxes easily from equipment).
 
 ### Two zeroes in the table are real, not gaps
 
-`armorer.atk` and `rupture.pen` are **literally zero**, and the game says so on the character
-sheet: an armorer's page shows Laceration where ATK would be, and a rupture agent's shows Sheer
-damage where PEN would be. Armorer damage scales off DEF, so ATK gives them nothing at all.
-
-Do not "fix" either to a small non-zero value on the grounds that every unit surely has some.
+`armorer.atk` and `rupture.pen` are **literally zero**, as the character sheet shows: an armorer's
+page shows Laceration where ATK would be, a rupture agent's Sheer damage where PEN would be.
+Armorer damage scales off DEF. Do not "fix" either to a small non-zero value.
 
 ## The two anomaly stats
 
@@ -116,29 +85,19 @@ Do not "fix" either to a small non-zero value on the grounds that every unit sur
   itself is **derived**, not stored, the way `dmg` is derived from ATK.
 * **`ap`** — Anomaly Proficiency. Determines how much *damage* a proc does.
 
-Miyabi is the case that forced the distinction. Her buildup runs off crit rate and her proc
-damage off ATK and crit damage, so her AP is genuinely low for an anomaly agent — which is why
-she meshes badly with vortex and with Remielle, both of which scale on AP alone.
+Miyabi's buildup and proc damage run off crit, so her AP is genuinely low and she meshes badly
+with vortex and Remielle, both AP-scaled.
 
-**Declare the base, not the outcome.** Promeia ends up with high effective AP, but her *base* AP
-is ordinary — the lift comes from her `scaling.am: 3` converting Mastery into Proficiency. So she
-reads `ap: 2` here, and the conversion supplies the rest. Alice and Vivian are the same shape.
-Writing the finished number into the base would double-count the conversion and would stop her
-AP responding to what the team actually supplies.
+**Declare the base, not the outcome.** Promeia's *base* AP is ordinary (`ap: 2`); her
+`scaling.am: 3` converts Mastery into Proficiency for the rest. Alice and Vivian are the same shape.
+Writing the finished number into the base would double-count the conversion.
 
-Two entries are worth reading as statements rather than numbers:
-
-* **Remielle's `am: 0`.** Lumen fills no anomaly gauge at all, so she has no Mastery to speak of
-  — she is an anomaly agent who procs nothing. Her `ap: 3` still matters, because Luminize
-  multiplies her rebound by her own Proficiency. Zero here is a fact, not a placeholder.
-* **Yanagi's `am: 1.5`, below the anomaly baseline.** Her procs come from polarity in her kit
-  rather than from filling a gauge quickly, so a low buildup rate costs her much less than it
-  would cost a gauge-driven agent. Piper is the mirror at `am: 3` — spin-to-win applies physical
-  anomalies fast, and that is the whole of what she does.
-
-Her high declared `am` is a deliberate fiction and is harmless: nothing in the game buffs Mastery
-directly — supports buff *buildup* — so Mastery's only job here is to drive the derived buildup
-number.
+* **Remielle's `am: 0`** is a fact, not a placeholder: lumen fills no anomaly gauge. Her `ap: 3`
+  still matters, because Luminize multiplies her rebound by her own Proficiency.
+* **Yanagi's `am: 1.5`**, below the anomaly baseline: her procs come from polarity rather than
+  filling a gauge quickly, so a low buildup rate costs her little. Piper is the mirror at `am: 3`:
+  spin-to-win applies physical anomalies fast. Her high `am` is a deliberate, harmless fiction:
+  nothing in the game buffs Mastery directly, so its only job is to drive the derived buildup.
 
 ## Related
 
@@ -152,62 +111,55 @@ number.
 
 `computeEffectiveAP` = base `ap` plus whatever the unit's **own** `scaling.am` converts from its
 **own** `stats.am`. No teammate appears in it, because **nobody in the game hands anybody Anomaly
-Mastery** — it is a base stat set by the build. Supports buff *buildup*, which is why
-`buffs.buildup` and `stats.am` are different keys. Summing team buildup into the pool made
-Promeia, Alice and Vivian read high Proficiency beside Remielle and Velina for a reason that does
-not exist.
+Mastery**; supports buff *buildup*, a different key. Rejected: summing team buildup into the pool,
+because it gave Promeia, Alice and Vivian high Proficiency beside Remielle and Velina for no
+in-game reason.
 
 Aria keeps the two jobs of Mastery apart: `am: 3` with no `scaling.am`, so she converts
-**nothing** and reads her base `ap` straight. Her Mastery makes her proc faster instead
+**nothing** and reads her base `ap` straight; her Mastery makes her proc faster instead
 (`procRate`, `[AP-04]`). Miyabi is the same shape.
 
-Her base is **3.75**, the highest on the roster, paired with `tier: 0.5`. The two mean one thing:
-half a tier less of a unit, and a better proccer. See [adjudications](../notes/adjudications.md)
-for the ladder that forced it and how narrow the window on that 3.75 is.
+Her base is **3.75**, the highest on the roster, paired with `tier: 0.5`: half a tier less of a
+unit, and a better proccer. See [adjudications](../notes/adjudications.md) for the ladder that
+forced it and how narrow the window on that 3.75 is.
 
 ### [AP-02] Disorder damage reads proc damage; the disorder NEED does not
 
 A disorder's damage comes off the combined damage of the two procs that made it, so the flat
 "a disorder happened" bonus scales by `procDamageFactor`. Miyabi's procs run on crit rather than
-Proficiency, which is why she is both the best disorder carry in the game and a poor vortex
-partner. The bonus applies to units that also declare a `disorders` need; exempting them left the
-hardest-hitting procs in the game earning nothing.
+Proficiency: the best disorder carry in the game and a poor vortex partner. The bonus also applies
+to units that declare a `disorders` need; exempting them leaves the hardest-hitting procs earning
+nothing.
 
 **The need channel is deliberately NOT scaled by proc damage.** It prices the consumer's
-*conversion* — Miyabi turning disorders into enhanced attacks — which depends on how many
-disorders arrive, not how hard they hit. Scaling it zeroes a non-anomaly consumer with `ap: 0`
-(mechanics TEST 17) and inverts the Yanagi/Burnice rung. Do not "fix" the asymmetry; it is the
-point.
+*conversion* (Miyabi turning disorders into enhanced attacks), which depends on how many disorders
+arrive, not how hard they hit. Scaling it zeroes a non-anomaly consumer with `ap: 0` (mechanics
+TEST 17) and inverts the Yanagi/Burnice rung. Do not "fix" the asymmetry; it is the point.
 
 ### [AP-03] Luminize and Refringe scale on Proficiency, never on raw proc damage
 
 Everything Remielle does reads Proficiency. Refringe boosts **every** anomaly proc, Miyabi's
-crit-driven ones included, but the size of the increase follows the proc's AP, not its whole
-damage — so it raises Miyabi's procs far less than anyone else's.
+crit-driven ones included, but the size follows the proc's AP, not its whole damage, so it raises
+Miyabi's procs far less than anyone else's.
 
-Weighting by proc damage made crit-driven Miyabi Remielle's **best** partner, the exact inversion
-of the truth. The reading blends presence with `apFactor`: a boost at all is worth something, and
-its size is AP-scaled. Straight multiplication was too sharp and cost `Miyabi/Remielle/Vivian` its
-owner-stated number-two slot.
+The reading blends presence with `apFactor`: a boost at all is worth something, and its size is
+AP-scaled. Rejected: weighting by proc damage (makes Miyabi Remielle's **best** partner, the exact
+inversion) and straight multiplication by `apFactor` (too sharp; costs `Miyabi/Remielle/Vivian` its
+owner-stated number-two slot).
 
 ### [AP-04] Mastery is geometric, buildup buffs saturate, and the curve is anchored at 2
 
-Two things drive how fast procs land, with different shapes.
-
 **Mastery** is bounded at 3, so it needs the right step size, not a saturating curve. Owner: high
 Mastery lands roughly **20% more procs**. `MASTERY_STEP ** (am - 2)` gives `am 1.5 → 0.91`,
-`2 → 1.00`, `2.5 → 1.10`, `3 → 1.20`. An exponential `1 + H(1 - exp(-x/S))` cannot: a 20% step
-needs a ceiling of 2.1 to 5.1, far past where frost would clear `VORTEX_PRIMARY_MIN` and silently
-delete the wasted-vortex charge.
+`2 → 1.00`, `2.5 → 1.10`, `3 → 1.20`. Rejected: an exponential `1 + H(1 - exp(-x/S))`, because a 20%
+step needs a ceiling of 2.1 to 5.1, far past where frost would clear `VORTEX_PRIMARY_MIN` and
+silently delete the wasted-vortex charge.
 
 **Team buildup buffs** stack without limit, so they keep the saturating curve: non-polarity procs
-are cooldown-gated, so buildup buys the first proc *sooner* rather than an unbounded stream, and a
-second buildup buff is worth less than the first.
+are cooldown-gated, so buildup buys the first proc *sooner*, and a second buff is worth less.
 
-**Anchored on a stock anomaly agent, not on zero.** Dividing by the class's `am` baseline puts a
-baseline agent at exactly 1.0 and a low-Mastery agent below it (roster roughly 0.84–1.13), which
-is symmetric with `apFactor` letting Miyabi read 0.50.
+**Anchored on a stock anomaly agent, not on zero:** dividing by the class `am` baseline puts it at
+1.0 (roster roughly 0.84–1.13), symmetric with `apFactor` letting Miyabi read 0.50.
 
-**Lumen is off this curve entirely.** Remielle's `am: 0` says she fills no gauge and procs
-nothing; a rate below 1.0 would imply she procs slowly. `computeProcInput` returns null for her.
-See `[LUM-01]`.
+**Lumen is off this curve entirely.** Remielle's `am: 0` says she procs nothing; a rate below 1.0
+would imply she procs slowly. `computeProcInput` returns null for her. See `[LUM-01]`.

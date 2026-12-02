@@ -1,6 +1,6 @@
 # FEATURE: Ratings start from a classification baseline; mechanics adjust it
 
-**Status:** idea, not scheduled (owner, 2026-11-29). Written up during SCORE-173. Nothing here is built.
+**Status:** idea, not scheduled (owner). Written up during SCORE-173. Nothing here is built.
 
 ## The problem
 

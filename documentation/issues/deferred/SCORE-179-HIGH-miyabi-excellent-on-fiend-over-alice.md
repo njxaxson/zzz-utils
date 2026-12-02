@@ -13,7 +13,7 @@ related: [../resolved/SCORE-168-MEDIUM-full-aod-too-high-on-horizon.md]
 
 ## Symptom
 
-Owner, 2026-11-30 walk: "Miyabi is an issue here, it needs to be fixed; at the very least Nan/Alice/Yuzu
+Owner walk: "Miyabi is an issue here, it needs to be fixed; at the very least Nan/Alice/Yuzu
 should be better." Miasmic Fiend Unfathomable rates anomaly +2 and rupture +1, is weak to ether and physical,
 and favors Alice and Aria. Miyabi is ice, so off-element.
 
@@ -26,7 +26,7 @@ and favors Alice and Aria. Miyabi is ice, so off-element.
 
 Two things are wrong:
 
-* **Nangong/Miyabi/Yuzuha should be Great.** This is the owner's 2026-11-26 watch: they have played the team
+* **Nangong/Miyabi/Yuzuha should be Great.** This is the owner's earlier watch: they have played the team
   here. After the SCORE-173 round it was 352.1 Great. SCORE-168's re-anchor then lifted every anomaly team by
   about 2.3, which put it back over the 353.0 line.
 * **Nangong/Alice/Yuzuha should beat it.** Alice is favored on this boss and on-element; Miyabi is neither.

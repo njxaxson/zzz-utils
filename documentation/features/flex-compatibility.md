@@ -1,6 +1,6 @@
 # FEATURE: Flex compatibility on units
 
-**Status:** for later consideration (owner, 2026-11-03). A data annotation plus a UI default, and
+**Status:** for later consideration (owner). A data annotation plus a UI default, and
 possibly an engine reading later. Nothing is built.
 
 ## The problem
@@ -25,7 +25,7 @@ Which agents start as FLEX is hard-coded today, to Nicole alone, in two places t
 
 Annotate each unit's flex compatibility in `units.json` as a weight, and drive the UI from it.
 
-* **New field** `flex`, a weight from 0 to 3 (owner, 2026-11-03):
+* **New field** `flex`, a weight from 0 to 3 (owner):
 
   | Weight | Meaning | UI behaviour |
   |----|----|----|

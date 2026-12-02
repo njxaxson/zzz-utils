@@ -12,7 +12,7 @@ tags: [COMP-05, COMP-01]
 
 ## Symptom
 
-Owner, 2026-11-30 walk (Thrall): "Komano doesn't get this credit, too? He should be receiving it, no? If not,
+Owner walk (Thrall): "Komano doesn't get this credit, too? He should be receiving it, no? If not,
 we can fix that - make a note to investigate."
 
 On Wandering Hunter, Komano (T2.5 fire rupture) fell from Good 297.2 to **OK 281.6**. Over the same period

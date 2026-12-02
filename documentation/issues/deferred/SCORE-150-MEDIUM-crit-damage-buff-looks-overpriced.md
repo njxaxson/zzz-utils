@@ -31,7 +31,7 @@ behind some razor margins, for example Ju Fufu beside YSG in rankings TEST 4.
 
 ## Measured, not applied
 
-Tried on 2026-11-03 with `CD_BUFF` 0.25 (about the formula estimate) and the
+Tried with `CD_BUFF` 0.25 (about the formula estimate) and the
 [PIPE-05] factor at 0.969:
 
 * It opened the then-closed TEST 4 window and passed the Thrall band check (then bucketing TEST 5, now rankings TEST 106).

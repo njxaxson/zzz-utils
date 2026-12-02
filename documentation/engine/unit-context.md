@@ -53,36 +53,23 @@ the data; a raw unit never has them, which is exactly what the fallback branches
 
 ### [CTX-01] Resolving onto the unit was shared mutable state, and nothing pinned the cleanup
 
-The engine used to write all seven fields directly onto the objects parsed from `units.json`,
-then remove them again in a `cleanupRoles()` closure hand-called on four separate exit paths.
-Those unit objects are parsed once per process and handed out by reference to every team, so a
-pass was writing to global state that roughly 7,000 other teams shared.
+**Do not write resolved fields onto the objects parsed from `units.json`.** They are parsed once
+per process and handed out by reference to every team, so a write is global state shared by
+thousands of teams. Resolving onto them, with a hand-called cleanup on each exit path, means:
 
-Three defects followed from that, in increasing order of how reachable they were:
+* **No parallelism.** Two workers scoring different teams would write the same objects.
+* **Cross-call contamination.** Without `try/finally`, a throw anywhere in the layers leaves the
+  fields in place for the *next* `scoreTeamForBoss` call to read as its own.
+* **An unpinned cleanup.** A new early return leaks without any suite noticing.
 
-* **No parallelism was possible.** Two workers scoring different teams would have been writing
-  the same 62 objects.
-* **There was no `try/finally`.** A throw anywhere in the six layers left all six fields in place,
-  and the *next* `scoreTeamForBoss` call read them as if they were its own. Cross-call
-  contamination, reachable today, silent when it happened.
-* **The cleanup was unpinned.** No test asserted it ran, and a fifth early return added later
-  would have leaked without any suite noticing.
+`_morphedElement` is written and deleted by the lumen morph search across recursive calls. Both
+recursive calls re-enter `scoreTeamContexts` with the **same** context array, so the morph state
+survives re-entry by construction. Its `delete` inside the search stays, because
+`isUnmorphedLumen` reads the field's absence as the recursion terminator; that is the algorithm,
+not hygiene.
 
-`_morphedElement` was already the awkward one: it is written and deleted by the lumen morph
-search across recursive calls, and was deliberately excluded from `cleanupRoles` because clearing
-it from an inner pass wiped an outer lumen unit's target mid-search. Splitting the entry point in
-two fixed that by construction — both recursive calls now re-enter `scoreTeamContexts` with the
-**same** context array, so the morph state survives re-entry without anything special. Its
-`delete` inside the search stays, because `isUnmorphedLumen` reads the field's absence as the
-recursion terminator; that is the algorithm, not hygiene.
-
-The replacement is pinned by TEST 35 in `test-mechanics.mjs` and, more bluntly, by the five test
-suites deep-freezing the roster after load (`deepFreeze` in `lib/data.js`) — any surviving write
-throws rather than landing. The freeze is deliberately *not* inside `loadUnits`, so that mutating
-the roster in memory and re-scoring, which
-[agent notes](../notes/agent-notes.md) calls the second most efficient probe in this repo, still
-works in ad-hoc CLI scripts.
-
-The change was proved behaviour-neutral the way this repo requires: a byte-identical
-`score-dump.mjs` corpus (137,942 rows) and a regenerated `calibration.json` whose only changed
-fields were `generated` and `engineFingerprint`.
+Pinned by TEST 35 in `test-mechanics.mjs` and, more bluntly, by the five test suites
+deep-freezing the roster after load (`deepFreeze` in `lib/data.js`): any write throws rather than
+landing. The freeze is deliberately *not* inside `loadUnits`, so that mutating the roster in
+memory and re-scoring, which [agent notes](../notes/agent-notes.md) calls the second most
+efficient probe in this repo, still works in ad-hoc CLI scripts.

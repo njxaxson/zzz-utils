@@ -112,36 +112,21 @@ above a floor on Wandering Hunter.
 
 **The term is applied flat, not scaled by the teamwork multiplier.** `scoreTeamForBoss` computes
 `rawScore * teamwork + archetype`, so its bite is the same on cohesive and incohesive teams. That
-is deliberate — see [declared archetypes](../data-model/declared-archetypes.md). Any phrasing
-claiming it is "scaled by the teamwork multiplier" is stale.
+is deliberate — see [declared archetypes](../data-model/declared-archetypes.md).
 
-### [ARCH-05] The titled off-shill bonus is half the shill bonus, and used to be double it
+### [ARCH-05] The titled off-shill bonus is half the shill bonus
 
-**Retired 2026-11-25** (owner): graded shill ratings [SHILL-02] supersede it. The note below is history.
+**Retired** (owner ruling): graded shill ratings [SHILL-02] supersede the titled off-shill bonus,
+and no such constant remains. What below still governs current code:
 
-A titled carry that is on-element against a boss shilling a **different** DPS archetype collects
-`TITLED_OFF_SHILL_BONUS`. The credit is real: a Void Hunter on a boss built for somebody else is
-still worth bringing, where an ordinary carry gets nothing. It is **derived** from
-`SHILL_MATCH_BONUS` (half), so "off-shill credit < on-shill credit" cannot break by editing one
-constant; as a bare `15` against 8 it once made Ye Shunguang and Yixuan prefer Miasmic Fiend over
-bosses shilling their own archetype.
-
-**Only a titled T0 collects it** (owner, 2026-11-17). The bonus says a titled T0 outclasses an
-ordinary T0; a titled unit below T0 no longer excels beyond the norm, so it gets nothing. Since
-3.4 that excludes Miyabi (T0.5), whose lines lost it on Infernal Revenant, the one boss where she
-is on-element under another archetype's shill.
-
-**Remielle triggers this rule**, which is not obvious — she is lumen and no boss is lumen-weak.
+**Remielle reads as a teammate's element.** She is lumen and no boss is lumen-weak, but
 `getElement` reads `_morphedElement` first, so Attribute Mutation makes her read as a teammate's
-element, and beside Nangong she is on-element on every ether-weak boss; Miasma Priest is the only
-one shilling a non-anomaly DPS archetype. Yixuan still ranks Fiend above Priest on legitimate
-grounds: Fiend is weak to ether **and** physical, covering Yixuan, Lucia and Dialyn.
+element: beside Nangong she is on-element on every ether-weak boss.
 
-**The same rule governs element.** A pseudo-DPS (Nangong) is never the carry in the team element
-factor: it moves the factor by a quarter rate, a native sub-DPS by half, the carry by the full
-rate, in any team order [ELEM-01]. Pinned by mechanics TEST 57.
+**A pseudo-DPS is never the carry in the team element factor.** Nangong moves it by a quarter
+rate, a native sub-DPS by half, the carry by the full rate, in any team order [ELEM-01]. Pinned by
+mechanics TEST 57.
 
-**No cut for a second on-element DPS** (owner, 2026-11-19). Before the element factor, the L3 bonus
-dropped to 0.6 for each on-element DPS after the first on two-weakness bosses, an anomaly holdover
-that hit every archetype and depended on team order. Rankings TEST 82 holds Miyabi/Vivian/Nicole and
-Nangong/Miyabi/Vivian as one rung.
+**No cut for a second on-element DPS** (owner ruling). Do not discount each on-element DPS after
+the first: it is an anomaly holdover that hits every archetype and depends on team order. Rankings
+TEST 82 holds Miyabi/Vivian/Nicole and Nangong/Miyabi/Vivian as one rung.

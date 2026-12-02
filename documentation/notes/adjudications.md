@@ -127,11 +127,11 @@ armorer counts the same as a stunner toward another armorer's Maim builder count
 **Complaint:** on Miasma Priest (weak to ether, rupture +2), off-element Starlight Billy and Banyue sat
 in Good, under on-element Pyrois (Great) and Aria (Excellent).
 
-**Ruling (owner, 2026-11-25):**
+**Ruling (owner):**
 
 * In ZZZ, being on-archetype matters much more than being on-weakness, though hitting a resisted
   element is worse than a resisted archetype. A 4:1 weight of element over archetype is
-  unprincipled. Re-fitted as [ELEM-01] 0.12 → 0.08, +2 at 10% and [SHILL-03].
+  unprincipled. Priced by [ELEM-01] and [SHILL-03].
 * Priest is **not** anti-attack or anti-anomaly. It is ice-resistant to shaft Miyabi, Zhu Yuan was
   the intended fallback for players without Yixuan, and Vivian teams were meant to stay usable. Do
   not rate Priest's attack or anomaly negative.
@@ -144,7 +144,7 @@ in Good, under on-element Pyrois (Great) and Aria (Excellent).
 **Complaint:** Norma/Roxy/Hugo beats Miyabi's best team on Infernal Revenant, which breaks the rule
 that every ice DPS except Ellen beats Hugo (rankings TEST 101).
 
-**Ruling (owner, first stated 2026-11-17 for Roxy on Horizon, generalised 2026-11-25):** a Hugo team
+**Ruling (owner):** a Hugo team
 with an on-weakness sub-DPS beside him is not Hugo himself competing. On Revenant, Roxy (wind) is
 on-weakness, and Norma is a high-tier sub-DPS too. Any such team may beat Miyabi. The principle that
 holds is narrower: Hugo in a vacuum loses to Miyabi. TEST 101 excludes those teams from Hugo's best
@@ -155,7 +155,7 @@ on every boss.
 **Complaint:** Nangong/Miyabi/Yuzuha dropped from Excellent to Great on Revenant when anomaly
 became a −1 rating there [SHILL-02].
 
-**Ruling (owner, 2026-11-25):** that is the correct result, and the old Excellent was "always a bit of
+**Ruling (owner):** that is the correct result, and the old Excellent was "always a bit of
 a bug". NMY in Great is within expectation, and no Miyabi team should be Excellent there. It is still
 the best anomaly team by a clear margin. Pinned by rankings TEST 100 (a).
 
@@ -179,10 +179,7 @@ Both uses were converted to real mechanics (Bringer → `weaknesses: ["ice:frost
 to ship 3.2 on time… we should not be removing these capabilities, they are CRITICAL as a backup
 mechanism." `favored` is a separate claim, and a real one.
 
-**First use (2026-11-22 to 2026-11-26):** The Blasphemer carried `shillIntensity: 5` as the
-release-deadline escape hatch, so the favoured Phoenix would beat Sunbringer (464.9 to 449.1). It was retired
-by SCORE-171 once calibration targets [CAL-05] and the tier shift [PIPE-09] made it unnecessary: Phoenix
-434.5 vs Sunbringer 433.0 without it. **The field stays available**, per the ruling above.
+No boss uses it today. When one does, it is a stopgap to be replaced by a real mechanic.
 
 ### Rupture's mid-range sitting 28% below attack is not a defect
 
@@ -243,21 +240,20 @@ way to price a unit.**
 
 ### Seed never gets the conventional-fit credit
 
-Owner, 2026-12-01 (SCORE-178): the conventional-fit credit [COMP-01] means "don't penalise me for being straightforward;
+Owner: the conventional-fit credit [COMP-01] means "don't penalise me for being straightforward;
 I do my job exactly as expected". Seed is not straightforward. She "succeeds or fails based on the strength of the
 mechanical interactions she forces you to use". When Seed lines look low, look at how her partner interactions are
 paid, not at the fit gate.
 
 ### Pyrois edging Seed/Cissia on UCC is correct, though unintuitive
 
-On Unknown Corruption Complex (2026-11-22, after [ELEM-01]) Norma/Pyrois/Roxy sits above Ju Fufu/Cissia/Seed.
+On Unknown Corruption Complex Norma/Pyrois/Roxy sits above Ju Fufu/Cissia/Seed.
 Owner: prima facie wrong, but Pyrois is propped up by two killer stunners, and Norma/Astra is only just
 enough over Cissia/Seed. "The result is right but highly unintuitive." Do not fix it; Seed's own
-baseline is a separate issue. (Claret also trailed Pyrois there until Maim was re-sized [ARM-07]; she
-now leads him, 356.7 to 343.5.)
+baseline is a separate issue.
 
 ### `RUPTURE_ATK_EFFICIENCY` models a game fact; it is not a lever
 
 Rupture carries convert ATK buffs at a third (`RUPTURE_ATK_EFFICIENCY`, 0.33) because of how sheer
-damage scales in the game. Owner, 2026-11-22: it models actual game facts and cannot be adjusted.
+damage scales in the game. Owner: it models actual game facts and cannot be adjusted.
 When rupture lines look under-credited, look elsewhere (no-fuss credit, shill credit).

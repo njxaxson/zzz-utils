@@ -29,20 +29,20 @@ That is correct output arrived at *without* the mechanic.
 The mechanic is **not going to be added at this time** — owner ruling. Do not reach for `scaling.greedy` to
 express it; they are different questions.
 
-## HP Debt and Fixed DMG
+## Embermark and Emberburst, beyond the return
 
-Sunbringer (3.4) banks 75% of the final damage from her enhanced skills and ultimates as "HP
-Debt" (Ember Scar), then releases it as Fixed DMG that no buff or debuff can change. It is
-modelled as `damage.enhanced`, because none of its distinctive properties is visible to this
-engine:
+Sunbringer's Embermark records damage she deals, and Emberburst releases a share of it. The
+**return itself is modelled**: `damage.scar: 3` multiplies her burst weight [BURST-02] (the key
+keeps the mechanic's original "scar" name). What isn't modelled is everything else about the
+release, because none of it is visible to this engine:
 
-* The banked amount already reflects the buffs active when the tracked hit landed, so a buff is
+* The recorded amount already reflects the buffs active when the tracked hit landed, so a buff is
   worth the same proportion either way.
 * The execute only works on normal enemies, and the engine only scores boss fights.
 * Her version does not ignore shields, and bosses have no shield model.
 * The burst model does not know where a burst lands relative to the stun window.
 
-Give it a dedicated key only when one of these happens:
+Model more of it only when one of these happens:
 
 * A boss shield model exists **and** a unit's debt ignores shields.
 * Non-boss content is scored, which is where the execute applies.
@@ -53,7 +53,7 @@ Give it a dedicated key only when one of these happens:
 ## Small flat resource bonuses
 
 Flat grants of a resource, such as Energy, Decibels, Adrenaline or Sharpness, are not modelled
-(owner, 2026-11-08). Their effect on outcomes is too small to price. Examples: Robin's one-time 3000
+(owner ruling). Their effect on outcomes is too small to price. Examples: Robin's one-time 3000
 decibels on entering battle, which (as a supportive unit) only lets her start her buffs early, and the 20 Sharpness her
 Ultimate refunds to armorers. Ultimate **provision** (`utility.ultimates`) is different and is
 modelled: it is a repeatable, carry-facing share of an ultimate, not a one-off top-up.
@@ -109,4 +109,4 @@ In practice it is currently **unreachable** for one:
 | The electric **buff** | **Nobody** |
 
 So the pair cannot complete. This is a roster gap, not a code defect, and it closes on its own
-the day an electric element buffer is released.
+the day an electric element buffer is released.

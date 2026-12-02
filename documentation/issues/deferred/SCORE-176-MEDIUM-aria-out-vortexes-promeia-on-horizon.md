@@ -13,7 +13,7 @@ related: [../resolved/SCORE-168-MEDIUM-full-aod-too-high-on-horizon.md]
 
 ## Symptom
 
-Owner, 2026-11-29: "Aria gets +107 on Horizon from vortex alone?!" Scorched Horizon is the wind-state boss,
+Owner: "Aria gets +107 on Horizon from vortex alone?!" Scorched Horizon is the wind-state boss,
 designed to favour Promeia (pure ice, the strongest vortex element). The engine pays Aria (ether) about twice
 Promeia's vortex there:
 

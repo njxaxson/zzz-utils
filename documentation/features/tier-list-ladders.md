@@ -1,6 +1,6 @@
 # FEATURE: "How we ladder" on the tier list
 
-**Status:** proposed (owner, 2026-11-16). Needs in-depth design before implementation. Nothing is
+**Status:** proposed (owner). Needs in-depth design before implementation. Nothing is
 built.
 
 ## The problem

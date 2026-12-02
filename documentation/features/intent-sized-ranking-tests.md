@@ -1,6 +1,6 @@
 # FEATURE: Intent-sized ranking tests, split by archetype
 
-**Status:** proposed (owner, 2026-11-19). Test tooling only; no engine or data change. Nothing is
+**Status:** proposed (owner). Test tooling only; no engine or data change. Nothing is
 built.
 
 Two changes to `test-rankings.mjs` that belong together:
@@ -39,7 +39,7 @@ The suite reports all three rows the same way, as `FAIL`. Sorting real failures 
 most of the work after a release.
 
 The owner's own expectations are already sized. From the
-[top-teams review](../../matchups/top-teams-review.md) (calibrated preview scores, 2026-11-19):
+[top-teams review](../../matchups/top-teams-review.md) (calibrated preview scores):
 
 | Expectation as the owner wrote it | Today | What a test would need to say |
 |----|----|----|

@@ -18,7 +18,7 @@ with many attackers preferring a strong stunner like Dialyn or Norma (etc.) and 
 ## Sigrid against Severian
 
 The two season-3 attackers are close, and which one leads is decided by the boss's element
-(owner, 2026-11-16). Compared on each one's best team:
+(owner). Compared on each one's best team:
 
 | Boss weakness | Leads | Why |
 |----|----|----|
@@ -27,7 +27,7 @@ The two season-3 attackers are close, and which one leads is decided by the boss
 | wind only | Severian | on-element |
 | both ice and wind | even (one rank band) | Thrall & Sobek, Scorched Horizon, Infernal Revenant |
 
-Measured 2026-11-18, it holds on every boss where both are viable except **Miasmic Fiend
+It holds on every boss where both are viable except **Miasmic Fiend
 Unfathomable**, where Severian leads by about two bands. That is expected (owner): Fiend resists fire,
 which benches Norma, Sigrid's best stunner, while Severian's best stunners are unaffected.
 

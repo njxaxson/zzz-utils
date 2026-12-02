@@ -23,7 +23,7 @@ and rupture's target from 385 to 394 (SCORE-173), Starlight Billy sits between t
 | Severian | Dialyn/Severian/Sunna | 392 Excellent |
 | Yidhari | Norma/Yidhari/Lucia | 385 Excellent |
 
-The [COMP-05] note from 2026-11-22 already allowed it ("Billy may pass Severian there"), but the owner
+The [COMP-05] note already allowed it ("Billy may pass Severian there"), but the owner
 calls it a problem.
 
 ## Reproduction

@@ -42,42 +42,35 @@ place they currently do not — see `documentation/issues/` for what is filed.
 ### [PULL-03] The recovery debuff reads the scorer's burst model
 
 A recovery debuff is worth what the extra window length buys, so it is priced against the
-consumer's burst. This used to be a `Math.max` over the consumer's `mechanics.damage` values,
-floored at 1 — the exact anti-pattern
-[damage-and-burst](../data-model/damage-and-burst.md) records as "the real content of a whole
-issue": it picks the biggest *number*, not the biggest *instrument*, and `chain: 3` and
-`ultimate:strong: 3` are four rungs apart.
+consumer's burst model, not a `Math.max` over the consumer's `mechanics.damage` values. That max is
+the anti-pattern [damage-and-burst](../data-model/damage-and-burst.md) warns about: it picks the
+biggest *number*, not the biggest *instrument* (`chain: 3` and `ultimate:strong: 3` are four rungs
+apart), saturates at 3 for nearly every carry, and lets a stunner clear the synergy threshold with
+a carry it has nothing to do with (Severian beside Nangong; on the burst model he is a 1.33 and
+the pair never qualifies).
 
-In practice it saturated at 3 for nearly every carry, so it paid a flat rate and the real
-differentiation came from whatever generic stunner terms happened to land beside it. The visible
-symptom was a stunner pairing with a carry it has nothing to do with: Severian, whose only
-damage keys are `ultimate:strong: 2` and `chain: 3`, cleared the 15-point synergy threshold
-against Nangong on exactly 9 points of recovery × 3 plus 6 points of generic daze, and the pull
-engine reported "Severian has mechanical synergy with your Nangong". On the burst model he is a
-1.33, the pair lands at 10 and never qualifies.
-
-It now calls `getMaxBurstWeight` and mirrors the scorer's recovery branch — burst plus chains
+It calls `getMaxBurstWeight` and mirrors the scorer's recovery branch — burst plus chains
 scaling, totalize, and recovery scaling. The scorer's greed bonus is deliberately left out: it
 is gated on team context this heuristic does not have.
 
 ### [PULL-04] A carry's self-targeted buff is credited to the teammate who switches it on
 
 Severian gives himself +30% DMG when another teammate is wind. Asked how well Roxy fits him,
-the pull engine now counts that passive, because Roxy is what turns it on. Dialyn and Norma do not
-switch it on, and their fit for him is unchanged. Crit keys are priced with the same per-point weights as a teammate's crit buff; a self `dmg` at 2
+the pull engine counts that passive, because Roxy is what turns it on. Dialyn and Norma do not
+switch it on, so their fit for him gets nothing from it. Crit keys are priced with the same per-point weights as a teammate's crit buff; a self `dmg` at 2
 per point for a DPS. That is the one place `dmg` is scored here: a supplier's `dmg` reaches every
 carry alike and carries no signal, but a self-targeted conditional one is switched on only by
 specific teammates, and that switch is the signal. Resolved against the two-unit team this
 heuristic already uses.
 
 Every read of a unit's buffs in `pull-engine.js` goes through `getTeammateBuffs`, which leaves the
-self-targeted ones out. Two reads would otherwise have gone wrong:
+self-targeted ones out. Otherwise two reads go wrong:
 
-* the anti-synergy rule above would have read his wind case as a team need and cut every
-  non-wind stunner's fit for him to a fifth — Dialyn from 8.7 to 2;
-* the dependency check would have told a codependent unit with such a buff to pull a wind
-  teammate before it can work.
+* the anti-synergy rule above would read his wind case as a team need and cut every non-wind
+  stunner's fit for him to a fifth;
+* the dependency check would tell a codependent unit with such a buff to pull a wind teammate
+  before it can work.
 
-Recommendations TEST 47 pins both, and was checked by breaking each read in turn. See
+Recommendations TEST 47 pins both. See
 [`[BUFF-09]`](../data-model/buffs-and-debuffs.md).
 

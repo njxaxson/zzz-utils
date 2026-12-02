@@ -9,8 +9,7 @@ is derived from what actually went wrong repeatedly, not from theory.
 
 Almost every change to `team-scorer.js` has a **wide blast radius**. The corpus is roughly
 7,000 legal teams across 18 bosses, so a structural change routinely moves several thousand
-scores. Recent structural changes moved 2,171, 2,564, 3,665, 7,575 and once 33,957 rows. There
-is no such thing as a local change to a layer.
+scores, and occasionally the whole corpus. There is no such thing as a local change to a layer.
 
 That is why the working method is not "make the change and run the tests". It is:
 
@@ -66,8 +65,8 @@ there, the defect is the term's magnitude, not the mechanism.
 ## Predictions: enumerate the way the code does
 
 The most repeated mistake in this record is predicting by **tag** when the code being changed
-reads **effective roles**. It has failed twice in the engine with 225 and 1,456 exceptions, and
-once more inside a verification script. Check both directions — units with the tag and a
+reads **effective roles**. It has failed twice in the engine and once inside a verification
+script ([known pitfalls](known-pitfalls.md#predicting-by-tag-when-the-code-reads-roles)). Check both directions — units with the tag and a
 contradicting pseudo-role, and units with the pseudo-role and a contradicting tag — and
 remember that a pseudo-role can be conditional.
 
@@ -77,8 +76,7 @@ fails silently and upward. Grep the identity comparisons before adding a tier, a
 comparing factors.
 
 Also expect `score-delta.mjs` and a property check over the corpus to disagree on structural
-changes — the delta excludes rows that were already non-viable. One measurement saw 7,164
-against 7,575. Not a discrepancy.
+changes: the delta excludes rows that were already non-viable. Not a discrepancy.
 
 And **re-dump the baseline** if anyone has edited the data since your last dump. A delta once
 carried ten unexplained rows that turned out to be someone else's data edit landing in a stale
@@ -137,8 +135,7 @@ against raw scores. The exact commands are in CLAUDE.md. Never hand-edit
   of which can go to only one unit). A count must be paid **once**, to the unit it is routed to,
   which is the primary DPS (owner). Treating Astra's and Norma's free chains as a rate paid them in
   full to the carry *and* to every sub-DPS, Norma's own chain need included, and three sessions of
-  stunner ladders were tuned around that double-provisioning before the owner spotted it
-  (2026-11-17, [SCORE-156]).
+  stunner ladders were tuned around that double-provisioning before the owner spotted it.
 
 ## Writing it up
 

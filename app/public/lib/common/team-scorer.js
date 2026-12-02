@@ -276,7 +276,7 @@ const BURST_LUMINIZE = { 1: 1.6, 2: 2.1, 3: 3.0 };
 // Maim is the armorer's inherent burst, fired at will, carried by the role rather than by an
 // explicit `damage.maim` - no unit annotates one. [ARM-07]
 const BURST_MAIM = 1.5;
-// A scar (Sunbringer's ember scar) records the damage dealt and returns a share of it on detonation, so it scales the
+// A scar (Sunbringer's Embermark) records the damage dealt and Emberburst returns a share of it, so it scales the
 // whole burst rather than adding an instrument. Rung 3 is the ~40% return. [BURST-02]
 const BURST_SCAR_RETURN = { 1: 0.15, 2: 0.25, 3: 0.4 };
 

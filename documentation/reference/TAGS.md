@@ -34,18 +34,9 @@ the first is a note nobody points at any more — delete the note, leave the num
 
 ## What earns a tag
 
-A tag is for reasoning that a maintainer needs *occasionally* and that would otherwise be
-deleted by someone who thought it was noise.
-
-| Stays in the code, untagged | Becomes a tag |
-|----|----|
-| What a non-obvious line does, in one line | Anything narrating a past state of the code |
-| A magic number's units or range | Anything arguing against a change ("do not rename it back") |
-| A `TODO` naming a real, current gap | Anything with dates, test numbers, or defect history |
-| The file header — one sentence | Anything over about four lines |
-
-The test: if it explains **the code**, it stays and gets shorter. If it explains **why the code
-isn't something else**, it becomes a tag.
+Reasoning a maintainer needs *occasionally*, about **today's** code: if it explains the code, it
+stays in the code and gets shorter; if it explains why the code isn't something else, it becomes a
+tag. History, dates and measurements go in neither (CLAUDE.md "Writing documentation").
 
 ## Prefixes
 
@@ -92,150 +83,150 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 
 | Tag | File | Summary |
 |----|----|----|
-| `[FUND-01]` | `../concepts/elements-and-roles.md` | `isDamageDealer` is narrower than `isDPS` — a subdps is a damage dealer even when tagged `stun` |
+| `[FUND-01]` | `../concepts/elements-and-roles.md` | isDamageDealer is deliberately narrower than isDPS |
 | `[LUM-01]` | `../concepts/lumen.md` | Lumen is exempt from the subdps "no reaction" cohesion charge |
-| `[LUM-02]` | `../concepts/lumen.md` | No proc-damage buff reaches lumen, by any route (anomaly crit is the one exception, `[BUFF-10]`) |
-| `[DISO-01]` | `../concepts/disorder-supply.md` | Do not net polarity provision against element-cycling supply |
-| `[DISO-02]` | `../concepts/disorder-supply.md` | A carry's own disorder buff implies a disorder need: paid in L4, never a teamwork need |
-| `[ARM-01]` | `../concepts/armorer-laceration-gash-maim.md` | Defense shred is a full-value armorer lever, not a `pen`-tier one |
+| `[LUM-02]` | `../concepts/lumen.md` | No proc-damage buff reaches lumen, by any route |
+| `[DISO-01]` | `../concepts/disorder-supply.md` | Do not net polarity against cycling supply |
+| `[DISO-02]` | `../concepts/disorder-supply.md` | A carry's own disorder buff implies a disorder need, paid but never required |
+| `[ARM-01]` | `../concepts/armorer-laceration-gash-maim.md` | Defense shred is a full-value armorer lever |
 | `[ARM-03]` | `../concepts/armorer-laceration-gash-maim.md` | A DEF buff is a primary lever in the damage-lever dependency |
 | `[ARM-04]` | `../concepts/armorer-laceration-gash-maim.md` | The second armorer is paid like a sub-DPS |
 | `[ARM-05]` | `../concepts/armorer-laceration-gash-maim.md` | One shared pool, one Maim |
 | `[ARM-06]` | `../concepts/armorer-laceration-gash-maim.md` | Two armorers with no stunner are a no-stunner team |
-| `[CTR-01]` | `../concepts/counter-assist.md` | `CONTROL_QUICKTIME` is 17, just above the rest of its family (formerly `[ARM-02]`, retired) |
-| `[CTR-02]` | `../concepts/counter-assist.md` | Counter Assist is a role default plus an explicit `mechanics.counterAssist` override |
-| `[DEFA-01]` | `../concepts/defensive-assists.md` | Limited units sit out one rotation; requirement is min(R, rotation), count is defensive units in it |
-| `[DEFA-02]` | `../concepts/defensive-assists.md` | A `rotations: "selfish"` unit takes every assist; only its own assist type counts |
+| `[CTR-01]` | `../concepts/counter-assist.md` | `CONTROL_QUICKTIME` is 17, just above the rest of its family |
+| `[CTR-02]` | `../concepts/counter-assist.md` | Counter Assist is a role default plus an explicit override |
+| `[DEFA-01]` | `../concepts/defensive-assists.md` | One rotation for requirement and count |
+| `[DEFA-02]` | `../concepts/defensive-assists.md` | A selfish unit's assist type decides the whole chain |
 | `[ARCH-01]` | `../archetypes/README.md` | Stunless shill credit sizing |
-| `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS; in the element factor a pseudo-DPS counts a quarter rate, never as the carry |
+| `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS |
 | `[ARCH-03]` | `../archetypes/README.md` | The monoshock calibration override |
-| `[ARCH-04]` | `../archetypes/README.md` | Archetype fit calibration (`intended` = 0, `avoid` = -40); notes a stale comment contradiction |
-| `[ARCH-05]` | `../archetypes/README.md` | **Retired 2026-11-25** — the titled off-shill bonus; superseded by [SHILL-02] |
-| `[ARCH-06]` | `../data-model/declared-archetypes.md` | Archetype declarations can be narrowed by the carry's element or variant (`rupture:!ice`) |
-| `[BUFF-01]` | `../data-model/buffs-and-debuffs.md` | Supplier buffs a damage type the consumer deals — not a need/provision channel |
+| `[ARCH-04]` | `../archetypes/README.md` | Archetype fit calibration: intended is zero, avoid is -40 |
+| `[ARCH-05]` | `../archetypes/README.md` | **Retired**, superseded by [SHILL-02]: The titled off-shill bonus is half the shill bonus, and used to be double it |
+| `[ARCH-06]` | `../data-model/declared-archetypes.md` | The qualifier grammar |
+| `[BUFF-01]` | `../data-model/buffs-and-debuffs.md` | Supplier buffs a damage type the consumer deals |
 | `[BUFF-02]` | `../data-model/buffs-and-debuffs.md` | Anomaly crit-damage efficiency is 30%, not 0% |
-| `[BUFF-03]` | `../data-model/buffs-and-debuffs.md` | Chain damage buff priced on its own dial, not the provision rate, by percentage (1/2/3 → 1.0/1.25/1.5) |
-| `[BUFF-04]` | `../data-model/buffs-and-debuffs.md` | `BUFF_IMPACT` is one table sourced from `MULT`, so L4 and cohesion cannot disagree |
-| `[BUFF-05]` | `../data-model/buffs-and-debuffs.md` | The three senses of an anomaly buff, and the traps on the bare `anomaly` key |
+| `[BUFF-03]` | `../data-model/buffs-and-debuffs.md` | Chain damage buff is priced on its own dial, not the provision rate |
+| `[BUFF-04]` | `../data-model/buffs-and-debuffs.md` | BUFF_IMPACT is one table, sourced from MULT |
+| `[BUFF-05]` | `../data-model/buffs-and-debuffs.md` | The three senses of an anomaly buff, and the bare key |
 | `[BUFF-06]` | `../data-model/buffs-and-debuffs.md` | A damage-type buff is rated by how central the type is to its kit |
-| `[BUFF-07]` | `../data-model/buffs-and-debuffs.md` | Three anomaly buffs, three gates, all flat — "anomaly affinity" was an engine invention |
+| `[BUFF-07]` | `../data-model/buffs-and-debuffs.md` | Three anomaly buffs, three gates, all flat |
 | `[BUFF-08]` | `../data-model/buffs-and-debuffs.md` | A proc-damage buff landing on its own owner counts at 15% |
-| `[BUFF-09]` | `../data-model/buffs-and-debuffs.md` | A self-targeted buff (`target: "self"`) is split off on the context and priced like a teammate's — the Severian case |
-| `[BUFF-10]` | `../data-model/buffs-and-debuffs.md` | Anomaly crit (Phoenix, Jane) lands on covered anomaly damage and luminize, is cut by disorders, and is not a proc-damage buff |
-| `[BUFF-11]` | `../data-model/buffs-and-debuffs.md` | Koleda's chain buff reaches a sub-DPS stunner (Norma, Roxy) at the 0.6 sub-DPS share, not as a carry |
-| `[BUFF-12]` | `../data-model/buffs-and-debuffs.md` | A wind (vortexes) or lumen (procs nothing) consumer cannot use a disorder buff; a polarity consumer still can |
-| `[BUFF-13]` | `../data-model/buffs-and-debuffs.md` | `buffs.ultimates` is an ultimate-damage buff, priced by frequency (not size) and role share; never a provision |
-| `[BUFF-16]` | `../data-model/buffs-and-debuffs.md` | Flat ATK priced as its own damage multiplier (`MULT.ATK_BUFF` 1.4) |
-| `[BUFF-17]` | `../data-model/buffs-and-debuffs.md` | A stunless carry keeps 0.7 of a chain-damage buff: her teams rarely stun, and chains follow stuns |
-| `[BUFF-18]` | `../data-model/buffs-and-debuffs.md` | A chain-damage buff scales with the carry's chain centrality: 0.7 / 0.8 / 0.9 / 1.0 by `scaling.chains` |
-| `[BUFF-19]` | `../data-model/buffs-and-debuffs.md` | Trigger's stand-ins: `buffs.dmg: 3` for her stun multiplier outside stun, `damage.basic: 2.5` for her off-field damage |
-| `[BUFF-15]` | `../data-model/buffs-and-debuffs.md` | A stun multiplier is priced by percentage (weight 2 = 30% stays 2), not linearly in weight |
-| `[BUFF-14]` | `../data-model/buffs-and-debuffs.md` | A weight-1 damage tag is a third of a recipient for a matching damage-type buff, as L4 prices it |
-| `[COH-01]` | `../engine/cohesion.md` | A unit PLAYING support is judged as one, even with a DPS tag (Remielle/Orphie/Cissia) |
-| `[COH-02]` | `../engine/cohesion.md` | The element-buff menu, and why only Lighter can be moved by it |
+| `[BUFF-09]` | `../data-model/buffs-and-debuffs.md` | A self-targeted buff is split off once, and priced like a teammate's |
+| `[BUFF-10]` | `../data-model/buffs-and-debuffs.md` | Anomaly crit is a property of anomaly damage, not a proc-damage buff |
+| `[BUFF-11]` | `../data-model/buffs-and-debuffs.md` | A chain buff reaches a sub-DPS stunner at the sub-DPS share |
+| `[BUFF-12]` | `../data-model/buffs-and-debuffs.md` | A wind or lumen consumer cannot use a disorder buff; polarity can |
+| `[BUFF-13]` | `../data-model/buffs-and-debuffs.md` | Ultimate-damage buff (`buffs.ultimates`), priced by frequency and role |
+| `[BUFF-16]` | `../data-model/buffs-and-debuffs.md` | Flat ATK is priced as its own damage multiplier |
+| `[BUFF-17]` | `../data-model/buffs-and-debuffs.md` | A stunless carry keeps 0.7 of a chain-damage buff |
+| `[BUFF-18]` | `../data-model/buffs-and-debuffs.md` | A chain-damage buff scales with the carry's chain centrality |
+| `[BUFF-19]` | `../data-model/buffs-and-debuffs.md` | Trigger's kit is modeled with two stand-ins: an always-on damage buff and `damage.basic: 2.5` |
+| `[BUFF-15]` | `../data-model/buffs-and-debuffs.md` | A stun multiplier is priced by its percentage, not its weight |
+| `[BUFF-14]` | `../data-model/buffs-and-debuffs.md` | A weight-1 damage tag is a third of a recipient |
+| `[COH-01]` | `../engine/cohesion.md` | A unit PLAYING support is judged as one, even with a DPS tag |
+| `[COH-02]` | `../engine/cohesion.md` | The element-buff menu, and Lighter |
 | `[COH-03]` | `../engine/cohesion.md` | Delivery is priced at the square root of the L4 coefficient |
-| `[COH-05]` | `../engine/cohesion.md` | A DPS supplier's buff: `scaling.buffs` 3 averages every teammate, below 3 takes the max over damage dealers |
-| `[COMP-01]` | `../engine/l4-components.md` | A plain attacker with a fit stunner and support is credited by tier — the Severian case |
-| `[COMP-02]` | `../engine/l4-components.md` | Totalize: recovery no longer double-counts it, and totalize-qty is fitted to 4.2 (Hugo below Sigrid, Good on his ice bosses) |
-| `[COMP-03]` | `../engine/l4-components.md` | A declared quick-assist need is met once, by the best supplier, capped at the need |
-| `[COMP-04]` | `../engine/l4-components.md` | A stunner sub-DPS (Norma, Roxy) is paid 16 × burst weight for her own damage |
-| `[TWM-01]` | `../engine/teamwork-multiplier.md` | Why SAnby is not double-charged (the pseudo-role alignment discount it once covered is gone) |
+| `[COH-05]` | `../engine/cohesion.md` | A DPS supplier's buff: weight 3 asks everyone, below 3 asks the damage dealers |
+| `[COMP-01]` | `../engine/l4-components.md` | The conventional-fit credit |
+| `[COMP-02]` | `../engine/l4-components.md` | Totalize: no recovery double count, and a lower totalize-qty rate |
+| `[COMP-03]` | `../engine/l4-components.md` | A declared quick-assist need is met once |
+| `[COMP-04]` | `../engine/l4-components.md` | A stunner sub-DPS is paid for her own damage |
+| `[TWM-01]` | `../engine/teamwork-multiplier.md` | Why SAnby is not double-charged |
 | `[TWM-02]` | `../engine/teamwork-multiplier.md` | Two views of cohesion, so an unmet weight-2 need does not cost the boss matchup |
-| `[TWM-03]` | `../engine/teamwork-multiplier.md` | An idle DPS pseudo-role caps cohesion on a neutral carry only; intended and avoided are exempt |
-| `[TWM-04]` | `../engine/teamwork-multiplier.md` | A rare gating need (veils, interrupt resistance) is a threshold, charged as a factor on cohesion |
-| `[ULT-01]` | `../engine/ultimates-two-channel.md` | Frequency is its own axis, and `chain:extra` is self-provision |
-| `[ULT-02]` | `../engine/ultimates-two-channel.md` | A weak ultimate earns 0.4 of a free ultimate, not zero and not a penalty |
-| `[ULT-03]` | `../engine/ultimates-two-channel.md` | A greedy ultimate-scaler (Yixuan, Miyabi) gets 2× a free ultimate |
-| `[BURST-02]` | `../data-model/burst-weights.md` | `damage.scar` multiplies the whole burst (Sunbringer's ember scar returns ~40%) |
-| `[BURST-01]` | `../data-model/burst-weights.md` | Ultimate and enhanced rungs run to 4; rung-4 values are placeholders until the re-tag is measured |
-| `[SCAL-01]` | `../data-model/scaling.md` | Need keys are a separate namespace from damage keys; `vortex` is dormant |
-| `[SCAL-02]` | `../data-model/scaling.md` | `needSeverity` is convex, and reads the coerced weight |
+| `[TWM-03]` | `../engine/teamwork-multiplier.md` | An idle pseudo-role caps cohesion — on a neutral carry only |
+| `[TWM-04]` | `../engine/teamwork-multiplier.md` | A rare gating need is a threshold, charged as a factor on cohesion |
+| `[ULT-01]` | `../engine/ultimates-two-channel.md` | Frequency is its own axis, and chain:extra is self-provision |
+| `[ULT-02]` | `../engine/ultimates-two-channel.md` | A weak ultimate earns a fraction of a free ultimate, not zero |
+| `[ULT-03]` | `../engine/ultimates-two-channel.md` | A greedy ultimate-scaler doubles the value of a free ultimate |
+| `[BURST-02]` | `../data-model/burst-weights.md` | `damage.scar` multiplies the whole burst |
+| `[BURST-01]` | `../data-model/burst-weights.md` | Ultimate and enhanced rungs run to 4 |
+| `[SCAL-01]` | `../data-model/scaling.md` | Need keys are a separate namespace from damage keys |
+| `[SCAL-02]` | `../data-model/scaling.md` | needSeverity is convex, and reads the coerced weight |
 | `[SCAL-03]` | `../data-model/scaling.md` | Exploiting a longer stun window needs two gates |
-| `[SCAL-04]` | `../data-model/scaling.md` | A need of 1 is an appetite, not a dependency, and is never charged |
+| `[SCAL-04]` | `../data-model/scaling.md` | A need of 1 is an appetite, not a dependency |
 | `[SCAL-05]` | `../data-model/scaling.md` | `scaling.maim` is paid per teammate armorer, never by the consumer |
 | `[SCAL-06]` | `../data-model/scaling.md` | `scaling.abloom` is fed by every abloom applier on the team, the consumer included |
-| `[SCAL-07]` | `../data-model/scaling.md` | A chain need's rate scales with its weight: 0.4 at 1, 0.7 at 2, 1.0 at 3 |
-| `[SCAL-08]` | `../data-model/scaling.md` | Declared carve-out: Sigrid's wind-anomaly need is a flat kit switch (40) when any wind source is present; refit if another unit uses it |
-| `[SCAL-09]` | `../data-model/scaling.md` | Two `scaling.dominant` carries clash: ×0.6 team factor, not a disqualification; one alone is inert |
-| `[SCAL-10]` | `../data-model/scaling.md` | `scaling.attacker` (Seed) is fed only by a non-dominant attack teammate; keep it at weight 1 |
-| `[CODEP-01]` | `../recommendations/codependency-gating.md` | The scorer reads `scaling.codependent` as a discount, not a gate |
-| `[CLS-01]` | `../data-model/mechanics-overview.md` | `:` is a classifier, and `ultimate` is exempt because its keys are orthogonal axes |
+| `[SCAL-07]` | `../data-model/scaling.md` | A chain need's rate scales with its weight |
+| `[SCAL-08]` | `../data-model/scaling.md` | An attacker whose kit an element's anomaly switches on: a flat kit switch |
+| `[SCAL-09]` | `../data-model/scaling.md` | Two dominant carries clash: a heavy team factor, not a disqualification |
+| `[SCAL-10]` | `../data-model/scaling.md` | The attacker need is fed only by a non-dominant attacker |
+| `[CODEP-01]` | `../recommendations/codependency-gating.md` | The scorer reads scaling.codependent as a discount, not a gate |
+| `[CLS-01]` | `../data-model/mechanics-overview.md` | `:` is a classifier, and two stems are exempt |
 | `[FIELD-01]` | `../data-model/pseudorole.md` | Conditional `onfield` needs a raw resolver, and `isSharedField` reads it too |
-| `[WEAK-01]` | `../data-model/boss-object.md` | A boss weakness understands element variants: a plain element is a full plain match; a full variant match adds a flat L3 premium (80) |
-| `[WEAK-02]` | `../data-model/boss-object.md` | The crit-damage weakness pays every damage dealer by an uncapped crit exposure; stunner, sub-DPS and self-CD rulings |
-| `[WEAK-03]` | `../data-model/boss-object.md` | The buildup debuff excludes a unit's own buff, charges native anomaly carries only, and leaves kit-applied proc surpluses alone |
-| `[WEAK-04]` | `../data-model/boss-object.md` | **Retired 2026-11-25** — the blanket anti-shill share; now a −1 rating priced by [SHILL-02] |
-| `[SHILL-01]` | `../data-model/boss-object.md` | A boss rates each archetype and role from −2 to +2; `anti` and string `shill` are retired |
-| `[SHILL-02]` | `../data-model/boss-object.md` | Ratings price the team through one proportional factor, archetype and role terms |
-| `[SHILL-03]` | `../data-model/boss-object.md` | On its own +2 boss a carry pays 80% of its off-element penalty: on-archetype outweighs on-weakness |
-| `[SHILL-05]` | `../data-model/boss-object.md` | Favored units on one team earn +22, +6, +2 in order |
-| `[SHILL-04]` | `../data-model/boss-object.md` | On a wind-state boss an anomaly carry whose element can't vortex is rated −1, not the boss's rating |
-| `[AP-01]` | `../data-model/stats.md` | Effective Proficiency is a property of the UNIT: base `ap` plus what its own `scaling.am` converts from its own `stats.am` |
-| `[AP-02]` | `../data-model/stats.md` | Disorder damage reads proc damage; the disorder NEED deliberately does not |
+| `[WEAK-01]` | `../data-model/boss-object.md` | A boss weakness understands element variants |
+| `[WEAK-02]` | `../data-model/boss-object.md` | The crit-damage weakness pays every damage dealer by crit exposure |
+| `[WEAK-03]` | `../data-model/boss-object.md` | The buildup debuff: self-excluded, carries only, and it leaves proc surpluses alone |
+| `[WEAK-04]` | `../data-model/boss-object.md` | **Retired**, now a −1 rating priced by [SHILL-02]: A content debuff is a mitigable anti-shill: the targeted archetype always pays part of it |
+| `[SHILL-01]` | `../data-model/boss-object.md` | A boss rates each archetype and role, from −2 to +2 |
+| `[SHILL-02]` | `../data-model/boss-object.md` | Ratings price the team through one proportional factor |
+| `[SHILL-03]` | `../data-model/boss-object.md` | On its own +2 boss, a carry pays part of its off-element penalty |
+| `[SHILL-05]` | `../data-model/boss-object.md` | Each further favored unit on one team earns less |
+| `[SHILL-04]` | `../data-model/boss-object.md` | On a wind-state boss, an anomaly carry that can't use the state is rated −1 |
+| `[AP-01]` | `../data-model/stats.md` | Effective Anomaly Proficiency is a property of the unit, not the team |
+| `[AP-02]` | `../data-model/stats.md` | Disorder damage reads proc damage; the disorder NEED does not |
 | `[AP-03]` | `../data-model/stats.md` | Luminize and Refringe scale on Proficiency, never on raw proc damage |
-| `[AP-04]` | `../data-model/stats.md` | Mastery is geometric, buildup buffs saturate, and the curve is anchored at the class baseline |
-| `[VTX-01]` | `../concepts/anomaly-reactions.md` | The vortex tier is a pooled mean of the team's non-wind elements, not a max |
-| `[VTX-02]` | `../concepts/anomaly-reactions.md` | The vortex-carry gate reads a carry's OWN element tier, never the pooled one |
-| `[VTX-03]` | `../concepts/anomaly-reactions.md` | AP scales the vortex PAYOUT, never the stored tier |
+| `[AP-04]` | `../data-model/stats.md` | Mastery is geometric, buildup buffs saturate, and the curve is anchored at 2 |
+| `[VTX-01]` | `../concepts/anomaly-reactions.md` | The vortex tier is a pooled mean, not a max |
+| `[VTX-02]` | `../concepts/anomaly-reactions.md` | The wasted-vortex gate reads a carry's OWN tier |
+| `[VTX-03]` | `../concepts/anomaly-reactions.md` | AP scales the vortex payout, never the stored tier |
 | `[VTX-04]` | `../concepts/anomaly-reactions.md` | Tier values are compressed at the square root before payout, anchored at 2 |
-| `[VTX-05]` | `../concepts/anomaly-reactions.md` | A vortex event has one damage number; the wind enabler is paid for events, not damage |
-| `[ANOM-01]` | `../concepts/anomaly-reactions.md` | Abloom is damage AND a reaction; `ABLOOM_BONUS` is capped by the Miyabi ladder, not by principle |
-| `[ANOM-02]` | `../concepts/anomaly-reactions.md` | Disorder-damage buffs scale the implicit disorder bonus, mirroring the vortex |
+| `[VTX-05]` | `../concepts/anomaly-reactions.md` | A vortex event has one damage number, and it is paid once |
+| `[ANOM-01]` | `../concepts/anomaly-reactions.md` | Abloom is damage, and it is also a reaction |
+| `[ANOM-02]` | `../concepts/anomaly-reactions.md` | Disorder-damage buffs scale the implicit disorder bonus |
 | `[CODEP-02]` | `../recommendations/codependency-gating.md` | `anomalyProcSupply` mirrors team-scorer's anomaly-quantity rule, not `buffs.buildup` |
 | `[CODEP-03]` | `../recommendations/codependency-gating.md` | A declared partner requirement is read by the pull engine only |
 | `[CODEP-04]` | `../recommendations/codependency-gating.md` | A codependent value is a priority ceiling |
 | `[CODEP-05]` | `../recommendations/codependency-gating.md` | A damage-class buff needs a consumer |
-| `[PULL-01]` | `../recommendations/partner-ladder.md` | The team card in `pull-engine.js`, and the hand-coded ladder it replaced |
-| `[PRED-01]` | `../data-model/predicates.md` | `optional` — a conditional buff allowed not to fire, and why waiving the penalty alone is not enough |
-| `[PRED-02]` | `../data-model/predicates.md` | `allOf`, `othersDisorder`, and two-pass role activation — the Soukaku backfill |
-| `[PRED-03]` | `../data-model/predicates.md` | `hasRole`, the shared evaluator, and the no-team defaults |
+| `[PULL-01]` | `../recommendations/partner-ladder.md` | The team card in `pull-engine.js` |
+| `[PRED-01]` | `../data-model/predicates.md` | `optional` — a conditional buff that is allowed not to fire |
+| `[PRED-02]` | `../data-model/predicates.md` | `allOf`, `othersDisorder`, and two-pass role activation |
+| `[PRED-03]` | `../data-model/predicates.md` | `hasRole`, one shared evaluator, and the no-team defaults |
 | `[PRED-04]` | `../data-model/predicates.md` | `minRank` and `othersReact` |
-| `[PRED-05]` | `../data-model/predicates.md` | Recipient-scoped `tag`: native class, never a pseudo-role |
+| `[PRED-05]` | `../data-model/predicates.md` | `tag` — the recipient's native class, not its effective role |
 | `[PULL-02]` | `../recommendations/pull-engine.md` | The codependency/ladder penalty is per unit, not per card |
-| `[BUCK-01]` | `../bucketing/deadly-assault.md` | The rank band 0.02/5 is derived from Norma vs Dialyn beside Starlight Billy on Thrall |
-| `[BUCK-02]` | `../bucketing/deadly-assault.md` | Superseded by [BUCK-04]: the pinned-solve widening was removed |
-| `[BUCK-03]` | `../bucketing/deadly-assault.md` | Allocations are ordered by total calibrated score; rank priority only breaks exact ties |
-| `[BUCK-04]` | `../bucketing/deadly-assault.md` | The search is exact: the best 100 allocations from every team on every list, no top-N cut |
-| `[LEN-01]` | `../engine/element-resistance.md` | Lenient mode keeps a stunnerless team on a stun-shill boss, at a flat -8 |
-| `[LEN-02]` | `../engine/element-resistance.md` | Lenient mode allows one missing reliable defensive assist |
-| `[LEN-03]` | `../engine/element-resistance.md` | Lenient mode prices a resisted or anti-typed DPS at -40 instead of disqualifying it |
-| `[LEN-04]` | `../engine/element-resistance.md` | A lenient result is labelled no better than OK, whatever it scores |
-| `[LEN-05]` | `../engine/element-resistance.md` | Lenient mode never charges for element; only a weakness match moves the factor |
-| `[ELEM-01]` | `../engine/element-resistance.md` | The element matchup is one proportional factor per team: carry +-k (k = 0.08 since 2026-11-25), sub-DPS a share, L3 not scaled |
-| `[ELEM-02]` | `../engine/element-resistance.md` | On a wind-weak boss an anomaly carry beside wind anomaly is neutral, not off-element (vortexes) |
+| `[BUCK-01]` | `../bucketing/deadly-assault.md` | Why the rank band is 0.02 with a floor of 5 |
+| `[BUCK-02]` | `../bucketing/deadly-assault.md` | Superseded by [BUCK-04]: a pinned solve no longer widens a cut |
+| `[BUCK-03]` | `../bucketing/deadly-assault.md` | Why allocations are ordered by total, not by rank |
+| `[BUCK-04]` | `../bucketing/deadly-assault.md` | [BUCK-02] Superseded by a pinned solve no longer widens a cut |
+| `[LEN-01]` | `../engine/element-resistance.md` | Why lenient mode keeps a stunnerless team on a stun-shill boss |
+| `[LEN-02]` | `../engine/element-resistance.md` | Why lenient mode allows one missing defensive assist |
+| `[LEN-03]` | `../engine/element-resistance.md` | Why lenient mode prices a resisted or anti-typed DPS instead of disqualifying it |
+| `[LEN-04]` | `../engine/element-resistance.md` | Why a lenient result is never labelled better than OK |
+| `[LEN-05]` | `../engine/element-resistance.md` | Lenient mode never charges for element |
+| `[ELEM-01]` | `../engine/element-resistance.md` | The element matchup is one factor per team |
+| `[ELEM-02]` | `../engine/element-resistance.md` | On a wind-weak boss, an anomaly carry beside wind anomaly is not off-element |
 | `[PIPE-01]` | `../engine/layers.md` | The solo-carry bonus is sized against the mechanics it sits beside |
-| `[PIPE-02]` | `../engine/layers.md` | The supportless structure factor is the whole judgement now the L4 cap is gone |
-| `[PIPE-03]` | `../engine/layers.md` | A `join` that mandates a second carry — why it waives rather than grants |
-| `[PIPE-04]` | `../engine/layers.md` | A team with no on-field carry has no primary and is not CONVENTIONAL; totalize ≥ 2 exempt |
-| `[PIPE-05]` | `../engine/layers.md` | A stunner beside a stunless carry is its own structure (×0.959); replaces the L2 40% tier/rank cut |
-| `[PIPE-06]` | `../engine/layers.md` | The title is paid once, in the L2 tier block, not again in the DPS rank block |
-| `[PIPE-07]` | `../engine/layers.md` | L2 tier credit is a per-role table, strict and lenient, half-steps only |
-| `[PIPE-08]` | `../engine/layers.md` | One function gives a DPS unit's tier, titled and rank credit shares |
-| `[PIPE-09]` | `../engine/layers.md` | The engine scores a unit at `mechanics.tiershift` (capability), not its displayed tier |
-| `[ARM-07]` | `../concepts/armorer-laceration-gash-maim.md` | Maim is a burst fired at will; `MAIM_BASE` 24 lifts Claret to Excellent on The Defiler; armorer pooling costs attack about 3% calibrated |
-| `[COMP-05]` | `../engine/l4-components.md` | Rupture no-fuss credit, its own scale; one chain and self-fed gating needs are no fuss; x5 on rupture-shill bosses (stopgap, SCORE-163) |
-| `[AOD-01]` | `../data-model/unit-object.md` | Angels of Delusion are declared, not modelled; `CONJUNCTIVE_SYNERGY_BONUS` re-derived 55 → 45 → 40 → 35 against them |
-| `[PULL-03]` | `../recommendations/mechanics-fit-score.md` | The recovery debuff reads the scorer's burst model, not a MAX over `damage` values |
+| `[PIPE-02]` | `../engine/layers.md` | The supportless factor is the whole judgement now |
+| `[PIPE-03]` | `../engine/layers.md` | A `join` that mandates a second carry |
+| `[PIPE-04]` | `../engine/layers.md` | Ceding the field cedes the primary role |
+| `[PIPE-05]` | `../engine/layers.md` | A stunner beside a stunless carry holds a second support's slot |
+| `[PIPE-06]` | `../engine/layers.md` | The title is paid once |
+| `[PIPE-07]` | `../engine/layers.md` | L2 tier credit is a table |
+| `[PIPE-08]` | `../engine/layers.md` | A DPS unit's credit shares come from one function |
+| `[PIPE-09]` | `../engine/layers.md` | The engine scores a unit at its scoring tier, not its displayed tier |
+| `[ARM-07]` | `../concepts/armorer-laceration-gash-maim.md` | Maim is a burst fired at will, and its base is sized as one |
+| `[COMP-05]` | `../engine/l4-components.md` | Rupture no-fuss credit |
+| `[AOD-01]` | `../data-model/unit-object.md` | Why the Angels of Delusion are declared, and how the bonus is sized (now 35) |
+| `[PULL-03]` | `../recommendations/mechanics-fit-score.md` | The recovery debuff reads the scorer's burst model |
 | `[PULL-04]` | `../recommendations/mechanics-fit-score.md` | A carry's self-targeted buff is credited to the teammate who switches it on |
-| `[GAP-01]` | `../recommendations/coverage-and-gaps.md` | An element covered only by a sub-DPS gets its own reason line, not "no DPS options" |
-| `[GAP-02]` | `../recommendations/coverage-and-gaps.md` | A reaction partner is any anomaly agent of another element, any role; lumen never is |
-| `[GAP-03]` | `../recommendations/coverage-and-gaps.md` | Depth is for carries; a titled T0 sub-DPS adds no carry depth |
-| `[GAP-04]` | `../recommendations/coverage-and-gaps.md` | The rating judges team types, not single best units; one premium team type is narrow |
-| `[GAP-05]` | `../recommendations/coverage-and-gaps.md` | A sub-DPS backs the archetypes it joins; an untagged stunner (Roxy, Norma) is bucketed by `join` |
-| `[GAP-06]` | `../recommendations/coverage-and-gaps.md` | A filled slot is still a gap when the best candidate is 1.5 tiers ahead (Grace T1.5 vs Velina) |
+| `[GAP-01]` | `../recommendations/coverage-and-gaps.md` | An element with only a sub-DPS is not an element with nothing |
+| `[GAP-02]` | `../recommendations/coverage-and-gaps.md` | A reaction partner must be able to react |
+| `[GAP-03]` | `../recommendations/coverage-and-gaps.md` | Depth is for carries |
+| `[GAP-04]` | `../recommendations/coverage-and-gaps.md` | The rating judges team types, not single best units |
+| `[GAP-05]` | `../recommendations/coverage-and-gaps.md` | A sub-DPS backs the archetypes it joins |
+| `[GAP-06]` | `../recommendations/coverage-and-gaps.md` | A filled slot is still a gap when the candidate is far ahead |
 | `[GAP-07]` | `../recommendations/coverage-and-gaps.md` | An owned carry is judged against the teams the roster can field |
 | `[GAP-08]` | `../recommendations/coverage-and-gaps.md` | The titled-T0 Depth bypass belongs to the titled unit |
-| `[GAP-09]` | `../recommendations/coverage-and-gaps.md` | A promoted carry only stands in for a candidate it could replace (assist type) |
-| `[PULL-05]` | `../recommendations/cards-and-priority.md` | `unitVerdicts` is the only verdict source, for every candidate |
-| `[PULL-06]` | `../recommendations/cards-and-priority.md` | Banner T0s floor at High; off-banner T0s get nothing extra |
-| `[PULL-07]` | `../recommendations/pull-engine.md` | Who can play together is decided by legal teams, honouring `archetypes.avoid` |
-| `[PULL-08]` | `../recommendations/cards-and-priority.md` | The priority budget: 2 High, 4 Medium, ranked greedily the way a player picks pulls |
+| `[GAP-09]` | `../recommendations/coverage-and-gaps.md` | A promoted carry only stands in for a candidate it could replace |
+| `[PULL-05]` | `../recommendations/cards-and-priority.md` | `unitVerdicts` is the only verdict source |
+| `[PULL-06]` | `../recommendations/cards-and-priority.md` | The banner-T0 floor |
+| `[PULL-07]` | `../recommendations/pull-engine.md` | Who can play together is decided by legal teams |
+| `[PULL-08]` | `../recommendations/cards-and-priority.md` | The priority budget, and the roster it was built from |
 | `[CAL-01]` | `../engine/calibration.md` | The synthetic neutral boss is not in the fitting corpus |
-| `[CAL-02]` | `../engine/calibration.md` | Archetype pooling, and why the map is a second staleness axis |
+| `[CAL-02]` | `../engine/calibration.md` | Archetype pooling, and why the map is checked separately |
 | `[CAL-03]` | `../engine/calibration.md` | `MIN_SELF_ANCHOR_CARRIES` is 3 |
-| `[CAL-04]` | `../engine/calibration.md` | Pooling is one-way: a pooled archetype borrows the host's factor but never enters its anchor |
-| `[CAL-06]` | `../engine/calibration.md` | Excellent starts at 353.0 (derived 353.3), to take in Claret on Sweeper; it moved no other rating |
-| `[CAL-05]` | `../engine/calibration.md` | Per-archetype targets (anomaly 420; pooled armorer 405 on attack's anchor): a ruling about the meta, checked for staleness like the pools map |
+| `[CAL-04]` | `../engine/calibration.md` | Pooling is one-way: the pooled archetype never sets the host's anchor |
+| `[CAL-06]` | `../engine/calibration.md` | Excellent starts at 353.0, not the derived 353.3 |
+| `[CAL-05]` | `../engine/calibration.md` | Per-archetype targets: an archetype's ceiling can sit above the others |
 | `[CTX-01]` | `../engine/unit-context.md` | Resolving onto the unit was shared mutable state, and nothing pinned the cleanup |
-| `[FAV-01]` | `../ux/favorites.md` | A favorite is three ids sorted; ids only, newest first, capped at 12 |
-| `[WALK-01]` | `../tooling/boss-walk.md` | A walk profile is the team's damage dealers; Orphie is a filler, Full AoD is its own profile; Seed (Cissia / Orphie / others) and Remielle+Velina (Phoenix / Aria / Promeia / others) have named partners plus an others bucket |
+| `[FAV-01]` | `../ux/favorites.md` | Identity and storage |
+| `[WALK-01]` | `../tooling/boss-walk.md` | What a profile is |

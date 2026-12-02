@@ -134,33 +134,31 @@ that she fires more of them. Same for `scaling.ultimates`. Do not conflate the t
 ### [ULT-02] A weak ultimate earns a fraction of a free ultimate, not zero
 
 `getUltimateMagnitude` returns `WEAK_ULTIMATE_MAGNITUDE` (**0.4**) when the unit's ultimate is weak
-(`ultimate:weak` with no `ultimate:strong`). Owner (2026-11-17): a weak ultimate (Pyrois's
-~2000%) is still a real hit, about half a normal one. The opportunity cost of not running Norma
-for free chains instead brings that down to about 40%. So it is never zero, and never a penalty.
-
-The same fraction reaches the cohesion relevance of an ultimate provision, and a free ultimate
-is no longer "wasted" beside a weak-ultimate carry.
+(`ultimate:weak` with no `ultimate:strong`). Owner ruling: a weak ultimate (Pyrois's ~2000%) is
+still a real hit, about half a normal one, and the opportunity cost of not running Norma for free
+chains brings that to about 40%. So it is never zero, and never a penalty. The same fraction
+reaches the cohesion relevance of an ultimate provision, so a free ultimate is not "wasted" beside
+a weak-ultimate carry.
 
 It still implements the design that Pyrois under-benefits from Dialyn: two weak ultimates sum to
 one normal one, but Dialyn supplies a single ultimate. A possibly-conditional `ultimate:strong`
 overrides `ultimate:weak`, which is how Pyrois's wind condition lifts it.
 
-**Until 2026-11-17 this returned 0.** Beside Dialyn that left a weak-ultimate carry about 13
-points *worse off*, because Dialyn's `replaces: {chains: ultimates}` replace-cost still charged any
-`scaling.chains` carry (Sigrid). The replace-cost is separate, deliberate Dialyn modelling and is
-unchanged. Mechanics TEST 12 pins the fraction with synthetic clones.
+Do not set it to 0: Dialyn's `replaces: {chains: ultimates}` replace-cost (separate, deliberate
+Dialyn modelling) would then leave a weak-ultimate carry *worse off* beside her. Mechanics TEST 12
+pins the fraction with synthetic clones.
 
 ### [ULT-03] A greedy ultimate-scaler doubles the value of a free ultimate
 
 A carry that both scales on ultimates and is greedy (`scaling.greedy` 3) wants the extra ultimate
 *inside* its contested stun window, so a free ultimate (Dialyn's 3, Ju Fufu's partial 1) is worth
-`GREEDY_ULTIMATE_PROVISION` (**2**) × the normal provision. Owner (2026-11-18): Yixuan's favourite
+`GREEDY_ULTIMATE_PROVISION` (**2**) × the normal provision. Owner ruling: Yixuan's favourite
 stunner is undeniably Dialyn; that third ultimate in the greedy window also feeds her enhanced
 attack, and Ju Fufu's partial free ultimate is an extension of it.
 
 Qualifies: Yixuan (ultimates 2, greedy 3) and Miyabi (ultimates 1, greedy 3). Ye Shunguang scales on
 ultimates but is not greedy, so she is untouched. No legal team pairs Miyabi with Dialyn or Ju Fufu,
-so in practice it reaches Yixuan only (793 rows, all up).
+so in practice it reaches Yixuan only.
 
-2 rather than 1.5: at 1.5 Ju Fufu led Roxy beside Yixuan by 0.2. At 2, Dialyn leads Norma by 16.9
-and Ju Fufu leads Roxy by 4.7 on Priest (rankings TEST 107), after [COMP-04] lifted Norma and Roxy.
+2 rather than 1.5: at 1.5 Ju Fufu falls behind Roxy beside Yixuan. At 2, Dialyn leads Norma and Ju
+Fufu leads Roxy on Priest (rankings TEST 107), with [COMP-04] in place.

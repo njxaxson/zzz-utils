@@ -140,7 +140,7 @@ Walk notes live in `matchups/top-teams-review.md`. It is gitignored, scratch for
 Each walk gets a dated section:
 
 ```markdown
-## Final walk (pre-3.4 release, 2026-11-23)
+## Final walk (pre-3.4 release, YYYY-MM-DD)
 
 * **Butcher:** approved. Miyabi 398.5 #1, Full AoD 394.3 #3 (second-walk flag closed by [AOD-01]).
 * **Pompey:** good enough for release. Sunbringer 31 over Phoenix; owner: Phoenix should lead (SCORE-165).
@@ -159,10 +159,10 @@ the general rule grouped the wrong teams:
 
 * **Orphie** is tagged attack but plays as a support.
 * **Full AoD** earns synergies that no other Aria or Nangong team gets.
-* **Norma + Roxy** (owner, 2026-11-26): Pyrois and Hugo reached Excellent on Revenant only beside both
-  of them, the same concept as "Hugo in a vacuum" in the adjudications. Profiling by the carry made it
-  read as the carry's result.
+* **Norma + Roxy** (owner ruling): Pyrois and Hugo reach Excellent on Revenant only beside both of
+  them, the same concept as "Hugo in a vacuum" in the adjudications. Profiling by the carry alone
+  reads that as the carry's result.
 * **Named partners plus "others".** Seed (Cissia, Orphie, others) and the Remielle/Velina core
   (Phoenix, Aria, Promeia, others) have a few partners that make genuinely different strategies.
-  Every other partner is interchangeable, so listing each one separately only buried the real
+  Every other partner is interchangeable, so listing each separately would bury the real
   alternatives.

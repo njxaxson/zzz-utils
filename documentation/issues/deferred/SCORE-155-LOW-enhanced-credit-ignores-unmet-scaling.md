@@ -30,7 +30,7 @@ Not a defect in the current design: burst and needs are separate channels on pur
 owner's model is a **new rule** that links them, which is why this is filed as a deferred change,
 not a bug.
 
-Affected units are those with both `damage.enhanced` and declared `scaling`, as of 2026-11-15:
+Affected units are those with both `damage.enhanced` and declared `scaling`:
 
 * Alice (e2)
 * Aria (e2)

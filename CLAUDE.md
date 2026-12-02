@@ -17,6 +17,18 @@ Three shortcuts worth knowing:
 * [`documentation/notes/known-pitfalls.md`](documentation/notes/known-pitfalls.md) — read before trying anything clever with cohesion, disorders or the teamwork multiplier. Most obvious ideas have already been measured and rejected.
 * [`documentation/notes/adjudications.md`](documentation/notes/adjudications.md) — settled calls. Do not re-litigate these.
 
+### Writing documentation
+
+The docs have been hydraulic-pressed twice for re-growing history. `node documentation/doc-lint.mjs`
+enforces these rules, and an edit hook runs it on every doc you touch:
+
+1. Docs describe the code **as it is today**. No dates, measurements ("N rows moved", "0 exceptions"), before→after values, "used to", or issue provenance outside `issues/` and CHANGELOG entry headers.
+2. Measurements and the story of a change go into the **commit message you draft for the owner**, never into docs.
+3. CHANGELOG: one headline line plus at most two bullets per entry, 30-day window. When you add an entry, delete expired ones in the same edit.
+4. Every doc has a byte budget in `documentation/doc-budgets.json`. If an addition would exceed it, cut something. You may **lower** a budget; only the owner raises one. A new doc needs a budget entry of at most 6144 bytes (issue, feature spec) or 8192 (anything else).
+5. A shipped feature spec moves to `issues/resolved/` in the same change that ships it.
+6. Code notes stay ≤ 25 lines; adjudication and pitfall entries ≤ 15. Keep rulings, game facts and "rejected, because" warnings; drop the narrative.
+
 ## Layout
 
 | Path | What |
@@ -38,6 +50,8 @@ After any change to `team-scorer.js`, `pull-engine.js`, or the data files, run *
 ```bash
 node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-plan.mjs && node test-bucketing.mjs && node test-cohesion.mjs
 ```
+
+After any change under `documentation/`, `node documentation/doc-lint.mjs` must exit 0.
 
 `test-mechanics.mjs` and `test-rankings.mjs` are the most important ones: mechanics tests pin isolated engine rules independent of roster content;
 ranking tests pin score floors/orderings/ladders for real units and are the ones that need new

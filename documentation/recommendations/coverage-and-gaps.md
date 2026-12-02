@@ -84,7 +84,7 @@ one. The two gaps ask different questions:
   counts, carries included; a lone carry is never her own partner.
 * **Sub-DPS** — is there an off-field partner? Two reacting carries is workable but not peak, so
   this gap still fires for Jane Doe + Yanagi, worded as an upgrade. It measures anomaly sub-DPS
-  that can react, so an owned Remielle no longer holds it shut.
+  that can react, so an owned Remielle does not hold it shut.
 
 The wording names vortex alongside disorder because Velina never makes a disorder; the two stay
 one need because no measured roster separates them. Where Velina goes unnamed, Vivian does too —
@@ -154,9 +154,8 @@ unit changes what teams are possible. The bypass lists titled T0s only, and does
 codependency gating removed the titled unit. Other candidates join the card only if the normal
 gate passes (quality ≥ 75 and a single premium carry), at that gate's score of 30, through
 `unitGapScoreOverrides` — otherwise Phoenix and Aria ride Miyabi's bypass, and Harumasa and Zhu
-Yuan ride Ye Shunguang's. Pinned by recommendations TEST 55, with GAP-07. Since 3.4 Miyabi is
-T0.5 and no longer qualifies, so no titled-T0 anomaly carry exists; TEST 55(c) uses a T0 copy of
-her to keep pinning the rule.
+Yuan ride Ye Shunguang's. Pinned by recommendations TEST 55, with GAP-07. No titled-T0 anomaly
+carry exists (Miyabi is T0.5), so TEST 55(c) uses a T0 copy of her to pin the rule.
 
 ### [GAP-09] A promoted carry only stands in for a candidate it could replace
 

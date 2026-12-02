@@ -1,6 +1,6 @@
 # FEATURE: W-Engine priorities
 
-**Status:** for later consideration (owner, 2026-11-16). Deferred until after the release; nothing is
+**Status:** for later consideration (owner). Deferred until after the release; nothing is
 built. A new standalone page plus a new data file, with no engine change.
 
 ## The problem
@@ -147,7 +147,7 @@ never tripped.
 
 ## Source
 
-The **3.3 ZZZ Agent Build Guide**, a public Google Sheet the owner pointed to (reviewed 2026-11-12):
+The **3.3 ZZZ Agent Build Guide**, a public Google Sheet the owner pointed to:
 <https://docs.google.com/spreadsheets/d/e/2PACX-1vTj2PaPq6Py_1B5fsOPj_Moc-tN_7mut7fICczI6lz1njyEIAInTnfB7lAraX4pYCRGNbaHGlIbFZ90/pubhtml#gid=1375953516>
 
 * **W-Engine Guide tab:** a catalog grouped by specialty, split into A-rank and S-rank. Each engine has

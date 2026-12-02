@@ -113,7 +113,7 @@ A complaint usually arrives as "team A should beat team B", and A and B often di
 slots. That phrasing is fine for a bug report and useless as a test, because a failure cannot
 tell you which swap caused it.
 
-Rankings TEST 85 was written straight from a complaint reading "Jane/Viv/Yuzuha should be better than
+Rankings TEST 85 came straight from a complaint reading "Jane/Viv/Yuzuha should be better than
 Nangong/Aria/Jane", which swaps Vivian → Aria **and** Yuzuha → Nangong. It became
 `Jane/Vivian/Yuzuha` against `Nangong/Jane/Vivian`, isolating the Yuzuha → Nangong swap the
 complaint was actually about.

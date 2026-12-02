@@ -13,7 +13,7 @@ related: [../resolved/SCORE-169-MEDIUM-sunbringer-overcredited-on-revenant.md]
 
 ## Symptom
 
-Four observations the owner raised during the 2026-11-30 delta walk. Every board involved was approved.
+Four observations the owner raised during the delta walk. Every board involved was approved.
 
 **1. Pyrois sits under Excellent where the owner expects Excellent.**
 
@@ -34,7 +34,7 @@ up. Owner: "an oddity here but I can live with it". This is the same over-credit
 
 **4. Seed dropped on Primordial Nightmare.**
 
-| Team | Was (2026-11-26) | Now |
+| Team | Was (previous walk) | Now |
 |----|----|----|
 | Seed + Orphie | 308.7 Good | 280.6 OK |
 | Seed + Cissia | 300.6 Good | 273.3 OK |
