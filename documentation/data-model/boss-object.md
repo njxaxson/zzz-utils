@@ -187,6 +187,7 @@ Design intent only. Full weakness and resistance lists and current shill ratings
 | Boss | Design intent |
 |----|----|
 | **Infernal Revenant** | Sigrid and Severian's season-3 home: attack +2, weak to crit damage, buildup debuff against anomaly. Inverse of Scorched Horizon. `Nangong/Miyabi/Yuzuha` is the one anomaly answer and should not beat the best Sigrid or Severian team |
+| **Corruptive barrier** (Sweeper, Girtablullu, Stagnant Aberrant, Kusarikku, Blasphemer, Newborn Chain) | The barrier mildly cuts crit damage: attack and rupture rate −1 or lower, plus `debuffs.cd: 1` (Horizon's 2 is stronger). Modelled by effect, with no barrier flag. Anomaly crits are fixed and armorers deal laceration, so both are spared. Miyabi's one good barrier matchup is the Sweeper's stun weakness: `Nangong/Miyabi/Yuzuha` stays Excellent there |
 | **Scorched Horizon** | Wind `anomaly:state` boss built to favour Promeia's ice vortex over Miyabi's frost [SHILL-04] |
 | **Thrall & Sobek** | `stun: +2`: no stunner disqualifies unless the team fields a stunless carry |
 | **Notorious Dead End Butcher** | Variations: one favors non-anomaly stun teams, the other anomaly disorder teams |

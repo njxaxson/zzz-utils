@@ -3,6 +3,9 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**Corruptive-barrier bosses rate attack and rupture −1 and debuff crit damage**, 2026-12-02. Sweeper,
+Girtablullu, Aberrant, Kusarikku, Blasphemer and Newborn Chain carry `debuffs.cd: 1`; NMY stays Excellent on the Sweeper.
+
 **Trigger/Seed/Cissia Great on Typhon; Evelyn dominant**, 2026-12-02 (SCORE-178).
 
 * Trigger gains stand-in `buffs.dmg` and `damage.basic` [BUFF-19]; Seed declares `scaling.attacker`, fed only by a non-dominant attack teammate [SCAL-10].

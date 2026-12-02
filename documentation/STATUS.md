@@ -47,6 +47,7 @@ Known, understood, and deliberately not being chased.
 | [Sub-DPS tier halved beside a same-type carry](issues/deferred/SCORE-016-HIGH-sub-dps-tier-is-halved-beside-a-same-type-carry.md) | high | Wide blast radius; post-release |
 | [Nangong/Miyabi/Yuzuha Excellent on Fiend, over Nangong/Alice/Yuzuha (SCORE-179)](issues/deferred/SCORE-179-HIGH-miyabi-excellent-on-fiend-over-alice.md) | high | Owner: needs fixing, deferred. Miyabi sits just over the Excellent line, a hair above Alice |
 | [Aria out-vortexes Promeia on Horizon (SCORE-176)](issues/deferred/SCORE-176-MEDIUM-aria-out-vortexes-promeia-on-horizon.md) | medium | Owner: a problem for another time |
+| [Sigrid, Yixuan, YSG, Severian inherit `scaling.cd` 2, not 3 (SCORE-183)](issues/deferred/SCORE-183-MEDIUM-sigrid-yixuan-ysg-inherit-crit-scaling-2-not-3.md) | medium | Owner: filed as deferred |
 | [Crit damage buffs look overpriced](issues/deferred/SCORE-150-MEDIUM-crit-damage-buff-looks-overpriced.md) | medium | Owner: not now; a candidate reprice |
 | [Neutral and avoided verdicts use different mechanisms](issues/deferred/SCORE-144-MEDIUM-intended-neutral-avoided-use-different-mechanisms.md) | medium | Explained in [TWM-03] but not yet justified |
 | [Velina and Vivian unnamed beside a T1 partner off banner](issues/deferred/PULL-014-LOW-velina-and-vivian-hidden-beside-a-t1-partner-off-banner.md) | low | The [GAP-06] threshold touches every anomaly roster |

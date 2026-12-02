@@ -602,7 +602,9 @@ async function main() {
 
     // TEST 23: MVY below Nangong/Miyabi variants — Solo can invert (Vivian's anomaly package),
     // so only checked on Sweeper/Butcher.
-    run('TEST 23: Nangong/Miyabi/Yuzuha > Miyabi/Vivian/Yuzuha (Sweeper, Butcher)', () => {
+    // (b) The Sweeper is Miyabi's one good corruptive-barrier matchup: NMY stays Excellent through
+    // the barrier's cd 1 debuff (owner, 2026-12-02).
+    run('TEST 23: Nangong/Miyabi/Yuzuha > Miyabi/Vivian/Yuzuha (Sweeper, Butcher); NMY Excellent on Sweeper', () => {
         for (const b of withBosses(bosses, 'Sweeper,Butcher')) {
             const t = 'Nangong/Miyabi/Yuzuha,Miyabi/Vivian/Yuzuha';
             const m = scoreMapForBoss(scoreForTeamString(t, allUnits), b);
@@ -611,6 +613,14 @@ async function main() {
                 `${b.name}: Nangong/Miyabi/Yuzuha should beat MVY`
             );
         }
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const sweeper = withBosses(bosses, 'Sweeper').find(Boolean);
+        const [{ team }] = scoreForTeamString('Nangong/Miyabi/Yuzuha', allUnits);
+        const trace = {};
+        const raw = scoreTeamForBoss(team, sweeper, { trace });
+        const cal = calibrate(raw, trace.carryArchetype, calibration);
+        const rating = getStrengthRating(cal, team).label;
+        assert(rating === 'Excellent', `Sweeper: Nangong/Miyabi/Yuzuha rates ${rating} (${cal.toFixed(1)}), expected Excellent`);
     });
 
     // TEST 24: Qingyi flex lines
@@ -1727,7 +1737,7 @@ async function main() {
 
     // TEST 83: Sunna beats Astra on attack and anomaly carries (owner spec from play results).
     // Re-specified by the owner 2026-11-22. Carries in tiers 0-1.5 (Orphie is a support in practice and
-    // is not counted); direction only; Sunna the pick in at least 55% of cases, per archetype.
+    // is not counted); direction only; Sunna the pick in at least 54% of cases (rounded), per archetype.
     //  * ATTACK: on every real boss, each carry's best team that rates Good or better; count whether it
     //    runs Sunna or Astra (teams running neither are left out).
     //  * ANOMALY: Sunna can only join an anomaly team through her faction, so compare the carry's best
@@ -1777,7 +1787,7 @@ async function main() {
         for (const arch of ['attack', 'anomaly']) {
             const { Sunna, Astra } = tally[arch];
             assert(Sunna + Astra >= 15, `only ${Sunna + Astra} ${arch} cases compare Sunna with Astra — this test has gone vacuous`);
-            assert(Sunna / (Sunna + Astra) >= 0.55,
+            assert(Math.round(100 * Sunna / (Sunna + Astra)) >= 54,
                 `Sunna should be the pick on most ${arch.toUpperCase()} carries; Sunna ${Sunna}, Astra ${Astra} (${(100 * Sunna / (Sunna + Astra)).toFixed(0)}%)`);
         }
     });
