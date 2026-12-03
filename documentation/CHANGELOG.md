@@ -3,6 +3,9 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**Komano Good on Wandering Hunter and Pompey**, 2026-12-03 (SCORE-180). The rupture no-fuss
+credit tapers gently below T1 instead of stopping at T1.5 [COMP-05].
+
 **Corruptive-barrier bosses rate attack and rupture −1 and debuff crit damage**, 2026-12-02. Sweeper,
 Girtablullu, Aberrant, Kusarikku, Blasphemer and Newborn Chain carry `debuffs.cd: 1`; NMY stays Excellent on the Sweeper.
 

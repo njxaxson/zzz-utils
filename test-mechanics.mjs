@@ -2628,7 +2628,8 @@ async function main() {
 
     // TEST 61: rupture no-fuss credit — a rupture carry with a fit stunner and support is paid on its
     // own scale; one chain and a self-fed gating need are no fuss; Yixuan's appetites rule her out;
-    // the boss's rupture rating does not touch it (that is the shill factor's job). [COMP-05] [SHILL-02]
+    // the boss's rupture rating does not touch it (that is the shill factor's job); the tier taper is
+    // gentle. [COMP-05] [SHILL-02]
     run('TEST 61: rupture no-fuss credit — no-fuss rules, Yixuan excluded, independent of the rupture rating', () => {
         const fit = (names, boss) => {
             const line = traceLines(names.map(unitNamed), boss).find(l => l.includes('rupture no-fuss fit'));
@@ -2648,6 +2649,10 @@ async function main() {
         // (e) A rupture-shill boss leaves it unchanged: the old x5 stopgap is retired.
         const onShill = fit(['Norma', 'Yidhari', 'Lucia'], shillRupture);
         assert(onShill === yid, `the credit must not change on a rupture-shill boss: ${onShill} vs ${yid}`);
+        // (f) The tier taper is gentle: T2.5 Komano keeps most of what T1 Banyue earns.
+        const ban = fit(['Norma', 'Banyue', 'Lucia'], NEUTRAL_BOSS);
+        const kom = fit(['Norma', 'Komano', 'Lucia'], NEUTRAL_BOSS);
+        assert(kom < ban && kom >= 0.8 * ban, `Komano (T2.5) must earn 80-100% of Banyue's credit, got ${kom} vs ${ban}`);
     });
 
     // TEST 62: a scar returns a share of the burst already dealt, so it multiplies the burst weight

@@ -14,3 +14,20 @@ test-rankings is getting massive, needs to be broken up into test suites by ladd
 
 Consider on/off field as a +/-2 gradation rather than a boolean. 
 Consider elemental weakness & resistance as a +/-2 gradation
+
+AE map:
+- fire:fire
+- water:ice
+- earth:physical
+- wind:wind
+- thunder:electric
+- shade:ether
+- crystal:lumen
+- sword:attack
+- lance:armorer
+- katana:anomaly
+- axe:rupture
+- fist:defense
+- hammer:stun
+- bow:random-dps
+- staff:support

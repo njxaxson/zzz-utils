@@ -4195,11 +4195,11 @@ function scoreConventionalFit(consumer, team, debug) {
 }
 
 // A rupture carry with a fit stunner and a fit support is paid for a no-fuss job, on rupture's own
-// scale. Same principle as the conventional-fit credit. [COMP-05]
+// scale. Same principle as the conventional-fit credit, but a gentle taper below T1. [COMP-05]
 const RUPTURE_NO_FUSS_CREDIT = 50;
+const RUPTURE_NO_FUSS_TAPER = 5;
 function ruptureFitCredit(tier) {
-    if (tier <= 1) return RUPTURE_NO_FUSS_CREDIT;
-    return tier <= 1.5 ? RUPTURE_NO_FUSS_CREDIT / 2 : 0;
+    return RUPTURE_NO_FUSS_CREDIT - RUPTURE_NO_FUSS_TAPER * Math.max(0, tier - 1);
 }
 // Asking for one chain is no fuss, nor is a gating need the carry feeds itself. [COMP-05]
 function ruptureNeedLoad(unit) {

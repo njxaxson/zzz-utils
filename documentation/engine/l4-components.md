@@ -176,7 +176,10 @@ home" (owner). A rupture carry with a fit stunner and a fit support earns an L4 
 is deliberately not derived from the attack credit, because what counts as no fuss differs by
 archetype.
 
-* `RUPTURE_NO_FUSS_CREDIT` 50 for T1 and above, half at T1.5, nothing below.
+* `RUPTURE_NO_FUSS_CREDIT` 50 for T1 and above, less 5 per tier step below (Komano, T2.5: 42.5).
+  Not the attack ladder's fall to 0: rupture's pool is thin, and Komano, the one A-rank carry, is
+  a reasonable pick for the game. Owner ruling: his best team is Good, not Great, on Hunter and
+  Pompey (rankings TEST 118); a flat 50 makes Hunter Great.
 * **No fuss:** a `chains` need of weight 1 (Starlight Billy), and a gating need the carry supplies
   itself (Banyue's interrupt-resistance [TWM-04]). Other declared needs scale it down as in
   [COMP-01], which rules Yixuan out (ultimates and greedy).

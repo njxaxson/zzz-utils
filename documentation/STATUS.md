@@ -54,7 +54,6 @@ Known, understood, and deliberately not being chased.
 | [Velina listed only as a Wind fallback](issues/deferred/PULL-011-LOW-velina-listed-only-as-a-wind-fallback.md) | low | No verdict depends on it now |
 | [Starlight Billy edges Severian on Thrall (SCORE-177)](issues/deferred/SCORE-177-LOW-starlight-billy-edges-severian-on-thrall.md) | low | Owner: same band, not a priority |
 | [Burnice/Remielle/Velina Good on Pompey under preview calibration (SCORE-182)](issues/deferred/SCORE-182-LOW-burnice-remielle-velina-good-on-pompey-in-preview.md) | low | Owner: deserves Great; the cutoff can't move without promoting Trigger/Orphie/SAnby on Sweeper |
-| [Komano gets no rupture no-fuss credit (SCORE-180)](issues/deferred/SCORE-180-LOW-komano-gets-no-rupture-no-fuss-credit.md) | low | Tier gate by design; investigate a taper later |
 | [Walk notes: Pyrois, YSG on Solo, Sunbringer on Thrall, Seed on Nightmare (SCORE-181)](issues/deferred/SCORE-181-LOW-walk-notes-pyrois-ysg-sunbringer-seed.md) | low | Observations on approved boards, not issues |
 | [Ye Shunguang under-paid on veils](issues/deferred/SCORE-142-LOW-ye-shunguang-underpaid-four-points-on-veils.md) | low | One pair type, small, in the safe direction |
 | [`utility.kaleidoscope` is read only by the UI](issues/deferred/ENG-010-LOW-kaleidoscope-is-read-only-by-the-ui.md) | low | No fixture could tell a fix from a no-op |

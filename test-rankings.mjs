@@ -3349,6 +3349,28 @@ async function main() {
         }
     });
 
+    // TEST 118: Komano, often the only rupture carry a player owns, is a reasonable pick on Wandering
+    // Hunter and Pompey: his best team rates Good there, not Great (owner, SCORE-180). [COMP-05]
+    run('TEST 118: Komano rates Good, not Great, on Wandering Hunter and Pompey', () => {
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        for (const id of ['hunter', 'pompey']) {
+            const boss = bosses.find(b => b.id === id);
+            assert(boss, `${id} not found`);
+            let best = null;
+            for (const { label, team } of allTeamEntries) {
+                if (!team.some(u => u.name === 'Komano')) continue;
+                const trace = {};
+                const raw = scoreTeamForBoss(team, boss, { trace });
+                if (raw <= 0 || trace.carryArchetype == null) continue;
+                const cal = calibrate(raw, trace.carryArchetype, calibration);
+                if (!best || cal > best.cal) best = { cal, label, team };
+            }
+            assert(best, `${boss.name}: no viable Komano team`);
+            const rating = getStrengthRating(best.cal, best.team).label;
+            assert(rating === 'Good', `${boss.name}: Komano's best ${best.label} (${best.cal.toFixed(1)}) must rate Good, got ${rating}`);
+        }
+    });
+
     // Summary
     console.log('');
 
