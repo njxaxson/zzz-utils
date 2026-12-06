@@ -3,6 +3,8 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**Deadly Assault boss icons: weak to, resists, favors**, 2026-12-03 ([spec](issues/resolved/FEATURE-da-boss-mechanics.md)).
+
 **Komano Good on Wandering Hunter and Pompey**, 2026-12-03 (SCORE-180). The rupture no-fuss
 credit tapers gently below T1 instead of stopping at T1.5 [COMP-05].
 

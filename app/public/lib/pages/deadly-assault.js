@@ -4,7 +4,7 @@
  */
 
 import { writeStorage, isShown } from '../common/preview.js';
-import { getBossWeaknesses, getBossResistances, getTopShilledKey, resolveBossVariation } from '../common/team-scorer.js';
+import { getBossWeaknesses, getBossResistances, getShillKeysRated, getTopShilledKey, resolveBossVariation } from '../common/team-scorer.js';
 import { createStrengthLabelHtml, getStrengthRating } from '../common/strength-rating.js';
 import { getRosterUnits, buildRosterTeams, scoreCalibrated, scoreTeamsForBoss, requireCalibration } from '../common/team-pool.js';
 import { createAgentPicker } from '../common/agent-picker.js';
@@ -283,22 +283,21 @@ function isPlannedElsewhere(unitId, bossId) {
     return selectedBosses.some(id => id !== bossId && (plan.picks[id] ?? []).includes(unitId));
 }
 
-// Icon-only boss facts (weak to / resists / favors); the alts carry the words. Variant weaknesses
-// show as their base element, as the game does. Empty groups are omitted.
+// Icon-only boss facts the game states (weak to / resists / favors); the alts carry the words.
+// Variant weaknesses show as their base element; only a +2 shill rating counts as favored.
 function bossTagsHtml(boss) {
     const name = s => s.charAt(0).toUpperCase() + s.slice(1);
     const elements = list => [...new Set(list.map(e => e.split(':')[0]))];
     const group = (cls, label, kind, ids) => {
+        if (ids.length === 0) return '';
         const icons = ids.map(id => `<img src="assets/${kind}/${id}.webp" alt="${name(id)}" title="${name(id)}">`).join('');
         return `<span class="boss-tag-group boss-tag-${cls}" role="group" aria-label="${label} ${joinList(ids.map(name))}">${icons}</span>`;
     };
-    const shill = getTopShilledKey(boss);
-    const groups = [
-        elements(getBossWeaknesses(boss)).length ? group('weak', 'Weak to', 'elements', elements(getBossWeaknesses(boss))) : '',
-        elements(getBossResistances(boss)).length ? group('resist', 'Resists', 'elements', elements(getBossResistances(boss))) : '',
-        shill ? group('favors', 'Favors', 'roles', [shill]) : ''
-    ].filter(Boolean);
-    return groups.length ? `<div class="boss-tags">${groups.join('')}</div>` : '';
+    const groups = group('weak', 'Weak to', 'elements', elements(getBossWeaknesses(boss)))
+        + group('resist', 'Resists', 'elements', elements(getBossResistances(boss)))
+        + group('favors', 'Favors', 'roles', getShillKeysRated(boss, 2));
+    // Always present, even empty, so every boss tile keeps its drawer.
+    return `<div class="boss-tags">${groups}</div>`;
 }
 
 function createResultBossTileHtml(boss) {
@@ -377,7 +376,7 @@ function renderPlan() {
         } else {
             row.classList.add('da-plan-row--empty');
             row.innerHTML = `
-                <div class="da-boss-cell"><div class="result-boss-tile da-plan-boss-empty"><div class="result-boss-avatar"><span>?</span></div><div class="boss-name">Select a boss</div></div></div>
+                <div class="da-boss-cell"><div class="result-boss-tile da-plan-boss-empty"><div class="result-boss-avatar"><span>?</span></div><div class="boss-name">Select a boss</div></div><div class="boss-tags"></div></div>
                 <div class="da-plan-divider"></div>
                 <div class="da-row-team"></div>
                 <div class="da-plan-save"></div>`;

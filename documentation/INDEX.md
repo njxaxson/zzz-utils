@@ -153,7 +153,6 @@ defined by slot count rather than by carry:
 
 One spec per feature. An idea with no spec here has likely been considered and rejected.
 [Accessibility pass](features/accessibility.md) ·
-[boss mechanics on Deadly Assault](features/da-show-weakness-resistance-shill.md) ·
 [classification baseline](features/classification-baseline.md) (idea) ·
 [first-visit roster setup](features/first-visit-roster-setup.md) ·
 [flex compatibility](features/flex-compatibility.md) ·

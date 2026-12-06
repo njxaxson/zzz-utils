@@ -15,7 +15,7 @@ After that the only ongoing cost is following the rules below in new UI.
 | Signal | Where | Has a second cue today? |
 |----|----|----|
 | Strength band (Excellent … Bad) | Result card accents, boss-tile badges | Yes: the label text |
-| Boss weakness | Boss tile gradient (`getWeaknessGradientClass`) | **No**. Text tags are planned in [Boss mechanics on Deadly Assault](da-show-weakness-resistance-shill.md) |
+| Boss weakness | Boss tile gradient (`getWeaknessGradientClass`) | **Partly**: Deadly Assault plan and result rows add labelled icons ([boss mechanics](../issues/resolved/FEATURE-da-boss-mechanics.md)); the boss grid and Agent Teams don't |
 | Agent element | Unit tile and picker ring border colour | **No** |
 | Unowned agent | Solid grey ring in the picker (see [decisions](../ux/decisions.md)) | Partly; check the **Unowned** filter and tooltips |
 | Can't join this selection | Faded picker tile | Only the explanatory hint line |

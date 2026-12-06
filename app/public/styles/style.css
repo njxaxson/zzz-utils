@@ -2582,36 +2582,58 @@ a.unit-card {
     object-fit: cover;
 }
 
-/* Weak to / resists / favors: icon-only, in a narrow column beside the boss tile (never on the art),
-   groups told apart by the colour of the bar by their icons. Phones overlay it on the banner instead
-   (see the DA phone block). */
+/* Weak to / resists / favors: icon-only, in a full-height drawer that extends from behind the boss
+   tile's right edge (never on the art). One section per fact the boss has, tinted like a result card:
+   a solid colour rail on the outer edge, the tint fading toward the tile. Phones overlay the icons on
+   the banner instead (see the DA phone block). */
 .da-boss-cell {
+    --da-drawer-tuck: 10px;
     display: flex;
-    align-items: center;
-    gap: 0.4rem;
+    align-items: stretch;
 }
-.da-boss-cell > .result-boss-tile { flex: 0 0 var(--da-boss); }
+.da-boss-cell > .result-boss-tile { flex: 0 0 var(--da-boss); position: relative; z-index: 1; }
 
 .boss-tags {
-    flex: 0 0 var(--da-tags);
+    flex: 0 0 calc(var(--da-tags) + var(--da-drawer-tuck));
+    display: flex;
+    flex-direction: column;
+    margin-left: calc(-1 * var(--da-drawer-tuck));
+    border-radius: 0 8px 8px 0;
+    overflow: hidden;
+}
+
+.boss-tag-group {
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.95rem;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0.15rem 0 0.15rem var(--da-drawer-tuck);
+    border: 0 solid rgba(var(--tag-rgb), 0.15);
+    border-right: 3px solid rgb(var(--tag-rgb));
+    background: linear-gradient(270deg, rgba(var(--tag-rgb), 0.42), rgba(var(--tag-rgb), 0.1)), var(--bg-secondary);
 }
-
-.boss-tag-group { display: flex; flex-direction: column; gap: 0.3rem; }
+/* One solid drawer: each section edges its own stretch of the rim, and sections meet at a shallow
+   groove (a dark line over a faint highlight) rather than a gap. */
+.boss-tag-group:first-child { border-top-width: 2px; }
+.boss-tag-group:last-child { border-bottom-width: 2px; }
+.boss-tag-group + .boss-tag-group {
+    border-top: 1px solid rgba(0, 0, 0, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+/* Weak green, resist red, favors blue. */
+.boss-tag-weak { --tag-rgb: 74, 222, 128; }
+.boss-tag-resist { --tag-rgb: 248, 113, 113; }
+.boss-tag-favors { --tag-rgb: 96, 165, 250; }
 
 .boss-tag-group img {
     width: 24px;
     height: 24px;
     object-fit: contain;
-    padding-left: 3px;
-    border-left: 3px solid;
 }
-.boss-tag-weak img { border-color: #4ade80; }
-.boss-tag-resist img { border-color: #f87171; }
-.boss-tag-favors img { border-color: #fbbf24; }
+/* Phones colour each icon with an underline instead (see the DA phone block). */
+.boss-tag-group img { border-color: rgb(var(--tag-rgb)); }
 
 .result-boss-tile .boss-initials {
     font-weight: 700;
@@ -2798,7 +2820,7 @@ a.unit-card {
     --da-boss: 150px;
     --da-tags: 34px;
     display: grid;
-    grid-template-columns: calc(var(--da-boss) + var(--da-tags) + 0.4rem) auto repeat(3, var(--da-tile));
+    grid-template-columns: calc(var(--da-boss) + var(--da-tags)) auto repeat(3, var(--da-tile));
     column-gap: 0.5rem;
     align-items: center;
     justify-content: center;
@@ -2895,11 +2917,21 @@ a.unit-card {
         gap: 0.5rem;
         margin: 0 0.35rem 0.35rem 0;
         padding: 0.2rem 0.4rem;
+        border: 0;
         border-radius: 6px;
         background: rgba(0, 0, 0, 0.6);
+        box-shadow: none;
         backdrop-filter: blur(2px);
     }
-    .da-plan-row .boss-tag-group { flex-direction: row; gap: 0.2rem; }
+    .da-plan-row .boss-tags:empty { display: none; }
+    .da-plan-row .boss-tag-group {
+        flex-direction: row;
+        gap: 0.2rem;
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+    }
     .da-plan-row .boss-tag-group img {
         width: 20px;
         height: 20px;
@@ -3062,6 +3094,7 @@ a.unit-card {
 .da-plan-boss-empty { border-style: dashed; background: transparent; }
 .da-plan-boss-empty .result-boss-avatar { background: transparent; color: var(--text-muted); font-size: 2rem; font-weight: 300; }
 .da-plan-boss-empty .boss-name { background: transparent; color: var(--text-muted); text-shadow: none; }
+.da-plan-boss-empty + .boss-tags { border: 2px dashed var(--border-color); border-left: 0; border-radius: 0 8px 8px 0; }
 .da-plan-row--empty { opacity: 0.7; }
 
 @media (max-width: 600px) {
@@ -5781,7 +5814,7 @@ button.tier-label {
 .da-row-meta .fav-star { margin-top: 0.2rem; }
 
 /* Deadly Assault plan: a trailing column holds the save star once a boss has a full team. */
-.da-plan-row { grid-template-columns: calc(var(--da-boss) + var(--da-tags) + 0.4rem) auto repeat(3, var(--da-tile)) 2.25rem; }
+.da-plan-row { grid-template-columns: calc(var(--da-boss) + var(--da-tags)) auto repeat(3, var(--da-tile)) 2.25rem; }
 .da-plan-save { display: flex; align-items: center; justify-content: center; margin-left: 0.4rem; }
 
 /* Agent Teams: beside the team, before the hairline, centred on the row. */
