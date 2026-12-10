@@ -52,10 +52,12 @@ in the third slot?" through `isValidTeam`, faction joins included. Two rules kee
 * no member may declare the carry's archetype in [`archetypes.avoid`](../data-model/declared-archetypes.md)
   — Lucia can join an attack team through her `stun` join, but declares attack as the wrong tool.
 
-It replaced three guesses. The support gaps read join tags alone (`canJoinArchetype`), so Sunna
-never counted for anomaly even with Nangong owned to bring her in. The stunner gaps ignored joins,
-so an anomaly-only Nangong counted as the stunner for every team type. And `canJoinWith`, which
-gates mechanical-synergy pairs, fell back to "either unit's join matches the other's tags", which
-paired Nangong with Sigrid, Evelyn and Hugo.
+A mechanical-synergy claim ("X has mechanical synergy with your Y") also needs a join chain from X
+to Y (`joinsToward`): X joins Y, or X joins a legal owned third who joins Y; Y need not join X
+(Orphie joins Trigger, who joins SAnby). A stunner without `anomaly` in its `join` is for no
+anomaly carry; one joining only on anomaly (Nangong, not Lycaon) is for no other carry. An owned
+stunner covers a candidate unless the candidate beats it by over 10% on fit × `tierToQuality`:
+Koleda never covers Norma, Trigger still covers Ju Fufu for SAnby. Supports compare fit only. Rejected: direct join only (drops Orphie); faction-only hops
+barred; "either joins the other" (Nangong for Sigrid).
 
 It is legality only — no scoring, no bosses — so it scales with roster size, not with content.

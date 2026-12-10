@@ -3,6 +3,9 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**Synergy claims need a join chain; stunner coverage weighs tier**, 2026-12-10 (PULL-015). Only a
+stunner joining on anomaly pairs with an anomaly carry; Nangong pairs with nothing else [PULL-07].
+
 **FLEX compatibility per agent**, 2026-12-08 ([roster FLEX](ux/roster-flex.md)). `units.json`
 `flex` 0–3 decides who can be FLEX, who warns, and who starts FLEX; UI only.
 
@@ -55,7 +58,6 @@ low attack stat caps her aftershock; armorer +1 on Nightmare would have put Sunb
 **Burst re-tag; free chains priced like free ultimates; veils gate YSG**, 2026-11-17 (SCORE-156, SCORE-161).
 
 * Chain/ultimate/enhanced tags follow [burst weights](data-model/burst-weights.md) [BURST-01]; free chains go to the primary DPS only [BUFF-03]; weak ultimates earn part of a free ultimate [ULT-02].
-* Rare gating needs are thresholds [TWM-04]; abloom need re-priced [SCAL-06]; stunless carries keep part of a chain buff [BUFF-17].
+* Rare gating needs are thresholds [TWM-04]; abloom need re-priced [SCAL-06]; [BUFF-17].
 
-**3.4 tier moves; Revenant is the attack-shill boss; title paid once**, 2026-11-16. Miyabi,
-Nangong, Yuzuha T0.5, Sigrid T0, Robin debuts T0 [ARCH-05]; a titled carry's bonus is paid once [PIPE-06].
+**3.4 tier moves; Revenant is the attack-shill boss; title paid once**, 2026-11-16 [ARCH-05] [PIPE-06].

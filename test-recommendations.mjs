@@ -329,12 +329,37 @@ await runTest(15, 'Mechanics synergy detection', () => {
         allUnits, ['SAnby', 'Trigger', 'Astra', 'Nicole', 'Anby', 'Billy']
     );
     const result = analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 20 });
-    // Orphie may be grouped with other candidates sharing the same best pair; search by unit content
-    const orphieGap = result.allGaps.find(g =>
-        g.id.startsWith('mech-synergy-') && g.units.some(u => u.name === 'Orphie')
+    const pairedWith = (r, unit, partner) => r.allGaps.find(g =>
+        g.id.startsWith('mech-synergy-') && g.bestPairName === partner && g.units.some(u => u.name === unit)
     );
-    assert(orphieGap, 'expected mechanical synergy gap containing Orphie');
+    // Part 1: Orphie joins Trigger, who joins SAnby — a chained join, so the claim stands. [PULL-07]
+    const orphieGap = pairedWith(result, 'Orphie', 'SAnby');
+    assert(orphieGap, 'expected Orphie in the SAnby synergy gap');
     assert(orphieGap.score >= 15, `Orphie synergy score too low: ${orphieGap.score}`);
+
+    // Part 2: Lighter joins Pulchra (faction), but Pulchra does not join Sunbringer — no chain, no claim.
+    const sun = buildSyntheticRoster(allUnits, ['Sunbringer', 'Pulchra', 'Nicole', 'Anby', 'Billy']);
+    const sunResult = analyze(allUnits, sun.unitStates, sun.ownedUnits, { maxRecommendations: 20 });
+    assert(!pairedWith(sunResult, 'Lighter', 'Sunbringer'), 'Lighter should not be claimed as synergy with Sunbringer');
+
+    // Part 3: only a stunner that joins on anomaly is for an anomaly carry. Lighter chains to
+    // Promeia through Piper but does not join anomaly; Nangong does.
+    const prom = buildSyntheticRoster(allUnits, ['Promeia', 'Piper', 'Nicole', 'Anby', 'Billy']);
+    const promResult = analyze(allUnits, prom.unitStates, prom.ownedUnits, { maxRecommendations: 20 });
+    assert(!pairedWith(promResult, 'Lighter', 'Promeia'), 'Lighter should not be claimed as synergy with Promeia');
+    const miy = buildSyntheticRoster(allUnits, ['Miyabi', 'Nicole', 'Anby', 'Billy']);
+    const miyResult = analyze(allUnits, miy.unitStates, miy.ownedUnits, { maxRecommendations: 20 });
+    assert(pairedWith(miyResult, 'Nangong', 'Miyabi'), 'expected Nangong in the Miyabi synergy gap');
+
+    // Part 4: an owned T1.5 Koleda does not cover Evelyn against a T0 Norma — coverage weighs tier.
+    const eve = buildSyntheticRoster(allUnits, ['Evelyn', 'Koleda', 'Nicole', 'Anby', 'Billy']);
+    const eveResult = analyze(allUnits, eve.unitStates, eve.ownedUnits, { maxRecommendations: 20 });
+    assert(pairedWith(eveResult, 'Norma', 'Evelyn'), 'expected Norma in the Evelyn synergy gap despite Koleda');
+
+    // Part 5: Nangong joins only on anomaly, so she is for no attack carry: no Sigrid for an owned Nangong.
+    const nan = buildSyntheticRoster(allUnits, ['Evelyn', 'Nangong', 'Sunna', 'Nicole', 'Anby', 'Billy']);
+    const nanResult = analyze(allUnits, nan.unitStates, nan.ownedUnits, { maxRecommendations: 20 });
+    assert(!pairedWith(nanResult, 'Sigrid', 'Nangong'), 'Sigrid should not be claimed as synergy with Nangong');
 });
 
 // TEST 16
@@ -449,7 +474,7 @@ await runTest(24, 'Candidate ranking by element match', () => {
 // TEST 25 pins two things on one loaded roster:
 // Bug 1 — Burnice (T1.5) owned means subdps-anomaly must not fire, and Vivian must not surface
 //         via that gap. She may surface for other reasons (mechanical synergy with Miyabi).
-// Bug 2 — Trigger (T0.5, electric off-field aftershock stunner) already owned means the
+// Bug 2 — Trigger (T1, electric off-field aftershock stunner) already owned means the
 //         mech-synergy-sanby gap must not exist, since he beats Ju Fufu for that role; Ju
 //         Fufu's only remaining signal is the lower-weight rupture-tag affinity gap.
 await runTest(25, 'Loaded roster: subdps-anomaly and mech-synergy-sanby bugs fixed', () => {

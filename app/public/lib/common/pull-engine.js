@@ -22,7 +22,7 @@ import {
     archetypeSpecMatches,
     stunMultiplierWeight
 } from './team-scorer.js';
-import { getTeams, isValidTeam } from './team-builder.js';
+import { getTeams, isValidTeam, joinsOn } from './team-builder.js';
 
 export { ELEMENTS };
 export const DPS_ARCHETYPES = DPS_ROLES;
@@ -145,22 +145,52 @@ function makeTeamLegality(ownedUnits) {
     const avoids = (u, arch, carry) => !!arch
         && (u.mechanics?.archetypes?.avoid ?? []).some(spec => archetypeSpecMatches(spec, [arch], carry));
 
+    // Is there an owned third that makes a legal team with a and b and passes `accept`?
+    function hasLegalThird(a, b, accept) {
+        const arch = carryArchetype(a) ?? carryArchetype(b);
+        const carry = carryArchetype(a) ? a : b;
+        if (avoids(a, arch, carry) || avoids(b, arch, carry)) return false;
+        return ownedUnits.some(t => {
+            if (t.id === a.id || t.id === b.id) return false;
+            const tArch = getPrimaryDPSArchetype(t);
+            if (arch && tArch && tArch !== arch) return false;
+            if (avoids(t, arch, carry)) return false;
+            return isValidTeam(a, b, t) && accept(t);
+        });
+    }
+
     function canShareTeam(a, b) {
         if (a.id === b.id) return false;
         const key = a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`;
-        if (cache.has(key)) return cache.get(key);
-        const arch = carryArchetype(a) ?? carryArchetype(b);
-        const carry = carryArchetype(a) ? a : b;
-        let ok = false;
-        for (const t of (avoids(a, arch, carry) || avoids(b, arch, carry)) ? [] : ownedUnits) {
-            if (t.id === a.id || t.id === b.id) continue;
-            const tArch = getPrimaryDPSArchetype(t);
-            if (arch && tArch && tArch !== arch) continue;
-            if (avoids(t, arch, carry)) continue;
-            if (isValidTeam(a, b, t)) { ok = true; break; }
+        if (!cache.has(key)) cache.set(key, hasLegalThird(a, b, () => true));
+        return cache.get(key);
+    }
+
+    // Can x be used for y: x joins y, or x joins a third who joins y? [PULL-07]
+    function joinsToward(x, y) {
+        if (x.id === y.id) return false;
+        if (offAnomalyStunner(x, y) || offAnomalyStunner(y, x)) return false;
+        if (anomalyOnlyStunnerOffAnomaly(x, y) || anomalyOnlyStunnerOffAnomaly(y, x)) return false;
+        const key = `${x.id}>${y.id}`;
+        if (!cache.has(key)) {
+            cache.set(key, joinsOn(x, y)
+                ? canShareTeam(x, y)
+                : hasLegalThird(x, y, t => joinsOn(x, t) && joinsOn(t, y)));
         }
-        cache.set(key, ok);
-        return ok;
+        return cache.get(key);
+    }
+
+    // Only a stunner that joins on `anomaly` (Lycaon, Nangong) is for an anomaly carry. [PULL-07]
+    function offAnomalyStunner(s, c) {
+        return s.tags.includes('stun') && !s.join.includes('anomaly')
+            && getPrimaryDPSArchetype(c) === 'anomaly';
+    }
+
+    // A stunner joining only on anomaly (Nangong; not Lycaon, who also joins ice) is for no other carry. [PULL-07]
+    function anomalyOnlyStunnerOffAnomaly(s, c) {
+        const arch = getPrimaryDPSArchetype(c);
+        return s.tags.includes('stun') && !!arch && arch !== 'anomaly'
+            && s.join.includes('anomaly') && s.join.every(j => j === 'anomaly' || j === 'faction');
     }
 
     const carriesByArch = {};
@@ -173,7 +203,7 @@ function makeTeamLegality(ownedUnits) {
         return carriesByArch[arch].some(c => canShareTeam(unit, c));
     }
 
-    return { canShareTeam, canFieldWith, carriesByArch, isCarry };
+    return { canShareTeam, joinsToward, canFieldWith, carriesByArch, isCarry };
 }
 
 // Defensive is the better assist: a defensive carry can stand in for an evasive one, not the
@@ -1797,23 +1827,24 @@ function detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality
         (u.tags.includes('support') || u.tags.includes('defense') || u.tags.includes('stun'))
     );
 
-    // Best existing fit an owned non-DPS provides per (DPS id, slot) — suppresses candidates
-    // already covered by an owned unit. Slot is 'stun' or 'support'.
+    // Best coverage an owned non-DPS gives each (DPS id, slot). Stunners weigh fit by tier, so a
+    // T1.5 never covers a T0 on fit alone; supports compare fit only. [PULL-07]
+    const coverWeight = (u, slot) => (slot === 'stun' ? tierToQuality(u.tier ?? 4) : 1);
+    // A candidate stunner must be a clear upgrade: Ju Fufu's 4% edge over Trigger for SAnby is not.
+    const STUN_UPGRADE_MARGIN = 1.1;
+    const coverValue = (u, dps, slot) => mechanicsFitScore(u, dps) * coverWeight(u, slot);
     const ownedStunUnits = ownedUnits.filter(u => u.tags.includes('stun'));
     const ownedSupportDefUnits = ownedUnits.filter(u =>
         !hasDPSRole(u) && (u.tags.includes('support') || u.tags.includes('defense'))
     );
-    const bestOwnedFitForDPS = new Map();
+    const bestCover = (units, dps, slot) => Math.max(0, ...units
+        .filter(u => u.id !== dps.id && legality.joinsToward(u, dps))
+        .map(u => coverValue(u, dps, slot)));
+    const bestOwnedCoverForDPS = new Map();
     for (const dps of ownedSRankDPS) {
-        const stunFits = ownedStunUnits
-            .filter(u => u.id !== dps.id)
-            .map(u => mechanicsFitScore(u, dps));
-        const supportFits = ownedSupportDefUnits
-            .filter(u => u.id !== dps.id)
-            .map(u => mechanicsFitScore(u, dps));
-        bestOwnedFitForDPS.set(dps.id, {
-            stun: stunFits.length > 0 ? Math.max(...stunFits) : 0,
-            support: supportFits.length > 0 ? Math.max(...supportFits) : 0
+        bestOwnedCoverForDPS.set(dps.id, {
+            stun: bestCover(ownedStunUnits, dps, 'stun'),
+            support: bestCover(ownedSupportDefUnits, dps, 'support')
         });
     }
 
@@ -1847,7 +1878,8 @@ function detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality
         const qualifyingPairs = [];
         for (const owned of targets) {
             // Join-compatibility gate: skip pairs where the two units can't coexist on a team
-            if (!legality.canShareTeam(candidate, owned)) continue;
+            // The recommended unit must join its partner, directly or through a third. [PULL-07]
+            if (!legality.joinsToward(candidate, owned)) continue;
 
             const fit = isDPSCandidate
                 ? mechanicsFitScore(owned, candidate)
@@ -1856,12 +1888,12 @@ function detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality
             const pairScore = Math.min(45, Math.round(fit * 2.5));
             if (pairScore < 15) continue;
 
-            // Redundancy check for non-DPS candidates: if an already-owned unit in the same
-            // team slot provides equal or better fit with this DPS, the synergy is covered.
+            // Covered: an owned unit in the same slot is at least as good for this DPS.
             if (!isDPSCandidate) {
                 const slot = candidate.tags.includes('stun') ? 'stun' : 'support';
-                const bestExisting = bestOwnedFitForDPS.get(owned.id)?.[slot] ?? 0;
-                if (bestExisting >= fit) continue;
+                const bestExisting = bestOwnedCoverForDPS.get(owned.id)?.[slot] ?? 0;
+                const margin = slot === 'stun' ? STUN_UPGRADE_MARGIN : 1;
+                if (bestExisting * margin >= fit * coverWeight(candidate, slot)) continue;
             }
 
             qualifyingPairs.push({ name: owned.name, id: owned.id, fit, score: pairScore });
@@ -1875,7 +1907,7 @@ function detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality
                 u.rank === 'S' && hasDPSRole(u)
             );
             for (const owned of hybridTargets) {
-                if (!legality.canShareTeam(candidate, owned)) continue;
+                if (!legality.joinsToward(candidate, owned)) continue; // [PULL-07]
                 const fit = mechanicsFitScore(candidate, owned);
                 if (fit < 15) continue;
                 const pairScore = Math.min(45, Math.round(fit * 2.5));

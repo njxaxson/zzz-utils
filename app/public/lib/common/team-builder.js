@@ -34,6 +34,14 @@ export function isValidTeam(...units) {
 }
 
 /**
+ * One-way join: does `teammate` alone switch on `unit`'s Additional Ability?
+ */
+export function joinsOn(unit, teammate) {
+    const [u, t] = expandFactionJoins([unit, teammate]);
+    return u.join.some(tag => t.tags.includes(tag));
+}
+
+/**
  * Generates all valid team combinations from a list of units.
  * A team is valid if each unit's "join" conditions are met by at least one teammate.
  * 

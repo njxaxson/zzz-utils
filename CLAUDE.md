@@ -25,7 +25,7 @@ enforces these rules, and an edit hook runs it on every doc you touch:
 1. Docs describe the code **as it is today**. No dates, measurements ("N rows moved", "0 exceptions"), before→after values, "used to", or issue provenance outside `issues/` and CHANGELOG entry headers.
 2. Measurements and the story of a change go into the **commit message you draft for the owner**, never into docs.
 3. CHANGELOG: one headline line plus at most two bullets per entry, 30-day window. When you add an entry, delete expired ones in the same edit.
-4. Every doc has a byte budget in `documentation/doc-budgets.json`. If an addition would exceed it, cut something. You may **lower** a budget; only the owner raises one. A new doc needs a budget entry of at most 6144 bytes (issue, feature spec) or 8192 (anything else).
+4. Every doc has a byte budget in `documentation/doc-budgets.json`. If an addition would exceed it, cut something. You may **lower** a budget; only the owner raises one. A new doc needs a budget entry of at most 6144 bytes (issue, feature spec) or 8192 (anything else). `issues/resolved/` is exempt: when a file moves there, delete its budget entry, don't carry it over.
 5. A shipped feature spec moves to `issues/resolved/` in the same change that ships it.
 6. Code notes stay ≤ 25 lines; adjudication and pitfall entries ≤ 15. Keep rulings, game facts and "rejected, because" warnings; drop the narrative.
 

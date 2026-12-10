@@ -36,9 +36,7 @@ Nothing open blocks the release.
 
 ## Open
 
-| Issue | Priority |
-|----|----|
-| [Lighter shown as synergy with Sunbringer through a third agent (PULL-015)](issues/open/PULL-015-MEDIUM-lighter-shown-as-sunbringer-synergy-through-a-calydon-third.md) | medium |
+None.
 
 ## Deferred
 
