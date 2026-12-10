@@ -128,6 +128,7 @@ defined by slot count rather than by carry:
 [tiles](ux/tiles.md) ·
 [responsive](ux/responsive.md) ·
 [pages](ux/pages.md) ·
+[roster FLEX](ux/roster-flex.md) ·
 [settled UX calls](ux/decisions.md)
 
 ### `tooling/`
@@ -155,7 +156,6 @@ One spec per feature. An idea with no spec here has likely been considered and r
 [Accessibility pass](features/accessibility.md) ·
 [classification baseline](features/classification-baseline.md) (idea) ·
 [first-visit roster setup](features/first-visit-roster-setup.md) ·
-[flex compatibility](features/flex-compatibility.md) ·
 [intent-sized ranking tests](features/intent-sized-ranking-tests.md) ·
 [every curve in the scorer earns its place](features/scorer-math-every-curve-earns-its-place.md)
 

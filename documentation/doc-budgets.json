@@ -56,12 +56,12 @@
   "features/accessibility.md": 3584,
   "features/classification-baseline.md": 7168,
   "features/first-visit-roster-setup.md": 4096,
-  "features/flex-compatibility.md": 4096,
   "features/intent-sized-ranking-tests.md": 11264,
   "features/scorer-math-every-curve-earns-its-place.md": 3584,
   "features/tier-list-ladders.md": 8192,
   "features/w-engines.md": 12288,
   "issues/README.md": 4096,
+  "issues/open/PULL-015-MEDIUM-lighter-shown-as-sunbringer-synergy-through-a-calydon-third.md": 2560,
   "issues/deferred/ENG-010-LOW-kaleidoscope-is-read-only-by-the-ui.md": 2048,
   "issues/deferred/ENG-011-LOW-ultimate-double-weight-is-discarded.md": 2048,
   "issues/deferred/PULL-011-LOW-velina-listed-only-as-a-wind-fallback.md": 1024,
@@ -99,6 +99,7 @@
   "ux/pages.md": 12800,
   "ux/responsive.md": 2560,
   "ux/result-cards.md": 4096,
+  "ux/roster-flex.md": 2048,
   "ux/style-guide.md": 6656,
   "ux/tiles.md": 3072
 }

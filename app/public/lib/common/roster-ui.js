@@ -7,7 +7,9 @@ import {
     decodeRoster,
     getRosterFromUrl,
     generateShareUrl,
-    shareLink
+    shareLink,
+    getFlexWeight,
+    getDefaultUniversal
 } from './roster-share.js';
 import { addLongPressListener } from './touch-utils.js';
 import { ELEMENTS } from './constants.js';
@@ -135,7 +137,7 @@ function initializeUnitStates() {
             const isAvailable = unit.available !== false;
             //exclude Pyrois by default because he is only available for people who have sufficiently advanced the story
             const defaultOwned = isAvailable && (unit.rank === 'A' || (unit.rank === 'S' && !unit.limited && unit.id !== 'pyrois'));
-            const defaultUniversal = isAvailable && unit.id === 'nicole';
+            const defaultUniversal = defaultOwned && getDefaultUniversal(unit);
             unitStates[unit.id] = {
                 owned: defaultOwned,
                 universal: defaultUniversal
@@ -260,7 +262,7 @@ function createUnitCard(unit) {
     let titleText;
     if (!isAvailable) titleText = `${unit.name} (Unavailable)`;
     else if (isLocked) titleText = `${unit.name} (Starter)`;
-    else titleText = `${unit.name}${state.universal ? ' (Flex)' : ''}`;
+    else titleText = flexTitle(unit, state);
 
     return `
         <button type="button" class="${classes.join(' ')}" 
@@ -269,9 +271,22 @@ function createUnitCard(unit) {
                 title="${titleText}">
             ${avatarHtml}
             <span class="unit-name">${unit.name}</span>
-            ${state.universal ? '<span class="flex-badge">FLEX</span>' : ''}
+            ${state.universal ? flexBadgeHtml(unit) : ''}
         </button>
     `;
+}
+
+// Weight-1 agents lose much of their kit off their usual teams: amber badge plus a warning.
+const FLEX_WARNING = 'kit suffers off their usual teams';
+
+function flexBadgeHtml(unit) {
+    const warn = getFlexWeight(unit) === 1;
+    return `<span class="flex-badge${warn ? ' flex-warn' : ''}">FLEX</span>`;
+}
+
+function flexTitle(unit, state) {
+    if (!state.universal) return unit.name;
+    return getFlexWeight(unit) === 1 ? `${unit.name} (Flex: ${FLEX_WARNING})` : `${unit.name} (Flex)`;
 }
 
 function updateCounts() {
@@ -352,7 +367,7 @@ function handleUnitClick(e) {
     const state = unitStates[unitId];
 
     state.owned = !state.owned;
-    if (!state.owned) state.universal = false;
+    state.universal = state.owned && getDefaultUniversal(allUnits.find(u => u.id === unitId));
 
     updateUnitCard(card, unitId);
     updateCounts();
@@ -369,11 +384,27 @@ function handleUnitRightClick(e) {
     const unitId = card.dataset.unitId;
     const state = unitStates[unitId];
 
-    if (state.owned) {
+    // Weight 0 can't be turned on; a FLEX already set (saved or shared) can still be turned off.
+    const unit = allUnits.find(u => u.id === unitId);
+    if (state.owned && (state.universal || getFlexWeight(unit) > 0)) {
         state.universal = !state.universal;
         updateUnitCard(card, unitId);
         notifyStateChange();
+    } else if (state.owned) {
+        flashFlexDenied(card);
     }
+}
+
+function flashFlexDenied(card) {
+    card.classList.remove('flex-denied');
+    void card.offsetWidth; // restart the animation on repeated clicks
+    card.classList.add('flex-denied');
+    const done = e => {
+        if (e.animationName !== 'flex-denied-glow') return;
+        card.classList.remove('flex-denied');
+        card.removeEventListener('animationend', done);
+    };
+    card.addEventListener('animationend', done);
 }
 
 function updateUnitCard(card, unitId) {
@@ -383,17 +414,10 @@ function updateUnitCard(card, unitId) {
     card.classList.toggle('not-owned', !state.owned);
     card.classList.toggle('universal', state.universal);
 
-    const existingBadge = card.querySelector('.flex-badge');
-    if (state.universal && !existingBadge) {
-        const badge = document.createElement('span');
-        badge.className = 'flex-badge';
-        badge.textContent = 'FLEX';
-        card.appendChild(badge);
-    } else if (!state.universal && existingBadge) {
-        existingBadge.remove();
-    }
+    card.querySelector('.flex-badge')?.remove();
+    if (state.universal) card.insertAdjacentHTML('beforeend', flexBadgeHtml(unit));
 
-    card.title = unit ? `${unit.name}${state.universal ? ' (Flex)' : ''}` : '';
+    card.title = unit ? flexTitle(unit, state) : '';
 }
 
 function handleCategoryAction(e) {
@@ -419,8 +443,9 @@ function handleCategoryAction(e) {
         if (!isShown(unit)) continue;
         if (_options.lockedUnits.includes(unit.id)) continue;
 
-        unitStates[unit.id].owned = isSelectAll;
-        if (!isSelectAll) unitStates[unit.id].universal = false;
+        const s = unitStates[unit.id];
+        if (s.owned !== isSelectAll) s.universal = isSelectAll && getDefaultUniversal(unit);
+        s.owned = isSelectAll;
     }
 
     for (const lockedId of _options.lockedUnits) {

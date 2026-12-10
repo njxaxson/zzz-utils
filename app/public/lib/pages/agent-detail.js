@@ -7,7 +7,7 @@
 import { writeStorage, isShown } from '../common/preview.js';
 import { getTopShilledKey, getShillRating, getBossWeaknesses, resolveBossVariation } from '../common/team-scorer.js';
 import { getStrengthRating } from '../common/strength-rating.js';
-import { generateShareUrl } from '../common/roster-share.js';
+import { generateShareUrl, getFlexWeight } from '../common/roster-share.js';
 import {
     initRoster, getUnitStates, getAllUnits, getCalibration, isSharedMode,
     getInitials, getUnitElement, getUniversalUnitNames
@@ -27,7 +27,6 @@ const TOP_PER_BOSS = 3;         // a team earns a boss tile by placing top-K amo
 const MIN_BAND = 'Good';        // ...and reaching at least this strength band there
 const FORCED_TILES = 3;
 const MAX_TILES = 6;             // beyond this a team's boss list is noise
-const DPS_TAGS = ['attack', 'anomaly', 'rupture', 'armorer'];
 const BAND_ORDER = ['Excellent', 'Great', 'Good', 'OK', 'Tough', 'Risky', 'Bad', 'Abysmal'];
 
 // State
@@ -132,11 +131,12 @@ function isFlex(id) {
     return !!getUnitStates()[id]?.universal;
 }
 
-// How many more teams containing the focus agents there would be if every non-FLEX
-// support/defense focus agent were marked FLEX (FLEX suits a slot-filler, not a carry or stunner).
-const NO_FLEX_TIP_TAGS = [...DPS_TAGS, 'stun'];
+// How many more teams containing the focus agents there would be if every non-FLEX focus
+// agent with flex weight 2+ were marked FLEX. Weight 3 is named first.
 function getFlexTip(activeFocus, currentCount) {
-    const notFlex = activeFocus.filter(id => !isFlex(id) && !NO_FLEX_TIP_TAGS.some(t => getUnit(id).tags.includes(t)));
+    const notFlex = activeFocus
+        .filter(id => !isFlex(id) && getFlexWeight(getUnit(id)) >= 2)
+        .sort((a, b) => getFlexWeight(getUnit(b)) - getFlexWeight(getUnit(a)));
     if (notFlex.length === 0) return null;
     const flexNames = [...getUniversalUnitNames(), ...notFlex.map(id => getUnit(id).name)];
     const units = getRosterUnits(getAllUnits(), getEffectiveStates());
@@ -329,8 +329,8 @@ function describePicker(ctx) {
         hint: shown => {
             if (!shown.some(u => !canJoin(u))) return null;
             return ctx.others.length
-                ? `<strong>Faded agents</strong> can't team with ${joinList(ctx.others.map(id => getUnit(id).name))}. Marking either side FLEX lets them join. ${FLEX_HOW}`
-                : `<strong>Faded agents</strong> can't form a team from your roster. Marking them FLEX lets them join. ${FLEX_HOW}`;
+                ? `<strong>Faded agents</strong> can't team with ${joinList(ctx.others.map(id => getUnit(id).name))}. Marking either side FLEX (where their kit allows it) lets them join. ${FLEX_HOW}`
+                : `<strong>Faded agents</strong> can't form a team from your roster. Marking them FLEX (where their kit allows it) lets them join. ${FLEX_HOW}`;
         }
     };
 }

@@ -14,9 +14,13 @@ function getDefaultOwned(unit) {
     return unit.rank === 'A' || (unit.rank === 'S' && !unit.limited && unit.id !== 'pyrois'); 
 }
 
-// Nicole defaults to universal (flex); all others default to false.
+// FLEX compatibility from units.json: 0 can't be marked, 1 warns, 2 ok, 3 pre-selected when owned.
+export function getFlexWeight(unit) {
+    return unit?.flex ?? 0;
+}
+
 export function getDefaultUniversal(unit) {
-    return unit.id === 'nicole';
+    return getFlexWeight(unit) === 3;
 }
 
 // Encode roster state as "owned_limited|not_owned_others|universal", pako-compressed
@@ -24,7 +28,7 @@ export function getDefaultUniversal(unit) {
 export function encodeRoster(unitStates, allUnits) {
     const ownedLimited = [];      // Limited S-ranks that ARE owned (non-default)
     const notOwnedOthers = [];    // Non-limited units that are NOT owned (non-default)
-    const universal = [];          // Any units marked as universal/flex (non-default)
+    const universal = [];          // Owned units whose FLEX state differs from the default
     
     for (const unit of allUnits) {
         const state = unitStates[unit.id];
@@ -42,8 +46,7 @@ export function encodeRoster(unitStates, allUnits) {
             notOwnedOthers.push(unit.id);
         }
         
-        // Track universal if different from default
-        if (state.universal !== defaultUniversal && state.owned) {
+        if (state.owned && !!state.universal !== defaultUniversal) {
             universal.push(unit.id);
         }
     }
@@ -115,7 +118,6 @@ export function decodeRoster(encoded, allUnits) {
         const defaultOwned = getDefaultOwned(unit);
         const defaultUniversal = getDefaultUniversal(unit);
         let owned = defaultOwned;
-        let universal = defaultUniversal;
         
         // Apply deltas
         if (ownedLimited.has(unit.id)) {
@@ -124,9 +126,8 @@ export function decodeRoster(encoded, allUnits) {
         if (notOwnedOthers.has(unit.id)) {
             owned = false; // Non-limited that is NOT owned
         }
-        if (universalSet.has(unit.id)) {
-            universal = true;
-        }
+        // A listed unit flips its default; only owned units carry FLEX.
+        const universal = owned && (defaultUniversal !== universalSet.has(unit.id));
         
         unitStates[unit.id] = { owned, universal };
     }

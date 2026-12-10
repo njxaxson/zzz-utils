@@ -30,6 +30,7 @@
         "tier": 4,
         "tags": ["stun", "electric", "assist:defensive"],
         "join": ["electric", "faction"],
+        "flex": 2,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {},
         "faction": "Cunning Hares",
@@ -88,6 +89,7 @@
         "tier": 0.5,
         "tags": ["ether", "support", "assist:evasive"],
         "join": ["anomaly", "attack", "rupture"],
+        "flex": 2,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "archetypes" : { "intended" : ["attack"], "avoid": ["armorer"] },
@@ -129,6 +131,7 @@
         "tier": 4,
         "tags": ["defense", "fire", "assist:defensive"],
         "join": ["fire", "faction"],
+        "flex": 2,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "utility": { "shields": 3 },
@@ -189,6 +192,7 @@
         "tier": 1,
         "tags": ["anomaly", "fire", "assist:defensive"],
         "join": ["anomaly", "faction"],
+        "flex": 1,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "stats": { "am": 2, "ap": 2 },
@@ -366,6 +370,7 @@
         "tier": 1.5,
         "tags": ["anomaly", "electric", "assist:evasive"],
         "join": ["electric", "faction", "anomaly"],
+        "flex": 1,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "stats": { "am": 2, "ap": 2.5 },
@@ -454,6 +459,7 @@
         "tier": 0.5,
         "tags": ["stun", "fire", "assist:defensive"],
         "join": ["attack", "rupture"],
+        "flex": 1,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "onfield": false,
@@ -501,6 +507,7 @@
         "tier": 1.5,
         "tags": ["stun", "fire", "assist:defensive"],
         "join": ["fire", "faction", "rupture", "armorer"],
+        "flex": 1,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "buffs": { "chains": 4, "dmg": 3, "laceration": {"cases":[{"when":{"role":"armorer"},"value":1},{"value":0}]}, "cd": {"cases":[{"when":{"role":"armorer"},"value":0},{"value":3}]} },
@@ -561,6 +568,7 @@
         "tier": 0,
         "tags": ["support", "ether", "assist:defensive"],
         "join": ["rupture", "stun"],
+        "flex": 1,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "stats": { "atk": 1, "hp": 3 },
@@ -584,6 +592,7 @@
         "tier": 2.5,
         "tags": ["support", "fire", "assist:defensive"],
         "join": ["fire", "faction", "rupture"],
+        "flex": 2,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "archetypes" : { "intended" : ["attack", "anomaly"], "avoid": ["armorer"] },
@@ -691,6 +700,7 @@
         "tier": 0.5,
         "tags": ["support", "ether", "assist:defensive"],
         "join": ["ether", "faction"],
+        "flex": 3,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "archetypes" : { "avoid": ["rupture"] },
@@ -739,6 +749,7 @@
         "tier": 1.5,
         "tags": ["attack", "fire", "assist:defensive"],
         "join": ["stun", "support"],
+        "flex": 1,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "pseudoRole": ["support", "subdps"],
@@ -858,6 +869,7 @@
         "tier": 2.5,
         "tags": ["stun", "physical", "assist:evasive"],
         "join": ["attack", "rupture", "faction"],
+        "flex": 1,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "onfield": false,
@@ -907,6 +919,7 @@
         "tier": 2,
         "tags": ["stun", "electric", "assist:defensive"],
         "join": ["attack", "faction"],
+        "flex": 2,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "buffs": { "stun-multiplier": 4 }
@@ -970,6 +983,7 @@
         "tier": 1,
         "tags": ["support", "electric", "assist:evasive"],
         "join": ["faction", "electric"],
+        "flex": 3,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "archetypes" : { "intended" : ["armorer", "attack", "anomaly"], "avoid": ["rupture"] },
@@ -992,6 +1006,7 @@
         "tier": 0,
         "tags": ["defense", "ether", "assist:defensive"],
         "join": ["armorer", "stun"],
+        "flex": 1,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "counterAssist": true,
@@ -1092,6 +1107,7 @@
         "tier": 4,
         "tags": ["defense", "electric", "assist:defensive"],
         "join": ["electric", "faction"],
+        "flex": 1,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "counterAssist": true,
@@ -1177,6 +1193,7 @@
         "tier": 2,
         "tags": ["support", "ice", "assist:defensive"],
         "join": ["ice", "faction"],
+        "flex": 2,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "stats": { "am": 1.5, "ap": 1, "atk": 1 },
@@ -1340,6 +1357,7 @@
         "tier": 1.5,
         "tags": ["anomaly", "electric", "assist:defensive"],
         "join": ["electric", "anomaly"],
+        "flex": 2,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "stats": { "am": 1.5, "ap": 2 },
@@ -1429,6 +1447,7 @@
         "tier": 0.5,
         "tags": ["support", "physical", "assist:defensive"],
         "join": ["anomaly", "faction"],
+        "flex": 1,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "archetypes" : { "intended" : ["anomaly"], "avoid": ["armorer", "rupture"] },

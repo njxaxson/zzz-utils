@@ -3,6 +3,9 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**FLEX compatibility per agent**, 2026-12-08 ([roster FLEX](ux/roster-flex.md)). `units.json`
+`flex` 0–3 decides who can be FLEX, who warns, and who starts FLEX; UI only.
+
 **Deadly Assault boss icons: weak to, resists, favors**, 2026-12-03 ([spec](issues/resolved/FEATURE-da-boss-mechanics.md)).
 
 **Komano Good on Wandering Hunter and Pompey**, 2026-12-03 (SCORE-180). The rupture no-fuss
@@ -56,6 +59,3 @@ low attack stat caps her aftershock; armorer +1 on Nightmare would have put Sunb
 
 **3.4 tier moves; Revenant is the attack-shill boss; title paid once**, 2026-11-16. Miyabi,
 Nangong, Yuzuha T0.5, Sigrid T0, Robin debuts T0 [ARCH-05]; a titled carry's bonus is paid once [PIPE-06].
-
-**Allocations ordered by total calibrated score; `test-plan.mjs` split out**, 2026-11-04 (SCORE-151, SCORE-152, SCORE-153).
-Rank priority only breaks exact ties [BUCK-03]; pin, plan and share-link tests live in `test-plan.mjs`.

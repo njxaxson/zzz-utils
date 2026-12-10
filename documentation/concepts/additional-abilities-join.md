@@ -22,7 +22,9 @@ the benefits of a unit are sufficient even if their additional ability isn’t a
 Flex units can tack on to a fully legal two-person team (where A joins on B *and* B joins on A) 
 to form a three-person team. 
 
-The default flex unit is Nicole, whose value as a defense shredder is considerably more
+Which units may be flex comes from their `flex` weight in `units.json` (see
+[roster FLEX](../ux/roster-flex.md)); weight-3 units such as
+Nicole are flex by default when owned. Nicole's value as a defense shredder is considerably more
 significant than her token additional ability. For example, Trigger/Harumasa are a fully 
 legal duo (Trigger joins on electric Harumasa, Harumasa joins on stun Trigger), and so 
 Nicole (designated by the user as a flex unit, enabled by default) can form the third teammate

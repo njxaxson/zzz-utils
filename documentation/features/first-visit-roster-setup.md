@@ -5,7 +5,7 @@
 ## The problem
 
 A first-time visitor gets the default roster: every released A-rank and standard S-rank owned
-(Pyrois excepted, since he needs story progress), **no limited S-ranks**, and Nicole as FLEX
+(Pyrois excepted, since he needs story progress), **no limited S-ranks**, and owned flex-weight-3 agents as FLEX
 (`initializeUnitStates` in `lib/common/roster-ui.js`). Nothing tells them so. Three concrete
 failures:
 
@@ -35,8 +35,8 @@ Each step is skippable; **Skip setup** is always visible.
 2. **Check the rest.** "Every standard S-rank and A-rank is already marked owned", with a way to
    untick any you don't have, plus a one-line note about Pyrois.
 3. **FLEX.** One sentence on what FLEX does (it lets an agent complete any team, even without their
-   additional ability), and an offer to mark the player's **support or defense** agents. Never
-   suggest DPS or stun agents, matching the FLEX tip rule on Agent Teams.
+   additional ability), and an offer to mark the player's owned agents with `flex` weight 2+,
+   weight 3 first, matching the FLEX tip rule on Agent Teams.
 4. **Keep it safe.** The roster lives in this browser only; **Share** gives a link that restores it.
    (On phones that's the share sheet, once
    [Native share on mobile](../issues/resolved/mobile-native-share.md) ships.)

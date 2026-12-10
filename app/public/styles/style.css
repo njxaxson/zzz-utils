@@ -1593,6 +1593,27 @@ a.unit-card {
     white-space: nowrap;
 }
 
+/* Weight-1 agent: FLEX allowed, but their kit suffers off their usual teams */
+.flex-badge.flex-warn {
+    background: var(--warning);
+}
+
+/* Weight-0 agent: refused FLEX toggle */
+.unit-card.flex-denied {
+    animation: flex-denied-nudge 0.22s ease, flex-denied-glow 0.45s ease;
+}
+
+@keyframes flex-denied-nudge {
+    0%, 100% { transform: translateX(0); }
+    33% { transform: translateX(-2px); }
+    66% { transform: translateX(2px); }
+}
+
+@keyframes flex-denied-glow {
+    0%, 100% { box-shadow: none; }
+    25%, 60% { box-shadow: 0 0 0 2px var(--error), 0 0 14px var(--error), inset 0 0 30px rgba(255, 68, 68, 0.55); }
+}
+
 @media (max-width: 768px) {
     .unit-card {
         width: 70px;
