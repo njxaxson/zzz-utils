@@ -121,6 +121,8 @@ Content comes from `units.json` (tiers) and `tier-notes.json` (the reasoning). S
 * **Note panel:** above 768px it is a popover beside the tile, kept inside the viewport. At 768px
   and below it is a bottom sheet over a dim backdrop. It holds the tier chip, the summary, the
   detail, and the **Teams with X →** link to Agent Teams. Tier moves live in Recent Changes, not here.
+* **Ladders:** opening an agent's note also raises the ladder tray (desktop) or adds a Ladders list
+  to the note (phone). See [ladders](ladders.md).
 * **Badges:** ↑, ↓ or NEW in a tile's corner for agents moved in the newest version. NEW is gold
   (`--warning`), not the accent orange, so it never reads as chrome or blends into a fire border.
 * **Preview:** `tier-list.html?preview=true` also shows `available: false` units and their notes, for

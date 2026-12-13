@@ -36,7 +36,9 @@ Nothing open blocks the release.
 
 ## Open
 
-None.
+* **Cecilia and Hugie (3.5 previews) are not in `units.json`.** Their staged entries
+  (`matchups/cecilia.json`, `matchups/hugie.json`) fail rankings TESTs 83, 100, 111 and
+  recommendations TEST 25 when merged. `ladders.json` already names them and warns until they land.
 
 ## Deferred
 

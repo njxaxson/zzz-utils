@@ -1,12 +1,13 @@
 /**
  * Tier List Page
  * Renders agents in a grid: columns = Crit DPS / Anomaly DPS / Stun / Support, rows = tier levels.
- * Tier notes (why each agent sits where it does) come from data/tier-notes.json.
- * See documentation/features/tier-notes.md.
+ * Tier notes (why each agent sits where it does) come from data/tier-notes.json; ladders (who ranks
+ * above whom, and why that explains a tier) from data/ladders.json. See documentation/ux/ladders.md.
  */
 
 import { ELEMENTS } from '../common/constants.js';
 import { isShown, PREVIEW } from '../common/preview.js';
+import { loadLadders, laddersFor, pruneLadder, drawLadderRow, drawLadderColumn } from './tier-ladders.js';
 
 const TIERS = ['0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4'];
 
@@ -167,17 +168,19 @@ function newestEntry(moves) {
 
 // --- Grid ---
 
+function avatarHtml(unit) {
+    const initials = getInitials(unit.name);
+    return unit.image
+        ? `<img class="unit-avatar" src="${unit.image}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="unit-initials" style="display:none">${initials}</span>`
+        : `<span class="unit-initials">${initials}</span>`;
+}
+
 function createTierCard(unit, newestVersion) {
     const element = getUnitElement(unit);
-    const initials = getInitials(unit.name);
     const note = notes.agents[unit.name];
     const latest = tierMoves(unit.name)[0];
     const isFresh = latest && newestVersion && compareVersions(latest.entry, newestVersion) === 0;
     const summary = note?.summary ?? notes.bands[String(unit.tier)]?.text ?? '';
-
-    const avatarHtml = unit.image
-        ? `<img class="unit-avatar" src="${unit.image}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="unit-initials" style="display:none">${initials}</span>`
-        : `<span class="unit-initials">${initials}</span>`;
     const badgeHtml = isFresh
         ? `<span class="tier-move-badge ${moveDirection(latest)}" aria-label="${escapeHtml(moveText(latest))}">${{ new: 'NEW', up: '▲', down: '▼' }[moveDirection(latest)]}</span>`
         : '';
@@ -185,7 +188,7 @@ function createTierCard(unit, newestVersion) {
     return `
         <button type="button" class="unit-card element-${element}" data-unit="${unit.id}" aria-haspopup="dialog"
                 title="${escapeHtml(summary)}${summary ? ' — ' : ''}Click for details">
-            ${avatarHtml}${badgeHtml}
+            ${avatarHtml(unit)}${badgeHtml}
             <span class="unit-name">${unit.name}</span>
         </button>
     `;
@@ -372,11 +375,17 @@ function positionPanel(anchor) {
         return;
     }
     const margin = 8;
-    const rect = anchor.getBoundingClientRect();
+    // An open ladder tray's top edge counts as the bottom of the window.
+    const floor = window.innerHeight - (tray.classList.contains('open') ? tray.offsetHeight : 0);
+    let rect = anchor.getBoundingClientRect();
+    if (rect.bottom > floor - margin) {
+        window.scrollBy(0, rect.top - Math.max(80, (floor - rect.height) / 3));
+        rect = anchor.getBoundingClientRect();
+    }
     const width = panel.offsetWidth, height = panel.offsetHeight;
     const left = Math.min(Math.max(margin, rect.left), window.innerWidth - width - margin);
     const below = rect.bottom + margin;
-    const top = below + height <= window.innerHeight - margin || rect.top - height - margin < margin
+    const top = below + height <= floor - margin || rect.top - height - margin < margin
         ? below
         : rect.top - height - margin;
     panel.style.left = `${left + window.scrollX}px`;
@@ -409,6 +418,7 @@ function openPanel(anchor, html, hash) {
 }
 
 function closePanel() {
+    closeTray();
     if (!opener) return;
     panel.hidden = true;
     backdrop.hidden = true;
@@ -419,20 +429,110 @@ function closePanel() {
     setHash(null);
 }
 
+// --- Ladders ---
+// Desktop: a tray at the bottom of the window, one ladder at a time, tabbed. Phone: a Ladders list at
+// the end of the note, each opening a full-screen vertical ladder.
+
+let ladders = [];
+let laddersOn = false;              // false on a `?release=` before the current release
+let onPage = () => false;           // is this agent on the grid?
+let tierOnPage = () => null;
+let ladderId = null;                // the open tab; kept when a tray portrait switches agents
+let ladderAgent = null;
+let pendingUnit = null;             // the agent to open once the phone ladder view has closed
+
+const tray = document.createElement('aside');
+tray.className = 'ladder-tray';
+tray.setAttribute('aria-label', 'Ladders');
+tray.innerHTML = `<div class="ladder-tray-inner"><div class="button-group ladder-tabs"></div><p class="ladder-desc"></p>
+    <div class="ladder-body"></div><button type="button" class="tier-note-close ladder-close" aria-label="Close ladders">×</button></div>`;
+const ladderView = document.createElement('div');
+ladderView.className = 'ladder-view';
+ladderView.setAttribute('role', 'dialog');
+ladderView.setAttribute('aria-label', 'Ladder');
+
+function agentLadders(name) {
+    return laddersOn ? laddersFor(ladders, name, onPage) : [];
+}
+
+function ladderCard(name, me) {
+    const unit = unitByName.get(name);
+    return `<button type="button" class="unit-card element-${getUnitElement(unit)}${name === me ? ' ladder-me' : ''}" data-ladder-unit="${unit.id}"
+        title="${escapeHtml(name)} · T${tierOnPage(name)}">${avatarHtml(unit)}<span class="unit-name">${escapeHtml(name)}</span></button>`;
+}
+
+function drawLadder(ladder, me, draw) {
+    return draw(pruneLadder(ladder.ast, onPage), { tierOf: tierOnPage, card: n => ladderCard(n, me) });
+}
+
+function openTray(name) {
+    const mine = agentLadders(name);
+    if (!mine.length || SHEET_QUERY.matches) { closeTray(); return; }
+    if (!mine.some(l => l.id === ladderId)) ladderId = mine[0].id;
+    ladderAgent = name;
+    const ladder = mine.find(l => l.id === ladderId);
+    tray.querySelector('.ladder-tabs').innerHTML = mine.map(l =>
+        `<button type="button" class="filter-btn${l.id === ladderId ? ' active' : ''}" data-ladder-tab="${l.id}">${escapeHtml(l.tab)}</button>`).join('');
+    // Sized for the tallest of the agent's ladders, so switching tabs never makes the tray jump.
+    const inner = tray.querySelector('.ladder-tray-inner');
+    const show = l => {
+        tray.querySelector('.ladder-desc').textContent = l.desc ?? '';
+        tray.querySelector('.ladder-body').innerHTML = drawLadder(l, name, drawLadderRow);
+    };
+    inner.style.minHeight = '';
+    let tallest = 0;
+    for (const l of mine) { show(l); tallest = Math.max(tallest, inner.offsetHeight); }
+    show(ladder);
+    inner.style.minHeight = `${tallest}px`;
+    tray.classList.add('open');
+    // Bottom padding so nothing on the page is stuck under the tray.
+    document.body.style.paddingBottom = `${tray.offsetHeight}px`;
+}
+
+function closeTray() {
+    tray.classList.remove('open');
+    document.body.style.paddingBottom = '';
+    ladderAgent = null;
+}
+
+function noteLaddersHtml(name) {
+    const mine = SHEET_QUERY.matches ? agentLadders(name) : [];
+    if (!mine.length) return '';
+    return `<div class="tier-note-ladders"><h4>Ladders</h4>${mine.map(l =>
+        `<button type="button" class="tier-note-ladder" data-ladder="${l.id}"><span>${escapeHtml(l.tab)}</span></button>`).join('')}</div>`;
+}
+
+function openLadderView(id, name) {
+    const ladder = ladders.find(l => l.id === id);
+    ladderView.innerHTML = `<div class="ladder-view-head"><button type="button" class="ladder-back">‹ ${escapeHtml(name)}</button>
+        <h2>${escapeHtml(ladder.tab)}</h2><p>${escapeHtml(ladder.desc ?? '')}</p></div>
+        <div class="ladder-view-body">${drawLadder(ladder, name, drawLadderColumn)}</div>`;
+    ladderView.scrollTop = 0;
+    ladderView.classList.add('open');
+    // A history entry, so the phone's back gesture returns to the note.
+    if (!history.state?.ladder) history.pushState({ ladder: id }, '', location.href);
+}
+
+function closeLadderView() {
+    ladderView.classList.remove('open');
+}
+
 function wirePanel(unitsById) {
     // The panel is positioned against the page, so it lives directly under <body>.
-    document.body.append(backdrop, panel);
+    document.body.append(backdrop, panel, tray, ladderView);
 
     const grid = document.getElementById('tier-list-grid');
     const openUnit = card => {
         const unit = unitsById.get(card.dataset.unit);
-        openPanel(card, unitNoteHtml(unit), unitSlug(unit));
+        if (opener !== card) openTray(unit.name);   // before placing the note, which sits clear of the tray
+        openPanel(card, unitNoteHtml(unit) + noteLaddersHtml(unit.name), unitSlug(unit));
     };
+    const gridCard = id => grid.querySelector(`.unit-card[data-unit="${id}"]`);
     const openBand = label => openPanel(label, bandNoteHtml(label.dataset.tier), `T${label.dataset.tier}`);
 
     grid.addEventListener('click', e => {
         const card = e.target.closest('.unit-card');
-        if (card) { openUnit(card); return; }
+        if (card) { ladderId = null; openUnit(card); return; }   // a grid tile opens on the default ladder
         const label = e.target.closest('button.tier-label');
         if (label) openBand(label);
     });
@@ -458,15 +558,54 @@ function wirePanel(unitsById) {
     window.addEventListener('hashchange', openFromHash);
     panel.addEventListener('click', e => {
         if (e.target.closest('.tier-note-close')) closePanel();
+        const link = e.target.closest('[data-ladder]');
+        if (link && opener) openLadderView(link.dataset.ladder, unitsById.get(opener.dataset.unit).name);
+    });
+    tray.addEventListener('click', e => {
+        // Tabs and portraits re-render the tray, detaching the clicked button; keep the click from
+        // reaching the document's outside-click rule, which would then see it as outside.
+        e.stopPropagation();
+        if (e.target.closest('.ladder-close')) { closeTray(); return; }
+        const tab = e.target.closest('[data-ladder-tab]');
+        if (tab) { ladderId = tab.dataset.ladderTab; openTray(ladderAgent); return; }
+        // A portrait acts like that agent's grid tile; the tab stays if the agent is on that ladder.
+        const card = e.target.closest('[data-ladder-unit]');
+        const target = card && gridCard(card.dataset.ladderUnit);
+        if (target && target !== opener) openUnit(target);
+    });
+    ladderView.addEventListener('click', e => {
+        e.stopPropagation();
+        if (e.target.closest('.ladder-back')) { history.back(); return; }
+        const card = e.target.closest('[data-ladder-unit]');
+        if (card) { pendingUnit = card.dataset.ladderUnit; history.back(); }   // back to the note, for that agent
+    });
+    window.addEventListener('popstate', () => {
+        if (!ladderView.classList.contains('open')) return;
+        closeLadderView();
+        const target = pendingUnit && gridCard(pendingUnit);
+        pendingUnit = null;
+        if (target && target !== opener) openUnit(target);
     });
     backdrop.addEventListener('click', closePanel);
     document.addEventListener('click', e => {
-        if (opener && !panel.contains(e.target) && !opener.contains(e.target)) closePanel();
+        if (!opener || panel.contains(e.target) || opener.contains(e.target)) return;
+        if (tray.contains(e.target) || ladderView.contains(e.target)) return;
+        closePanel();
     });
     document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') closePanel();
+        if (e.key !== 'Escape') return;
+        if (ladderView.classList.contains('open')) history.back();
+        else closePanel();
     });
-    window.addEventListener('resize', () => { if (opener) positionPanel(opener); });
+    // Crossing the phone breakpoint swaps tray for list: start clean.
+    SHEET_QUERY.addEventListener('change', () => {
+        if (ladderView.classList.contains('open')) history.back();
+        closePanel();
+    });
+    window.addEventListener('resize', () => {
+        if (ladderAgent) openTray(ladderAgent);   // wrapping changes with width, and so does the tallest ladder
+        if (opener) positionPanel(opener);
+    });
 }
 
 // --- Drift check ---
@@ -498,9 +637,10 @@ function checkRelease(units, defaultRelease) {
 }
 
 async function init() {
-    const [units, loadedNotes] = await Promise.all([
+    const [units, loadedNotes, loadedLadders] = await Promise.all([
         fetch('./data/units.json').then(r => r.json()),
-        fetch('./data/tier-notes.json').then(r => r.json()).catch(() => null)
+        fetch('./data/tier-notes.json').then(r => r.json()).catch(() => null),
+        fetch('./data/ladders.json').then(r => r.json()).catch(() => null)
     ]);
     if (loadedNotes) {
         notes = { bands: loadedNotes.bands ?? {}, agents: loadedNotes.agents ?? {} };
@@ -524,6 +664,15 @@ async function init() {
     watchGridWidth();
     renderBands();
     renderRecentChanges(shownNames);
+
+    // Ladders hold today's order, so a past release's tiers can't sit beside them; previews draw in place.
+    const tiers = new Map(available.map(u => [u.name, u.tier]));
+    onPage = name => tiers.has(name);
+    tierOnPage = name => tiers.get(name);
+    ladders = loadLadders(loadedLadders?.ladders, new Set(units.map(u => u.name)), shownNames);
+    laddersOn = !(RELEASE && defaultRelease && (comparePatch(RELEASE, defaultRelease) < 0
+        || (comparePatch(RELEASE, defaultRelease) === 0 && RELEASE.phase < defaultRelease.phase)));
+
     wirePanel(new Map(available.map(u => [u.id, u])));
 }
 

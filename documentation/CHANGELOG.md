@@ -3,6 +3,8 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**Tier list ladders**, 2026-12-13 ([ladders](ux/ladders.md)). Notes show the ladders behind a tier.
+
 **Synergy claims need a join chain; stunner coverage weighs tier**, 2026-12-10 (PULL-015). Only a
 stunner joining on anomaly pairs with an anomaly carry; Nangong pairs with nothing else [PULL-07].
 
@@ -15,7 +17,7 @@ stunner joining on anomaly pairs with an anomaly carry; Nangong pairs with nothi
 credit tapers gently below T1 instead of stopping at T1.5 [COMP-05].
 
 **Corruptive-barrier bosses rate attack and rupture −1 and debuff crit damage**, 2026-12-02. Sweeper,
-Girtablullu, Aberrant, Kusarikku, Blasphemer and Newborn Chain carry `debuffs.cd: 1`; NMY stays Excellent on the Sweeper.
+Girtablullu, Aberrant, Kusarikku, Blasphemer and Newborn Chain carry `debuffs.cd: 1`.
 
 **Trigger/Seed/Cissia Great on Typhon; Evelyn dominant**, 2026-12-02 (SCORE-178).
 
@@ -23,7 +25,7 @@ Girtablullu, Aberrant, Kusarikku, Blasphemer and Newborn Chain carry `debuffs.cd
 * Evelyn is `scaling.dominant` [SCAL-09]. Seed + Cissia is Great or better on every electric-weak boss.
 
 **Robin's aftershock corrected; Nightmare rates attack +1 only**, 2026-11-30 (SCORE-175). Robin's
-low attack stat caps her aftershock; armorer +1 on Nightmare would have put Sunbringer in Excellent.
+low attack stat caps her aftershock.
 
 **AoD trimmed; rupture no-fuss credit raised; Kafka's implied disorder need**, 2026-11-29 (SCORE-168, SCORE-172, SCORE-173).
 

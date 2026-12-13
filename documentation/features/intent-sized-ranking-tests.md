@@ -74,9 +74,8 @@ on what "the same band" means.
 | `farBelowBest(team, boss, { bands })` | `team` is at least `bands` bands under the boss's best | "Useless here", anti-synergy checks |
 | `ladder(boss, steps)` | Each step is `notBehind` the next, ties are `sameBand` | Support, stunner and carry ladders |
 
-`ladder` takes steps in the same shape as the
-[tier-list ladders](tier-list-ladders.md) feature: best first, ties grouped, one step per line.
-The two features can share ladder definitions later.
+`ladder` takes steps best first, ties grouped, one step per line. The
+[tier-list ladders](../ux/ladders.md) are a reference when writing these, never their source.
 
 ### Rules that go with the helpers
 

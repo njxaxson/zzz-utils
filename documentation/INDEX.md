@@ -30,6 +30,7 @@ thing that will make the rest make sense, and [GLOSSARY.md](GLOSSARY.md) defines
 | Working on Deadly Assault allocation | [deadly assault](bucketing/deadly-assault.md) |
 | Working on the Deadly Assault **plan** (pins, fixed teams, share link) | [custom plans](bucketing/deadly-assault.md#custom-plans-pins), then [ux/pages](ux/pages.md#deadly-assault-matchups) |
 | Working on **favorite teams** (star, Favorites page, share link) | [ux/favorites](ux/favorites.md), then [ux/pages](ux/pages.md#favorites) |
+| Adding an agent to the tier list, or editing a **ladder** | [ux/ladders](ux/ladders.md) — every agent on the grid needs a ladder or a `refs` entry |
 | Changing an agent's **tier**, or its tier-list justification | [tier notes](issues/resolved/tier-notes.md), then the [verification loop](tooling/verification-loop.md) (a tier is an engine input) |
 | Changing the **agent picker** (focus tiles and popup) | [ux/pages](ux/pages.md#agent-picker-shared) |
 | Changing **lenient mode** or what a lenient result may be labelled | [lenient mode](engine/element-resistance.md#lenient-mode) ([LEN-01..04](reference/TAGS.md)) |
