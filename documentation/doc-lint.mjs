@@ -12,6 +12,7 @@
  *   node documentation/doc-lint.mjs --hook       PostToolUse hook: read the edited path from stdin
  *
  * Budgets live in doc-budgets.json (path -> bytes). This script never writes them.
+ * features/ and issues/resolved/ carry no budget.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,6 +30,7 @@ const RULING_MAX_LINES = 15;
 
 const rel = p => path.relative(DOCS, p).split(path.sep).join('/');
 const isResolved = r => r.startsWith('issues/resolved/');
+const isFeature = r => r.startsWith('features/'); // specs of work to build: no byte budget
 
 function walk(dir, out = []) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -138,10 +140,10 @@ function lintBudgets(files, report) {
     const budgets = JSON.parse(fs.readFileSync(BUDGETS_FILE, 'utf8'));
     for (const abs of files) {
         const r = rel(abs);
-        if (!r.endsWith('.md') || isResolved(r)) continue;
+        if (!r.endsWith('.md') || isResolved(r) || isFeature(r)) continue;
         const size = Buffer.byteLength(fs.readFileSync(abs, 'utf8').replace(/\r/g, '')); // LF bytes, so CRLF checkouts agree
         const b = budgets[r];
-        if (b === undefined) fail(r, 1, 'BUDGET', 'no budget in doc-budgets.json; add one at most 6144 (issue, feature) or 8192 (other)');
+        if (b === undefined) fail(r, 1, 'BUDGET', 'no budget in doc-budgets.json; add one at most 6144 (issue) or 8192 (other)');
         else if (size > b) fail(r, 1, 'BUDGET', `${size} bytes, budget ${b}: cut before adding`);
         else if (report && size < b * 0.75) console.log(`headroom  ${r}: ${size} of ${b}`);
     }

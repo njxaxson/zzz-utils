@@ -1,96 +1,181 @@
-# FEATURE: "How we ladder" on the tier list
+# FEATURE: Ladders on the tier list
 
-**Status:** proposed (owner). Needs in-depth design before implementation. Nothing is
-built.
+**Status:** proposed (owner). Design, data, syntax and ladder content are settled; content can be
+tweaked later like any data. Nothing is built.
 
 ## The problem
 
 Readers ask why an agent sits where it does relative to its peers, and the reasoning is invisible
-on the page. Example: Jane Doe at T1.5 is obvious once you see the carry ladder on Velina/Remielle
-teams:
+on the page. Jane Doe at T1.5 is obvious once you see the carry ladder on Velina/Remielle teams,
+which the ranking tests already pin but the page never shows.
 
-> Phoenix · Aria · Promeia > Alice · Burnice > Jane Doe · Yanagi > Piper
+## Design (desktop, final)
 
-That ladder is already pinned by the ranking tests (TEST 90), but nothing shows it to users.
+### Opening
 
-## Decisions so far
+* Anything that opens an agent's tier note (a click on the grid, an `#agent` deep link) also
+  slides the **ladder tray** up from the bottom of the window. The note itself is unchanged.
+* Every agent on the grid is on a ladder or in one's `refs` (see Rules), so every agent opens the
+  tray. A tier label opens its band note only, never the tray.
+* A neutral click or Escape closes both, the same rules the note uses today. The tray also has an ×.
+* A portrait inside the tray acts like that agent on the grid: note and tray switch to it, and the
+  current ladder tab stays if the agent is on that ladder.
 
-* **Where:** a collapsible "How we ladder" section in the tier list intro, after "Where this list
-  differs from consensus" (another `<details class="tier-list-more">`). Agent note panels don't
-  change.
-* **Current only:** ladders have no history. A ladder is hidden on an as-of view (`?release=`)
-  where any of its units isn't on the page yet, so an old view never shows a ladder that didn't
-  exist.
-* **Holds are separate.** "X remains at T#" entries are already built
-  ([tier notes](../issues/resolved/tier-notes.md)) and live in Recent Changes.
+### The tray
 
-## Starting design
+* Fixed to the bottom of the window, full width, content capped at the page width. Plain 1px
+  `--border-color` top line, no accent colour: the grid is colourful enough.
+* **One ladder at a time.** A tab per ladder the agent is on or named in by `refs`, in the Team Builder's exclusive
+  toggle style (`.button-group` / `.filter-btn`), in **ladder order** (see Data); the first is
+  selected.
+* Under the tabs, **one grey line** describing the ladder. Nothing else in text: no ranks
+  ("#3 of 8"), no reasoning paragraph. Ladders are relative, not leaderboards.
+* While open, the page gets bottom padding equal to the tray's height.
 
-**Data:** a top-level `ladders` array in `app/public/data/tier-notes.json`, in display order:
+### How a ladder reads
+
+* Single agents always read **left to right**, wrapping as needed; team ladders stack.
+* Boxes come only from the ladder string (see Syntax), never from automatic merging. Each box is
+  shaded in its agent's current tier colour (light fill, solid top border) with the tier under it.
+* Every operator shows as its own symbol: `>` as `›`, `>>` as `»`, `=` as `=`, `~` as `≈`. A comma
+  inside `()` shows as `›`. Only a `[]` group shows portraits with nothing between them.
+* A group spanning tiers is one frame holding a box per tier.
+* Portraits are grid-size tiles. The clicked agent's name strip is rust (`#9a4e30`) with white
+  text; nothing else about the tile changes.
+
+### The note with the tray open
+
+* Same placement rule as today (below the tile, else above), except the tray's top edge counts as
+  the bottom of the window. If the tile would sit under the tray, the page scrolls it up first.
+* Placed once on open; it never repositions. The tray stacks above the note, so a note scrolled
+  down slides under the tray's edge instead of over it.
+
+## Design (phone, final)
+
+At the 768px breakpoint, where the note is already a bottom sheet, there is no tray.
+
+* **The note links to the ladders.** The sheet ends with a **Ladders** list: one row per ladder the
+  agent is on or in `refs` for, showing the tab name and a chevron. No tabs.
+* **A ladder takes over the screen.** Tapping a row slides a full-screen view in from the right.
+  A sticky header holds **‹ Agent** (back), the tab name and the one-line description. The view
+  pushes a history entry, so the phone's back gesture also returns to the note.
+* **Vertical, best at the top.** One rung per row, with the tier label on the left in the grid's
+  style, so the ladder reads as a slice of the tier list. Box rules are the same as desktop: a `()`
+  group is one box, a group spanning tiers is a dashed frame with one row per tier. Agents within
+  a rung sit side by side and wrap. Nothing scrolls sideways.
+* **Symbols are never rotated.** The same glyphs as desktop (`›` `»` `=` `≈`) sit between rungs,
+  so each pair reads top to bottom as written.
+* **A portrait** returns to the note, now for that agent. The clicked agent's rust name strip is
+  the same as desktop.
+
+## Rules
+
+* **Current only:** ladders have no history.
+* **Order, not tiers.** A ladder stores only the order. Tiers come from `units.json` when the tray
+  draws, so a release that moves many tiers but keeps the order needs no ladder edit.
+* **Every agent is covered.** Each agent the grid shows is placed on at least one ladder or named in
+  one's `refs` (Velina). A ladder is the justification for an agent's debut on the list, so a new
+  agent ships with its ladder entry.
+* **Drawn only for agents on the page.** Preview agents stay in the data but are skipped when
+  drawing. A skipped agent's neighbours join with the stronger of the two operators around it
+  (`>>` over `>` over `~` over `=`); an emptied group drops out.
+* **`?release=` views.** A release before `tier-notes.json`'s `release` shows no tray and no Ladders
+  list: today's order beside an old list's tiers would be incoherent. The default view, a later
+  `?release=` and `?preview=true` show ladders, and the preview agents those views put on the grid
+  are drawn in place, so a coming agent can be checked against the ladders before release.
+
+## Data
+
+`app/public/data/ladders.json`, its own file: ladders outlive tier changes.
+
+Shipping also merges the 3.5 previews the ladders name, `matchups/cecilia.json` and
+`matchups/hugie.json`, into `units.json` in name order (Cecilia after Caesar, Hugie after
+Harumasa).
 
 ```json
-"ladders": [
-  {
-    "id": "velina-remielle-carries",
-    "title": "Anomaly carries on Velina/Remielle teams",
-    "context": "The carry slot, with Velina and Remielle fixed.",
-    "steps": [["Phoenix", "Aria", "Promeia"], ["Alice", "Burnice"], ["Jane Doe", "Yanagi"], ["Piper"]],
-    "note": "One or two sentences on why."
-  }
-]
+{ "ladders": [ {
+  "id": "velina-remielle-carries",
+  "tab": "Velina/Remielle carries",
+  "desc": "The carry on a Velina and Remielle team.",
+  "refs": ["Velina", "Remielle"],
+  "ladder": "(Phoenix > Aria > Promeia) > (Alice > Burnice) > (Jane Doe > Grace > Yanagi) >> Piper"
+} ] }
 ```
 
-`steps` is best first; units inside one step are tied. Names are `units.json` display names.
+* `refs`: agents who open this ladder without being on it. Only for a ladder about a specific
+  team those agents form (Velina/Remielle, Vivian/Remielle, Miyabi/Yuzuha), never for agents the
+  slot merely sits beside, or for a general category (Attack stunners). Clicking Remielle opens
+  both Remielle ladders.
+* No link to tests. Ladders are a **reference** when writing tests, not their source of truth, and
+  production data never points at test code.
+* **Ladder order** (desktop tabs, phone list): first the ladders that name the agent in `refs`,
+  then the ladders the agent is on, each in file order. The first is the default, so a ladder about
+  an agent's own team leads: Remielle opens on Velina/Remielle, Miyabi on Miyabi anomaly partners.
+  No per-agent setting. If two ladders ever share `refs` agents who each need a different one first,
+  add an optional top-level `"defaults": { "Agent": "ladder-id" }` map to `ladders.json` for just
+  those agents. Not built until a real conflict appears. Never in `units.json`, whose bytes feed the
+  calibration fingerprint.
+* Console warnings, like `checkNotes`: a string that fails to parse; an unknown name in a ladder
+  or in `refs`; the same agent twice in one ladder; an agent both on a ladder and in its `refs`; a
+  duplicate `id`; an agent on the grid with no ladder (the coverage rule).
 
-**Page (`tier-list.js`):**
-* `renderLadders()` runs after `renderBands()` and renders each ladder: title, context line, one
-  step per line joined by `>` (ties joined by `·`), then the note.
-* Unit names are buttons that open that agent's note panel, reusing the existing handler.
-* `#ladders` deep-links to the section and opens it.
-* A console warning fires for any ladder name that isn't in `units.json`, matching `checkNotes`.
+### Syntax
 
-## Draft ladders
+Best first. Names are `units.json` display names; `/` joins a team (`Nangong/Miyabi/Yuzuha`).
 
-Each ladder comes from the orderings pinned in `test-rankings.mjs`, simplified so only one slot
-varies, with ties collapsed where the tests split by boss. **⚠ = not pinned by a test** (taken from
-tier-note prose, or inferred).
+| Token | Meaning |
+|---|---|
+| `A >> B` | much better |
+| `A > B` | better |
+| `A = B` | equal: a claim |
+| `A ~ B` | about the same, A ahead |
+| `(…)` | ordered group, drawn as **one box**; holds operators, commas (order, no gap claimed) or `[]` groups |
+| `[A, B]` | unordered group on one rung: **no claim** between members; commas only |
 
-| # | Title / context | Steps (best first) | Proposed note |
+`X > [A, B] > Y`, `X > A = B > Y` and `X > A ~ B > Y` are three different claims.
+`Phoenix > Aria > Promeia` is three T0.5 boxes; `(Phoenix > Aria > Promeia)` is one.
+
+## Out of scope
+
+* **Boss variants.** Too specific for a tier list, which gives generalized reasons for placements.
+* **Team ladders.** No ladder uses them; `/` stays in the syntax, reserved. How one would sit in
+  the tray or the phone view is decided when one is needed.
+* **Holds.** "X remains at T#" entries stay in Recent Changes, unlinked to ladders.
+
+## Shipping
+
+* Move the syntax, the `refs` rule, ladder order and the coverage rule into a durable doc
+  (`ux/ladders.md`), and add an `INDEX.md` row routing "adding an agent or editing a ladder" there.
+* Merge `matchups/cecilia.json` and `matchups/hugie.json` into `units.json` (see Data), then run the
+  six suites and regenerate calibration.
+* No tests: the parser and tray are UI. Verify in the browser at desktop and phone widths.
+* Delete `app/public/proto-ladders.html`.
+
+## Ladders
+
+The seed for `ladders.json`, in file order.
+
+| Tab | Description | Ladder | refs |
 |---|---|---|---|
-| 1 | **Anomaly carries on Velina/Remielle teams.** The carry slot, with Velina and Remielle fixed. (TEST 90) | Phoenix · Aria · Promeia > Alice · Burnice > Jane Doe · Yanagi > Piper | "The vortex-centred teams most modern anomaly play is built on. Carries that trigger ablooms off vortexes lead; disorder-focused agents trail. Miyabi and Vivian are not on this ladder: their best teams are elsewhere." |
-| 2 | **Anomaly carries on Vivian/Remielle teams.** The carry slot, with Vivian and Remielle fixed. (TEST 93) | Miyabi > Alice > Promeia > Yanagi > Jane Doe > Aria > Piper | "The disorder-centred alternative. Miyabi leads here, and agents who want disorders climb, which is why Vivian still has a home." |
-| 3 | **Miyabi's anomaly partner.** The second slot in Miyabi/X/Yuzuha. (TESTs 23, 30, 81) | Nangong > Vivian > Yanagi > Burnice | "Nangong's polarity and anomaly buffs put Nangong/Miyabi/Yuzuha at the top of Miyabi's teams." |
-| 4 | **Anomaly support behind Nangong.** The third slot behind Nangong and Miyabi, Alice or Promeia. (TESTs 8, 92) | Yuzuha > Sunna > Astra > Nicole · Soukaku | "Yuzuha's disorder buffs make her the default. Aria is the exception: with another Angels of Delusion member, Sunna overtakes Yuzuha." |
-| 5 | **Attack supports.** The support slot on a conventional stunner + attacker team. (TESTs 60, 83) | Sunna > Astra > Nicole | "Sunna beats Astra on most attack teams: a defensive assist, more daze and more personal damage." |
-| 6 | **Stunners for rupture.** The stunner slot beside Yixuan and Lucia. (TEST 107) | Dialyn > Norma > Ju Fufu > Roxy > Koleda · Qingyi > Pulchra | "Dialyn's free ultimates and Norma's sheer conversion lead. Ju Fufu outranks Roxy here because Roxy's strengths point at armorers." |
-| 7 | **Stunners for fire attackers.** The stunner slot beside Evelyn on fire-weak bosses. (TESTs 7, 33, 61) | Norma > Dialyn · Ju Fufu > Lighter > Koleda > Trigger · Pulchra · Qingyi | "Norma's chain-attack focus suits Evelyn best, and fire stunners climb on fire-weak bosses." |
-| 8 | **Stunners for armorers.** The stunner slot beside Claret. (TEST 71; Norma ⚠ from her 3.3 note) | Norma · Roxy > Trigger > Koleda > Lycaon > Anby | "Armorers want defense shred and Laceration buffs rather than ATK, which pushes Roxy and Trigger up." |
-| 9 | **Armorer supports.** The support slot beside Claret. (TESTs 64, 65, 104; Nicole vs Rina ⚠) | Robin > Nicole > Rina > Lucy · Astra | "Armorers' crit damage is fixed and ATK earns them nothing, so DEF and shred supports win. Nicole's defensive assist puts her above Rina." |
-| 10 | **Electric DPS.** Who to bring to an electric-weak boss. ⚠ (tier notes) | Claret > Cissia · Seed > SAnby > Harumasa | "Claret sets the bar on most electric-weak bosses; Cissia and Seed stay strong, and older electric attackers trail." |
-| 11 | **Rupture carries.** ⚠ (tier notes) | Yixuan · Starlight Billy > Yidhari > Banyue > Komano | "Yixuan is the safer generalist; Starlight Billy is the specialist, held back by physical-resistant Wandering Hunter." |
-
-**Intentional tier inversions.** Ladders 2, 6 and 7 put a lower-tier agent above a higher-tier one,
-e.g. Jane above Aria, Ju Fufu above Roxy, and Ju Fufu above Lighter. Each ladder is
-context-specific, and showing that context is the point of the feature. Each note should say why.
-
-## Open design questions
-
-* **Unreleased units.** Ladder 9 names Robin (3.4). Under the current-only rule, the whole ladder
-  stays hidden until 3.4. Alternatives: drop Robin until release, or let a ladder hide just its
-  unreleased units.
-* **Ladders that differ by boss.** Several tests split by boss, e.g. Yidhari's stunners on Thrall
-  vs Hunter (TEST 109), or Banyue's on Pompey vs Hunter (TEST 110). Options: one ladder per boss
-  family, a "varies by boss" note, or skip them.
-* **Team-level ladders.** Some tests rank whole teams, e.g. Miyabi's teams (TEST 82: NMY >
-  Miyabi/Vivian/Remielle · Nangong/Miyabi/Sunna · MVY > …). The unit-only `steps` format can't
-  express these.
-* **Linking holds to ladders.** A hold like "Jane remains at T1.5" is best explained by a ladder.
-  Should a hold note be able to link to a ladder `id`?
-* **Dating.** Ladders are current-only for now. Revisit if as-of views need period ladders.
-* **Keeping ladders in sync with the tests.** The ladders duplicate orderings pinned in
-  `test-rankings.mjs`. Decide whether a check should flag a ladder that contradicts its source test.
+| Velina/Remielle carries | The carry on a Velina and Remielle team. | `(Phoenix > Aria > Promeia) > (Alice > Burnice) > (Jane Doe > Grace > Yanagi) >> Piper` | Velina, Remielle |
+| Vivian/Remielle carries | The carry on a Vivian and Remielle team. | `Kafka > [Miyabi, Promeia] > Alice > Yanagi >> [Jane Doe, Aria, Grace] > Piper` | Vivian, Remielle |
+| Miyabi anomaly partners | The anomaly partner beside Miyabi and Yuzuha. | `Nangong > Vivian > Yanagi >> Burnice >> Grace` | Miyabi, Yuzuha |
+| Attack supports | The support on a stunner + attacker team. | `Cecilia > Sunna > (Astra ~ Yuzuha) > Nicole > Orphie >> [Lucy, Soukaku]` | |
+| Rupture stunners | The stunner on a rupture team. | `(Dialyn ~ Norma ~ Ju Fufu) > Roxy >> [Koleda, Qingyi] > [Pulchra, Caesar]` | |
+| Armorer stunners | The stunner beside an armorer. | `(Roxy ~ Norma) > Trigger > Koleda > Lycaon >> Caesar > Anby` | |
+| Armorer supports | The support beside an armorer. | `(Robin > Rina) > Nicole` | |
+| Electric Crit DPS | Who to bring to an electric-weak boss. | `Claret > [Seed, Cissia] > SAnby >> Harumasa >> Anton` | |
+| Rupture carries | Who carries a rupture team. | `(Yixuan ~ Starlight Billy) > ([Hugie, Yidhari] ~ Banyue) >> Komano` | |
+| Fire Crit DPS | Who to bring to a fire-weak boss. | `[Sunbringer, Phoenix] > [Banyue, Evelyn] > Soldier 11 >> Komano >> Ben` | |
+| Ice Crit DPS | Who to bring to an ice-weak boss. | `[Sigrid, Miyabi, Promeia] > [Hugie, Yidhari] >> (Hugo ~ Ellen)` | |
+| Attack stunners | The stunner beside an attacker. | `Dialyn ~ Ju Fufu ~ [Norma, Roxy] > [Lighter, Trigger, Lycaon] > [Koleda, Qingyi] >> [Pulchra, Caesar, Anby]` | |
+| YSG supports | The support beside Ye Shunguang. | `(Sunna ~ Cecilia) > Zhao >> Astra > Yuzuha > Lucy` | Ye Shunguang |
+| Anomaly supports | The support on an anomaly team. | `Remielle > Yuzuha >> Sunna > [Astra, Rina, Nicole] > [Zhao, Soukaku] > [Lucy, Seth]` | |
+| Rupture supports | The support beside a rupture carry. | `Lucia >> Pan Yinhu > Astra >> Lucy` | |
+| Physical Crit DPS | Who to bring to a physical-weak boss. | `Ye Shunguang > Starlight Billy > Nekomata >> Corin > Billy` | |
+| Attacker carries | Who carries a stunner + attacker team. | `Ye Shunguang > [Severian, Sigrid] >> Pyrois > [Seed, Cissia, Evelyn] > Nekomata >> [Hugo, Zhu Yuan, Ellen] >> [Anton, Corin, Billy]` | |
+| Armorer carries | Who carries an armorer team. | `Sunbringer > Claret` | |
 
 ## Related
 
-* [Tier notes](../issues/resolved/tier-notes.md): the data file and the hold entries.
 * [Pages: Tier List](../ux/pages.md)
