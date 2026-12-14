@@ -4,8 +4,7 @@
     { "id": "nangong-yuzuha-carries",  "tab": "Nangong/Yuzuha Teammate",  "desc": "The primary anomaly on a Nangong/Yuzuha team.",  "refs": ["Nangong", "Yuzuha"],  "ladder": "Miyabi > (Aria > Promeia > Alice) > [Jane Doe, Yanagi] > Piper" },
     { "id": "vivian-remielle-carries", "tab": "Vivian/Remielle Teammate", "desc": "The primary anomaly on a Vivian/Remielle team.", "refs": ["Vivian", "Remielle"], "ladder": "Kafka > [Miyabi, Promeia] > Alice > Yanagi >> [Jane Doe, Aria, Grace] > Piper" },
     { "id": "miyabi-anomaly-partners", "tab": "Miyabi Anomaly Partner",   "desc": "The anomaly partner on a Miyabi/Yuzuha team.",   "refs": ["Miyabi", "Yuzuha"],   "ladder": "Nangong > Vivian > Yanagi >> Burnice >> Grace" },
-    { "id": "ysg-supports",            "tab": "YSG Supports",             "desc": "Support agents beside Ye Shunguang.",            "refs": ["Ye Shunguang"],       "ladder": "(Sunna ~ Cecilia) > Zhao >> Astra > Yuzuha > Lucy" },
-
+    
     { "id": "attack-supports",  "tab": "Attack Supports",  "desc": "The support on a conventional attack team.",  "refs": [], "ladder": "Cecilia > Sunna > (Astra ~ Yuzuha) > Nicole > Orphie >> [Lucy, Soukaku]" },
     { "id": "anomaly-supports", "tab": "Anomaly supports", "desc": "The support on a conventional anomaly team.", "refs": [], "ladder": "Remielle > Yuzuha >> Sunna > [Astra, Rina, Nicole] > [Zhao, Soukaku] > [Lucy, Seth]" },
     { "id": "rupture-supports", "tab": "Rupture supports", "desc": "The support on a conventional rupture team.", "refs": [], "ladder": "Lucia >> Pan Yinhu > Astra >> Lucy" },
@@ -18,11 +17,14 @@
     { "id": "dps-electric", "tab": "Electric DPS", "desc": "Relative strength against an electric-weak boss.", "refs": [], "ladder": "Claret > [Seed, Cissia] > SAnby > [Yanagi, Grace] >> Harumasa >> Anton" },
     { "id": "dps-fire",     "tab": "Fire DPS",     "desc": "Relative strength against a fire-weak boss.",      "refs": [], "ladder": "[Sunbringer, Phoenix] > [Banyue, Evelyn] > Soldier 11 >> Komano >> Ben" },
     { "id": "dps-ice",      "tab": "Ice DPS",      "desc": "Relative strength against an ice-weak boss.",      "refs": [], "ladder": "[Sigrid, Miyabi, Promeia] > [Hugie, Yidhari] >> (Hugo ~ Ellen)" },
-    { "id": "dps-physical", "tab": "Physical DPS", "desc": "Relative strength against a physical-weak boss.",  "refs": [], "ladder": "Ye Shunguang > Starlight Billy > [Alice, Nekomata] > Jane Doe > Piper >> Corin > Billy" },
+    { "id": "dps-physical", "tab": "Physical DPS", "desc": "Relative strength against a physical-weak boss.",  "refs": ["Ye Shunguang"], "ladder": "Ye Shunguang > Starlight Billy > [Alice, Nekomata] > Jane Doe > Piper >> Corin > Billy" },
     { "id": "dps-ether",    "tab": "Ether DPS",    "desc": "Relative strength against an ether-weak boss.",    "refs": [], "ladder": "[Yixuan, Aria] > Pyrois >> Zhu Yuan" },
     
     { "id": "attack-carries",  "tab": "Attack DPS",  "desc": "Relative strength of attack agents.", "refs": [], "ladder": "Ye Shunguang > [Severian, Sigrid] >> Pyrois > [Seed, Cissia, Evelyn] > Nekomata >> [Hugo, Zhu Yuan, Ellen] >> [Anton, Corin, Billy]" },
     { "id": "rupture-carries", "tab": "Rupture DPS", "desc": "Relative strength of rupture agents.", "refs": [], "ladder": "(Yixuan ~ Starlight Billy) > ([Hugie, Yidhari] ~ Banyue) >> Komano" },
-    { "id": "armorer-carries", "tab": "Armorer DPS", "desc": "Relative strength of armorer agents.", "refs": [], "ladder": "Sunbringer > Claret" }
+    { "id": "armorer-carries", "tab": "Armorer DPS", "desc": "Relative strength of armorer agents.", "refs": [], "ladder": "Sunbringer > Claret" },
+
+    { "id": "ysg-supports",            "tab": "YSG Supports",             "desc": "Support agents beside Ye Shunguang.",            "refs": ["Ye Shunguang"],       "ladder": "(Sunna ~ Cecilia) > Zhao >> Astra > Yuzuha > Lucy" }
+
   ]
 }

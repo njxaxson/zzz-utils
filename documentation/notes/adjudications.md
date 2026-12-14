@@ -164,9 +164,15 @@ the best anomaly team by a clear margin. Pinned by rankings TEST 100 (a).
 Norma T0, Trigger T1, Nicole T0.5, Seed and Cissia T1. The per-agent reasons are in
 `data/tier-notes.json`. Settled alongside, and not to be re-opened:
 
-* **Yixuan stays T0.** She's the best generalist rupture agent. A tier measures value to the
-  whole account (Bagel, Threshold), not only Deadly Assault and Shiyu.
 * **Harumasa stays T2.5.** He can no longer fully clear UCC, a boss older than he is.
+
+### 3.4 second-banner tier moves
+
+Yixuan T0.5; Sigrid and Ye Shunguang hold T0; Yidhari holds T0.5. Reasons in `data/tier-notes.json`.
+
+* **Yixuan is T0.5.** Still the best rupture agent, but Sunbringer's ceiling, and her intrinsic
+  defense bypass, put rupture's best out of reach. A tier still measures value to the whole account.
+* **Yidhari's hold is provisional.** Hugie's shill props her up; she is expected to follow Yixuan down.
 
 ---
 

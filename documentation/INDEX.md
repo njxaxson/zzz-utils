@@ -158,6 +158,7 @@ One spec per feature. An idea with no spec here has likely been considered and r
 [classification baseline](features/classification-baseline.md) (idea) ·
 [first-visit roster setup](features/first-visit-roster-setup.md) ·
 [intent-sized ranking tests](features/intent-sized-ranking-tests.md) ·
+[pseudorupture](features/pseudorupture.md) (stub) ·
 [every curve in the scorer earns its place](features/scorer-math-every-curve-earns-its-place.md)
 
 ### `reference/`

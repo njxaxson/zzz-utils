@@ -1,6 +1,6 @@
 {
-    "since": "3.2",
-    "release": "3.4.1",
+    "since": "3.3",
+    "release": "3.4.2",
     "bands": {
         "0": {
             "label": "Meta-defining",
@@ -279,7 +279,7 @@
                 "That focus cuts both ways. Next to Velina, much of her oomph is lost to vortexes that replace disorders, so the two clash on most bosses. Kafka's ceiling depends on how far disorder teams can close the gap to vortex teams, but as of now, she seems to replace Miyabi as the disorder-centric anomaly queen."
             ],
             "history": [
-                { "version": "3.4", "phase": 2, "tier": 0.5, "order": 3, "note": "The strongest disorder anomaly agent yet. Whether disorder teams can keep up with Velina's vortex teams will decide if she climbs any higher." }
+                { "version": "3.4", "phase": 2, "tier": 0.5, "order": 1, "note": "The strongest disorder anomaly agent yet. Whether disorder teams can keep up with Velina's vortex teams will decide if she climbs any higher." }
             ]
         },
         "Koleda": {
@@ -589,6 +589,7 @@
                 "Severian is very clearly a step above the season 2 attackers sitting in T0.5. Against wind-weak content he outperforms Sigrid; on neutral and ice-weak bosses she stays ahead."
             ],
             "history": [
+                { "version": "3.4", "phase": 2, "order": 2, "tier": 0.5, "note": "With Sunbringer at the top, the climb to T0 steeper than ever. Severian is still a powerful attacker with flexible teams, but for now he holds at T0.5." },
                 { "version": "3.4", "phase": 1, "order": 4, "tier": 0.5, "note": "There is no doubt that Severian is a fantastic agent with flexible teams and a strong damage ceiling, but we have yet to see how he compares with the agents yet to come, and how he does in an endgame that doesn't shill him." },
                 { "version": "3.3", "phase": 2, "order": 0, "tier": 0.5, "note": "He is a very strong attack agent - close in output to Sigrid (outside of wind-weak bosses where he tops her) - but season 3 is raising the bar and he may be overshadowed by other, even more powerful DPS agents." }
             ]
@@ -596,9 +597,10 @@
         "Sigrid": {
             "summary": "One of the strongest attackers in the game.",
             "detail": [
-                "Sigrid's damage output is exceptional. She has flexible team building options and a relatively straightforward game plan. Sigrid set the bar for new attack agents and can handle a broad range of content without a hitch."
+                "Sigrid's damage output is exceptional. She has flexible team building options and a relatively straightforward game plan. Sigrid set the bar for new attack agents in Season 3 and can handle a broad range of content without a hitch."
             ],
             "history": [
+                { "version": "3.4", "phase": 2, "order": 1, "tier": 0, "note": "Sunbringer has raised the bar for every crit DPS, and there is a possibility that she will overshadow everyone else enough to box out others from this uppermost tier. For now, though, Sigrid holds at T0." },
                 { "version": "3.4", "phase": 1, "order": 1, "tier": 0, "note": "Sigrid has flexible team-building options and has proven she can face a wide range of matchups even without shill. Battle-tested and approved, she earns her T0 rank." },
                 { "version": "3.1", "phase": 2, "tier": 0.5, "order": 2, "note": "Slotting into a wide range of conventional attack team compositions, Sigrid starts in T0.5 with exceptional ice damage and an eye for potential promotion to T0." }
             ]
@@ -709,6 +711,7 @@
                 "YSG's biggest weakness is her restrictive team-building options. Without either Sunna or Zhao, her usefulness falls dramatically. Even so, she's one of the strongest DPS agents in the game."
             ],
             "history": [
+                { "version": "3.4", "phase": 2, "order": 3, "tier": 0, "note": "Sunbringer's dominance hasn't pushed her out - yet. Season 3 hasn't been particularly kind to attackers, and when it has, they have deliberately resisted physical damage. Even so, YSG remains particularly strong and holds at T0 for now." },
                 { "version": "3.4", "phase": 1, "order": 3, "tier": 0, "note": "Endgame is trying to box her out in favor of Severian and Sigrid, and her roster of helpful teammates is thin. For now, though, thoughts of her dropping in the tier list are premature. That being said, her poor team flexibility predisposes her to losing her T0 rank if the game starts to push her out of key content." },
                 { "version": "2.5", "tier": 0, "note": "Instantly the dominant DPS, bound to ether-veil supports like Zhao by her gimmick." }
             ]
@@ -719,6 +722,7 @@
                 "Yidhari gives rupture an ice option that holds up in most matchups. While she clearly doesn't hold the same damage potential as other ice DPS agents, she is still a conventional top-tier pick for ice-weak content."
             ],
             "history": [
+                { "version": "3.4", "phase": 2, "order": 4, "tier": 0.5, "note": "Hugie's coming shill will likely keep her afloat for a while longer, so she holds at T0.5 for now. With Yixuan falling, though, rupture's ceiling has dropped, and Yidhari is likely to fall with it." },
                 { "version": "2.3", "phase": 2, "tier": 0.5, "note": "An ice rupture carry who pairs well with Lycaon." }
             ]
         },
@@ -726,9 +730,11 @@
             "summary": "If you can only have one rupture agent, you want grandmaster Yixuan.",
             "detail": [
                 "The only agent to officially hold a title other than void hunters, Yixuan dominated nearly every season 1 and season 2 boss and is still excellent against some season 3 bosses. Even the ether-weak, anti-rupture bosses like Vesper and Sweeper are within her reach for full clears.",
-                "She is also one of the best agents in Operation Bagel: high mobility, very frequent parries and generous invulnerability frames make her survivability exceptional. On reliability and account value, she remains T0."
+                "She is also one of the best agents in Operation Bagel: high mobility, very frequent parries and generous invulnerability frames make her survivability exceptional.",
+                "She is still the best rupture agent, but Sunbringer's ceiling is so high that even the best of rupture isn't close enough, so she sits at T0.5."
             ],
             "history": [
+                { "version": "3.4", "phase": 2, "order": 1, "tier": 0.5, "note": "Sunbringer's dominant scaling is so high that even the best rupture agent isn't close enough. Sunbringer intrinsically bypasses part of enemy defense, so she can be serviceable against rupture content; this reduces the opportunity for rupture to shine. Yixuan is still the best rupture agent, but rupture as a whole has slipped below the top of the meta." },
                 { "version": "3.4", "phase": 1, "order": 1, "tier": 0, "note": "Still the strongest rupture agent (yes, better than Starlight Billy). If you want rupture, she is your best option; whether rupture is in the meta right now has no bearing on her strength within it. Pyrois can help cover ether-weak content, but is no replacement for her against rupture bosses." },
                 { "version": "2.0", "phase": 1, "tier": 0, "note": "The grandmaster who opens the rupture class. Her sheer damage ignores enemy defense, and she launches as a carry on Miyabi's level." }
             ]
