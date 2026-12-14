@@ -51,4 +51,6 @@ away.
   * Norma is released and is uniquely compatible with Lucia and Pan, making her an alternative to the highly demanded Dialyn on rupture teams.
 * 3.2
   * Roxy is released, providing another rupture-compatible stunner; although she is more closely aligned with armorers and has better benefits for attackers. 
+* 3.5
+  * An ice-rupture, Hugie, is announced out-of-the-blue. Early indications are that she is likely a filler character to be sold on personality rather than power. There are some signs that her twin sister Munie will be released in the future as a rupture-supporting defense character, but it is too early to do anything other than speculate on that.  
   

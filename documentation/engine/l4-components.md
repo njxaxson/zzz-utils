@@ -163,8 +163,9 @@ Norma and Roxy are stunners and real sub-DPS (`pseudoRole: ["subdps"]`). A unit 
 `stun` and an active sub-DPS earns `MULT.STUNNER_SUBDPS_OUTPUT` (**16**) × its burst weight, for
 the damage it deals itself; otherwise only its tier and the buffs it receives would count.
 
-16 is the smallest rate at which Roxy beats Ju Fufu beside Severian on all nine acceptance bosses,
-Ju Fufu's off-field bonus included (rankings TEST 111). Owner rulings: Norma leads Dialyn beside
+16 is the smallest rate at which Roxy beats Ju Fufu beside Severian and Sunna on all nine acceptance
+bosses, Ju Fufu's off-field bonus included. Beside Cecilia, who switches on Severian's wind buff
+herself, Ju Fufu may lead Roxy by up to one band (rankings TEST 111). Owner rulings: Norma leads Dialyn beside
 Starlight Billy (TEST 61); Roxy shares a rung with Ju Fufu beside Starlight Billy and Yidhari on
 Thrall (TESTs 108, 109); Roxy sits above Koleda for rupture (TESTs 109, 110). Yixuan's ladder
 (TEST 107) is held by [ULT-03].

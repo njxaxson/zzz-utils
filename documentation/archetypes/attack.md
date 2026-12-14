@@ -31,8 +31,11 @@ It holds on every boss where both are viable except **Miasmic Fiend
 Unfathomable**, where Severian leads by about two bands. That is expected (owner): Fiend resists fire,
 which benches Norma, Sigrid's best stunner, while Severian's best stunners are unaffected.
 
-Pinned where it matters most: Revenant (rankings TEST 100) and Thrall (TEST 112) hold the "even"
-rows. Beside the stunners, Sigrid and Severian read as sidegrades too: rankings TEST 111.
+Cecilia, a wind support, switches on Severian's wind self-buff and frees his stunner pick, but
+gives Sigrid nothing, so where she joins Severian may lead by up to two bands.
+
+Pinned where it matters most: Revenant (rankings TEST 100, two bands) and Thrall (TEST 112) hold
+the "even" rows. Beside the stunners, Sigrid and Severian read as sidegrades too: rankings TEST 111.
 
 ## Evolution
 
@@ -90,6 +93,7 @@ rows. Beside the stunners, Sigrid and Severian read as sidegrades too: rankings 
   * To make the game more attractive to new players, players who join the game after the 3.2 patch launch have the option to pick either Jane, Hugo, or SAnby for free as an initial S-rank agent to join their roster. This indicates that Hugo and SAnby are highly unlikely to receive further buffs. 
 * 3.3
   * Severian is released as a wind attack agent with strong burst damage and a lot of unique dodge and parry abilities. He is nearly as strong as Sigrid, but unlike her, he has no strings attached other than being a traditional field-hungry attack agent.  He indicates a trend that attack agents will be the strongest class of "easy to run" hypercarry DPS agents, where players with thin rosters can easily slot any sufficiently capable stunner and support agent around them and they will still be quite powerful. Like most attack agents, he pairs well with Sunna as a support agent and any of the top-class attack-compatible stunners: Dialyn, Norma, or Roxy. 
-
+* 3.5
+  * Cecilia is coming as a wind-based attack support and, at least in early beta, seems to nearly entirely powercreep Sunna for attack teams. (Sunna's plus is that she can fit anomaly teams.)
 
 

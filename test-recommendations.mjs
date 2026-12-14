@@ -475,8 +475,9 @@ await runTest(24, 'Candidate ranking by element match', () => {
 // Bug 1 — Burnice (T1.5) owned means subdps-anomaly must not fire, and Vivian must not surface
 //         via that gap. She may surface for other reasons (mechanical synergy with Miyabi).
 // Bug 2 — Trigger (T1, electric off-field aftershock stunner) already owned means the
-//         mech-synergy-sanby gap must not exist, since he beats Ju Fufu for that role; Ju
-//         Fufu's only remaining signal is the lower-weight rupture-tag affinity gap.
+//         mech-synergy-sanby gap must not offer Ju Fufu, since Trigger beats him for that role; Ju
+//         Fufu's only remaining signal is the lower-weight rupture-tag affinity gap. The gap may
+//         still exist for another unit (Cecilia).
 await runTest(25, 'Loaded roster: subdps-anomaly and mech-synergy-sanby bugs fixed', () => {
     const rosterNames = [
         // Limited S (18)
@@ -503,8 +504,11 @@ await runTest(25, 'Loaded roster: subdps-anomaly and mech-synergy-sanby bugs fix
             `Vivian surfaced via ${gapId} ("${rec.reason}") — Burnice already covers anomaly sub-DPS`);
     }
 
-    assert(!hasGap(result, 'mech-synergy-sanby'),
-        'mech-synergy-sanby gap should not exist — Trigger already covers this mechanical role');
+    // The gap may exist for another unit (Cecilia pairs with SAnby on her own merits); it must
+    // not offer Ju Fufu.
+    const sanbyGap = findGap(result, 'mech-synergy-sanby');
+    assert(!sanbyGap?.units?.some(u => u.id === 'ju-fufu'),
+        'mech-synergy-sanby gap should not offer Ju Fufu — Trigger already covers this mechanical role');
 
     // If Ju Fufu still appears (e.g. via rupture-tag affinity) it must be Low only — the
     // inflated mech-synergy score must be gone.

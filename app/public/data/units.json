@@ -230,6 +230,43 @@
         "species": "human"
     },
     {
+        "id": "cecilia",
+        "name": "Cecilia",
+        "aliases": ["Secilia", "Cersea", "Cece"],
+        "image": "./assets/characters/cecilia.webp",
+        "rank": "S",
+        "limited": true,
+        "released": "3.5",
+        "tier": 0,
+        "available": false,
+        "tags": ["support", "wind", "assist:defensive"],
+        "join": ["attack", "stun", "faction"],
+        "flex": 1,
+        "synergy": { "units": [], "tags": [], "avoid": [] },
+        "mechanics": {
+            "stats": { "atk": 1, "cr": 3 },
+            "archetypes" : { "intended" : ["attack"], "avoid": ["armorer"] },
+            "damage": { "aftershock": 2, "basic": 2 },
+            "buffs": { "atk": 3, "cd": 2, "stun-multiplier": 1 },
+            "utility": {
+                "quick-assists": true,
+                "veils": 1,
+                "ultimates": {
+                    "cases": [
+                        { "when": { "countTag": "attack", "minCount": 2 }, "value": 1 },
+                        { "when": { "countTag": "attack", "minCount": 1 }, "value": 0.5 },
+                        { "value": 0 }
+                    ]
+                }
+            },
+            "scaling": { "cr": 3, "anomaly:wind": 1 }
+        },
+        "faction": "Angels of Delusion",
+        "displayText": "Mentor and tutor for our delusional angels, this lovely lady is the latest attack support specialist.",
+        "gender": "female",
+        "species": "thiren:fish"
+    },
+    {
         "id": "cissia",
         "name": "Cissia",
         "image": "./assets/characters/cissia.webp",
@@ -404,6 +441,26 @@
         "displayText": "One of the most difficult characters to master, Harumasa struggles to keep up with endgame content without high levels of investment.",
         "gender": "male",
         "species": "human"
+    },
+    {
+        "id": "hugie",
+        "name": "Hugie",
+        "image": "./assets/characters/hugie.webp",
+        "rank": "S",
+        "limited": true,
+        "released": "3.5",
+        "tier": 0.5,
+        "available": false,
+        "tags": ["rupture", "ice", "assist:defensive"],
+        "join": ["stun", "support", "defense"],
+        "synergy": { "units": [], "tags": [], "avoid": [] },
+        "mechanics": {
+            "utility": { "heal:self": true }
+        },
+        "faction": "Ridu Times",
+        "displayText": "A persistent reporter. That's all I got.",
+        "gender": "female",
+        "species": "thiren:raven"
     },
     {
         "id": "hugo",

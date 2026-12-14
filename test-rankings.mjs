@@ -1738,8 +1738,9 @@ async function main() {
     // TEST 83: Sunna beats Astra on attack and anomaly carries (owner spec from play results).
     // Re-specified by the owner 2026-11-22. Carries in tiers 0-1.5 (Orphie is a support in practice and
     // is not counted); direction only; Sunna the pick in at least 54% of cases (rounded), per archetype.
-    //  * ATTACK: on every real boss, each carry's best team that rates Good or better; count whether it
-    //    runs Sunna or Astra (teams running neither are left out).
+    //  * ATTACK: on every real boss, each carry's best team that rates Good or better and runs no Cecilia;
+    //    count whether it runs Sunna or Astra (teams running neither are left out). Cecilia outranks both
+    //    on attack teams (owner); this test asks only Sunna vs Astra, not where Cecilia falls.
     //  * ANOMALY: Sunna can only join an anomaly team through her faction, so compare the carry's best
     //    Sunna shape (Aria with Sunna; anyone else as Nangong/<carry>/Sunna) with its best Astra team,
     //    the carry the PRIMARY in both (not a sub-DPS), both rating at least OK.
@@ -1761,7 +1762,7 @@ async function main() {
                 const cal = calibrate(raw, trace.carryArchetype, calibration);
                 const rating = getStrengthRating(cal, team).label;
                 const s = has(team, 'Sunna'), a = has(team, 'Astra');
-                if (GOOD.includes(rating)) {
+                if (GOOD.includes(rating) && !has(team, 'Cecilia')) {
                     for (const carry of attackers) {
                         if (has(team, carry.name) && !(bestAtk.get(carry.name)?.cal >= cal)) bestAtk.set(carry.name, { cal, team });
                     }
@@ -2644,10 +2645,13 @@ async function main() {
         const miyabiBest = miyabiLines.sort((a, b) => b.cal - a.cal)[0];
         assert(sigrid && severian && yidhari && miyabiBest, 'Sigrid, Severian, Yidhari and Miyabi must all have viable teams');
 
-        // (e) The best Sigrid and Severian teams share one rank band, and both sit above every Miyabi line.
+        // (e) The best Sigrid and Severian teams sit within two rank bands, and both sit above every Miyabi line.
+        // Two, not one: Cecilia is wind, so she switches on Severian's wind self-buff and frees his stunner
+        // pick, while she does nothing for Sigrid (owner). If Cecilia gains `utility["anomaly:wind"]` like
+        // Roxy and so feeds Sigrid's wind scaling as much, this should tighten back to one band.
         const band = rankBandEpsilon(Math.max(sigrid.cal, severian.cal));
-        assert(Math.abs(sigrid.cal - severian.cal) < band,
-            `${sigrid.label} (${sigrid.cal.toFixed(1)}) and ${severian.label} (${severian.cal.toFixed(1)}) must share one rank band (${band.toFixed(1)})`);
+        assert(Math.abs(sigrid.cal - severian.cal) < 2 * band,
+            `${sigrid.label} (${sigrid.cal.toFixed(1)}) and ${severian.label} (${severian.cal.toFixed(1)}) must sit within two rank bands (${(2 * band).toFixed(1)})`);
         for (const top of [sigrid, severian]) {
             assert(top.cal > miyabiBest.cal, `${top.label} (${top.cal.toFixed(1)}) must sit above every Miyabi line; ${miyabiBest.label} is ${miyabiBest.cal.toFixed(1)}`);
         }
@@ -3059,8 +3063,10 @@ async function main() {
     // Ju Fufu's P6 are sidegrades. On the owner's boss set, best single-stunner team per boss,
     // calibrated:
     //   C1  Ju Fufu is the best stunner on fewer than half of each carry's viable bosses.
-    //   C2  Ju Fufu beats Roxy on at most half; Norma leads Roxy by at most 3 rank bands, except
-    //       where the boss's weakness or resistance favours one of them (fire, wind).
+    //   C2  Sigrid: Ju Fufu beats Roxy on at most half. Severian: Ju Fufu leads Roxy by at most one rank
+    //       band; Roxy may lead (anomaly procs). Cecilia, being wind, switches on Severian's wind
+    //       self-buff, which was Roxy's main value to him (owner). Norma leads Roxy by at most 3 rank
+    //       bands, except where the boss's weakness or resistance favours one of them (fire, wind).
     //   C3  Ju Fufu beats Dialyn on at most 45%.
     run('TEST 111: Severian and Sigrid stunner ladder — Ju Fufu, Norma and Roxy are sidegrades to Dialyn', () => {
         const SET = ['Butcher', 'Marionettes', 'Corruption', 'Typhon', 'Bringer', 'Defiler', 'Thrall', 'Nightmare', 'Revenant'];
@@ -3090,7 +3096,12 @@ async function main() {
                 viable++;
                 const top = avail.reduce((m, s) => (best[s] > best[m] ? s : m));
                 if (top === 'Ju Fufu') jfBest++;
-                if ('Ju Fufu' in best && 'Roxy' in best) { withRoxy++; if (best['Ju Fufu'] > best.Roxy) jfOverRoxy++; }
+                if ('Ju Fufu' in best && 'Roxy' in best) {
+                    withRoxy++;
+                    if (best['Ju Fufu'] > best.Roxy) jfOverRoxy++;
+                    const jfLead = (best['Ju Fufu'] - best.Roxy) / rankBandEpsilon(Math.max(best['Ju Fufu'], best.Roxy));
+                    if (carry === 'Severian' && jfLead > 1) violations.push(`${carry} on ${boss.name}: Ju Fufu leads Roxy by ${jfLead.toFixed(1)} bands (max 1)`);
+                }
                 if ('Ju Fufu' in best && 'Dialyn' in best) { withDialyn++; if (best['Ju Fufu'] > best.Dialyn) jfOverDialyn++; }
                 const elementCall = ['fire', 'wind'].some(e => getBossWeaknesses(boss).includes(e) || getBossResistances(boss).includes(e));
                 if ('Norma' in best && 'Roxy' in best && !elementCall) {
@@ -3100,7 +3111,7 @@ async function main() {
                 lines.push(`${boss.name}: ` + avail.map(s => `${s} ${best[s].toFixed(1)}`).join(', '));
             }
             if (!(jfBest * 2 < viable)) violations.push(`${carry} C1: Ju Fufu best on ${jfBest} of ${viable}`);
-            if (jfOverRoxy * 2 > withRoxy) violations.push(`${carry} C2: Ju Fufu beats Roxy on ${jfOverRoxy} of ${withRoxy}`);
+            if (carry === 'Sigrid' && jfOverRoxy * 2 > withRoxy) violations.push(`${carry} C2: Ju Fufu beats Roxy on ${jfOverRoxy} of ${withRoxy}`);
             if (jfOverDialyn > 0.45 * withDialyn) violations.push(`${carry} C3: Ju Fufu beats Dialyn on ${jfOverDialyn} of ${withDialyn}`);
             if (violations.some(v => v.startsWith(carry))) violations.push(...lines.map(l => `  ${carry} — ${l}`));
         }
@@ -3369,6 +3380,35 @@ async function main() {
             const rating = getStrengthRating(best.cal, best.team).label;
             assert(rating === 'Good', `${boss.name}: Komano's best ${best.label} (${best.cal.toFixed(1)}) must rate Good, got ${rating}`);
         }
+    });
+
+    // TEST 119: Hugie ranks close to Yidhari on the bosses that favour her: Wandering Hunter, Butcher,
+    // Marionettes, Thrall and Revenant (owner). Best team per carry, calibrated, within one rank band.
+    run('TEST 119: Hugie within one rank band of Yidhari on Hunter, Butcher, Marionettes, Thrall, Revenant', () => {
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const violations = [];
+        for (const id of ['hunter', 'butcher', 'marionettes', 'thrall', 'revenant']) {
+            const boss = bosses.find(b => b.id === id);
+            assert(boss, `${id} not found`);
+            const best = {};
+            for (const { label, team } of allTeamEntries) {
+                for (const carry of ['Hugie', 'Yidhari']) {
+                    if (!team.some(u => u.name === carry)) continue;
+                    const trace = {};
+                    const raw = scoreTeamForBoss(team, boss, { trace });
+                    if (raw <= 0 || trace.carryArchetype == null) continue;
+                    const cal = calibrate(raw, trace.carryArchetype, calibration);
+                    if (!best[carry] || cal > best[carry].cal) best[carry] = { cal, label };
+                }
+            }
+            const { Hugie: h, Yidhari: y } = best;
+            if (!h || !y) { violations.push(`${boss.name}: no viable ${h ? 'Yidhari' : 'Hugie'} team`); continue; }
+            const band = rankBandEpsilon(Math.max(h.cal, y.cal));
+            if (Math.abs(h.cal - y.cal) >= band) {
+                violations.push(`${boss.name}: ${h.label} (${h.cal.toFixed(1)}) vs ${y.label} (${y.cal.toFixed(1)}) — more than one rank band (${band.toFixed(1)})`);
+            }
+        }
+        assert(violations.length === 0, `Hugie vs Yidhari:\n      ${violations.join('\n      ')}`);
     });
 
     // Summary
