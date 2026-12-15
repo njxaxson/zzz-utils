@@ -76,6 +76,9 @@ Every entry needs its reason and what would clear it.
 
 > **Never add an entry to silence a regression.**
 
+A known-red test hides any *new* failure in its other parts, so a rule it covers also needs a
+green guard, usually a row in a [scenario table](../recommendations/scenario-tables.md).
+
 If only one assertion in a multi-assertion test is red, **do not split the test** — that causes
 havoc with numbering and `KNOWN_RED` alike. Collect violations into an array and assert once at
 the end, so every rung is exercised and the failure message shows the whole shape of the problem

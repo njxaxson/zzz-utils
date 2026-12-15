@@ -30,7 +30,7 @@ with `target: "self"`, so it never triggers the discount — see [PULL-04].
 
 ## Candidate sorting
 
-Titled first, then tier, then accumulated fit against the owned carry roster.
+Tier, then accumulated fit against the owned carry roster. A title earns no place [PULL-09].
 
 ## Where it disagrees with the scorer today
 

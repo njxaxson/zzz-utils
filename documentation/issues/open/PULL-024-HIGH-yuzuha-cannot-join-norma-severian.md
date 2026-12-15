@@ -5,6 +5,7 @@ priority: high
 area: pull
 status: open
 opened: 2026-12-14
+closed: 2026-12-15
 related: [PULL-016-HIGH-community-review-eight-pull-recommendations-read-as-wrong.md]
 ---
 
@@ -35,6 +36,8 @@ first. Pull Recommendations never offers Yuzuha to an attack roster, FLEX or not
 ```bash
 node matchups.js -b Thrall -o -5 -u "Norma,Severian,Yuzuha,Caesar,Lucy,Nicole,Anby,Billy"
 node matchups.js -b Thrall -o -5 -u "Norma,Severian,Yuzuha,Caesar,Lucy,Nicole,Anby,Billy" -f Yuzuha
+
+node pull-debug.js -12 -u "Nicole,Anby,Billy,Norma,Severian,Caesar,Lucy"
 ```
 
 The first lists no Yuzuha team. The second puts Norma / Severian / Yuzuha first at 490.1.
@@ -76,4 +79,6 @@ from the flex weight, not from editing her `join`.
 
 ## Resolution
 
--
+Fix in place; open until the owner verifies it.
+
+Yuzuha's `flex` is 2. The pull engine's legality treats a flex 2+ unit as a legal third beside any pair that joins both ways, and as one of a pair with a legal third (`isLegalTrio`, [PULL-09]). TEST 63 passes, with (c) confirming a flex-1 Yuzuha is still not offered.

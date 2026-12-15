@@ -23,6 +23,7 @@ const options = parseArgs({
         '  node pull-debug.js                   Full roster, top 5 recommendations',
         '  node pull-debug.js -10                Show top 10 recommendations',
         '  node pull-debug.js -d -10             Verbose debug + top 10',
+        '  node pull-debug.js -o -12 -u "Severian,Remielle"   Recommendations only',
         '  node pull-debug.js -m                 Personal roster (from roster.json)',
         '  node pull-debug.js -u "Miyabi,Astra,Nicole,Anby,Billy"   Specific units',
         '  node pull-debug.js -Miyabi            Remove Miyabi from roster',
@@ -56,6 +57,12 @@ async function main() {
     const { assessment, recommendations, unitVerdicts, coverage, allGaps, compositeScore, calibration } = results;
     const { dpsQuality, supportQuality, stunnerQuality, elementQuality,
             ownedDPS, ownedSubdps, ownedSupports, ownedStunners, ownedByElement, teamCoverage } = coverage;
+
+    // -o: the recommendations alone.
+    if (options.omit) {
+        printRecommendations(recommendations, options);
+        return;
+    }
 
     // ========================================================================
     // PRINT ROSTER SUMMARY
@@ -144,6 +151,10 @@ async function main() {
     console.log(`  Upcoming: ${unownedOn(banners.upcomingIds).map(tile).join(', ') || '—'}`);
     console.log();
 
+    printRecommendations(recommendations, options);
+}
+
+function printRecommendations(recommendations, options) {
     console.log(`=== Recommendations (Top ${options.depth}) ===\n`);
     if (recommendations.length === 0) {
         console.log('  No recommendations — your roster is in great shape!\n');
@@ -165,6 +176,7 @@ async function main() {
                 }
             }
             console.log(`     Suggested: ${rec.units.map(u => `${u.name} T${u.tier}${u.available === false ? ' (upcoming)' : ''}`).join(', ')}`);
+            if (rec.ladder) console.log(`     Ladder:    ${rec.ladder}`);
             console.log();
         }
     }

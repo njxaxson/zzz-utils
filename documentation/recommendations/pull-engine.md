@@ -37,15 +37,16 @@ no notion of a raw or calibrated score.
 
 ### [PULL-02] The codependency/ladder penalty is per unit, not per card
 
-The penalty is computed per unit and the [card](cards-and-priority.md) is split afterward, so a
-hobbled unit carries its own verdict out with it. A card is a group of candidates sharing a gap;
+The penalty is computed per unit; the [card](cards-and-priority.md) keeps the hobbled unit, with
+its own verdict and note, and ranks as its best unit. A card is a group of candidates sharing a gap;
 penalising the whole card would let Remielle's codependency demote Aria, Jane Doe and Yanagi, who
 share her Anomaly Depth card and have nothing wrong with them.
 
 ### [PULL-07] Who can play together is decided by legal teams
 
 `makeTeamLegality(ownedUnits)` answers "can these two share a real 3-unit team, with an owned unit
-in the third slot?" through `isValidTeam`, faction joins included. Two rules keep "legal" honest:
+in the third slot?" through `isValidTeam`, faction joins included; flex 2+ and no-owned-third
+cases are in [PULL-09](who-is-a-pull.md). Two rules keep "legal" honest:
 
 * the third slot may not hold a unit of another archetype — Claret/Nangong/Grace is legal in game
   but is not an armorer team with Nangong as its stunner;
@@ -54,10 +55,11 @@ in the third slot?" through `isValidTeam`, faction joins included. Two rules kee
 
 A mechanical-synergy claim ("X has mechanical synergy with your Y") also needs a join chain from X
 to Y (`joinsToward`): X joins Y, or X joins a legal owned third who joins Y; Y need not join X
-(Orphie joins Trigger, who joins SAnby). A stunner without `anomaly` in its `join` is for no
-anomaly carry; one joining only on anomaly (Nangong, not Lycaon) is for no other carry. An owned
+(Orphie joins Trigger, who joins SAnby). Every detector asks one question, `serves(x, carry)`:
+that chain, or a direct join (or flex 2+) with a third still to pull. A stunner without `anomaly`
+in its `join` is for no anomaly carry. A stunner or support declaring `archetypes.intended` is
+only for those carries unless flex 2+ (Nangong, Cecilia; not Yuzuha). An owned
 stunner covers a candidate unless the candidate beats it by over 10% on fit × `tierToQuality`:
 Koleda never covers Norma, Trigger still covers Ju Fufu for SAnby. Supports compare fit only. Rejected: direct join only (drops Orphie); faction-only hops
 barred; "either joins the other" (Nangong for Sigrid).
 
-It is legality only — no scoring, no bosses — so it scales with roster size, not with content.

@@ -3,16 +3,10 @@
 The last stage of the [pull engine](pull-engine.md). Gaps are what the engine detects; **cards**
 are what the player sees.
 
-## The inversion
+## Cards are gaps
 
-Gaps are scored, calibrated and sorted. Then the results are **inverted into unit-centric
-cards**.
-
-Each candidate collects every gap it appears in. Its highest-scoring gap becomes its *primary*
-and determines which single card it lives in; the rest surface underneath as "Also:" reasons.
-
-That inversion removes all the deduplication complexity — **a unit appears in exactly one card**.
-There is no case where the same recommendation shows up twice under two headings.
+Each gap is a card listing its candidates; a unit fills, and is listed on, every gap it answers.
+Narrower gaps fold into broader ones as reasons. See [gap cards](gap-cards.md) [PULL-13].
 
 ## Priority
 
@@ -106,3 +100,14 @@ Owner decisions: the budget counts needs (cards), not units; High 2, Medium 4; p
 ahead within the rules above. Single-unit owner rulings (the banner-T0 floor, the Remielle table)
 are absolute and tested against `absoluteVerdicts`; the budget is about order, pinned by
 recommendations TEST 51.
+
+### [PULL-11] A gap's ladder
+
+A card answers a roster gap; its `ladder` is recommendation strength in
+[ladder syntax](../ux/ladders.md), not the tier-list ladder. Order: open gaps filled (pairings and
+the banner card are not gaps), their size, then a stunner or support's fit to your carries, then
+resolved tier (`tiershift`). Two or more extra gaps is `>>`; any other step is `>`; else `[A, B]`.
+Owning Yidhari makes Ether `Aria > Yixuan`; Miyabi, `Yixuan > Aria`. Suggested follows the
+ladder; the banner card, opportunity not a gap, has none. A synergy line names a clearly better fit
+first ("Roxy has the strongest mechanical synergy with your Sunbringer, then Norma"). Pinned by
+TESTs 62 and 70.

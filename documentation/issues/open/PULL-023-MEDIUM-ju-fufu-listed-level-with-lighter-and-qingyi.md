@@ -5,6 +5,7 @@ priority: medium
 area: pull
 status: open
 opened: 2026-12-14
+closed: 2026-12-15
 related: [PULL-016-HIGH-community-review-eight-pull-recommendations-read-as-wrong.md, PULL-020-HIGH-nangong-offered-as-a-stunner-to-a-zhu-yuan-roster.md]
 ---
 
@@ -53,4 +54,6 @@ if a better one emerges.
 
 ## Resolution
 
--
+Fix in place; open until the owner verifies it.
+
+Every gap and every card with more than one unit carries a `ladder` string in ladder syntax, ordered by tier: same tier grouped, half a tier `>`, a tier or more `>>` [PULL-11]. The page shows it under the reasons. Showing a unit in every card it fits is not done. TEST 62 passes.

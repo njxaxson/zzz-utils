@@ -27,6 +27,7 @@ contract a human edits by hand.
 | Field | Notes |
 |----|----|
 | `tier` | Numeric, **T0 is best**. Tiers change often — read the data, never quote a tier from documentation |
+| `acquisition` | Optional array of non-banner sources: `loss-pool`, `starter` (given to new players), `free` (holiday giveaway), `shop`, `story` (unlocked through the story: Pyrois), `initial` (owned from the start: Nicole, Anby, Billy). A unit may list several. Read by the pull engine ([who is a pull](../recommendations/who-is-a-pull.md)); `story` and `initial` also set roster defaults (not owned; locked owned) |
 | `released` | Patch version when the unit was released (e.g., "1.0", "2.4", "3.1") |
 | `tags` | Role, element, faction and assist type combined. `title` marks a titled unit |
 | `join` | Additional Ability prerequisite — see [additional abilities](../concepts/additional-abilities-join.md) |

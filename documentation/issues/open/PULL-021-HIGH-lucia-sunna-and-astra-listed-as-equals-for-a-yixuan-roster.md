@@ -50,8 +50,12 @@ Two parts of the complaint are not bugs in a branch. They are scope questions:
 only mentioned as "you already have a stopgap"? And should a rupture roster without Lucia be
 told to pull a second stunner?
 
-**Test:** recommendations TEST 60, `KNOWN_RED` until fixed. (a) On the Yixuan roster every support card leads with Lucia and lists none of Sunna, Astra, Cecilia or Robin. (b) On the attack roster Lucia is not listed. Pan and the second stunner wait on the questions above.
+**Test:** recommendations TEST 60 (passes). (a) On the Yixuan roster every support card leads with Lucia and lists none of Sunna, Astra, Cecilia or Robin. (b) On the attack roster Lucia is not listed. Pan and the second stunner wait on the questions above.
 
 ## Resolution
 
--
+Partly fixed. The no-owned-support branch of `detectSupportGaps` now checks legality per owned
+carry and keeps supports within 75% of the best legal fit [PULL-09]: Lucia alone for Yixuan,
+Cecilia / Sunna / Astra for attack, never Lucia. TEST 60 passes. Owner ruling on Pan: A-ranks are never
+pulls, because any banner's featured A-rank can be chosen at will; candidates already exclude
+them. Still open: should a rupture roster without Lucia be told to pull a second stunner?

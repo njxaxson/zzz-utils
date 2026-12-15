@@ -192,3 +192,22 @@ rather than declared: some legal team must hold a teammate whose `damage` has th
 (matched by classifier base, `[CLS-01]`). A miss drops her one rank and names the S-rank limited
 dealers. It fires only for damage-class buffs, because a stat buff such as ATK lands on anyone;
 SAnby is the only codependent unit that gives one. Pinned by recommendations TEST 54 (b).
+
+### [PULL-10] A codependent pull is capped by its partner, never sold with one
+
+No gap ever offers partners for a unit you do not own. A candidate held back by a partner it lacks
+(the providers of an unmet team dependency, or its ceiling's `better` units when the ceiling
+leaves it Low) is rated no higher than the best of those partners, and is dropped when none of
+them is recommended. Verdicts are judged once, then again with the caps. On a Remielle + Vivian
+roster Velina is High and Phoenix follows her; Vivian is never a carry, so she never lifts the
+cap. A plain upgrade note ("reaches full potential with") needs no partner unless the unit is Low.
+Pinned by recommendations TEST 61, TEST 69 (d) and sweep invariants (g), (m).
+
+### [CODEP-06] A carry whose declared team is full wants no stunner or support
+
+`fillsOwnTeam`: the top case of a conditional codependent spec names both teammates (Phoenix: a
+wind and a lumen anomaly). Such a carry drives no stunner, support or supplier gap, and when every
+anomaly carry is one, a reaction partner or sub-DPS must fit its declared team
+(`fitsDeclaredTeam`): Velina for Phoenix, not Nangong, Vivian or Burnice. Pinned by TEST 69
+(a), (b), (f) and sweep invariant (k).
+

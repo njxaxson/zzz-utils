@@ -76,13 +76,13 @@ that none of them can understand a qualifier the others ignore:
 |----|----|
 | `scoreArchetypeFit` (scorer) | `avoid` costs a flat −40 |
 | `computeTeamworkMultiplier` (scorer) | decides whether an idle pseudo-role is capped — see [TWM-03](../engine/teamwork-multiplier.md) |
-| `makeTeamLegality` (pull engine) | `avoid` makes the pairing illegal for recommendations [PULL-07] |
+| `makeTeamLegality` (pull engine) | `avoid` makes the pairing illegal for recommendations; a stunner's or support's `intended` limits the carries it is offered for, unless flex 2+ [PULL-07] |
 
 The pull-engine reading is much harsher than the scorer's, deliberately. The pull engine pushes
 ideal pairings; the scorer must stay honest about backfills a real roster may need.
 
-**Nangong** declares `intended: ["anomaly"]` and no `avoid`. Her `intended` exists for the cap,
-not for the −40, which `intended` never pays anyway. She must never carry `avoid: rupture` — that
+**Nangong** declares `intended: ["anomaly"]` and no `avoid`. Her `intended` exists for the cap
+and makes her an anomaly-only stunner in the pull engine, even beside Sunna or Cecilia; not for the −40, which `intended` never pays anyway. She must never carry `avoid: rupture` — that
 is the Sunna case below.
 
 ## An `avoid` can look right in a vacuum and be wrong in play

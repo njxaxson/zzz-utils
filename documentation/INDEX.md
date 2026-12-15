@@ -115,7 +115,9 @@ defined by slot count rather than by carry:
 [mechanicsFitScore](recommendations/mechanics-fit-score.md) ·
 [codependency gating](recommendations/codependency-gating.md) ·
 [partner ladder](recommendations/partner-ladder.md) ·
-[cards and priority](recommendations/cards-and-priority.md)
+[cards and priority](recommendations/cards-and-priority.md) · [gap cards](recommendations/gap-cards.md) ·
+[who is a pull](recommendations/who-is-a-pull.md) ·
+[scenario tables](recommendations/scenario-tables.md)
 
 ### `bucketing/` — Deadly Assault
 

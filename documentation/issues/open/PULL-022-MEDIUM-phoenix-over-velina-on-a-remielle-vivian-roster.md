@@ -5,6 +5,7 @@ priority: medium
 area: pull
 status: open
 opened: 2026-12-14
+closed: 2026-12-15
 tags: [CODEP-03, CODEP-04]
 related: [PULL-016-HIGH-community-review-eight-pull-recommendations-read-as-wrong.md, PULL-014-LOW-velina-and-vivian-hidden-beside-a-t1-partner-off-banner.md]
 ---
@@ -54,4 +55,6 @@ are).
 
 ## Resolution
 
--
+Fix in place; open until the owner verifies it.
+
+A capped or dropped codependent now brings a `partner-<id>` gap listing the partners it lacks, at its own gap score [PULL-10]. On Remielle + Vivian, "Partner for Phoenix: Velina" sits above Phoenix's Low card. TEST 61 passes: (a) Velina at least as high as Phoenix; (b) every dependency note on a card has a recommended provider (YSG's partner gap also names Sunna and Zhao).

@@ -5,6 +5,7 @@ priority: medium
 area: pull
 status: open
 opened: 2026-12-14
+closed: 2026-12-15
 tags: [PULL-07]
 related: [PULL-016-HIGH-community-review-eight-pull-recommendations-read-as-wrong.md]
 ---
@@ -56,4 +57,6 @@ only the gap's legality and the word "premium" are wrong.
 
 ## Resolution
 
--
+Fix in place; open until the owner verifies it.
+
+`detectStunnerElementGap` now asks `joinsTowardOrDirect`: the stunner must join the carry directly or through a legal third [PULL-09]. Lighter reaches Sunbringer only through Pulchra and is gone; Norma joins directly and is offered. Fit is unchanged. Owner ruling: Lighter's fire buff and debuff would help Sunbringer, but no realistically good team joins the two, so legality is the whole fix. TEST 57 passes.

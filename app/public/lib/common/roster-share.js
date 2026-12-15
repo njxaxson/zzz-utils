@@ -11,7 +11,7 @@
 // excluded (defaults not-owned like other limited S-ranks) since he's story-gated and
 // older shared links predate him.
 function getDefaultOwned(unit) {
-    return unit.rank === 'A' || (unit.rank === 'S' && !unit.limited && unit.id !== 'pyrois'); 
+    return unit.rank === 'A' || (unit.rank === 'S' && !unit.limited && !(unit.acquisition ?? []).includes('story')); 
 }
 
 // FLEX compatibility from units.json: 0 can't be marked, 1 warns, 2 ok, 3 pre-selected when owned.

@@ -5,6 +5,7 @@ priority: high
 area: pull
 status: open
 opened: 2026-12-14
+closed: 2026-12-15
 tags: [PULL-07]
 related: [PULL-016-HIGH-community-review-eight-pull-recommendations-read-as-wrong.md]
 ---
@@ -53,8 +54,17 @@ beside an anomaly teammate.
 anomaly, or an anomaly sub-DPS who happens to make daze? The player's "needs Sunna for attack
 comps" also needs reading: is Nangong ever right for an attack team?
 
-**Test:** recommendations TEST 59, `KNOWN_RED` until fixed, with one part per roster: Zhu Yuan, Miyabi / Yanagi, Norma / Caesar / Lucy. The Aria "Ether stunner" reason waits on the question above.
+**Test:** recommendations TEST 59 (passes), with one part per roster: Zhu Yuan, Miyabi / Yanagi, Norma / Caesar / Lucy. The Aria "Ether stunner" reason waits on the question above.
 
 ## Resolution
 
--
+Fix in place; open until the owner verifies it.
+
+Fixed. The no-owned-stunner and one-owned-stunner branches of `detectStunnerGap` keep only
+stunners who could legally stun for an owned carry worth building on (`couldStunFor`, [PULL-09]),
+so Nangong is gone from the Zhu Yuan, Norma and attack rosters, and Dialyn and Norma from the
+Miyabi / Yanagi one. TEST 59 passes. Owner ruling: Nangong is an anomaly stunner, never a general one; beside Sunna or Cecilia an
+attack team could use her, but Dialyn, Norma, Ju Fufu or Roxy is the pull. A stunner declaring
+`archetypes.intended` (only Nangong) now serves only those carries, whatever the third [PULL-07].
+TEST 59 (d) pins Severian + Sunna and Severian + Cecilia. The Aria "no limited Ether stunner"
+reason beside Nangong stands: for an anomaly roster she is the right ether stunner.

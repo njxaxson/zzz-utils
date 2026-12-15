@@ -4432,6 +4432,14 @@ a.unit-card {
     line-height: 1.4;
 }
 
+/* Relative strength within a card's gap, in ladder syntax. */
+.rec-ladder {
+    margin-top: 0.5rem;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
 /* Recommended units: portrait tiles in their own darker panel. */
 .rec-unit-list {
     display: flex;

@@ -119,7 +119,7 @@ async function loadData() {
             initRoster({
                 containerSelector: '#roster-container',
                 pageUrl: 'pull-recommendations.html',
-                lockedUnits: ['nicole', 'anby', 'billy']
+                lockedUnits: 'initial'
             }),
             loadBanners().then((data) => {
                 bannersData = data;
@@ -389,13 +389,15 @@ function createRecommendationCard(rec, activeSet, upcomingSet) {
     ).join('');
 
     const allReasons = [rec.reason, ...(rec.additionalReasons?.map(r => r.reason) ?? [])];
-    if (rec.teamDependencyNotes?.length > 0 && rec.units[0]) {
-        const unitName = rec.units[0].name;
-        for (const note of rec.teamDependencyNotes) {
-            allReasons.push(formatDependencyReason(unitName, note, activeSet, upcomingSet));
-        }
+    for (const note of rec.teamDependencyNotes ?? []) {
+        const unitName = note.unit?.name ?? rec.units[0]?.name;
+        allReasons.push(formatDependencyReason(unitName, note, activeSet, upcomingSet));
     }
     const reasonsHtml = `<ul class="rec-reasons">${allReasons.map(r => `<li class="rec-reason">${r}</li>`).join('')}</ul>`;
+    // Relative strength within the gap, in ladder syntax. [PULL-11]
+    const ladderHtml = rec.ladder
+        ? `<div class="rec-ladder" title="Relative strength within this gap">${rec.ladder.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`
+        : '';
 
     return `
         <div class="pull-rec-card result-card priority-${priorityClass}">
@@ -405,6 +407,7 @@ function createRecommendationCard(rec, activeSet, upcomingSet) {
                     <span class="rec-title">${rec.title}</span>
                 </div>
                 ${reasonsHtml}
+                ${ladderHtml}
             </div>
             <div class="rec-unit-list">
                 ${unitsHtml}

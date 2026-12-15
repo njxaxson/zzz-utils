@@ -15,8 +15,12 @@ import {
     DPS_ARCHETYPES,
     hasDPSRole,
     getPrimaryDPSArchetype,
-    mechanicsFitScore
+    mechanicsFitScore,
+    makeTeamLegality
 } from './app/public/lib/common/pull-engine.js';
+
+// The titled-T0 Depth pitch. [GAP-08]
+const TITLED_PITCH = /Void hunters and grandmasters tend to have significant power and longevity/;
 
 function assert(cond, msg) {
     if (!cond) throw new Error(msg);
@@ -151,15 +155,20 @@ await runTest(3, 'Yanagi does NOT count as subdps without Miyabi', () => {
     }
 });
 
+// Yanagi is in the loss pool and never a pull [PULL-09], so a pullable T1 copy plays her here.
 await runTest(4, 'Yanagi recommended as subdps when Miyabi is owned', () => {
-    const { unitStates, ownedUnits } = buildSyntheticRoster(
-        allUnits, ['Miyabi', 'Nicole', 'Anby', 'Billy']
-    );
-    const result = analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 20 });
+    const roster = ['Miyabi', 'Nicole', 'Anby', 'Billy'];
+    const pool = allUnits.map(u => u.id === 'yanagi' ? { ...u, acquisition: undefined, tier: 1 } : u);
+    const { unitStates, ownedUnits } = buildSyntheticRoster(pool, roster);
+    const result = analyze(pool, unitStates, ownedUnits, { maxRecommendations: 20 });
     const gap = findGap(result, 'subdps-anomaly');
     assert(gap, 'subdps-anomaly gap should fire — Miyabi has no subdps partner');
     const yanagi = gap.units.find(u => u.id === 'yanagi');
     assert(yanagi, 'Yanagi should appear as a subdps-anomaly candidate (her condition is met by owned Miyabi)');
+
+    const real = buildSyntheticRoster(allUnits, roster);
+    const realResult = analyze(allUnits, real.unitStates, real.ownedUnits, { maxRecommendations: 20 });
+    assert(!realResult.absoluteVerdicts.has('yanagi'), 'the real Yanagi is loss-pool and must not be recommended');
 });
 
 await runTest(5, 'Yanagi NOT a subdps candidate without Miyabi in roster', () => {
@@ -510,12 +519,11 @@ await runTest(25, 'Loaded roster: subdps-anomaly and mech-synergy-sanby bugs fix
     assert(!sanbyGap?.units?.some(u => u.id === 'ju-fufu'),
         'mech-synergy-sanby gap should not offer Ju Fufu — Trigger already covers this mechanical role');
 
-    // If Ju Fufu still appears (e.g. via rupture-tag affinity) it must be Low only — the
-    // inflated mech-synergy score must be gone.
-    const juFufuRec = result.recommendations.find(r => r.units.some(u => u.id === 'ju-fufu'));
-    if (juFufuRec) {
-        assert(juFufuRec.priority === 'Low',
-            `Ju Fufu recommendation should be Low priority only, got ${juFufuRec.priority} — mech-synergy-sanby may still be inflating its score`);
+    // Ju Fufu may surface on her own merits (her ultimate-damage buff on Ye Shunguang [BUFF-13]),
+    // never through SAnby's synergy gap.
+    for (const rec of result.recommendations.filter(r => r.units.some(u => u.id === 'ju-fufu'))) {
+        assert(rec._card?.gap?.id !== 'mech-synergy-sanby',
+            `Ju Fufu surfaced via mech-synergy-sanby (${rec.priority}) — Trigger already covers that role`);
     }
 });
 
@@ -532,7 +540,8 @@ const CODEPENDENT_ROSTER = [
 
 await runTest(26, 'YSG codependent — unmet veil dependency drops priority', () => {
     const { unitStates, ownedUnits } = buildSyntheticRoster(allUnits, CODEPENDENT_ROSTER);
-    const result = analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 15 });
+    // On a banner, so her titled-T0 Depth card is in play and the drop has something to drop. [GAP-08]
+    const result = analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 15, opportunityIds: ['ysg'] });
 
     const ysgRec = result.recommendations.find(r => r.units.some(u => u.id === 'ysg'));
     assert(ysgRec, 'YSG should appear in recommendations');
@@ -544,8 +553,8 @@ await runTest(26, 'YSG codependent — unmet veil dependency drops priority', ()
     assert(providerIds.includes('zhao'), 'Zhao should be listed as a veil provider');
 
     // One rank lower than without the check.
-    assert(ysgRec.priority !== 'High',
-        `YSG priority should have been downgraded, got ${ysgRec.priority}`);
+    assert(result.absoluteVerdicts.get('ysg') !== 'High',
+        `YSG priority should have been downgraded, got ${result.absoluteVerdicts.get('ysg')}`);
 });
 
 await runTest(27, 'YSG codependent — Sunna in roster satisfies dependency', () => {
@@ -663,8 +672,9 @@ await runTest(34, 'Support coverage — Astra is a High recommendation when Luci
 });
 
 await runTest(35, 'Support coverage — Lucia recommended for rupture, Sunna excluded (join incompatible)', () => {
-    // Codependent roster with Lucia removed and Zhao added; Zhao can't join rupture teams.
-    const roster = CODEPENDENT_ROSTER.filter(n => n !== 'Lucia').concat('Zhao');
+    // Codependent roster with Lucia removed and Zhao added; Zhao can't join rupture teams. Banyue
+    // is the rupture carry: Komano (T2.5) is never the basis of a suggestion. [PULL-09]
+    const roster = CODEPENDENT_ROSTER.filter(n => n !== 'Lucia').concat('Zhao', 'Banyue');
     const { unitStates, ownedUnits } = buildSyntheticRoster(allUnits, roster);
     const result = analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 15 });
 
@@ -1057,8 +1067,11 @@ await runTest(51, 'Priority budget: Velina and Norma are the two Highs on a narr
     // (a) Two Highs: the banner T0s Velina and Norma, each its own entry.
     const high = recs.filter(r => r.priority === 'High');
     assert(high.length === 2, `expected exactly 2 High entries, got ${high.length}: ${high.map(r => r.title).join(', ')}`);
-    assert(high.some(r => r.units[0].id === 'velina'), 'Velina should lead a High entry');
-    assert(high.some(r => r.units[0].id === 'norma'), 'Norma should lead a High entry');
+    // Cards show units in ladder order [PULL-11], so "leads" is the verdict, not the list position.
+    for (const id of ['velina', 'norma']) {
+        assert(result.unitVerdicts.get(id) === 'High' && high.some(r => r.units.some(u => u.id === id)),
+            `${id} should be a High pull on a High entry (verdict ${result.unitVerdicts.get(id)})`);
+    }
 
     // (b) Norma serves Claret and Pyrois too, so Roxy sits below her.
     const RANK = { High: 2, Medium: 1, Low: 0 };
@@ -1070,10 +1083,12 @@ await runTest(51, 'Priority budget: Velina and Norma are the two Highs on a narr
     const depth = recs.find(r => r.title === 'Anomaly Depth');
     assert(!depth || depth.priority === 'Low', `Anomaly Depth should be Low on a narrow anomaly roster, got ${depth?.priority}`);
 
-    // (d) Tiles agree with entries: no unit's verdict exceeds its entry's priority.
-    for (const r of recs) for (const u of r.units) {
-        assert(RANK[result.unitVerdicts.get(u.id)] <= RANK[r.priority],
-            `${u.name} reads ${result.unitVerdicts.get(u.id)} in a ${r.priority} entry`);
+    // (d) Tiles agree with entries: no unit's verdict exceeds the best entry listing it. A unit
+    // is listed on every gap it fills, so one entry may sit below her verdict. [PULL-13]
+    for (const u of new Set(recs.flatMap(r => r.units))) {
+        const best = Math.max(...recs.filter(r => r.units.includes(u)).map(r => RANK[r.priority]));
+        assert(RANK[result.unitVerdicts.get(u.id)] <= best,
+            `${u.name} reads ${result.unitVerdicts.get(u.id)} but the best entry listing it is ${Object.keys(RANK).find(k => RANK[k] === best)}`);
     }
 
     // (e) The budget only demotes when a tier is already full.
@@ -1172,7 +1187,7 @@ await runTest(53, 'Phoenix codependent — a ceiling set by Velina and Remielle'
     assert(bites, 'fixture: at least one ceiling must lower her below the stripped clone, or this proves nothing');
 });
 
-// TEST 54: the codependent ceiling is generic. [CODEP-04] [CODEP-05] [PULL-01]
+// TEST 54: the codependent ceiling is generic. [CODEP-04] [CODEP-06] [PULL-01]
 await runTest(54, 'Codependent ceiling: element clash, SAnby buff consumer, level 0, generic team card', () => {
     const filler = ['Nicole', 'Anby', 'Billy', 'Astra', 'Trigger'];
     const run = (units, names, opts = {}) => {
@@ -1180,15 +1195,18 @@ await runTest(54, 'Codependent ceiling: element clash, SAnby buff consumer, leve
         return analyze(units, unitStates, ownedUnits, { maxRecommendations: 50, ...opts });
     };
     const recOf = (result, id) => result.recommendations.find(r => r.units.some(u => u.id === id));
-    const withScaling = (id, codependent) => allUnits.map(u => u.id !== id ? u
+    // SAnby is free to new players and never a pull [PULL-09]; a pullable T1 copy plays her.
+    const pullableSAnby = allUnits.map(u => u.id === 'sanby' ? { ...u, acquisition: undefined, tier: 1 } : u);
+    const withScaling = (id, codependent) => pullableSAnby.map(u => u.id !== id ? u
         : { ...u, mechanics: { ...u.mechanics, scaling: { ...u.mechanics.scaling, codependent } } });
 
-    // (a) Alice and Jane Doe are both physical: a triple-anomaly team, but nothing reacts — Low, with a note.
+    // (a) Alice and Jane Doe are both physical: a triple-anomaly team that stays Low. Jane's anomaly-crit
+    //     can still make a reaction, so the card doesn't claim they share an element (display only).
     const clash = run(allUnits, ['Alice', 'Jane Doe', ...filler]);
     assert(clash.absoluteVerdicts.get('ramiel') === 'Low',
         `(a) Remielle with Alice + Jane Doe should be Low, got ${clash.absoluteVerdicts.get('ramiel')}`);
     const clashNotes = (recOf(clash, 'ramiel')?.teamDependencyNotes ?? []).map(n => n.text).join(' | ');
-    assert(/share an element/.test(clashNotes), `(a) Remielle's card must say they share an element: ${clashNotes}`);
+    assert(!/share an element/.test(clashNotes), `(a) Remielle's card must not claim nothing reacts: ${clashNotes}`);
 
     // (b) SAnby's aftershock buff needs an aftershock dealer; without one she drops a rank.
     const sanby = unitByName(allUnits, 'SAnby');
@@ -1200,7 +1218,7 @@ await runTest(54, 'Codependent ceiling: element clash, SAnby buff consumer, leve
     const withDealer = checkTeamDependencies(sanby, buildSyntheticRoster(allUnits, [...noDealer, 'Trigger']).ownedUnits, allUnits);
     assert(!withDealer.hasUnmetDependency, '(b) Trigger owned must meet the dependency');
     const RANK = ['High', 'Medium', 'Low'];
-    const got = run(allUnits, noDealer).absoluteVerdicts.get('sanby');
+    const got = run(pullableSAnby, noDealer).absoluteVerdicts.get('sanby');
     const ref = run(withScaling('sanby', undefined), noDealer).absoluteVerdicts.get('sanby');
     assert(ref && ref !== 'Low', `(b) fixture: SAnby must read above Low without her flag, got ${ref}`);
     const want = RANK[RANK.indexOf(ref) + 1];
@@ -1258,7 +1276,8 @@ await runTest(55, 'Phoenix is Low beside Burnice/Velina/Remielle, High without B
     const titledPool = allUnits.map(u => u.id === 'miyabi' ? { ...u, tier: 0 } : u);
     const titled = (() => {
         const { unitStates, ownedUnits } = buildSyntheticRoster(titledPool, ['Burnice', 'Velina', 'Remielle', ...filler]);
-        return analyze(titledPool, unitStates, ownedUnits, { maxRecommendations: 20 });
+        // The bypass is for a titled T0 you can pull now. [GAP-08]
+        return analyze(titledPool, unitStates, ownedUnits, { maxRecommendations: 20, opportunityIds: ['miyabi'] });
     })();
     const depth = findGap(titled, 'depth-anomaly');
     assert(depth && depth.units.some(u => u.id === 'miyabi'), '(c) fixture: Miyabi should hold the anomaly Depth card');
@@ -1266,7 +1285,7 @@ await runTest(55, 'Phoenix is Low beside Burnice/Velina/Remielle, High without B
     // (d) A promoted carry stands in only for candidates whose assist is no better than its own;
     // defensive beats evasive. Clones of Yanagi with no sub-DPS condition play the candidates. [GAP-09]
     const yanagi = unitByName(allUnits, 'Yanagi');
-    const carryClone = (id, name, element, assist) => ({ ...yanagi, id, name, tier: 0.5, limited: true,
+    const carryClone = (id, name, element, assist) => ({ ...yanagi, id, name, tier: 0.5, limited: true, acquisition: undefined,
         tags: yanagi.tags.filter(t => !t.startsWith('assist:') && t !== 'title' && t !== 'electric').concat(element, assist),
         mechanics: { ...yanagi.mechanics, pseudoRole: undefined } });
     const pool = [...allUnits,
@@ -1318,13 +1337,17 @@ await runTest(56, 'Velina is not sold as synergy with Severian beside Remielle',
         `Velina should not be pitched through Severian: ${offenders.map(g => `${g.id} "${g.reason}"`).join('; ')}`);
 });
 
-// TEST 57 (PULL-018): Lighter reaches Sunbringer only through a Calydon third (Pulchra). The Fire
-// Stunner gap must use the same join-chain rule as the synergy detector. [PULL-07]
-await runTest(57, 'Lighter is not a Fire Stunner candidate for Sunbringer', () => {
+// TEST 57 (PULL-018): Lighter reaches Sunbringer only through a Calydon third (Pulchra), so no gap
+// offers her. Stunners are chosen by archetype, never element: no element stunner gap exists. [PULL-07]
+await runTest(57, 'Lighter is offered for Sunbringer by no gap; no stunner gap is element-based', () => {
     const result = runRoster(['Sunbringer', 'Piper', 'Pulchra', 'Lucy', 'Soukaku']);
-    const fire = findGap(result, 'stunner-element-fire');
-    assert(!fire || !fire.units.some(u => u.id === idOf('Lighter')),
-        `Lighter should not be offered as a premium fire stunner for Sunbringer: ${fire?.units.map(u => u.name).join(', ')}`);
+    const offering = gapsListing(result, 'Lighter');
+    assert(offering.length === 0, `Lighter should not be offered for Sunbringer: ${offering.map(g => g.id).join(', ')}`);
+    for (const roster of [['Sunbringer'], ['Yixuan'], ['Nangong', 'Yixuan'], ['Miyabi'], ['Severian', 'Remielle']]) {
+        const r = runRoster(roster);
+        const el = r.allGaps.filter(g => /^stunner-element-/.test(g.id) || /limited \w+ stunner/i.test(g.reason));
+        assert(el.length === 0, `[${roster}] element stunner gap: ${el.map(g => `${g.id} "${g.reason}"`).join('; ')}`);
+    }
 });
 
 // TEST 58 (PULL-019): no list puts a unit first for being titled. Stripping the title from every
@@ -1387,6 +1410,15 @@ await runTest(59, 'Stunner cards only offer stunners who can stun for the roster
     // (c) exactly one limited stunner (Norma), attack-only roster: no Nangong in Stunner Coverage.
     const norma = listed(runRoster(['Norma', 'Caesar', 'Lucy']), 'Nangong');
     assert(norma.length === 0, `(c) Nangong offered to a Norma/Caesar/Lucy roster in ${norma.join(', ')}`);
+
+    // (d) Owner: Nangong is an anomaly stunner (`archetypes.intended`). Even beside Sunna or
+    // Cecilia, an attack roster is never offered her, in any gap; an anomaly roster still is.
+    for (const support of ['Sunna', 'Cecilia']) {
+        const ids = gapsListing(runRoster(['Severian', support]), 'Nangong').map(g => g.id);
+        assert(ids.length === 0, `(d) Nangong offered to Severian + ${support} in ${ids.join(', ')}`);
+    }
+    assert(listed(runRoster(['Aria', 'Remielle']), 'Nangong').length > 0,
+        '(d) Nangong should still be offered as the stunner for an Aria/Remielle roster');
 });
 
 // TEST 60 (PULL-021): the Premium Support card respects legality and fit, including when the
@@ -1492,10 +1524,13 @@ await runTest(63, 'Flex 2+ units join any legal pair: Yuzuha supports Norma / Se
 });
 
 // TEST 64 (PULL-025): who may never be a pull. Owner: nothing at T2 or below, nothing on behalf of an
-// owned T2-or-below unit, T1.5 only in narrow cases (Orphie beside Trigger + SAnby), and never a
-// loss-pool (Caesar, Yanagi, Zhu Yuan) or free (SAnby, Jane Doe, Hugo) unit, whatever its tier.
+// owned T2-or-below unit, never a loss-pool (Caesar, Yanagi, Zhu Yuan) or starter (SAnby, Jane Doe,
+// Hugo) unit, whatever its tier. T1.5 (Orphie beside Trigger + SAnby) only to complete a pairing;
+// free holiday units only for a strong mechanical reason (Zhao for YSG without Sunna, Robin for Claret).
 // Violations are collected across the whole sweep so one run lists them all.
-await runTest(64, 'No T2-or-below, loss-pool or free pulls; T1.5 only in narrow cases', () => {
+await runTest(64, 'No T2-or-below, loss-pool or starter pulls; T1.5 and free units only in pairings', () => {
+    const FREE = ['Zhao', 'Robin'];
+    const PAIRING = /^(mech-synergy-|synergy-|ladder-|partner-)/;
     const EXCLUDED = ['Caesar', 'Yanagi', 'Zhu Yuan', 'SAnby', 'Jane Doe', 'Hugo'];
     const SWEEP = [
         [], ['Zhu Yuan', 'Seth'], ['Ellen', 'Soukaku', 'Lycaon'], ['Harumasa', 'Seth', 'Anton'],
@@ -1523,6 +1558,11 @@ await runTest(64, 'No T2-or-below, loss-pool or free pulls; T1.5 only in narrow 
             if (u.tier >= 2 && v) problems.push(`(b) ${label}: ${u.name} T${u.tier} is ${v}`);
             // (d) T1.5: no verdict without Trigger + SAnby owned.
             if (u.tier === 1.5 && v) problems.push(`(d) ${label}: ${u.name} T1.5 is ${v}`);
+            // (f) free units: no ordinary gap on these rosters, none of which needs one.
+            if (FREE.includes(u.name)) {
+                const loose = result.allGaps.filter(g => !PAIRING.test(g.id) && g.units.some(x => x.id === u.id));
+                if (loose.length) problems.push(`(f) ${label}: ${u.name} in ${loose.map(g => g.id).join(', ')}`);
+            }
         }
 
         // (c) nothing on behalf of an owned T2-or-below S-rank.
@@ -1540,24 +1580,600 @@ await runTest(64, 'No T2-or-below, loss-pool or free pulls; T1.5 only in narrow 
     const orphie = runRoster(['Trigger', 'SAnby']).absoluteVerdicts.get(idOf('Orphie'));
     if (!orphie) problems.push('(e) Trigger/SAnby: Orphie should still be recommended');
 
+    // (g) The allowed free cases: Zhao completes YSG without Sunna; Robin pairs with Claret.
+    // Only for a Ye Shunguang you own: no partners are offered for a unit you do not. [PULL-10]
+    const ysg = runRoster(['Ye Shunguang', 'Norma']);
+    if (!ysg.absoluteVerdicts.has(idOf('Zhao'))) problems.push('(g) Ye Shunguang/Norma: Zhao should be recommended');
+    const claret = runRoster(['Claret']);
+    if (!claret.absoluteVerdicts.has(idOf('Robin'))) problems.push('(g) Claret: Robin should be recommended');
+
     assert(problems.length === 0, `${problems.length} violation(s):\n        ${problems.join('\n        ')}`);
 });
 
-// Tests that are red ON PURPOSE. Same contract as test-mechanics.mjs's and test-rankings.mjs's
-// KNOWN_RED: exits 0 only
-// when the failing set is EXACTLY this map's keys — exits 1 the instant an entry starts
-// passing (stale, remove it) or anything else fails. Every entry needs a reason; never add
-// one just to silence a regression.
+// TEST 65 (PULL-026): one legality rule everywhere. Every stunner or support a stunner/support
+// card offers must serve an owned carry (join it directly or through a legal third, flex 2+
+// joinable, stunner intent honoured), and a card never says an owned stunner "can't join" a team
+// type whose carry that stunner serves. Owner: Dialyn joins Yixuan; a missing third is no
+// reason to blame her.
+await runTest(65, 'Stunner and support cards apply one legality rule; no false "can\'t join"', () => {
+    const problems = [];
+    const SWEEP = [
+        ['Yixuan', 'Dialyn'], ['Severian', 'Sunna'], ['Sunbringer', 'Pulchra'], ['Zhu Yuan', 'Seth'],
+        ['Miyabi', 'Yanagi', 'Soukaku'], ['Norma', 'Caesar', 'Lucy'], ['Aria', 'Remielle'],
+        ['Yixuan'], ['Claret'], ['Severian', 'Remielle', 'Vivian'],
+    ];
+    for (const names of SWEEP) {
+        const label = names.join('/');
+        const result = runRoster(names);
+        const owned = allUnits.filter(u => [...starters, ...names].includes(u.name));
+        const legality = makeTeamLegality(owned, allUnits);
+        const carries = DPS_ARCHETYPES.flatMap(a => legality.carriesByArch[a]);
+        // (a) every candidate on a stunner or support card serves some owned carry.
+        if (carries.length > 0) {
+            for (const gap of result.allGaps.filter(g => /^(stunner|support)/.test(g.id))) {
+                for (const u of gap.units) {
+                    if (!carries.some(c => legality.serves(u, c)))
+                        problems.push(`(a) ${label}: ${u.name} in ${gap.id} serves no owned carry`);
+                }
+            }
+        }
+        // (b) no "can't join your X teams" naming a stunner who serves an owned X carry.
+        for (const gap of result.allGaps) {
+            const m = gap.reason?.match(/stunners? (.+) can't join your (.+) teams/);
+            if (!m) continue;
+            for (const s of owned.filter(u => m[1].includes(u.name))) {
+                for (const arch of DPS_ARCHETYPES.filter(a => m[2].includes(a))) {
+                    if (legality.carriesByArch[arch].some(c => legality.serves(s, c)))
+                        problems.push(`(b) ${label}: says ${s.name} can't join ${arch}, but she serves it`);
+                }
+            }
+        }
+    }
+    assert(problems.length === 0, `${problems.length} violation(s):\n        ${problems.join('\n        ')}`);
+});
+
+// TEST 69: the owner's walk of Severian / Remielle / Phoenix / Yuzuha.
+await runTest(69, 'Severian/Remielle/Phoenix/Yuzuha: no Nangong, no off-banner title, no partners for the unowned, attack support', () => {
+    const problems = [];
+    const roster = ['Severian', 'Remielle', 'Phoenix', 'Yuzuha'];
+    const r = runRoster(roster);
+    const cardOf = name => r.recommendations.find(c => c.units.some(u => u.name === name));
+    // (a) Phoenix declares her whole team (Velina + Remielle): no stunner is for her, so Nangong
+    // has no carry to stun for. [CODEP-06]
+    if (gapsListing(r, 'Nangong').length) problems.push(`(a) Nangong offered in ${gapsListing(r, 'Nangong').map(g => g.id).join(', ')}`);
+    // (b) ...and her partner or sub-DPS can only be one she names: Velina.
+    for (const g of r.allGaps.filter(g => /^(anomaly-partner|subdps-anomaly)$/.test(g.id))) {
+        const extra = g.units.filter(u => u.name !== 'Velina').map(u => u.name);
+        if (extra.length) problems.push(`(b) ${g.id} offers ${extra.join(', ')} for Phoenix`);
+    }
+    // (c) Ye Shunguang is off-banner: no titled pitch, no card of her own; she competes in her
+    // coverage gaps. [GAP-08] [PULL-02]
+    const ysg = cardOf('Ye Shunguang');
+    if (ysg && ysg.units.length === 1 && ysg.title === 'Ye Shunguang') problems.push('(c) Ye Shunguang has a card of her own');
+    if (r.allGaps.some(g => TITLED_PITCH.test(g.reason))) problems.push('(c) a gap pitches a title off-banner');
+    // (d) no partner card for a unit you do not own. [PULL-10]
+    if (r.recommendations.some(c => /^Partner for/.test(c.title))) problems.push('(d) a "Partner for" card');
+    // (e) Yuzuha is not attack coverage (intended anomaly): Severian gets a support card leading
+    // with Cecilia / Sunna. [PULL-07]
+    const support = r.allGaps.find(g => g.id === 'support-attack');
+    if (!support || !support.units.some(u => ['Cecilia', 'Sunna'].includes(u.name)))
+        problems.push(`(e) no attack support card offering Cecilia or Sunna for Severian (${support?.units.map(u => u.name).join(', ') ?? 'none'})`);
+    // (e2) Even a Yuzuha whose fit would cover attack is not attack coverage: an owned support
+    // covers only its intended archetypes. Crit buffs lift her fit for Severian over the bar.
+    const strongYuzuha = allUnits.map(u => u.name !== 'Yuzuha' ? u
+        : { ...u, mechanics: { ...u.mechanics, buffs: { ...u.mechanics.buffs, cd: 3, cr: 3, 'stun-multiplier': 2 },
+            scaling: { ...u.mechanics.scaling, 'anomaly:wind': 2 } } });
+    const yz = strongYuzuha.find(u => u.name === 'Yuzuha');
+    const sev = strongYuzuha.find(u => u.name === 'Severian');
+    if (mechanicsFitScore(yz, sev) < 15) problems.push('(e2) fixture: the strong Yuzuha should fit Severian');
+    else if (!findGap(runRoster(roster, strongYuzuha), 'support-attack'))
+        problems.push('(e2) a strong-fitting Yuzuha closed the attack support gap');
+    // (f) Phoenix alone: no stunner or support card at all.
+    const alone = runRoster(['Phoenix']);
+    const opened = alone.allGaps.filter(g => /^(stunner|support)/.test(g.id)).map(g => g.id);
+    if (opened.length) problems.push(`(f) Phoenix alone opens ${opened.join(', ')}`);
+    // (g) on a banner, the titled bypass still works: Ye Shunguang gets her Depth pitch.
+    const { unitStates, ownedUnits } = buildSyntheticRoster(allUnits, [...starters, ...roster]);
+    const onBanner = analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 20, opportunityIds: ['ysg'] });
+    if (!onBanner.allGaps.some(g => g.id === 'depth-attack' && TITLED_PITCH.test(g.reason))) problems.push('(g) on a banner, Ye Shunguang should get the titled Depth pitch');
+    assert(problems.length === 0, `${problems.length} violation(s):\n        ${problems.join('\n        ')}`);
+});
+
+// ---------------------------------------------------------------------------------------------
+// SCENARIO TABLES (TESTs 70-71). One row per roster a player could have, with what they should and
+// should not be told, in words. A failure names the row and the expectation. Add a row whenever a
+// bug report shows a roster. Base "starters" is Nicole/Anby/Billy only; "broad" adds every A-rank
+// and standard S-rank. No row reads banners.json: a row that needs banners lists them.
+// ---------------------------------------------------------------------------------------------
+const RANK = { High: 2, Medium: 1, Low: 0 };
+const broadBase = allUnits.filter(u => u.rank === 'A' || (u.rank === 'S' && !u.limited)).map(u => u.name);
+const run = ({ roster, base = 'starters', banners = [] }) => {
+    const { unitStates, ownedUnits } = buildSyntheticRoster(allUnits,
+        [...starters, ...(base === 'broad' ? broadBase : []), ...roster]);
+    return analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 30, opportunityIds: banners });
+};
+const textOf = c => [c.title, c.reason, ...(c.additionalReasons ?? []).map(a => a.reason),
+    ...(c.teamDependencyNotes ?? []).map(n => n.text)].join(' | ');
+const cardsWith = (r, name) => r.recommendations.filter(c => c.units.some(u => u.name === name));
+const verdictOf = (r, name) => r.unitVerdicts.get(idOf(name));
+// Expectations: each returns null when met, or what went wrong.
+const offered = name => r => cardsWith(r, name).length ? null : `${name} is not recommended`;
+const notOffered = name => r => cardsWith(r, name).length
+    ? `${name} is recommended (${cardsWith(r, name).map(c => c.title).join(', ')})` : null;
+const atLeast = (name, level) => r => RANK[verdictOf(r, name)] >= RANK[level]
+    ? null : `${name} reads ${verdictOf(r, name) ?? 'nothing'}, expected at least ${level}`;
+const firstCard = name => r => r.recommendations[0]?.units.some(u => u.name === name)
+    ? null : `the first card is ${r.recommendations[0]?.title}, not one with ${name}`;
+const saysWith = (name, re) => r => cardsWith(r, name).some(c => re.test(textOf(c)))
+    ? null : `no card with ${name} says ${re}`;
+const onCard = (titleRe, names) => r => {
+    const card = r.recommendations.find(c => titleRe.test(c.title));
+    if (!card) return `no card titled ${titleRe}`;
+    const missing = names.filter(n => !card.units.some(u => u.name === n));
+    return missing.length ? `${card.title} lacks ${missing.join(', ')} (has ${card.units.map(u => u.name).join(', ')})` : null;
+};
+const cardLeads = (titleRe, names) => r => {
+    const card = r.recommendations.find(c => titleRe.test(c.title));
+    if (!card) return `no card titled ${titleRe}`;
+    return names.includes(card.units[0].name) ? null : `${card.title} leads with ${card.units[0].name}, not ${names.join(' or ')}`;
+};
+const cardAtLeast = (titleRe, n) => r => {
+    const card = r.recommendations.find(c => titleRe.test(c.title));
+    return card && card.units.length >= n ? null : `${card?.title ?? titleRe} lists ${card?.units.length ?? 0} units, expected ${n}+`;
+};
+const cardLevel = (titleRe, level) => r => {
+    const card = r.recommendations.find(c => titleRe.test(c.title));
+    return card && RANK[card.priority] >= RANK[level] ? null : `${card?.title ?? titleRe} is ${card?.priority ?? 'missing'}, expected at least ${level}`;
+};
+const noCard = titleRe => r => r.recommendations.some(c => titleRe.test(c.title))
+    ? `a card titled ${titleRe} exists` : null;
+const neverSays = re => r => {
+    const hit = r.recommendations.find(c => re.test(textOf(c)));
+    return hit ? `${hit.title} says ${re}: ${textOf(hit)}` : null;
+};
+// A fixed banner list for rows about ordering, written here so no row depends on banners.json.
+const BANNERS = ['sunbringer', 'kafka', 'alice', 'cecilia', 'hugie'];
+const before = (aRe, bRe) => r => {
+    const i = r.recommendations.findIndex(c => aRe.test(c.title)), j = r.recommendations.findIndex(c => bRe.test(c.title));
+    if (i < 0) return `no card titled ${aRe}`;
+    return j < 0 || i < j ? null : `${r.recommendations[j].title} (#${j + 1}) is above ${r.recommendations[i].title} (#${i + 1})`;
+};
+const NEVER_PULLS = ['Caesar', 'Yanagi', 'Zhu Yuan', 'SAnby', 'Jane Doe', 'Hugo', 'Harumasa', 'Ellen', 'Qingyi', 'Pan Yinhu'];
+const onStunnerCard = name => r => r.recommendations.some(c => /Stunner/.test(c.title) && c.units.some(u => u.name === name))
+    ? null : `${name} is not on a stunner card`;
+const noGap = idRe => r => { const g = r.allGaps.find(g => idRe.test(g.id)); return g ? `gap ${g.id} opened: ${g.reason}` : null; };
+const cardOnly = (titleRe, arch) => r => {
+    const card = r.recommendations.find(c => titleRe.test(c.title));
+    const off = card?.units.filter(u => getPrimaryDPSArchetype(u) !== arch) ?? [];
+    return off.length ? `${card.title} holds ${off.map(u => u.name).join(', ')}` : null;
+};
+// Checked on every row: things no player should ever be told.
+const ALWAYS = [
+    r => { const bad = r.recommendations.flatMap(c => c.units).filter(u => !(u.rank === 'S' && u.limited) || u.tier >= 2
+            || (u.acquisition ?? []).some(a => a === 'loss-pool' || a === 'starter'));
+        return bad.length ? `never-pulls recommended: ${[...new Set(bad.map(u => u.name))].join(', ')}` : null; },
+    r => { const bad = r.recommendations.filter(c => c.units.some(u => u.tier >= 1.5) && !/^(mech-synergy-|synergy-|ladder-)/.test(c._card?.gap.id ?? ''));
+        return bad.length ? `T1.5 outside a pairing: ${bad.map(c => c.title).join(', ')}` : null; },
+    r => r.recommendations.some(c => /^Partner for/.test(c.title)) ? 'a "Partner for" card (partners for a unit you do not own)' : null,
+    // Suggested never contradicts the ladder: each unit's rung is at or after the previous one's. [PULL-11]
+    r => { for (const c of r.recommendations) {
+            if (!c.ladder) continue;
+            const rungs = c.ladder.split(/\s*(?:>>|>)\s*/).map(x => x.replace(/[[\]]/g, '').split(',').map(n => n.trim()));
+            const idx = c.units.map(u => rungs.findIndex(rg => rg.includes(u.name)));
+            if (idx.some((v, i) => v < 0 || (i > 0 && v < idx[i - 1]))) return `${c.title}: Suggested ${c.units.map(u => u.name).join(', ')} contradicts ${c.ladder}`;
+        } return null; },
+    // Units a synergy line names as equals (one group) appear in the card's ladder order. [PULL-11]
+    r => { for (const c of r.recommendations) {
+            if (!c.ladder) continue;
+            const order = c.ladder.split(/\s*(?:>>|>)\s*/).map(x => x.replace(/[[\]]/g, '').split(',').map(n => n.trim()));
+            const rungOf = (n) => order.findIndex(rg => rg.includes(n));
+            for (const x of c.additionalReasons ?? []) {
+                const m = /^(.+?) (?:has|have) (?:the strongest )?mechanical synergy/.exec(x.reason);
+                if (!m) continue;
+                for (const group of [m[1], ...(/, then (.+)$/.exec(x.reason)?.[1].split(', then ') ?? [])]) {
+                    const idx = group.split(/, | and /).filter(n => rungOf(n) >= 0).map(rungOf);
+                    if (idx.some((v, i) => i > 0 && v < idx[i - 1])) return `${c.title}: "${x.reason}" lists ${group} against ${c.ladder}`;
+                }
+            }
+        } return null; },
+    // Ladders use only `>`; `>>` reads as a strength claim users misread. [PULL-11]
+    r => r.recommendations.find(c => c.ladder?.includes('>>')) ? `ladder uses >>: ${r.recommendations.find(c => c.ladder?.includes('>>')).ladder}` : null,
+    // Element lines on a card are merged into one sentence. [PULL-13]
+    r => { for (const c of r.recommendations) {
+            const el = (c.additionalReasons ?? []).filter(x => /^You have no DPS options for \w+ content$|^You have only .+ (Ice|Fire|Electric|Ether|Physical|Wind) DPS$/.test(x.reason));
+            if (el.length > 1) return `${c.title} has ${el.length} separate element lines: ${el.map(x => x.reason).join(' | ')}`;
+        } return null; },
+    // "X provides sufficient E coverage" only when E has no open gap of its own. [PULL-11]
+    r => { for (const c of r.recommendations) for (const x of c.additionalReasons ?? []) {
+            const m = /provides (?:sufficient|some) (\w+) coverage/.exec(x.reason);
+            if (m && r.recommendations.some(o => o.title === `${m[1]} DPS`)) return `${c.title}: "${x.reason}" while a ${m[1]} DPS card is open`;
+        } return null; },
+    // One synergy line per owned partner set, never one per candidate. [PULL-13]
+    r => { for (const c of r.recommendations) {
+            const targets = (c.additionalReasons ?? []).map(x => /mechanical synergy with your (.+)$/.exec(x.reason)?.[1]).filter(Boolean);
+            const dup = targets.find((t, i) => targets.indexOf(t) !== i);
+            if (dup) return `${c.title} has two synergy lines for your ${dup}`;
+        } return null; },
+    // A card speaks for its own category: no bullet repeats another shown card's headline. Element
+    // lines on an archetype card you play are the exception; rows pin those. [PULL-13]
+    r => { for (const c of r.recommendations) {
+            if (c.title === 'Top-Tier Banner Agent') continue;
+            const other = r.recommendations.find(o => o !== c && !/^(Fire|Ice|Electric|Ether|Physical|Wind) DPS$/.test(o.title)
+                && (c.additionalReasons ?? []).some(x => x.reason === o.reason));
+            if (other) return `${c.title} repeats ${other.title}'s reason "${other.reason}"`;
+        } return null; },
+    // "Can't join" is said only when no legal team exists with what you own. [PULL-07]
+    (r, owned) => { const legality = makeTeamLegality(owned, allUnits);
+        for (const g of r.allGaps) for (const m of g.reason.matchAll(/stunners? ([A-Z][\w ,]+?) can't join your ([a-z, or]+) teams/g)) {
+            const stunners = owned.filter(u => m[1].split(/, | and /).includes(u.name));
+            const archs = m[2].split(/, | or /);
+            const c = owned.find(c => archs.includes(getPrimaryDPSArchetype(c)) && stunners.some(st => legality.canShareTeam(st, c)));
+            if (c) return `"${m[0]}", but ${c.name} has a legal team with ${stunners.map(u => u.name).join('/')}`;
+        } return null; },
+    // Stunners are chosen by archetype, not element. [PULL-07]
+    r => { const g = r.allGaps.find(g => /^stunner-element-/.test(g.id) || /^(Fire|Ice|Electric|Ether|Physical|Wind) Stunner$/.test(g.title)
+            || /limited (fire|ice|electric|ether|physical|wind) stunner/i.test(g.reason));
+        return g ? `element stunner gap: ${g.title} "${g.reason}"` : null; },
+    // Every gap card ladders its units; the banner card is opportunity, not a gap, and never does. [PULL-11]
+    r => { const c = r.recommendations.find(c => c.units.length > 1 && !c.ladder && c.title !== 'Top-Tier Banner Agent'); return c ? `${c.title} has no ladder` : null; },
+    r => { const c = r.recommendations.find(c => c.title === 'Top-Tier Banner Agent' && c.ladder); return c ? `the banner card has a ladder: ${c.ladder}` : null; },
+    // Ladder syntax (ux/ladders.md): a same-tier rung is `[A, B]`, no claim; `(…)` would claim an order. [PULL-11]
+    r => { const c = r.recommendations.find(c => c.ladder && /\(/.test(c.ladder)); return c ? `${c.title} ladder uses (…): ${c.ladder}` : null; },
+    (r, owned) => { for (const c of r.recommendations) for (const m of textOf(c).matchAll(/with your ([A-Z][\w. ]+?)(?: and|,|$| \||\.)/g)) {
+            const u = owned.find(o => o.name === m[1].trim());
+            if (!u) return `"${m[0]}" on ${c.title} names a unit you do not own`;
+            if (u.tier >= 2) return `"${m[0]}" on ${c.title} is built on a T${u.tier} unit`;
+        } return null; }
+];
+const runScenarios = (rows) => {
+    const problems = [];
+    for (const row of rows) {
+        const owned = allUnits.filter(u => [...starters, ...(row.base === 'broad' ? broadBase : []), ...row.roster].includes(u.name));
+        const r = run(row);
+        for (const check of [...row.expect, ...ALWAYS]) { const p = check(r, owned); if (p) problems.push(`${row.name}: ${p}`); }
+    }
+    assert(problems.length === 0, `${problems.length} expectation(s) failed:\n        ${problems.join('\n        ')}`);
+};
+
+await runTest(70, 'Scenario table: what a player with this roster should and should not be told', () => {
+    runScenarios([
+        { name: 'Severian/Remielle/Phoenix/Yuzuha: Velina comes first, High, for Phoenix', roster: ['Severian', 'Remielle', 'Phoenix', 'Yuzuha'],
+          expect: [firstCard('Velina'), atLeast('Velina', 'High'), saysWith('Velina', /Phoenix/), notOffered('Nangong'),
+              noCard(/^Partner for/), cardLeads(/Support$/, ['Cecilia', 'Sunna']), atLeast('Cecilia', 'Medium'),
+              onCard(/Armorer DPS/, ['Claret']), onCard(/Electric DPS/, ['Claret']), cardAtLeast(/Attack Depth/, 3),
+              cardLevel(/Premium Stunner/, 'Medium'), neverSays(/borderline/), neverSays(TITLED_PITCH)] },
+        { name: 'Same roster on a broad base: still Velina first, still no Nangong', base: 'broad', roster: ['Severian', 'Remielle', 'Phoenix', 'Yuzuha'],
+          expect: [firstCard('Velina'), atLeast('Velina', 'High'), saysWith('Velina', /Phoenix/), notOffered('Nangong'),
+              cardLeads(/Support$/, ['Cecilia', 'Sunna'])] },
+        { name: 'Phoenix + Velina: Remielle completes the team', roster: ['Phoenix', 'Velina'],
+          expect: [firstCard('Remielle'), atLeast('Remielle', 'High'), saysWith('Remielle', /Phoenix/)] },
+        { name: 'Phoenix alone: no stunner or support for her, no Nangong, Vivian or Burnice as her partner', roster: ['Phoenix'],
+          expect: [noCard(/Stunner/), noCard(/Support/), notOffered('Nangong'), notOffered('Vivian'), notOffered('Burnice'), offered('Velina')] },
+        { name: 'Remielle + Vivian: Phoenix never reads above Velina (and is not offered without her)', roster: ['Remielle', 'Vivian'],
+          expect: [r => !verdictOf(r, 'Phoenix') || RANK[verdictOf(r, 'Velina')] >= RANK[verdictOf(r, 'Phoenix')] ? null : 'Phoenix reads above Velina'] },
+        { name: 'Starters only: no loss-pool, starter, free-for-nothing, T2 or A-rank pulls', roster: [],
+          expect: NEVER_PULLS.map(notOffered) },
+        { name: 'Broad base only: the same pulls are still never offered', base: 'broad', roster: [],
+          expect: NEVER_PULLS.map(notOffered) },
+        { name: 'Starters only: Physical says "only A-rank", truthful about Billy without naming him', roster: [],
+          expect: [r => /^You have only A-rank Physical DPS/.test(r.allGaps.find(g => g.id === 'element-physical')?.reason ?? '')
+              ? null : `physical gap says: ${r.allGaps.find(g => g.id === 'element-physical')?.reason}`] },
+        { name: 'Zhu Yuan: Ether is borderline (T2.5), and nothing is built on Zhu Yuan', roster: ['Zhu Yuan', 'Seth'],
+          expect: [r => r.allGaps.some(g => /Ether DPS is borderline \(Zhu Yuan, T2\.5\)/.test(g.reason)) ? null : 'Ether is not called borderline (Zhu Yuan, T2.5)',
+              neverSays(/with your Zhu Yuan/), notOffered('Nangong')] },
+        { name: 'Ellen + Harumasa: no suggestion built on either T2.5 unit', roster: ['Ellen', 'Harumasa'],
+          expect: [neverSays(/with your Ellen/), neverSays(/with your Harumasa/)] },
+        { name: 'Severian alone: support offers Cecilia, Sunna and Astra, Cecilia or Sunna first; no Nangong, no Lucia', roster: ['Severian'],
+          expect: [cardLeads(/Support/, ['Cecilia', 'Sunna']), onCard(/Support/, ['Cecilia', 'Sunna', 'Astra']),
+              notOffered('Nangong'), notOffered('Lucia')] },
+        { name: 'Severian alone: a stunner for him outranks a Fire DPS card that only repeats Sunbringer', roster: ['Severian'], banners: BANNERS,
+          expect: [before(/Premium Stunner/, /Fire DPS/), before(/Anomaly DPS/, /Fire DPS/)] },
+        { name: 'Severian/Remielle/Phoenix/Yuzuha: his missing stunner outranks more element coverage', roster: ['Severian', 'Remielle', 'Phoenix', 'Yuzuha'], banners: BANNERS,
+          expect: [before(/Premium Stunner/, /Electric DPS/), before(/Premium Stunner/, /Physical DPS/)] },
+        { name: 'Yixuan: a stunner outranks a second attack carry', roster: ['Yixuan'], banners: BANNERS, expect: [before(/Premium Stunner/, /Attack DPS/)] },
+        { name: 'Severian + Sunna: still no Nangong', roster: ['Severian', 'Sunna'], expect: [notOffered('Nangong')] },
+        { name: 'Severian alone: Ye Shunguang off-banner gets no card or title pitch of her own', roster: ['Severian'],
+          expect: [noCard(/^Ye Shunguang$/), neverSays(TITLED_PITCH), noCard(/^Partner for/)] },
+        { name: 'Severian with Ye Shunguang on a banner: the titled pitch is back', roster: ['Severian'], banners: ['ysg'],
+          expect: [saysWith('Ye Shunguang', TITLED_PITCH)] },
+        { name: 'Sunbringer: Lighter is not her Fire stunner', roster: ['Sunbringer'], expect: [notOffered('Lighter')] },
+        { name: 'Miyabi: Nangong is offered as her anomaly stunner', roster: ['Miyabi'], expect: [onStunnerCard('Nangong')] },
+        { name: 'Aria: Nangong is offered as her anomaly stunner', roster: ['Aria'], expect: [onStunnerCard('Nangong')] },
+        { name: 'Kafka: Nangong is her stunner; Trigger, who cannot stun for anomaly, is not offered', roster: ['Kafka'],
+          expect: [onStunnerCard('Nangong'), atLeast('Nangong', 'Medium'), notOffered('Trigger')] },
+        { name: 'Alice: no Physical Stunner card built on Billy (T3.5)', roster: ['Alice'], expect: [noGap(/^stunner-element-physical$/)] },
+        { name: 'Jane Doe: Zhao, a free unit, is not offered without a reason', roster: ['Jane Doe'], expect: [notOffered('Zhao')] },
+        { name: 'Promeia: Zhao, a free unit, is not offered without a reason', roster: ['Promeia'], expect: [notOffered('Zhao')] },
+        { name: 'Yixuan: Lucia leads the support card; no attack supports', roster: ['Yixuan'],
+          expect: [cardLeads(/Support/, ['Lucia']), notOffered('Astra'), notOffered('Cecilia')] },
+        { name: 'Norma + Severian: Yuzuha is offered as their support', roster: ['Norma', 'Severian', 'Caesar', 'Lucy'],
+          expect: [offered('Yuzuha')] },
+        { name: 'Trigger + SAnby: Orphie is offered for the pairing', roster: ['Trigger', 'SAnby'], expect: [offered('Orphie')] },
+        { name: 'Claret: Robin is offered as her free, best-fit support', roster: ['Claret'], expect: [offered('Robin')] },
+        { name: 'Ye Shunguang + Norma, no Sunna: Zhao is offered', roster: ['Ye Shunguang', 'Norma'], expect: [offered('Zhao')] },
+        { name: 'Zhu Yuan + Seth, few stunners: Ju Fufu ranks above Lighter on the stunner card', roster: ['Zhu Yuan', 'Seth'],
+          expect: [r => { const c = r.recommendations.find(c => /Stunner/.test(c.title) && c.ladder);
+              if (!c) return 'no stunner card with a ladder';
+              return !/Lighter/.test(c.ladder) || /Ju Fufu.*>.*Lighter/.test(c.ladder) ? null : `stunner ladder: ${c.ladder}`; }] },
+        { name: 'Starters only: no reason mentions Billy, Anby or Nicole, or "A-rank options"', roster: [],
+          expect: [neverSays(/\b(?<!Starlight )Billy\b|\bAnby\b|\bNicole\b/), neverSays(/A-rank options/)] },
+        { name: 'Starters only: Ether says Pyrois closes it through the story', roster: [],
+          expect: [r => r.allGaps.some(g => /^Until you acquire Pyrois through the story, you have no/.test(g.reason))
+              ? null : 'no gap mentions Pyrois through the story'] },
+        { name: 'Pyrois owned: no gap mentions acquiring Pyrois', roster: ['Pyrois'], expect: [neverSays(/through the story/)] },
+        { name: 'PULL-018 roster: the stunner reason names Pulchra as an A-rank, never a "standard S-rank"',
+          roster: ['Sunbringer', 'Pulchra', 'Lucy', 'Piper', 'Soukaku'],
+          expect: [saysWith('Norma', /Your best stunner is Pulchra \(A-rank, T2\.5\)/), neverSays(/standard S-rank/)] },
+        { name: 'PULL-018 roster: attack is "only A-rank" until Pyrois; Pyrois is named on no other card',
+          roster: ['Sunbringer', 'Pulchra', 'Lucy', 'Piper', 'Soukaku'],
+          expect: [r => { const c = r.recommendations.find(c => c.title === 'Attack DPS');
+                  return c && /^Until you acquire Pyrois through the story, you have only A-rank attack DPS/.test(c.reason) ? null : `Attack DPS says: ${c?.reason}`; },
+              r => { const c = r.recommendations.find(c => !/^(Attack|Ether) DPS$/.test(c.title) && /Pyrois/.test(textOf(c)));
+                  return c ? `${c.title} mentions Pyrois` : null; }] },
+        { name: 'PULL-018 roster with Cecilia on a banner: the support card lists Cecilia beside Robin',
+          roster: ['Sunbringer', 'Pulchra', 'Lucy', 'Piper', 'Soukaku'], banners: BANNERS,
+          expect: [onCard(/Premium Support/, ['Cecilia', 'Robin'])] },
+        // The owner's walk-throughs, every note, with and without today's banners. [PULL-017] [PULL-018]
+        ...[[], BANNERS].flatMap(banners => {
+            const tag = banners.length ? ' (banners)' : '';
+            const p17 = ['Severian', 'Remielle', 'Phoenix', 'Yuzuha'];
+            const p18 = ['Sunbringer', 'Pulchra', 'Lucy', 'Piper', 'Soukaku'];
+            const etherSaysPyrois = r => { const c = r.recommendations.find(c => c.title === 'Ether DPS');
+                return !c || /^Until you acquire Pyrois through the story/.test(c.reason) ? null : `Ether DPS says: ${c.reason}`; };
+            const pyroisOnlyInCategory = r => { const c = r.recommendations.find(c => !/^(Attack|Ether) DPS$/.test(c.title) && /Pyrois/.test(textOf(c)));
+                return c ? `${c.title} mentions Pyrois` : null; };
+            const noStarterTalk = [neverSays(/\b(?<!Starlight )Billy\b|\bAnby\b|\bNicole\b/), neverSays(/A-rank options/),
+                neverSays(/standard S-rank/), neverSays(/far below the meta/), neverSays(/borderline/)];
+            return [
+                { name: `PULL-017 walk${tag}: Velina first and High for Phoenix; no Nangong, no titled or partner pitch`, roster: p17, banners,
+                  expect: [firstCard('Velina'), atLeast('Velina', 'High'), saysWith('Velina', /Phoenix/), notOffered('Nangong'),
+                      noCard(/^Partner for/), noCard(/^Ye Shunguang$/),
+                      r => { const c = r.recommendations.find(c => TITLED_PITCH.test(textOf(c)) && c.units.some(u => u.name === 'Ye Shunguang'));
+                          return c ? `${c.title} pitches Ye Shunguang as titled off-banner` : null; }] },
+                { name: `PULL-017 walk${tag}: Severian's support card offers Cecilia, Sunna and Astra, Cecilia or Sunna first`, roster: p17, banners,
+                  expect: [cardLeads(/Support$/, ['Cecilia', 'Sunna']), onCard(/Support$/, ['Cecilia', 'Sunna', 'Astra'])] },
+                { name: `PULL-017 walk${tag}: gaps are categorical (Claret twice, Attack Depth full) and the stunner holds Medium`, roster: p17, banners,
+                  expect: [onCard(/Armorer DPS/, ['Claret']), onCard(/Electric DPS/, ['Claret']), cardAtLeast(/Attack Depth/, 3),
+                      cardLevel(/Premium Stunner/, 'Medium'), before(/Premium Stunner/, /Electric DPS/)] },
+                { name: `PULL-017 walk${tag}: no starter talk; Ether names Pyrois, and only Attack and Ether do`, roster: p17, banners,
+                  expect: [...noStarterTalk, etherSaysPyrois, pyroisOnlyInCategory] },
+                { name: `PULL-018 walk${tag}: stunner names Pulchra (A-rank, T2.5); attack is "only A-rank" until Pyrois`, roster: p18, banners,
+                  expect: [saysWith('Norma', /Your best stunner is Pulchra \(A-rank, T2\.5\)/), neverSays(/standard S-rank/),
+                      r => { const c = r.recommendations.find(c => c.title === 'Attack DPS');
+                          return c && /^Until you acquire Pyrois through the story, you have only A-rank attack DPS/.test(c.reason) ? null : `Attack DPS says: ${c?.reason}`; },
+                      pyroisOnlyInCategory, etherSaysPyrois] },
+                { name: `PULL-018 walk${tag}: Lighter is not offered for Sunbringer; no starter talk`, roster: p18, banners,
+                  expect: [notOffered('Lighter'), neverSays(/\b(?<!Starlight )Billy\b|\bAnby\b|\bNicole\b/), neverSays(/A-rank options/)] },
+                ...(banners.length ? [{ name: 'PULL-018 walk (banners): the support card lists Cecilia beside Robin', roster: p18, banners,
+                  expect: [onCard(/Premium Support/, ['Cecilia', 'Robin'])] }] : [])
+            ];
+        }),
+        { name: 'PULL-017: a lone Severian is offered Cecilia, Sunna and Astra as supports', roster: ['Severian'], banners: BANNERS,
+          expect: [onCard(/Support$/, ['Cecilia', 'Sunna', 'Astra'])] },
+        // PULL-019 walk: every banner T0 sits on one banner card, even one a coverage card also lists. [PULL-06]
+        { name: 'PULL-019 walk (banners): the banner card lists Sunbringer and Cecilia, in banner order, and leads High',
+          roster: ['Norma', 'Caesar', 'Lucy'], banners: BANNERS,
+          expect: [onCard(/^Top-Tier Banner Agent$/, ['Sunbringer', 'Cecilia']), before(/^Top-Tier Banner Agent$/, /Anomaly DPS/),
+              cardLevel(/^Top-Tier Banner Agent$/, 'High'), onCard(/Armorer DPS/, ['Sunbringer', 'Claret']),
+              r => r.recommendations.filter(c => c.title === 'Top-Tier Banner Agent').length === 1 ? null : 'more than one banner card',
+              r => { const c = r.recommendations.find(c => c.title === 'Top-Tier Banner Agent');
+                  const n = c?.units.map(u => u.name) ?? []; return n.indexOf('Sunbringer') < n.indexOf('Cecilia') ? null : `banner order: ${n}`; },
+              notOffered('Caesar'), neverSays(/with your Caesar/)] },
+        { name: 'Starters only (banners): every unowned banner T0 is on the banner card', roster: [], banners: BANNERS,
+          expect: [onCard(/^Top-Tier Banner Agent$/, ['Sunbringer', 'Cecilia'])] },
+        { name: 'Severian + Nangong: Nangong "can\'t join" attack teams', roster: ['Severian', 'Nangong'],
+          expect: [saysWith('Norma', /Nangong can't join your attack teams/)] },
+        ...['Sunna', 'Cecilia'].map(enabler => ({ name: `Severian + Nangong + ${enabler}: Nangong "isn't enough coverage" for attack, never "can't join"`,
+          roster: ['Severian', 'Nangong', enabler],
+          expect: [saysWith('Norma', /Nangong isn't enough coverage for your attack teams/), neverSays(/Nangong can't join/)] })),
+        { name: 'Severian/Remielle/Phoenix/Yuzuha: an archetype card you own nothing in says nothing about elements', roster: ['Severian', 'Remielle', 'Phoenix', 'Yuzuha'],
+          expect: [r => { const bad = r.recommendations.filter(c => /^(Anomaly|Rupture|Attack|Armorer) (DPS|Depth)$/.test(c.title) && /DPS at all/.test(c.reason))
+                  .flatMap(c => (c.additionalReasons ?? []).filter(x => /DPS options for|Physical DPS|Ice|Electric|Ether|Wind|Fire/.test(x.reason) && !/provides (sufficient|some) \w+ coverage/.test(x.reason)).map(x => `${c.title}: ${x.reason}`));
+              return bad.length ? `element lines on archetype cards: ${bad.join(' | ')}` : null; }] },
+        { name: 'Starters + Severian: Anomaly DPS says "no anomaly DPS" and nothing about elements', roster: ['Severian'],
+          expect: [r => { const c = r.recommendations.find(c => c.title === 'Anomaly DPS');
+              const extra = (c?.additionalReasons ?? []).filter(x => !/mechanical synergy/.test(x.reason));
+              return extra.length ? `Anomaly DPS also says: ${extra.map(x => x.reason).join(' | ')}` : null; }] },
+        { name: 'PULL-018 roster: gaps fold only within their category (Wind has its own card, Electric says nothing about armorer)',
+          roster: ['Sunbringer', 'Pulchra', 'Lucy', 'Piper', 'Soukaku'], depth: 15,
+          expect: [onCard(/^Wind DPS$/, ['Severian']), onCard(/^Armorer Depth$/, ['Claret']),
+              r => { const bad = r.recommendations.filter(c => /^(Attack|Electric) DPS$/.test(c.title))
+                  .flatMap(c => (c.additionalReasons ?? []).filter(x => /Wind|armorer/.test(x.reason)).map(x => `${c.title}: ${x.reason}`));
+                  return bad.length ? bad.join(' | ') : null; }] },
+        { name: 'Miyabi (ice anomaly) alone: Anomaly Depth says which elements are missing, so Kafka over another ice unit', roster: ['Miyabi'], depth: 15,
+          expect: [r => { const c = r.recommendations.find(c => c.title === 'Anomaly Depth');
+              return c && (c.additionalReasons ?? []).some(x => /Electric/.test(x.reason)) ? null : `Anomaly Depth says: ${c ? [c.reason, ...(c.additionalReasons ?? []).map(x => x.reason)].join(' | ') : 'no card'}`; }] },
+        // The ladder is recommendation strength: how many open gaps a unit fills, then how large. [PULL-11]
+        { name: 'Yidhari owned: Ether ladder is Aria > Yixuan (Aria also fills anomaly)', roster: ['Yidhari'],
+          expect: [r => /^Aria > Yixuan$/.test(r.recommendations.find(c => c.title === 'Ether DPS')?.ladder ?? '') ? null : `Ether ladder: ${r.recommendations.find(c => c.title === 'Ether DPS')?.ladder}`] },
+        { name: 'Miyabi owned: Ether ladder is Yixuan > Aria (Yixuan also fills rupture)', roster: ['Miyabi'],
+          expect: [r => /^Yixuan > Aria$/.test(r.recommendations.find(c => c.title === 'Ether DPS')?.ladder ?? '') ? null : `Ether ladder: ${r.recommendations.find(c => c.title === 'Ether DPS')?.ladder}`] },
+        { name: 'Severian owned (needs anomaly and rupture): Aria and Yixuan tie mechanically, so the title puts Yixuan first', roster: ['Severian'],
+          expect: [r => (r.recommendations.find(c => c.title === 'Ether DPS')?.ladder ?? '') === 'Yixuan > Aria' ? null : `Ether ladder: ${r.recommendations.find(c => c.title === 'Ether DPS')?.ladder}`] },
+        { name: 'Severian owned (banners): the banner card lists Sunbringer, Cecilia in banner order, with no ladder', roster: ['Severian'], banners: BANNERS,
+          expect: [r => { const c = r.recommendations.find(c => c.title === 'Top-Tier Banner Agent');
+              const n = c?.units.map(u => u.name).join(', ');
+              return c && n === 'Sunbringer, Cecilia' && !c.ladder ? null : `banner card: ${n} | ladder: ${c?.ladder}`; }] },
+        // Team completion is dynamic: any owned codependent carry, case-based or plain. [CODEP-07]
+        { name: 'Dialyn + Ye Shunguang: Sunna or Zhao completes her team, first and High; no mate named', roster: ['Dialyn', 'Ye Shunguang'],
+          expect: [firstCard('Sunna'), atLeast('Sunna', 'High'), onCard(/^Completes your Ye Shunguang team$/, ['Sunna', 'Zhao']),
+              saysWith('Sunna', /Sunna or Zhao completes your Ye Shunguang team —/), neverSays(/Ye Shunguang and \w+ team/)] },
+        { name: 'Ye Shunguang + Sunna: her team is complete, no completion card', roster: ['Ye Shunguang', 'Sunna'],
+          expect: [noCard(/^Completes your/)] },
+        { name: 'SAnby: only units that can play attack complete her team (no Lucia, Robin, or T1.5 Orphie)', roster: ['SAnby'],
+          expect: [r => { const c = r.recommendations.find(c => c.title === 'Completes your SAnby team');
+              if (!c) return 'no SAnby completion card';
+              const bad = c.units.filter(u => ['Lucia', 'Robin', 'Orphie'].includes(u.name)).map(u => u.name);
+              const named = ['Lucia', 'Robin', 'Orphie'].filter(n => c.reason.includes(n));
+              return bad.length || named.length ? `SAnby card offers ${[...bad, ...named].join(', ')}` : null; }] },
+        { name: 'Severian: one support synergy line, Cecilia named strongest, in ladder order', roster: ['Severian'],
+          expect: [saysWith('Cecilia', /Cecilia has the strongest mechanical synergy with your Severian, then Sunna and Astra(?: \||$)/),
+              r => r.recommendations.find(c => /Support$/.test(c.title))?.ladder === 'Cecilia > Sunna > Astra' ? null
+                  : `support ladder: ${r.recommendations.find(c => /Support$/.test(c.title))?.ladder}`] },
+        { name: 'PULL-018 roster: the synergy line says Roxy fits Sunbringer better than Norma', roster: ['Sunbringer', 'Piper', 'Pulchra', 'Lucy', 'Soukaku'],
+          expect: [saysWith('Roxy', /Roxy has the strongest mechanical synergy with your Sunbringer, then Norma(?: \||$)/),
+              neverSays(/Norma and Roxy have mechanical synergy/)] },
+        // PULL-018 walk 2: the ladder weighs fit to your carries, then resolved tier (tiershift). [PULL-11]
+        { name: 'PULL-018 roster: Roxy > Norma for Sunbringer; Sigrid and Severian (tiershift T0) share a rung',
+          roster: ['Sunbringer', 'Piper', 'Pulchra', 'Lucy', 'Soukaku'],
+          expect: [r => { const c = r.recommendations.find(c => c.title === 'Premium Stunner');
+                  return c?.ladder === 'Roxy > Norma' ? null : `Premium Stunner ladder: ${c?.ladder}`; },
+              r => { const c = r.recommendations.find(c => c.title === 'Attack DPS');
+                  return /^\[(Sigrid, Severian|Severian, Sigrid)\]/.test(c?.ladder ?? '') ? null : `Attack DPS ladder: ${c?.ladder}`; }] },
+        // PULL-017 walk 3: a 20-point Sub-DPS slot or weak fit never buries the anchor stunner. [PULL-11]
+        { name: 'Severian: Dialyn (T0) is never laddered below Ju Fufu or Trigger; fit lifts at most the clear best by half a tier', roster: ['Severian'],
+          expect: [r => { const c = r.recommendations.find(c => c.title === 'Premium Stunner');
+              const rungs = (c?.ladder ?? '').split(/\s*>>?\s*/).map(x => x.replace(/[[\]]/g, '').split(', '));
+              const at = (n) => rungs.findIndex(rg => rg.includes(n));
+              const bad = ['Ju Fufu', 'Trigger'].filter(n => at(n) >= 0 && at('Dialyn') > at(n));
+              return at('Dialyn') < 0 ? `no Dialyn on ${c?.ladder}` : bad.length ? `Dialyn below ${bad.join(', ')}: ${c.ladder}` : null; }] },
+        { name: 'Sigrid: Dialyn (T0) is never laddered below Ju Fufu or Trigger; fit lifts at most the clear best by half a tier', roster: ['Sigrid'],
+          expect: [r => { const c = r.recommendations.find(c => c.title === 'Premium Stunner');
+              const rungs = (c?.ladder ?? '').split(/\s*>>?\s*/).map(x => x.replace(/[[\]]/g, '').split(', '));
+              const at = (n) => rungs.findIndex(rg => rg.includes(n));
+              const bad = ['Ju Fufu', 'Trigger'].filter(n => at(n) >= 0 && at('Dialyn') > at(n));
+              return at('Dialyn') < 0 ? `no Dialyn on ${c?.ladder}` : bad.length ? `Dialyn below ${bad.join(', ')}: ${c.ladder}` : null; }] },
+        { name: 'Ye Shunguang: Dialyn (T0) is never laddered below Ju Fufu or Trigger; fit lifts at most the clear best by half a tier', roster: ['Ye Shunguang'],
+          expect: [r => { const c = r.recommendations.find(c => c.title === 'Premium Stunner');
+              const rungs = (c?.ladder ?? '').split(/\s*>>?\s*/).map(x => x.replace(/[[\]]/g, '').split(', '));
+              const at = (n) => rungs.findIndex(rg => rg.includes(n));
+              const bad = ['Ju Fufu', 'Trigger'].filter(n => at(n) >= 0 && at('Dialyn') > at(n));
+              return at('Dialyn') < 0 ? `no Dialyn on ${c?.ladder}` : bad.length ? `Dialyn below ${bad.join(', ')}: ${c.ladder}` : null; }] },
+        { name: 'Severian: Roxy > [Norma, Dialyn] > Ju Fufu > Trigger', roster: ['Severian'],
+          expect: [r => { const l = r.recommendations.find(c => c.title === 'Premium Stunner')?.ladder;
+              return /^Roxy > \[(Norma, Dialyn|Dialyn, Norma)\] > Ju Fufu > Trigger$/.test(l ?? '') ? null : `ladder: ${l}`; }] },
+        // PULL-019 walk 3: gap size only counts when clear-cut; owned synergy lifts a DPS. [PULL-11]
+        { name: 'PULL-019 roster: Sigrid (T0, synergy with Norma) tops Ice DPS alone', roster: ['Norma', 'Caesar', 'Lucy'],
+          expect: [r => { const l = r.recommendations.find(c => c.title === 'Ice DPS')?.ladder ?? '';
+              return /^Sigrid >/.test(l) ? null : `Ice DPS ladder: ${l}`; },
+              r => { const l = r.recommendations.find(c => c.title === 'Fire DPS')?.ladder ?? '';
+              return /^Sunbringer > Evelyn > Banyue$/.test(l) ? null : `Fire DPS ladder (Evelyn has Norma synergy, Banyue none): ${l}`; }] },
+        // Gap count over tier is right, but said aloud. [PULL-11]
+        { name: 'Yidhari: Sigrid sits last on Attack DPS, and the card says Yidhari covers Ice', roster: ['Yidhari'],
+          expect: [r => /> Sigrid$/.test(r.recommendations.find(c => c.title === 'Attack DPS')?.ladder ?? '') ? null
+                  : `Attack DPS ladder: ${r.recommendations.find(c => c.title === 'Attack DPS')?.ladder}`,
+              saysWith('Sigrid', /Yidhari provides sufficient Ice coverage, so other attack agents are recommended before Sigrid/)] },
+        { name: 'Sigrid owned: one coverage line names both held-back anomaly units', roster: ['Sigrid'],
+          expect: [saysWith('Promeia', /Sigrid provides some Ice coverage, so other anomaly agents are recommended before Promeia and Miyabi/)] },
+        // PULL-020 walk: a codependent with none of her partners owned is not a pull, unless on a banner. [PULL-10]
+        { name: 'Aria: no Ye Shunguang (owns neither Sunna nor Zhao)', roster: ['Aria'], expect: [r => verdictOf(r, 'Ye Shunguang') ? `Ye Shunguang rated ${verdictOf(r, 'Ye Shunguang')} with no partner owned` : null] },
+        { name: 'Starters only: no Ye Shunguang', roster: [], expect: [r => verdictOf(r, 'Ye Shunguang') ? `Ye Shunguang rated ${verdictOf(r, 'Ye Shunguang')} with no partner owned` : null] },
+        { name: 'Dialyn: no Ye Shunguang', roster: ['Dialyn'], expect: [r => verdictOf(r, 'Ye Shunguang') ? `Ye Shunguang rated ${verdictOf(r, 'Ye Shunguang')} with no partner owned` : null] },
+        { name: 'Norma/Caesar/Lucy: no Ye Shunguang', roster: ['Norma', 'Caesar', 'Lucy'], expect: [r => verdictOf(r, 'Ye Shunguang') ? `Ye Shunguang rated ${verdictOf(r, 'Ye Shunguang')} with no partner owned` : null] },
+        { name: 'Sunna owned: Ye Shunguang is offered', roster: ['Sunna'], expect: [offered('Ye Shunguang')] },
+        { name: 'Aria, Ye Shunguang on a banner: the opportunity keeps her', roster: ['Aria'], banners: [...BANNERS, 'ysg'],
+          expect: [r => verdictOf(r, 'Ye Shunguang') ? null : 'Ye Shunguang dropped despite her banner'] },
+        { name: 'Remielle + Vivian: Phoenix is not offered without Velina being offered too', roster: ['Remielle', 'Vivian'],
+          expect: [r => verdictOf(r, 'Phoenix') && !verdictOf(r, 'Velina') ? 'Phoenix offered without Velina' : null] },
+        // PULL-020 walk 2: a title breaks only a fully tied ladder. [PULL-11]
+        { name: 'Severian: Rupture is all one rung mechanically, so Yixuan (titled) leads it', roster: ['Severian'],
+          expect: [r => /^Yixuan > \[[^\]]+\]$/.test((r.recommendations.find(c => c.title === 'Rupture DPS')?.ladder ?? '')) ? null : `Rupture ladder: ${(r.recommendations.find(c => c.title === 'Rupture DPS')?.ladder ?? '')}`] },
+        { name: 'Miyabi/Yanagi/Soukaku: Rupture has a mechanical split, so the title changes nothing', roster: ['Miyabi', 'Yanagi', 'Soukaku'],
+          expect: [r => /^\[[^\]]*Yixuan[^\]]*\] > /.test((r.recommendations.find(c => c.title === 'Rupture DPS')?.ladder ?? '')) ? null : `Rupture ladder: ${(r.recommendations.find(c => c.title === 'Rupture DPS')?.ladder ?? '')}`] },
+        // PULL-020 walk 2: an owned archetype is not fresh coverage; a banner lifts only fresh coverage. [PULL-08]
+        { name: 'Miyabi/Yanagi/Soukaku (banners): Electric DPS is not pushed up by Kafka\'s banner', roster: ['Miyabi', 'Yanagi', 'Soukaku'], banners: BANNERS,
+          expect: [cardLevel(/^Electric DPS$/, 'Low'), before(/^Attack DPS$/, /^Electric DPS$/), before(/^Ether DPS$/, /^Electric DPS$/)] },
+        // PULL-020 walk 3: every coverage-driven split says why. [PULL-11]
+        { name: 'Miyabi/Yanagi/Soukaku: Rupture says Miyabi covers Ice; nothing claims Yanagi covers Electric', roster: ['Miyabi', 'Yanagi', 'Soukaku'],
+          expect: [saysWith('Hugie', /Miyabi provides some Ice coverage, so other rupture agents are recommended before Hugie and Yidhari/),
+              neverSays(/Yanagi provides (sufficient|some)/)] },
+        // PULL-021 walk: element lines on one card merge; "optimal" papers over A-rank options. [PULL-13]
+        { name: 'Yixuan: Rupture Depth has one element line, "no optimal DPS options for Ice, Fire, and Physical"', roster: ['Yixuan'],
+          expect: [saysWith('Yidhari', /You have no optimal DPS options for Ice, Fire, and Physical content/)] },
+        { name: 'Severian: a merge of lines with no A-rank options omits "optimal"', roster: ['Severian'],
+          expect: [r => r.recommendations.some(c => (c.additionalReasons ?? []).some(x => /^You have no DPS options for \w+(, \w+)*,? and \w+ content$/.test(x.reason))) ? null : 'no merged plain element line',
+              neverSays(/no optimal DPS options/)] },
+        // PULL-021 walk 2: fit credits Ju Fufu's ultimate-damage buff [BUFF-13]; a clear (not decisive) fit joins its tier's rung. [PULL-11]
+        { name: 'Yixuan: stunners read [Dialyn, Norma, Ju Fufu] > Roxy, and the synergy line puts Roxy after them', roster: ['Yixuan'],
+          expect: [r => { const l = r.recommendations.find(c => c.title === 'Premium Stunner')?.ladder ?? '';
+                  const m = /^\[([^\]]+)\] > Roxy$/.exec(l);
+                  return m && ['Dialyn', 'Norma', 'Ju Fufu'].every(n => m[1].split(', ').includes(n)) ? null : `Premium Stunner ladder: ${l}`; },
+              saysWith('Roxy', /Dialyn and Ju Fufu have the strongest mechanical synergy with your Yixuan, then Roxy/)] },
+        // PULL-021 walk 3: Ju Fufu's fit joins the top rung; a tie past five continues for owned synergy. [PULL-11]
+        { name: 'Zhu Yuan/Ellen/Soldier 11: [Norma, Dialyn, Ju Fufu] > Roxy > [Trigger, Lighter]', roster: ['Zhu Yuan', 'Ellen', 'Soldier 11'],
+          expect: [r => { const l = r.recommendations.find(c => c.title === 'Premium Stunner')?.ladder ?? '';
+              const m = /^\[([^\]]+)\] > Roxy > \[([^\]]+)\]$/.exec(l);
+              const same = (x, want) => x.split(', ').sort().join() === [...want].sort().join();
+              return m && same(m[1], ['Norma', 'Dialyn', 'Ju Fufu']) && same(m[2], ['Trigger', 'Lighter']) ? null : `Premium Stunner ladder: ${l}`; }] },
+        { name: 'Severian alone: the Trigger rung is not extended to Lighter (no synergy with Severian)', roster: ['Severian'],
+          expect: [r => (r.recommendations.find(c => c.title === 'Premium Stunner')?.units ?? []).some(u => u.name === 'Lighter') ? 'Lighter on the Severian stunner card' : null] },
+        // PULL-021 walk 4: anomaly and crit coverage only partly overlap. [PULL-11]
+        { name: 'Yixuan: Anomaly DPS says Yixuan provides "some" Ether coverage (crit covering anomaly)', roster: ['Yixuan'],
+          expect: [saysWith('Aria', /Yixuan provides some Ether coverage, so other anomaly agents are recommended before Aria/), neverSays(/Yixuan provides sufficient/)] },
+        // PULL-022 walk 2: Vivian is strictly a sub-DPS; no transitive codependent credit. [CODEP-07] [PULL-11]
+        { name: 'Remielle + Vivian: no "completes your team" card (Velina/Remielle/Vivian is not a team)', roster: ['Remielle', 'Vivian'],
+          expect: [noCard(/^Completes your/), neverSays(/completes your Remielle/)] },
+        { name: 'Remielle + Vivian: [Kafka, Promeia, Miyabi] > Alice > Aria (Aria is Ether, like Vivian); Phoenix never leads', roster: ['Remielle', 'Vivian'],
+          expect: [r => { const l = (r.recommendations.find(c => c.title === 'Anomaly DPS')?.ladder ?? ''); const m = /^\[([^\]]+)\] > (.+)$/.exec(l);
+              const top = m?.[1].split(', ').sort().join();
+              return top === 'Kafka,Miyabi,Promeia' && m[2] === 'Alice > Aria' ? null : `Anomaly DPS ladder: ${l}`; },
+              r => /^Phoenix/.test((r.recommendations.find(c => c.title === 'Anomaly DPS')?.ladder ?? '')) || /^Phoenix/.test((r.recommendations.find(c => c.title === 'Fire DPS')?.ladder ?? '')) ? 'Phoenix leads a ladder without Velina' : null] },
+        { name: 'Remielle + Kafka: Phoenix, held without Velina, sits last on every ladder she is on', roster: ['Remielle', 'Kafka'],
+          expect: [r => r.recommendations.map(c => c.ladder ?? '')
+              .filter(l => /Phoenix/.test(l) && !/> Phoenix$/.test(l)).map(l => `Phoenix not last: ${l}`)[0] ?? null] },
+        { name: 'Phoenix + Velina: Remielle still completes the Phoenix team (one pure sub-DPS is fine)', roster: ['Phoenix', 'Velina'],
+          expect: [onCard(/^Completes your Phoenix/, ['Remielle'])] },
+        // Sigrid's anomaly:wind need is switched on by Roxy's wind procs: Roxy is in her top rung. [SCAL-08]
+        { name: 'Sigrid: [Norma, Dialyn, Roxy] > Ju Fufu (Roxy switches on Sigrid\'s wind kit)', roster: ['Sigrid'],
+          expect: [r => { const l = r.recommendations.find(c => c.title === 'Premium Stunner')?.ladder ?? '';
+              const m = /^\[([^\]]+)\] > Ju Fufu/.exec(l);
+              return m && m[1].split(', ').sort().join() === 'Dialyn,Norma,Roxy' ? null : `Premium Stunner ladder: ${l}`; }] },
+        // A same-element clash explains itself, so "why is T1 Alice above T0.5 Aria?" is answered. [PULL-11]
+        { name: 'Remielle + Vivian: the Anomaly DPS card says why Alice is above Aria', roster: ['Remielle', 'Vivian'],
+          expect: [saysWith('Aria', /Aria shares Vivian's Ether element, so they trigger no disorders together — Alice is recommended before Aria/)] },
+        { name: 'Remielle + Vivian + Velina: Velina clears the Ether clash, so Aria shares the top anomaly rung', roster: ['Remielle', 'Vivian', 'Velina'],
+          expect: [r => { const l = r.recommendations.find(c => /^Anomaly (DPS|Depth)$/.test(c.title))?.ladder ?? '';
+              const top = /\[([^\]]+)\]/.exec(l)?.[1].split(', ') ?? [];
+              return ['Aria', 'Promeia', 'Kafka', 'Miyabi'].every(n => top.includes(n)) ? null : `Anomaly ladder: ${l}`; },
+              neverSays(/trigger no disorders together/)] },
+        { name: 'Remielle + Kafka: no clash line where nothing clashes', roster: ['Remielle', 'Kafka'],
+          expect: [neverSays(/trigger no disorders together/)] },
+        // Past two candidates, the completion sentence names their role; the ladder lists them. [CODEP-07]
+        { name: 'Remielle + Velina: "An anomaly DPS completes your Remielle and Velina team", no list of names', roster: ['Remielle', 'Velina'],
+          expect: [r => r.recommendations.some(c => [c.reason, ...(c.additionalReasons ?? []).map(x => x.reason ?? x)].some(t => /^An anomaly DPS completes your Remielle and Velina team/.test(t))) ? null : 'no "An anomaly DPS completes…" line',
+              neverSays(/ or \w+ or /)] },
+        // Display exception: Jane's anomaly-crit:physical can still make a reaction, so the card keeps
+        // the Remielle triple-anomaly pitch but doesn't claim there is nothing to react with. [CODEP-07]
+        { name: 'Jane Doe + Alice: Remielle\'s triple-anomaly card stays, without "nothing for them to react with"', roster: ['Jane Doe', 'Alice'],
+          expect: [r => r.recommendations.some(c => /Triple-Anomaly/.test(c.title)) ? null : 'no Remielle triple-anomaly card',
+              r => r.recommendations.some(c => (c.teamDependencyNotes ?? []).some(n => /nothing for them to react with/.test(n.text ?? n))) ? 'the share-an-element warning is shown' : null] },
+        { name: 'Alice + Piper: the share-an-element warning still shows (no anomaly-crit)', roster: ['Alice', 'Piper'],
+          expect: [r => r.recommendations.some(c => (c.teamDependencyNotes ?? []).some(n => /Your Alice and Piper share an element — nothing for them to react with/.test(n.text ?? n))) ? null : 'warning missing'] },
+        { name: 'Ellen (T2.5) alone: no stunner card built for her, nothing "with your Ellen"', roster: ['Ellen'],
+          expect: [noGap(/^stunner-element-ice$/), neverSays(/with your Ellen/)] },
+        { name: 'Miyabi: Promeia, also ice, is never offered as her reaction partner', roster: ['Miyabi'],
+          expect: [r => r.recommendations.some(c => /Partner|Sub-DPS/.test(c.title) && c.units.some(u => u.name === 'Promeia'))
+              ? 'Promeia is on a partner or sub-DPS card' : null, offered('Velina')] },
+        { name: 'Sunbringer alone: no Velina or Lucia, and Cissia is never pitched for her', roster: ['Sunbringer'],
+          expect: [notOffered('Velina'), notOffered('Lucia'), neverSays(/Cissia[^|]*with your Sunbringer/)] },
+        { name: 'Severian alone: no Velina, no free units (Zhao, Robin) without a reason', roster: ['Severian'],
+          expect: [notOffered('Velina'), notOffered('Zhao'), notOffered('Robin')] },
+        { name: 'Severian + Remielle: Velina is never pitched for Severian', roster: ['Severian', 'Remielle'],
+          expect: [neverSays(/Velina[^|]*with your Severian/)] },
+        { name: 'Starters only: no Orphie, Zhao or Robin, who need a pairing to be worth it', roster: [],
+          expect: [notOffered('Orphie'), notOffered('Zhao'), notOffered('Robin')] },
+        { name: 'Severian + Remielle + Vivian: Orphie (T1.5) is not offered', roster: ['Severian', 'Remielle', 'Vivian'],
+          expect: [notOffered('Orphie')] },
+        { name: 'Starters only: DPS cards hold only their own archetype', roster: [],
+          expect: [cardOnly(/^Attack DPS$/, 'attack'), cardOnly(/^Anomaly DPS$/, 'anomaly'), cardOnly(/^Rupture DPS$/, 'rupture'),
+              cardOnly(/^Armorer DPS$/, 'armorer')] },
+        { name: 'Aria + Nangong: Nangong stays her stunner, no second Nangong pitch', roster: ['Aria', 'Nangong'],
+          expect: [notOffered('Nangong')] },
+    ]);
+});
+
+// PULL-027: candidates chosen by fit where the scorer and the owner disagree. KNOWN_RED until fixed.
+await runTest(71, 'Scenario table, PULL-027: Lighter is not offered as a stunner for attack carries', () => {
+    runScenarios([
+        { name: 'Sigrid alone: Lighter is not her stunner', roster: ['Sigrid'], expect: [notOffered('Lighter')] },
+        { name: 'Severian alone: Lighter is not his stunner', roster: ['Severian'], expect: [notOffered('Lighter')] },
+        { name: 'Ye Shunguang alone: Lighter is not her stunner', roster: ['Ye Shunguang'], expect: [notOffered('Lighter')] }
+    ]);
+});
+
+
 const KNOWN_RED = new Map([
-    [56, 'PULL-017: Velina pitched as synergy with Severian'],
-    [57, 'PULL-018: Lighter offered as a Fire Stunner for Sunbringer'],
-    [58, 'PULL-019: titled units sorted first; Ye Shunguang on a card of her own'],
-    [59, 'PULL-020: no-limited / one-limited stunner branches skip legality'],
-    [60, 'PULL-021: no-limited support branch skips legality and fit'],
-    [61, 'PULL-022: Phoenix recommended without Velina'],
-    [62, 'PULL-023: cards carry no ladder of relative strength'],
-    [63, 'PULL-024: Yuzuha flex 1, and the pull engine ignores flex'],
-    [64, 'PULL-025: T2-or-below, loss-pool and free units recommended'],
+    [71, 'PULL-027: Lighter chosen by fit as a stunner for attack carries'],
 ]);
 
 const failedNums = new Set(failures);

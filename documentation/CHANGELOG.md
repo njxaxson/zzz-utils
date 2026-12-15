@@ -3,6 +3,11 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**Pull Recommendations: who is a pull, one legality rule, scenario tables**, 2026-12-15 (PULL-016, PULL-027).
+
+* Loss-pool, starter and T2-or-below units are never pulls; free and T1.5 units only for a pairing; titles no longer sort first [PULL-09].
+* One `serves` rule [PULL-07]; full-team carries [CODEP-06]; partner caps [PULL-10]; ladders [PULL-11]; cards are gaps [PULL-13]; team completion first [CODEP-07].
+
 **Tier list ladders**, 2026-12-13 ([ladders](ux/ladders.md)). Notes show the ladders behind a tier.
 
 **Synergy claims need a join chain; stunner coverage weighs tier**, 2026-12-10 (PULL-015). Only a
@@ -57,9 +62,3 @@ low attack stat caps her aftershock.
 * Norma and Roxy earn credit for their own damage [COMP-04]; greedy ultimate-scalers favour free ultimates [ULT-03]; chain buffs scale with chain centrality [BUFF-18].
 * Rank band widened [BUCK-01]; a buildup debuff no longer cuts kit procs [WEAK-03]; frost premium re-fit [WEAK-01].
 
-**Burst re-tag; free chains priced like free ultimates; veils gate YSG**, 2026-11-17 (SCORE-156, SCORE-161).
-
-* Chain/ultimate/enhanced tags follow [burst weights](data-model/burst-weights.md) [BURST-01]; free chains go to the primary DPS only [BUFF-03]; weak ultimates earn part of a free ultimate [ULT-02].
-* Rare gating needs are thresholds [TWM-04]; abloom need re-priced [SCAL-06]; [BUFF-17].
-
-**3.4 tier moves; Revenant is the attack-shill boss; title paid once**, 2026-11-16 [ARCH-05] [PIPE-06].

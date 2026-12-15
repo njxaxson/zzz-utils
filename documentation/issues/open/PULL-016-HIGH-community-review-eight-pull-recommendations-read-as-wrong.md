@@ -5,8 +5,8 @@ priority: high
 area: pull
 status: open
 opened: 2026-12-14
-tags: [PULL-04, PULL-07, GAP-08]
-related: [PULL-017-MEDIUM-velina-shown-as-synergy-with-severian-not-remielle.md, PULL-018-MEDIUM-lighter-offered-as-a-premium-fire-stunner-for-sunbringer.md, PULL-019-HIGH-ye-shunguang-carded-over-sigrid-and-severian-on-a-norma-roster.md, PULL-020-HIGH-nangong-offered-as-a-stunner-to-a-zhu-yuan-roster.md, PULL-021-HIGH-lucia-sunna-and-astra-listed-as-equals-for-a-yixuan-roster.md, PULL-022-MEDIUM-phoenix-over-velina-on-a-remielle-vivian-roster.md, PULL-023-MEDIUM-ju-fufu-listed-level-with-lighter-and-qingyi.md, PULL-024-HIGH-yuzuha-cannot-join-norma-severian.md, PULL-025-HIGH-caesar-hugo-and-yanagi-recommended-as-pulls.md]
+tags: [PULL-04, PULL-07, GAP-08, PULL-09, PULL-10, PULL-11]
+related: [PULL-017-MEDIUM-velina-shown-as-synergy-with-severian-not-remielle.md, PULL-018-MEDIUM-lighter-offered-as-a-premium-fire-stunner-for-sunbringer.md, PULL-019-HIGH-ye-shunguang-carded-over-sigrid-and-severian-on-a-norma-roster.md, PULL-020-HIGH-nangong-offered-as-a-stunner-to-a-zhu-yuan-roster.md, PULL-021-HIGH-lucia-sunna-and-astra-listed-as-equals-for-a-yixuan-roster.md, PULL-022-MEDIUM-phoenix-over-velina-on-a-remielle-vivian-roster.md, PULL-023-MEDIUM-ju-fufu-listed-level-with-lighter-and-qingyi.md, PULL-024-HIGH-yuzuha-cannot-join-norma-severian.md, PULL-025-HIGH-caesar-hugo-and-yanagi-recommended-as-pulls.md, PULL-026-MEDIUM-stunner-card-says-dialyn-cannot-join-rupture.md]
 ---
 
 ## Symptom
@@ -16,16 +16,19 @@ knows the meta. The engine has had little attention while the scorer was being f
 complaint is triaged in its own ticket, because they have different causes and different
 priorities.
 
-| # | Complaint | Ticket | Reproduced | Priority |
+| # | Complaint | Ticket | Priority | State |
 |---|----|----|----|----|
-| 1 | Velina "has mechanical synergy with Severian", not with the owned Remielle | PULL-017 | yes | medium |
-| 2 | Lighter offered as a premium option for Sunbringer | PULL-018 | yes | medium |
-| 3 | Void hunters pushed over Sigrid and Severian, who match Ye Shunguang | PULL-019 | yes | high |
-| 4 | Nangong offered for "ether stunner coverage" | PULL-020 | yes, and wider | high |
-| 5 | Astra and Sunna offered for rupture in the same tier as Lucia; Pan never | PULL-021 | yes | high |
-| 6 | Phoenix ahead of Velina on a Remielle + Vivian account | PULL-022 | yes; Phoenix's partner ceiling never recommends Velina | medium |
-| 7 | Ju Fufu well below Lighter and Qingyi on a low-stunner account | PULL-023 | yes; cards show no relative strength within a gap | medium |
-| 8 | Yuzuha ignored for attack; Caesar and Lucy favoured | PULL-024 | yes; Yuzuha is flex 1, and the pull engine ignores flex | high |
+| 1 | Velina "has mechanical synergy with Severian", not with the owned Remielle | PULL-017 | medium | fix in place, awaiting owner verification |
+| 2 | Lighter offered as a premium option for Sunbringer | PULL-018 | medium | fix in place, awaiting owner verification |
+| 3 | Void hunters pushed over Sigrid and Severian, who match Ye Shunguang | PULL-019 | high | fix in place, awaiting owner verification |
+| 4 | Nangong offered for "ether stunner coverage" | PULL-020 | high | fix in place, awaiting owner verification |
+| 5 | Astra and Sunna offered for rupture in the same tier as Lucia; Pan never | PULL-021 | high | legality fixed; second-stunner question open |
+| 6 | Phoenix ahead of Velina on a Remielle + Vivian account | PULL-022 | medium | fix in place, awaiting owner verification |
+| 7 | Ju Fufu well below Lighter and Qingyi on a low-stunner account | PULL-023 | medium | fix in place, awaiting owner verification |
+| 8 | Yuzuha ignored for attack; Caesar and Lucy favoured | PULL-024 | high | fix in place, awaiting owner verification |
+
+Follow-ups PULL-025 (loss-pool, starter and low-tier pulls) and PULL-026 (one legality rule;
+the Dialyn "can't join" wording) have fixes in place, awaiting owner verification.
 
 ## Reproduction
 
@@ -52,15 +55,10 @@ PULL-023 is presentation: a card answers a gap but does not rank its candidates.
 Follow-up from triage: PULL-025. The player implied Caesar was a pull or the basis of one. The
 engine recommends T2-or-below, loss-pool and free units, and reasons on behalf of owned T2 units.
 
-Side finding, not in the review: on a Yixuan + Dialyn roster the stunner card says "Dialyn
-can't join your rupture teams". Dialyn joins rupture. The real reason is that no owned third
-agent fits (Nicole avoids rupture, Billy is an attack carry). The wording blames the wrong unit.
-
-**Tests.** Recommendations TESTs 56–64, one per child ticket in order (PULL-017..025), all `KNOWN_RED` until fixed. Each one is a new
+**Tests.** Recommendations TESTs 56–64, one per child ticket in order (PULL-017..025). None is `KNOWN_RED`. Each one is a new
 `TEST n` with parts, not a split of an existing test.
 
-**Owner rulings** are recorded in PULL-019, 022, 023 and 024. Open questions remain in PULL-017,
-018, 020 and 021.
+**Open question for the owner:** PULL-021, a second stunner for rupture without Lucia.
 
 ## Resolution
 

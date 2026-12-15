@@ -32,7 +32,7 @@ practice, not from how easily the join is met.
 ## Not modelled
 
 * Deadly Assault pins ignore the weight.
-* The engine never reads `flex`: a weight-0 or 1 agent made legal by FLEX is still scored with their
-  additional ability. Changing that would need its own measurement and mechanics/rankings coverage.
+* The scorer never reads `flex`: a weight-0 or 1 agent made legal by FLEX is still scored with their
+  additional ability. The pull engine reads it: weight 2+ joins any legal pair [PULL-09].
 
 Verification is in the browser only; no suite covers it.

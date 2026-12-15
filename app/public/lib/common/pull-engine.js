@@ -20,7 +20,8 @@ import {
     getTeammateBuffs,
     getSelfBuffSpecs,
     archetypeSpecMatches,
-    stunMultiplierWeight
+    stunMultiplierWeight,
+    scoringTier
 } from './team-scorer.js';
 import { getTeams, isValidTeam, joinsOn } from './team-builder.js';
 
@@ -121,6 +122,23 @@ export function isTitled(unit) {
     return unit.tags.includes('title');
 }
 
+const acquiredBy = (unit, how) => (unit.acquisition ?? []).includes(how);
+
+// Never a pull: loss-pool and starter units, and anything at T2 or below. [PULL-09]
+export function isPullCandidate(unit) {
+    return !acquiredBy(unit, 'loss-pool') && !acquiredBy(unit, 'starter') && unit.tier < 2;
+}
+
+// T1.5 and free (holiday giveaway) units are pulls only to complete a pairing. [PULL-09]
+const isNarrowPull = (unit) => unit.tier >= NARROW_TIER || acquiredBy(unit, 'free');
+
+// Owned units this weak are never the basis of a suggestion. [PULL-09]
+const isWorthBuildingOn = (unit) => unit.tier < 2;
+
+// T1.5 is a pull only to complete a pairing with owned units. [PULL-09]
+const NARROW_TIER = 1.5;
+const PAIRING_GAP = /^(mech-synergy-|synergy-|ladder-)/;
+
 export function capitalize(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
 }
@@ -137,7 +155,7 @@ function getDisorderElement(unit) {
 // Team legality against the owned roster: can two units share a real 3-unit team, with an owned
 // unit in the third slot? The third may not belong to another archetype, and no member may
 // declare the carry's archetype in `archetypes.avoid`. [PULL-07]
-function makeTeamLegality(ownedUnits) {
+export function makeTeamLegality(ownedUnits, allUnits = ownedUnits) {
     const cache = new Map();
     const isCarry = makeRosterCarry(ownedUnits);
     const carryArchetype = (u) => (isCarry(u) ? getPrimaryDPSArchetype(u) : null);
@@ -145,17 +163,18 @@ function makeTeamLegality(ownedUnits) {
     const avoids = (u, arch, carry) => !!arch
         && (u.mechanics?.archetypes?.avoid ?? []).some(spec => archetypeSpecMatches(spec, [arch], carry));
 
-    // Is there an owned third that makes a legal team with a and b and passes `accept`?
-    function hasLegalThird(a, b, accept) {
+    // Is there a third (owned, unless another pool is given) that makes a legal team with a and
+    // b and passes `accept`?
+    function hasLegalThird(a, b, accept, thirds = ownedUnits) {
         const arch = carryArchetype(a) ?? carryArchetype(b);
         const carry = carryArchetype(a) ? a : b;
         if (avoids(a, arch, carry) || avoids(b, arch, carry)) return false;
-        return ownedUnits.some(t => {
+        return thirds.some(t => {
             if (t.id === a.id || t.id === b.id) return false;
             const tArch = getPrimaryDPSArchetype(t);
             if (arch && tArch && tArch !== arch) return false;
             if (avoids(t, arch, carry)) return false;
-            return isValidTeam(a, b, t) && accept(t);
+            return isLegalTrio(a, b, t) && accept(t);
         });
     }
 
@@ -166,11 +185,28 @@ function makeTeamLegality(ownedUnits) {
         return cache.get(key);
     }
 
+    // Could these two share a team once the third is pulled too? For a slot the roster has no
+    // premium unit in, the owned third is no test. [PULL-07]
+    function couldShareTeam(a, b) {
+        if (a.id === b.id) return false;
+        const key = `any:${a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`}`;
+        if (!cache.has(key)) cache.set(key, hasLegalThird(a, b, () => true, allUnits));
+        return cache.get(key);
+    }
+
+    // Can x play for carry y? x joins y through the owned roster, joins y directly with a third
+    // still to pull, or is flex 2+ beside a legal pair. Every detector asks this. [PULL-07]
+    function serves(x, y) {
+        if (joinsToward(x, y)) return true;
+        if (offAnomalyStunner(x, y) || stunnerOffIntent(x, y)) return false;
+        return (joinsOn(x, y) || isPullFlex(x)) && couldShareTeam(x, y);
+    }
+
     // Can x be used for y: x joins y, or x joins a third who joins y? [PULL-07]
     function joinsToward(x, y) {
         if (x.id === y.id) return false;
         if (offAnomalyStunner(x, y) || offAnomalyStunner(y, x)) return false;
-        if (anomalyOnlyStunnerOffAnomaly(x, y) || anomalyOnlyStunnerOffAnomaly(y, x)) return false;
+        if (stunnerOffIntent(x, y) || stunnerOffIntent(y, x)) return false;
         const key = `${x.id}>${y.id}`;
         if (!cache.has(key)) {
             cache.set(key, joinsOn(x, y)
@@ -186,11 +222,14 @@ function makeTeamLegality(ownedUnits) {
             && getPrimaryDPSArchetype(c) === 'anomaly';
     }
 
-    // A stunner joining only on anomaly (Nangong; not Lycaon, who also joins ice) is for no other carry. [PULL-07]
-    function anomalyOnlyStunnerOffAnomaly(s, c) {
+    // A stunner, support or defense unit declaring `archetypes.intended` is for those carries only,
+    // whatever the third, unless flex 2+ says its kit travels: Nangong is an anomaly stunner,
+    // Cecilia an attack support; Yuzuha (flex 2) still supports attack. [PULL-07]
+    function stunnerOffIntent(s, c) {
         const arch = getPrimaryDPSArchetype(c);
-        return s.tags.includes('stun') && !!arch && arch !== 'anomaly'
-            && s.join.includes('anomaly') && s.join.every(j => j === 'anomaly' || j === 'faction');
+        const intended = s.mechanics?.archetypes?.intended;
+        const slot = ['stun', 'support', 'defense'].some(t => s.tags.includes(t)) && !hasDPSRole(s);
+        return slot && !!arch && !!intended && !intended.includes(arch) && !isPullFlex(s);
     }
 
     const carriesByArch = {};
@@ -198,12 +237,131 @@ function makeTeamLegality(ownedUnits) {
         carriesByArch[arch] = ownedUnits.filter(u => carryArchetype(u) === arch);
     }
 
-    // Can this unit join a legal team with at least one owned carry of `arch`?
+    // Can this unit play for at least one owned carry of `arch`?
     function canFieldWith(unit, arch) {
-        return carriesByArch[arch].some(c => canShareTeam(unit, c));
+        return carriesByArch[arch].some(c => serves(unit, c));
     }
 
-    return { canShareTeam, joinsToward, canFieldWith, carriesByArch, isCarry };
+    return { canShareTeam, couldShareTeam, serves, joinsToward, canFieldWith, carriesByArch, isCarry };
+}
+
+// Flex 2+ units join any pair that joins both ways, as the roster's FLEX does. [PULL-09]
+const PULL_FLEX_WEIGHT = 2;
+const isPullFlex = (u) => (u.flex ?? 0) >= PULL_FLEX_WEIGHT;
+function isLegalTrio(a, b, t) {
+    return isValidTeam(a, b, t)
+        || (isPullFlex(t) && isValidTeam(a, b))
+        || (isPullFlex(a) && isValidTeam(b, t))
+        || (isPullFlex(b) && isValidTeam(a, t));
+}
+
+// A card answers a gap; its ladder is the strength of each recommendation: how many of your open
+// gaps a unit fills, how large they are, how well a stunner or support fits your carries (Roxy over
+// Norma for Sunbringer), then resolved tier (tiershift: Severian plays T0). Two or more extra gaps
+// is `>>`; any other difference is `>`; otherwise an unordered rung `[A, B]`. [PULL-11]
+const LADDER_GAP_STEP = 40;
+const LADDER_FIT_STEP = 5;
+const ladderKey = (u, gapsFilled) => {
+    const e = { n: 0, size: 0, fit: 0, synergy: false, held: false, clash: false, ...gapsFilled.get(u.id) };
+    // A held codependent has not earned her tiershift; a clash costs a full tier. [PULL-11]
+    return { ...e, tier: (e.held ? u.tier : scoringTier(u)) + (e.clash ? 1 : 0) };
+};
+// A card's view: only gaps at least half its own size count, so a 20-point Sub-DPS slot
+// doesn't lift Norma over Dialyn on a 70-point stunner card. [PULL-11]
+function ladderView(gapsFilled, cardScore) {
+    const view = new Map();
+    for (const [id, e] of gapsFilled) {
+        const counted = (e.scores ?? []).filter(x => x >= cardScore / 2);
+        view.set(id, { ...e, n: counted.length, size: counted.reduce((a, b) => a + b, 0) });
+    }
+    return view;
+}
+// Half a tier for the clearly best fit on a stunner or support card (fit is a weak signal,
+// PULL-027), or a DPS with synergy to a unit you own (Sigrid with Norma). A clear fit joins the
+// rung at its new tier ([Dialyn, Norma, Ju Fufu] for Yixuan); a decisive one (LADDER_FIT_DECISIVE×
+// the next) or a synergy lift takes a rung of its own (Roxy for Sunbringer). [PULL-11]
+const LADDER_FIT_DECISIVE = 1.5;
+function fitVerdict(fits) {
+    const f = [...fits].sort((a, b) => b - a);
+    if (f.length < 2 || f[0] - f[1] < LADDER_FIT_STEP) return null;
+    return f[0] >= LADDER_FIT_DECISIVE * f[1] ? 'own' : 'merge';
+}
+function liftedUnits(units, gapsFilled) {
+    const lifted = new Map(units.filter(u => ladderKey(u, gapsFilled).synergy).map(u => [u.id, 'own']));
+    const fits = units.map(u => ladderKey(u, gapsFilled).fit);
+    const verdict = fitVerdict(fits);
+    if (verdict) {
+        const top = Math.max(...fits);
+        for (const u of units) if (ladderKey(u, gapsFilled).fit === top) lifted.set(u.id, verdict);
+    }
+    return lifted;
+}
+// Gap size only counts when clear-cut: bands open at the largest and close LADDER_GAP_STEP below.
+function sizeBands(units, gapsFilled) {
+    const band = new Map();
+    let top = null, i = -1;
+    for (const u of [...units].sort((a, b) => ladderKey(b, gapsFilled).size - ladderKey(a, gapsFilled).size)) {
+        const size = ladderKey(u, gapsFilled).size;
+        if (top === null || top - size >= LADDER_GAP_STEP) { top = size; i++; }
+        band.set(u.id, i);
+    }
+    return band;
+}
+// Order: open gaps filled, gap size (banded), then resolved tier with the lift. [PULL-11]
+function ladderSort(units, gapsFilled) {
+    const lifted = liftedUnits(units, gapsFilled), band = sizeBands(units, gapsFilled);
+    const k = (u) => ladderKey(u, gapsFilled);
+    const eff = (u) => k(u).tier - (lifted.has(u.id) ? 0.5 : 0);
+    const own = (u) => (lifted.get(u.id) === 'own' ? 1 : 0);
+    return [...units].sort((a, b) => k(a).held - k(b).held || k(b).n - k(a).n || band.get(a.id) - band.get(b.id)
+        || eff(a) - eff(b) || own(b) - own(a) || k(a).tier - k(b).tier);
+}
+function ladderRungs(units, gapsFilled = new Map()) {
+    const rungs = [];
+    const lifted = liftedUnits(units, gapsFilled), band = sizeBands(units, gapsFilled);
+    for (const u of ladderSort(units, gapsFilled)) {
+        const base = ladderKey(u, gapsFilled);
+        const k = { ...base, band: band.get(u.id), own: lifted.get(u.id) === 'own', tier: base.tier - (lifted.has(u.id) ? 0.5 : 0) };
+        const last = rungs.at(-1);
+        if (last && last.held === k.held && last.n === k.n && last.band === k.band && last.own === k.own
+            && last.tier === k.tier) last.units.push(u);
+        else rungs.push({ ...k, units: [u] });
+    }
+    // Nothing mechanical separates anyone: a void hunter or grandmaster goes first. [PULL-11]
+    if (rungs.length === 1) {
+        const titled = rungs[0].units.filter(isTitled), rest = rungs[0].units.filter(u => !isTitled(u));
+        if (titled.length && rest.length) return [{ units: titled }, { units: rest }];
+    }
+    return rungs;
+}
+function ladderOrder(units, gapsFilled = new Map()) {
+    return ladderRungs(units, gapsFilled).flatMap(r => r.units);
+}
+function gapLadder(units, gapsFilled = new Map()) {
+    return ladderRungs(units, gapsFilled).map((r, i) => {
+        const names = r.units.map(u => u.name);
+        const rung = names.length > 1 ? `[${names.join(', ')}]` : names[0];
+        return i === 0 ? rung : `> ${rung}`; // only `>`: users misread `>>`. [PULL-11]
+    }).join(' ');
+}
+
+// Two or more element lines become one: "You have no (optimal) DPS options for Ice, Fire, and
+// Physical content". "optimal" when any of them has only A-rank options. [PULL-13]
+const ELEMENT_NAMES = 'Ice|Fire|Electric|Ether|Physical|Wind';
+const NO_OPTIONS = new RegExp(`^You have no DPS options for (${ELEMENT_NAMES}) content$`);
+const ONLY_RANK = new RegExp(`^You have only .+ (${ELEMENT_NAMES}) DPS$`);
+function mergeElementLines(reasons) {
+    const hits = reasons.map((r, i) => ({ r, i, none: NO_OPTIONS.exec(r.reason)?.[1], weak: ONLY_RANK.exec(r.reason)?.[1] }))
+        .filter(h => h.none || h.weak);
+    if (hits.length < 2) return;
+    const els = [...hits.filter(h => h.none).map(h => h.none), ...hits.filter(h => h.weak).map(h => h.weak)];
+    const list = els.length === 2 ? els.join(' and ') : `${els.slice(0, -1).join(', ')}, and ${els.at(-1)}`;
+    const rank = (p) => ['Low', 'Medium', 'High'].indexOf(p);
+    const priority = hits.map(h => h.r.priority).reduce((b, p) => (rank(p) > rank(b) ? p : b));
+    const merged = { reason: `You have no ${hits.some(h => h.weak) ? 'optimal ' : ''}DPS options for ${list} content`, priority };
+    const first = hits[0].i;
+    for (const h of [...hits].reverse()) reasons.splice(h.i, 1);
+    reasons.splice(first, 0, merged);
 }
 
 // Defensive is the better assist: a defensive carry can stand in for an evasive one, not the
@@ -269,6 +427,8 @@ const mechanicDamageClass = (key) => {
 
 // Lightweight L4-style pairwise fit: how well supplier's buffs/debuffs/utility serve consumer.
 // Exported for test-recommendations.mjs; not part of the page-facing API.
+const ANOMALY_KIT_SWITCH_FIT = 20; // fit-scale twin of team-scorer.js ANOMALY_KIT_SWITCH [SCAL-08]
+
 export function mechanicsFitScore(supplier, consumer) {
     let score = 0;
     const cTags = consumer.tags;
@@ -308,6 +468,17 @@ export function mechanicsFitScore(supplier, consumer) {
         score += defW * 2;
     }
     if (w(sBuf.anomaly) > 0 && isAnoDPS) score += w(sBuf.anomaly) * 3;
+    // Kit switch: a non-anomaly DPS's `anomaly:<el>` need is met by any source of that element
+    // (Roxy's wind procs for Sigrid), paid flat as in the scorer. [SCAL-08]
+    if (!isAnoDPS) {
+        for (const [key, val] of Object.entries(cScaling)) {
+            if (!key.startsWith('anomaly:') || w(val) <= 0) continue;
+            const el = key.slice('anomaly:'.length);
+            const sources = w(supplier.mechanics?.utility?.[key]) > 0
+                || (!isLumenElement(supplier) && getEffectiveRoles(supplier).includes('anomaly') && getElement(supplier) === el);
+            if (sources) score += w(val) * ANOMALY_KIT_SWITCH_FIT;
+        }
+    }
     // Anomaly crit lands on a covered element's anomaly damage; lumen can morph to any. [BUFF-10]
     for (const [key, val] of Object.entries(sBuf)) {
         if (key !== 'anomaly-crit' && !key.startsWith('anomaly-crit:')) continue;
@@ -381,6 +552,15 @@ export function mechanicsFitScore(supplier, consumer) {
         const supplyDmg = w(sDamage[dmgType]);
         if (supplyDmg > 0 && dmgClass) score += supplyDmg * dw * 2;
     }
+
+    // An ultimate-damage buff (`buffs.ultimates`, Ju Fufu) lands on the consumer's ultimate damage,
+    // as the scorer prices it. Not an ultimate provision (NEED_KEYS above). [BUFF-13]
+    // Priced by frequency like the scorer: a double ultimate twice, a weak-only one half.
+    const hasUlt = Object.keys(cDamage).some(k => k.startsWith('ultimate') && w(cDamage[k]) > 0);
+    const ultWorth = !hasUlt ? 0
+        : (w(cDamage['ultimate:strong']) === 0 && w(cDamage['ultimate:weak']) > 0 ? 0.5 : 1)
+          * (w(cDamage['ultimate:double']) > 0 ? 2 : 1);
+    if (w(sBuf.ultimates) > 0) score += w(sBuf.ultimates) * ultWorth * 3;
 
     // No reactions context here, so gate vortex on consumer being anomaly as a proxy.
     if (w(sBuf.vortex) > 0 && isAnoDPS) {
@@ -490,7 +670,8 @@ export function checkTeamDependencies(candidate, ownedUnits, allUnits) {
             // Cap names — an anomaly-quantity need can match a dozen agents.
             notes.push({
                 text: `Needs ${providers.slice(0, 3).map(p => p.name).join(' or ')} to reach full potential`,
-                providers
+                providers,
+                scalingNeed: true // nothing owned supplies it at all [PULL-10]
             });
         }
     }
@@ -608,7 +789,7 @@ export function checkTeamDependencies(candidate, ownedUnits, allUnits) {
     }
 
     // Step 4: a damage-class buff the unit gives teammates needs a teammate who deals that
-    // damage, on some legal team. Partial only. [CODEP-05]
+    // damage, on some legal team. Partial only. [CODEP-06]
     if (validTeams.length > 0) {
         for (const [buffKey, spec] of Object.entries(candBuffs)) {
             const dmgClass = mechanicDamageClass(buffKey);
@@ -657,6 +838,46 @@ function predicateClauses(when) {
  * @returns {{ level, declared, tag, minCount, have, need, partner, second, better, blocked }}
  *          or null if the unit is not codependent.
  */
+// A carry whose declared codependent team names both teammates (Phoenix: a wind and a lumen
+// anomaly) leaves no stunner or support slot, so it drives no stunner or support gap. [CODEP-06]
+export function fillsOwnTeam(unit) {
+    if (!isCodependent(unit)) return false;
+    const spec = unit.mechanics.scaling.codependent;
+    if (!isConditionalSpec(spec)) return false;
+    const top = [...spec.cases].sort((a, b) => w(b.value) - w(a.value))[0];
+    const clauses = top?.when ? predicateClauses(top.when) : [];
+    const mates = clauses.reduce((n, c) => n + (c.hasUnit !== undefined ? 1 : 0)
+        + (c.countTag !== undefined ? Math.max(0, (c.minCount ?? 1) - 1) : 0), 0);
+    return mates >= 2;
+}
+
+// Does `mate` fill a slot of `carry`'s declared team (its top codependent case)? [CODEP-06]
+export function fitsDeclaredTeam(carry, mate) {
+    const spec = carry.mechanics?.scaling?.codependent;
+    if (!isConditionalSpec(spec)) return false;
+    const top = [...spec.cases].sort((a, b) => w(b.value) - w(a.value))[0];
+    return (top?.when ? predicateClauses(top.when) : [])
+        .some(c => evaluatePredicate(c, { team: [carry, mate], self: carry, consumer: null }));
+}
+
+// When every anomaly carry declares its whole team, a partner must be one it names:
+// Phoenix's is Velina, not Nangong, Vivian or Burnice. [CODEP-06]
+function declaredTeamFilter(carries) {
+    if (carries.length === 0 || !carries.every(fillsOwnTeam)) return () => true;
+    return (u) => carries.some(c => fitsDeclaredTeam(c, u));
+}
+
+// The owned carries a stunner or support is for: those worth building on (else any), minus
+// those whose declared team fills both slots. null when every such carry fills its own team,
+// [] when the roster has no carry at all. [PULL-09] [CODEP-06]
+function carriesNeedingSlots(legality) {
+    const every = DPS_ARCHETYPES.flatMap(a => legality.carriesByArch[a]);
+    const worthy = every.filter(isWorthBuildingOn);
+    const pool = worthy.length > 0 ? worthy : every;
+    const open = pool.filter(u => !fillsOwnTeam(u));
+    return pool.length > 0 && open.length === 0 ? null : open;
+}
+
 export function codependenceCeiling(candidate, ownedUnits, allUnits = []) {
     if (!isCodependent(candidate)) return null;
     const spec = candidate.mechanics.scaling.codependent;
@@ -714,8 +935,8 @@ function sortCandidates(units, ownedDPSUnits = []) {
         fitScores.set(candidate.id, totalFit);
     }
 
+    // Tier, then fit. A title earns no place in the order. [PULL-09]
     return [...units].sort((a, b) => {
-        if (isTitled(a) !== isTitled(b)) return isTitled(a) ? -1 : 1;
         if (a.tier !== b.tier) return a.tier - b.tier;
         const aFit = fitScores.get(a.id) || 0;
         const bFit = fitScores.get(b.id) || 0;
@@ -724,6 +945,8 @@ function sortCandidates(units, ownedDPSUnits = []) {
 }
 
 const SUPPORT_GOOD_FIT = 15;
+// Same proximity the synergy detector keeps close runners-up with.
+const SUPPORT_PROXIMITY = 0.5;
 
 /**
  * Run the full pull recommendation analysis.
@@ -761,7 +984,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         ...new Set([...ownedDPS.attack, ...ownedDPS.anomaly, ...ownedDPS.rupture, ...ownedDPS.armorer])
     ];
 
-    const legality = makeTeamLegality(ownedUnits);
+    const legality = makeTeamLegality(ownedUnits, allUnits);
     const dpsQuality = {};
     for (const arch of DPS_ARCHETYPES) {
         const primaryUnits = ownedDPS[arch].filter(legality.isCarry);
@@ -790,7 +1013,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
 
     const gaps = [];
     const unownedLimitedS = allUnits.filter(u =>
-        u.rank === 'S' && u.limited && !unitStates[u.id]?.owned
+        u.rank === 'S' && u.limited && !unitStates[u.id]?.owned && isPullCandidate(u)
     );
 
     const unitByName = {};
@@ -846,27 +1069,42 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         }
     }
 
-    detectCoverage((out, v, ov) => detectDPSGaps(out, v.dpsQuality, ownedDPS, unownedLimitedS, sortWithDPS, v));
+    // Story units (Pyrois) close a gap in time; their gaps say so. [GAP-10]
+    const storyUnits = allUnits.filter(u => acquiredBy(u, 'story') && !unitStates[u.id]?.owned && hasDPSRole(u));
+    detectCoverage((out, v, ov) => detectDPSGaps(out, v.dpsQuality, ownedDPS, unownedLimitedS, sortWithDPS, v, storyUnits));
     detectSupportGaps(gaps, ownedSupports, ownedDPS, dpsQuality, unownedLimitedS, legality);
     detectStunnerGap(gaps, stunnerQuality, ownedStunners, dpsQuality, unownedLimitedS, sortWithDPS, legality);
-    detectStunnerElementGap(gaps, ownedStunners, ownedByElement, elementQuality, unownedLimitedS, sortWithDPS, legality);
     detectSubdpsGap(gaps, dpsQuality, ownedSubdps, unownedLimitedS, sortWithDPS, ownedUnits);
     detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unownedLimitedS, dpsQuality, legality);
-    detectCoverage((out, v, ov) => detectElementGaps(out, v.elementQuality, ownedByElement, unownedLimitedS, sortWithDPS, v));
+    detectTeamCompletionGap(gaps, ownedUnits, unownedLimitedS, allUnits, legality);
+    detectCoverage((out, v, ov) => detectElementGaps(out, v.elementQuality, ownedByElement, unownedLimitedS, sortWithDPS, v, storyUnits));
     detectSynergies(gaps, ownedUnits, unownedLimitedS, unitByName, ownedByName, dpsQuality, elementQuality);
     detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality, elementQuality, unitGapScoreOverrides, legality);
-    detectCoverage((out, v, ov) => detectDepthGap(out, ownedDPS, v.dpsQuality, unownedLimitedS, sortWithDPS, v, ov));
-    detectBannerT0s(gaps, unownedLimitedS, opportunitySet);
+    detectCoverage((out, v, ov) => detectDepthGap(out, ownedDPS, v.dpsQuality, unownedLimitedS, sortWithDPS, v, ov, opportunitySet));
+    detectBannerT0s(gaps, unownedLimitedS, opportunityIds);
+    // With no premium support owned, a banner-T0 support you are already told to pull is listed
+    // on the support card too: Cecilia beside Robin for Sunbringer. [PULL-13]
+    const generalSupport = gaps.find(g => g.id === 'support');
+    if (generalSupport) {
+        for (const u of unownedLimitedS.filter(u => isBannerT0(u, opportunitySet) && !hasDPSRole(u)
+            && (u.tags.includes('support') || u.tags.includes('defense')))) {
+            if (!generalSupport.units.some(x => x.id === u.id)) generalSupport.units.push(u);
+        }
+    }
 
     // Remove (not just deprioritize) codependent units that can't form a team or activate
     // their buffs, or whose ceiling is 0 — see codependency-gating.md. Only the affected unit
     // is dropped; the rest of its gap card survives.
     const excludedIds = new Set();
     const ceilings = new Map(); // unitId → codependenceCeiling(), for codependent units
+    const dependencies = new Map(); // unitId → providers of an unmet team dependency
+    const fullyUnmet = new Set();   // a scaling need nothing owned supplies (Ye Shunguang's Sunna) [PULL-10]
     for (const candidate of unownedLimitedS) {
         if (!isCodependent(candidate)) continue;
         const dep = checkTeamDependencies(candidate, ownedUnits, allUnits);
         if (dep.cannotFormTeam || dep.cannotActivateBuffs) excludedIds.add(candidate.id);
+        if (dep.hasUnmetDependency) dependencies.set(candidate.id, dep.notes.flatMap(n => n.providers));
+        if (dep.notes.some(n => n.scalingNeed)) fullyUnmet.add(candidate.id);
         const ceiling = codependenceCeiling(candidate, ownedUnits, allUnits);
         ceilings.set(candidate.id, ceiling);
         if (ceiling.level === 0) excludedIds.add(candidate.id);
@@ -877,6 +1115,77 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
             if (gap.units) gap.units = gap.units.filter(u => !excludedIds.has(u.id));
         }
     }
+    // A free unit stays in an ordinary gap only as the best legal fit there for a carry worth
+    // building on: Robin for Claret. [PULL-09]
+    const worthyOwnedCarries = DPS_ARCHETYPES.flatMap(a => legality.carriesByArch[a]).filter(isWorthBuildingOn);
+    const bestFitInGap = (u, gap) => worthyOwnedCarries.some(c => {
+        if (!legality.serves(u, c)) return false;
+        const fit = mechanicsFitScore(u, c);
+        return fit >= SUPPORT_GOOD_FIT / 3 && gap.units.every(o => o.id === u.id
+            || !legality.serves(o, c) || mechanicsFitScore(o, c) <= fit);
+    });
+    for (const gap of gaps) {
+        if (!gap.units || PAIRING_GAP.test(gap.id)) continue;
+        // Completing an owned codependent's team is a strong mechanical reason: Zhao for Ye
+        // Shunguang without Sunna. Still never T1.5. [PULL-09]
+        gap.units = gap.units.filter(u => !isNarrowPull(u)
+            || (u.tier < NARROW_TIER && acquiredBy(u, 'free') && (gap.id === 'team-completion' || bestFitInGap(u, gap))));
+    }
+    for (let i = gaps.length - 1; i >= 0; i--) {
+        if (gaps[i].units && gaps[i].units.length === 0) gaps.splice(i, 1);
+    }
+
+    // A candidate held back only by a partner it lacks (an unmet dependency, or a ceiling that
+    // leaves it Low) is never rated above the best of those partners, and is not recommended
+    // when none of them is: Phoenix on Remielle + Vivian rides on Velina. No partners are
+    // offered for a unit you do not own. [PULL-10]
+    const missingPartners = new Map();
+    for (const [id, ceiling] of ceilings) {
+        if (excludedIds.has(id)) continue;
+        const lowCeiling = ceiling?.declared && CEILING_PRIORITY[ceiling.level] === 'Low';
+        // A declared spec replaces the deduced dependency, here as in unitPenalty. [CODEP-04]
+        const named = ceiling?.declared ? (lowCeiling ? ceiling.better : []) : (dependencies.get(id) ?? []);
+        const partners = [...new Set(named.map(b => b.id))].filter(pid => unownedLimitedS.some(u => u.id === pid));
+        // A deduced need with no partner owned: none of her team exists yet. [PULL-10]
+        if (partners.length > 0) missingPartners.set(id, { partners, noneOwned: !ceiling?.declared && fullyUnmet.has(id) });
+    }
+    // How many open gaps each candidate fills: pairings and the banner card are not gaps. [PULL-11]
+    const gapsFilled = new Map();
+    for (const gap of gaps) {
+        if (PAIRING_GAP.test(gap.id) || gap.id.startsWith('mech-synergy-') || gap.id === BANNER_T0_GAP_ID) continue;
+        for (const u of gap.units ?? []) {
+            const e = gapsFilled.get(u.id) ?? { n: 0, size: 0, scores: [] };
+            gapsFilled.set(u.id, { n: e.n + 1, size: e.size + gap.score, scores: [...e.scores, gap.score] });
+        }
+    }
+    // Held back by a missing partner (Phoenix without Velina): listed tier, below the unhindered.
+    // An anomaly carry sharing an element with an anomaly unit you own (Aria beside Vivian) makes
+    // no disorders with it: a full tier lower (Alice over Aria beside Vivian). [PULL-11]
+    const ownedAnomaly = ownedUnits.filter(o => o.tags.includes('anomaly') && isWorthBuildingOn(o));
+    for (const [id, e] of gapsFilled) {
+        const u = allUnits.find(x => x.id === id);
+        if (!u) continue;
+        e.held = missingPartners.has(id);
+        // Cleared by an owned partner of another element (Velina lets Aria skip Vivian); lumen morphs, so Remielle doesn't clear it.
+        e.clash = u.tags.includes('anomaly') && hasDPSRole(u) && ownedAnomaly.some(o => getElement(o) === getElement(u))
+            && !ownedAnomaly.some(o => getElement(o) !== getElement(u) && !isLumenElement(o));
+    }
+    // A DPS with synergy to a unit you own (a mech-synergy pairing). [PULL-11]
+    for (const gap of gaps) {
+        if (!gap.id.startsWith('mech-synergy-')) continue;
+        for (const u of gap.units ?? []) {
+            const e = gapsFilled.get(u.id);
+            if (e && hasDPSRole(u)) e.synergy = true;
+        }
+    }
+    // A stunner or support's fit to the carries you own; a DPS's coverage is its own. [PULL-11]
+    for (const [id, e] of gapsFilled) {
+        const u = allUnits.find(x => x.id === id);
+        if (!u || hasDPSRole(u)) continue;
+        e.fit = Math.max(0, ...worthyOwnedCarries.filter(c => legality.serves(u, c)).map(c => mechanicsFitScore(u, c)));
+    }
+    // The banner card is opportunity, not a gap: its units don't compete, so it has no ladder. [PULL-11]
+    for (const gap of gaps) if (gap.units?.length > 1 && gap.id !== BANNER_T0_GAP_ID) gap.ladder = gapLadder(gap.units, ladderView(gapsFilled, gap.score));
 
     for (const gap of gaps) {
         gap.rawScore = gap.score;
@@ -934,18 +1243,65 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         profile.contributions.sort((a, b) => b.unitScore - a.unitScore);
     }
 
-    // Group units by their primary gap — one display card per primary gap
-    const cardsByGapId = new Map(); // gapId → { gap, profiles: [] }
-    for (const profile of unitProfiles.values()) {
-        const { gap } = profile.contributions[0];
-        if (!cardsByGapId.has(gap.id)) {
-            cardsByGapId.set(gap.id, { gap, profiles: [] });
-        }
-        cardsByGapId.get(gap.id).profiles.push(profile);
+    // Cards are gaps, not units: a unit is listed on every categorical gap it fills (Claret
+    // under Armorer and Electric), because the gaps are what the player covers. A gap whose
+    // units all sit on a broader gap folds into it as a reason (Stunner Coverage into Premium
+    // Stunner, a banner T0 into its archetype). A pairing gap is a reason, and a card only for
+    // the units no other card lists. [PULL-13]
+    const isPairing = (g) => PAIRING_GAP.test(g.id) || g.id.startsWith('mech-synergy-');
+    const categorical = gaps.filter(g => !isPairing(g));
+    // Folding stays within one kind of gap: a stunner never folds into a partner card. [PULL-13]
+    const family = (g) => /^stunner/.test(g.id) ? 'stunner' : /^support/.test(g.id) ? 'support'
+        : /^(dps|depth)-/.test(g.id) ? `arch-${g.id.split('-')[1]}` // Attack Depth into Attack DPS, never into Electric
+        : /^(subdps-|anomaly-partner)/.test(g.id) ? 'partner' : g.id;
+    const holder = new Map(); // gapId → the gap it folds into
+    for (const g of categorical) {
+        const ids = new Set(g.units.map(u => u.id));
+        if (g.id === 'team-completion') continue; // its own pull, never a subset of coverage [CODEP-07]
+        if (g.id === BANNER_T0_GAP_ID) continue; // every banner T0 stays on it [PULL-06]
+        const wider = categorical.filter(h => h !== g && g.units.every(u => h.units.some(x => x.id === u.id))
+            && family(h) === family(g)
+            && (h.units.length > ids.size || h.score > g.score
+                || (h.score === g.score && gaps.indexOf(h) < gaps.indexOf(g))));
+        if (wider.length > 0) holder.set(g.id, wider.sort((x, y) => y.score - x.score)[0]);
+    }
+    const ownerOf = (g) => { let h = g; while (holder.has(h.id)) h = holder.get(h.id); return h; };
+    const cardsByGapId = new Map(); // gapId → { gap, profiles: [], cardScore }
+    const profileFor = (unitId, gap) => {
+        const p = unitProfiles.get(unitId);
+        // The unit's best standing among this gap and the gaps folded into it.
+        const here = p.contributions.find(c => c.gap === gap || ownerOf(c.gap) === gap && !isPairing(c.gap))
+            ?? { gap, unitScore: gap.score };
+        return { unit: p.unit, contributions: [here, ...p.contributions.filter(c => c !== here)] };
+    };
+    const listed = new Set();
+    for (const g of categorical) {
+        if (holder.has(g.id)) continue;
+        cardsByGapId.set(g.id, { gap: g, profiles: g.units.map(u => profileFor(u.id, g)) });
+        g.units.forEach(u => listed.add(u.id));
+    }
+    for (const g of gaps.filter(isPairing)) {
+        const own = g.units.filter(u => !listed.has(u.id));
+        if (own.length === 0) continue;
+        cardsByGapId.set(g.id, { gap: g, profiles: own.map(u => profileFor(u.id, g)) });
+        own.forEach(u => listed.add(u.id));
     }
     for (const card of cardsByGapId.values()) {
-        card.profiles.sort((a, b) => b.contributions[0].unitScore - a.contributions[0].unitScore);
-        card.cardScore = card.profiles[0].contributions[0].unitScore;
+        card.profiles.sort((x, y) => y.contributions[0].unitScore - x.contributions[0].unitScore);
+    }
+    // A folded gap stays its own card when the wider card would not show its units in its first
+    // five: Trigger as the electric stunner. [PULL-13]
+    for (const g of categorical.filter(g => holder.has(g.id))) {
+        const owner = cardsByGapId.get(ownerOf(g).id);
+        const top = new Set((owner?.profiles ?? []).slice(0, 5).map(p => p.unit.id));
+        if (g.units.every(u => top.has(u.id))) continue;
+        holder.delete(g.id);
+        cardsByGapId.set(g.id, { gap: g, profiles: g.units.map(u => profileFor(u.id, g))
+            .sort((x, y) => y.contributions[0].unitScore - x.contributions[0].unitScore) });
+    }
+    for (const card of cardsByGapId.values()) {
+        const folded = categorical.filter(g => holder.has(g.id) && ownerOf(g) === card.gap).map(g => g.score);
+        card.cardScore = Math.max(card.profiles[0].contributions[0].unitScore, ...folded);
     }
 
     // Refresh reasons to the units that ended up in each card, not the full detection group.
@@ -984,6 +1340,12 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         return PRIORITY_ORDER.indexOf(ceiling) > PRIORITY_ORDER.indexOf(current) ? ceiling : current;
     }
 
+    function critReaches(a, b) {
+        const el = getElement(a);
+        return [a, b].some(u => Object.entries(u.mechanics?.buffs || {})
+            .some(([k, v]) => w(v) > 0 && (k === 'anomaly-crit' || k === `anomaly-crit:${el}`)));
+    }
+
     function ceilingNotes(c) {
         const notes = [];
         if (c.level === 0) {
@@ -992,7 +1354,9 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
                 providers: []
             });
         } else {
-            if (c.blocked) {
+            // Display only: an anomaly-crit buff on their element (Jane's) can still make a reaction,
+            // so the engine doesn't claim there is none. The ceiling itself is unchanged. [CODEP-07]
+            if (c.blocked && !critReaches(c.partner, c.second)) {
                 // No providers, deliberately: formatDependencyReason substitutes a "more
                 // valuable pull with X" sentence whenever providers are present, which
                 // cannot express an element clash.
@@ -1007,7 +1371,8 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
                     text: c.tag
                         ? `Works with your ${c.partner.name}, but reaches full potential with ${names}`
                         : `Reaches full potential with ${names}`,
-                    providers: c.better
+                    providers: c.better,
+                    upgrade: true // a step up, not a requirement, unless it leaves the unit Low [PULL-10]
                 });
             }
         }
@@ -1047,10 +1412,14 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         return floor && PRIORITY_VALS[floor] > PRIORITY_VALS[current] ? floor : current;
     }
     // A unit with a team card is raised to its ceiling here, and capped at it by the penalty. [PULL-01]
+    const partnerCap = new Map(); // unitId → best verdict among its missing partners, or null [PULL-10]
     function unitVerdict(unit, basePriority) {
         const c = ceilings.get(unit.id);
         const floored = raiseTo(raiseTo(basePriority, bannerFloor(unit)), c?.tag ? CEILING_PRIORITY[c.level] : null);
-        return unitPenalty(unit, floored);
+        const judged = unitPenalty(unit, floored);
+        if (!partnerCap.has(unit.id) || judged.priority === null) return judged;
+        const cap = partnerCap.get(unit.id);
+        return { ...judged, priority: cap === null ? null : capPriority(judged.priority, cap) };
     }
 
     // Card priority = highest composite priority among its first five units
@@ -1063,13 +1432,29 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     // Each unit judged on its own, from the same steps the cards use, for every card — not just
     // the ones that make the list. The budget below turns these into relative verdicts. [PULL-05]
     const absoluteVerdicts = new Map();
-    for (const card of sortedCards) {
-        const cardPriority = cardPriorityOf(card);
-        card.profiles.forEach((profile, i) => {
-            const base = i < 5 ? cardPriority : getCompositePriority(profile);
-            const { priority } = unitVerdict(profile.unit, base);
-            if (priority) absoluteVerdicts.set(profile.unit.id, priority);
-        });
+    const judgeAll = () => {
+        absoluteVerdicts.clear();
+        for (const card of sortedCards) {
+            const cardPriority = cardPriorityOf(card);
+            card.profiles.forEach((profile, i) => {
+                const base = i < 5 ? cardPriority : getCompositePriority(profile);
+                const { priority } = unitVerdict(profile.unit, base);
+                const had = absoluteVerdicts.get(profile.unit.id);
+                if (priority && (!had || PRIORITY_VALS[priority] > PRIORITY_VALS[had])) absoluteVerdicts.set(profile.unit.id, priority);
+            });
+        }
+    };
+    judgeAll();
+    // Partners are judged on their own merits first, then cap their codependents. [PULL-10]
+    if (missingPartners.size > 0) {
+        for (const [id, { partners, noneOwned }] of missingPartners) {
+            const best = partners.map(p => absoluteVerdicts.get(p)).filter(Boolean)
+                .reduce((b, p) => (b === null || PRIORITY_VALS[p] > PRIORITY_VALS[b] ? p : b), null);
+            // Ye Shunguang with neither Sunna nor Zhao owned is not a pull, unless she is on a
+            // banner: that opportunity can drive later pulls. [PULL-10]
+            partnerCap.set(id, noneOwned && !opportunitySet.has(id) ? null : best);
+        }
+        judgeAll();
     }
 
     const teamCoverage = buildTeamCoverage(dpsQuality, ownedStunners, ownedSupports, legality);
@@ -1083,12 +1468,12 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         const arch = getPrimaryDPSArchetype(unit);
         if (arch) return [arch];
         return fieldedArchs.filter(a => legality.carriesByArch[a].some(c =>
-            legality.canShareTeam(unit, c) && mechanicsFitScore(unit, c) >= SUPPORT_GOOD_FIT));
+            legality.serves(unit, c) && mechanicsFitScore(unit, c) >= SUPPORT_GOOD_FIT));
     }
     function gapServes(gap, unit) {
         const m = gap.id.match(/^(?:dps|depth|support)-(\w+)(?::evasive)?$/);
         if (m && DPS_ARCHETYPES.includes(m[1])) return [m[1]];
-        if (gap.id === 'stunner' || gap.id === 'stunner-depth' || gap.id.startsWith('stunner-element-')) {
+        if (gap.id === 'stunner' || gap.id === 'stunner-depth') {
             const own = roleServes(unit);
             return gap.serves ? own.filter(a => gap.serves.includes(a)) : own;
         }
@@ -1108,9 +1493,25 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         unitServes.set(profile.unit.id, set);
     }
 
+    const ownedSynergyIds = new Set(gaps.filter(g => g.id.startsWith('mech-synergy-')).flatMap(g => (g.units ?? []).map(u => u.id)));
     const recommendations = [];
     for (const card of sortedCards) {
-        const cardProfiles = card.profiles.slice(0, 5);
+        // The first five recommended units by the card's ladder. A rung tied across the fifth slot
+        // continues only for units with synergy to one you own: Lighter beside Trigger for Soldier 11,
+        // not for a lone Severian. A dropped unit takes no slot. [PULL-11]
+        const recommendedProfiles = card.profiles.filter(p => absoluteVerdicts.has(p.unit.id));
+        const cardProfiles = card.gap.id === BANNER_T0_GAP_ID ? recommendedProfiles.slice(0, 5) : (() => {
+            const byId = new Map(recommendedProfiles.map(p => [p.unit.id, p]));
+            const shown = [];
+            for (const rung of ladderRungs(recommendedProfiles.map(p => p.unit), ladderView(gapsFilled, card.gap.score))) {
+                if (shown.length >= 5) break;
+                const room = 5 - shown.length;
+                rung.units.forEach((u, i) => { if (i < room || ownedSynergyIds.has(u.id)) shown.push(byId.get(u.id)); });
+            }
+            return shown;
+        })();
+        Object.defineProperty(card, '_shown', { value: new Set(cardProfiles.map(p => p.unit.id)), configurable: true });
+        if (cardProfiles.length === 0) continue;
         const cardUnits = cardProfiles.map(p => p.unit);
 
         const cardPriority = cardPriorityOf(card);
@@ -1145,18 +1546,57 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
                     }
                     mechSynergyByUnit.get(key).pairs.add(secGap.bestPairName);
                 } else if (!structuralReasons.has(secGap.id)) {
-                    structuralReasons.set(secGap.id, { reason: secGap.reason, priority: secGap.priority });
+                    // A card speaks for its own category: another category's reason belongs on that
+                    // category's card. Folded gaps, pairings and the banner card (which says why each
+                    // banner pull matters) keep theirs. [PULL-13]
+                    // An element line helps an archetype card you already play: with a fire anomaly
+                    // carry, "no Ice DPS" says why Miyabi over Alice. With none, it is noise.
+                    const cardArch = /^(dps|depth)-(\w+)$/.exec(card.gap.id)?.[2];
+                    const elementHelps = secGap.id.startsWith('element-') && !!cardArch
+                        && (legality.carriesByArch[cardArch] ?? []).some(c => isWorthBuildingOn(c) && !isBeneathMention(c));
+                    const ownCategory = ownerOf(secGap) === card.gap || isPairing(secGap)
+                        || card.gap.id === BANNER_T0_GAP_ID || elementHelps;
+                    if (!ownCategory) continue;
+                    const text = secGap.plainReason ?? secGap.reason;
+                    // One line per sentence: never the card's own reason, never twice.
+                    if (text === displayReason || [...structuralReasons.values()].some(e => e.reason === text)) continue;
+                    structuralReasons.set(secGap.id, { reason: text, priority: secGap.priority });
                 }
             }
         }
 
         // Format mech-synergy entries: one sentence per unit, listing all pairs
         const additionalReasons = [];
+        // One line per owned partner set: "Cecilia, Sunna and Astra have mechanical synergy with your Severian".
+        const byPairs = new Map(); // owned partners → { names, priority }
         for (const [unitName, { pairs, priority }] of mechSynergyByUnit) {
-            const pairList = [...pairs];
-            const reason = pairList.length === 1
-                ? `${unitName} has mechanical synergy with your ${pairList[0]}`
-                : `${unitName} has mechanical synergy with some of your existing units: ${pairList.join(', ')}`;
+            const key = [...pairs].join(', ');
+            if (!byPairs.has(key)) byPairs.set(key, { pairs: [...pairs], names: [], priority });
+            const e = byPairs.get(key);
+            e.names.push(unitName);
+            if ((GAP_PRIORITY_RANK[priority] ?? 0) > (GAP_PRIORITY_RANK[e.priority] ?? 0)) e.priority = priority;
+        }
+        const andList = (xs) => xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
+        // Strongest first; a clear-cut fit difference is said, not left to the ladder. [PULL-11]
+        const fitTo = (name, pairs) => {
+            const u = allUnits.find(x => x.name === name);
+            return Math.max(0, ...pairs.map(p => ownedUnits.find(o => o.name === p)).filter(Boolean)
+                .map(o => mechanicsFitScore(u, o)));
+        };
+        for (const { pairs, names, priority } of byPairs.values()) {
+            // Groups follow the card's ladder: names on its top rung, then the rest in ladder order. [PULL-11]
+            const rungs = ladderRungs(cardProfiles.map(p => p.unit), ladderView(gapsFilled, card.gap.score));
+            const rungOf = new Map(rungs.flatMap((r, i) => r.units.map(u => [u.name, i])));
+            const pos = new Map(rungs.flatMap(r => r.units).map((u, i) => [u.name, i]));
+            const sorted = [...names].sort((x, y) => (pos.get(x) ?? 99) - (pos.get(y) ?? 99));
+            const firstRung = Math.min(...sorted.map(n => rungOf.get(n) ?? 99));
+            const lead = sorted.filter(n => (rungOf.get(n) ?? 99) === firstRung);
+            const rest = sorted.filter(n => !lead.includes(n));
+            const groups = [{ names: lead }, ...(rest.length ? [{ names: rest }] : [])];
+            const verb = (xs) => (xs.length === 1 ? 'has' : 'have');
+            const reason = groups.length === 1
+                ? `${andList(groups[0].names)} ${verb(groups[0].names)} mechanical synergy with your ${andList(pairs)}`
+                : `${andList(groups[0].names)} ${verb(groups[0].names)} the strongest mechanical synergy with your ${andList(pairs)}, then ${groups.slice(1).map(g => andList(g.names)).join(', then ')}`;
             additionalReasons.push({ reason, priority });
         }
         for (const entry of structuralReasons.values()) {
@@ -1166,40 +1606,84 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
             .sort((a, b) => (GAP_PRIORITY_RANK[b.priority] ?? 0) - (GAP_PRIORITY_RANK[a.priority] ?? 0));
         additionalReasons.splice(3); // cap at 3 entries per card
 
-        // Each penalized group splits off as its own unit-titled recommendation.
-        const groups = new Map(); // priority (or 'null') → { priority, profiles, notes }
+        // One card per gap. A penalized unit stays on it with its own verdict and its note; the
+        // card ranks as its best unit. Ye Shunguang shares the attack card. [PULL-02]
+        const kept = [];
+        const notes = [];
         for (const profile of cardProfiles) {
-            const { priority, notes } = unitVerdict(profile.unit, cardPriority);
-            const key = String(priority);
-            if (!groups.has(key)) groups.set(key, { priority, profiles: [], notes: null });
-            const g = groups.get(key);
-            g.profiles.push(profile);
-            if (notes && !g.notes) g.notes = notes;
+            const judged = unitVerdict(profile.unit, cardPriority);
+            const unitNotes = judged.notes;
+            // A unit with a verdict anywhere stays listed on every gap it fills, Low at worst. [PULL-13]
+            const priority = judged.priority ?? (absoluteVerdicts.has(profile.unit.id) ? 'Low' : null);
+            if (priority === null) continue;   // dropped out of the list entirely
+            kept.push({ profile, priority });
+            for (const n of unitNotes ?? []) notes.push({ ...n, unit: { id: profile.unit.id, name: profile.unit.name } });
         }
-
-        for (const group of groups.values()) {
-            if (group.priority === null) continue;   // dropped out of the list entirely
-            const groupUnits = group.profiles.map(p => p.unit);
-            const split = group.priority !== cardPriority;
-            const rec = {
-                priority: group.priority,
-                title: split ? groupUnits.map(u => u.name).join(', ') : displayTitle,
-                reason: displayReason,
-                additionalReasons: split ? [] : additionalReasons,
-                score: group.profiles[0].contributions[0].unitScore,
-                rawScore: card.gap.rawScore ?? card.gap.score,
-                units: groupUnits
-            };
-            if (group.notes) rec.teamDependencyNotes = group.notes;
-            Object.defineProperty(rec, '_card', { value: card, enumerable: false });
-            recommendations.push(rec);
+        if (kept.length === 0) continue;
+        mergeElementLines(additionalReasons);
+        // Suggested in ladder order, so the two never disagree. [PULL-11]
+        const isBannerCard = card.gap.id === BANNER_T0_GAP_ID;
+        const units = isBannerCard ? kept.map(k => k.profile.unit) : ladderOrder(kept.map(k => k.profile.unit), ladderView(gapsFilled, card.gap.score));
+        const rec = {
+            priority: kept.map(k => k.priority).reduce((b, p) => (PRIORITY_VALS[p] > PRIORITY_VALS[b] ? p : b)),
+            title: displayTitle,
+            reason: displayReason,
+            additionalReasons,
+            score: kept[0].profile.contributions[0].unitScore,
+            rawScore: card.gap.rawScore ?? card.gap.score,
+            units
+        };
+        if (notes.length) rec.teamDependencyNotes = notes;
+        if (units.length > 1 && !isBannerCard) rec.ladder = gapLadder(units, ladderView(gapsFilled, card.gap.score)); // [PULL-11]
+        // A unit below the top rung because an owned carry already covers its element says so:
+        // "Yidhari provides sufficient Ice coverage, so other attack agents are recommended before Sigrid". [PULL-11]
+        const archOfCard = /^(?:dps|depth)-(\w+)$/.exec(card.gap.id)?.[1];
+        if (archOfCard && rec.ladder) {
+            const held = new Map(); // owned cover → units held back
+            const rungs = ladderRungs(units, ladderView(gapsFilled, card.gap.score));
+            const rungOf = new Map(rungs.flatMap((r, i) => r.units.map(u => [u.id, i])));
+            units.forEach((u) => {
+                const above = units.filter(a => rungOf.get(a.id) < rungOf.get(u.id));
+                // Only when tier doesn't explain it, and the element really is covered (no open gap).
+                if (!above.some(a => scoringTier(a) >= scoringTier(u))) return;
+                const el = getElement(u);
+                if (gaps.some(g => g.id === `element-${el}`)) return;
+                const cover = ownedUnits.find(o => o.id !== u.id && hasDPSRole(o) && isWorthBuildingOn(o) && getElement(o) === el);
+                if (!cover || !el) return;
+                if (!held.has(cover)) held.set(cover, { El: el[0].toUpperCase() + el.slice(1), names: [] });
+                held.get(cover).names.push(u.name);
+            });
+            for (const [cover, { El, names }] of held) {
+                const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+                // Anomaly and crit coverage only partly stand in for each other: "some", not "sufficient".
+                const crossFamily = (getPrimaryDPSArchetype(cover) === 'anomaly') !== (archOfCard === 'anomaly');
+                additionalReasons.push({ reason: `${cover.name} provides ${crossFamily ? 'some' : 'sufficient'} ${El} coverage, so other ${archOfCard} agents are recommended before ${list}`, priority: rec.priority });
+            }
+            // An anomaly carry sharing an owned anomaly unit's element sits below a lower tier and says why:
+            // "Aria shares Vivian's Ether element, so they trigger no disorders together — Alice is recommended before her". [PULL-11]
+            const heldNames = new Set([...held.values()].flatMap(h => h.names));
+            for (const u of units) {
+                if (!gapsFilled.get(u.id)?.clash || heldNames.has(u.name)) continue;
+                const passed = units.filter(a => rungOf.get(a.id) < rungOf.get(u.id) && scoringTier(a) > scoringTier(u));
+                if (!passed.length) continue;
+                const el = getElement(u);
+                const mates = ownedUnits.filter(o => o.tags.includes('anomaly') && isWorthBuildingOn(o) && getElement(o) === el).map(o => o.name);
+                const join = (xs) => xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
+                const El = el[0].toUpperCase() + el.slice(1);
+                additionalReasons.push({ reason: `${u.name} shares ${join(mates)}'s ${El} element, so they trigger no disorders together — ${join(passed.map(a => a.name))} ${passed.length === 1 ? 'is' : 'are'} recommended before ${u.name}`, priority: rec.priority });
+            }
         }
+        Object.defineProperty(rec, '_card', { value: card, enumerable: false });
+        recommendations.push(rec);
     }
 
     // Priority budget: rank every entry the way a player would choose pulls, then let only the
     // first few keep High or Medium. Demotes, never promotes. [PULL-08]
     const picked = new Set();
-    const freshOf = (serves) => [...serves].filter(a => !picked.has(a) && a !== narrowArch);
+    // An archetype you already field with a carry worth building on is depth, not fresh coverage:
+    // Kafka adds nothing new beside Miyabi. [PULL-08]
+    const fielded = new Set(DPS_ARCHETYPES.filter(a => legality.carriesByArch[a].some(isWorthBuildingOn)));
+    const freshOf = (serves) => [...serves].filter(a => !picked.has(a) && a !== narrowArch && !fielded.has(a));
     const isPullable = (u) => opportunitySet.has(u.id);
     const servesOf = (u) => [...(unitServes.get(u.id) ?? [])];
     const compareKeys = (a, b) => {
@@ -1207,15 +1691,30 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         return 0;
     };
     // An entry is a set of alternatives you'd pull one of, so it ranks as its best unit.
+    // A stunner or support slot nobody has filled yet is fresh coverage, like an archetype. [PULL-13]
+    const slotOf = (rec) => /^stunner/.test(rec._card.gap.id) ? ['slot:stunner']
+        : /^support-/.test(rec._card.gap.id) ? ['slot:support'] : [];
     const unitRankKey = (u, rec) => {
-        const serves = servesOf(u);
+        const serves = [...servesOf(u), ...slotOf(rec)];
         const fresh = freshOf(serves);
         const narrowOnly = !!narrowArch && serves.length > 0 && serves.every(a => a === narrowArch);
         const bannerT0 = isBannerT0(u, opportunitySet) && absoluteVerdicts.get(u.id) === 'High';
-        return [bannerT0 ? 1 : 0, narrowOnly ? 0 : 1, fresh.length > 0 ? 1 : 0, isPullable(u) ? 1 : 0,
+        // A banner lifts a unit only when it brings fresh coverage. [PULL-08]
+        return [bannerT0 ? 1 : 0, narrowOnly ? 0 : 1, fresh.length > 0 ? 1 : 0, fresh.length > 0 && isPullable(u) ? 1 : 0,
             fresh.length, rec.score, -u.tier];
     };
-    const rankKey = (rec) => rec.units.map(u => unitRankKey(u, rec)).sort(compareKeys)[0];
+    // A card ranks by the units an earlier pick has not already placed: a duplicate listing is
+    // there to show the gap, not to win a second budget slot. [PULL-13]
+    const rankKey = (rec) => {
+        // A banner T0 with an entry of her own is ranked there, not by every card that lists her.
+        const bannerCard = cardsByGapId.get(BANNER_T0_GAP_ID);
+        const ownEntry = (u) => rec._card.gap.id !== BANNER_T0_GAP_ID && !!bannerCard?.gap.units.some(x => x.id === u.id);
+        const fresh = rec.units.filter(u => !unitVerdicts.has(u.id) && !ownEntry(u));
+        const pool = fresh.length > 0 ? fresh : rec.units;
+        // Completing an owned codependent's team outranks everything. [CODEP-07]
+        const completes = rec._card.gap.id === 'team-completion' ? 1 : 0;
+        return [completes, fresh.length > 0 ? 1 : 0, ...pool.map(u => unitRankKey(u, rec)).sort(compareKeys)[0]];
+    };
 
     // How a unit compares with its entry's lead: same fresh coverage, same availability. [PULL-08]
     const unitStanding = (u) => {
@@ -1239,7 +1738,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         // Alternatives that match the lead keep the entry's priority; the rest sit one level lower.
         const standings = new Map(rec.units.map(u => [u.id, unitStanding(u)]));
         const lead = [...rec.units].sort((a, b) => compareKeys(unitRankKey(a, rec), unitRankKey(b, rec)))[0];
-        rec.serves = servesOf(lead);
+        rec.serves = [...servesOf(lead), ...slotOf(rec)];
         const leadStanding = standings.get(lead.id);
         const matchesLead = (u) => sameStanding(standings.get(u.id), leadStanding);
         rec.units = [...rec.units.filter(matchesLead), ...rec.units.filter(u => !matchesLead(u))];
@@ -1263,10 +1762,12 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         for (const u of rec.units) {
             if (!unitVerdicts.has(u.id)) unitVerdicts.set(u.id, verdictFor(u));
         }
-        // Profiles past a card's first five are not shown; they follow the card's first entry.
+        // Shown in ladder order; the banner card in banner order. [PULL-11]
+        rec.units = rec._card.gap.id === BANNER_T0_GAP_ID ? rec._card.gap.units.filter(u => rec.units.includes(u)) : ladderOrder(rec.units, ladderView(gapsFilled, rec._card.gap.score));
+        // Profiles the card does not show follow its first entry.
         if (!rec._card._budgeted) {
             Object.defineProperty(rec._card, '_budgeted', { value: true });
-            for (const profile of rec._card.profiles.slice(5)) {
+            for (const profile of rec._card.profiles.filter(p => !rec._card._shown?.has(p.unit.id))) {
                 const u = profile.unit;
                 if (!absoluteVerdicts.has(u.id) || unitVerdicts.has(u.id)) continue;
                 standings.set(u.id, unitStanding(u));
@@ -1309,7 +1810,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     };
 }
 
-function detectDPSGaps(gaps, dpsQuality, ownedDPS, unownedLimitedS, sortCandidatesFn, legality) {
+function detectDPSGaps(gaps, dpsQuality, ownedDPS, unownedLimitedS, sortCandidatesFn, legality, storyUnits = []) {
     for (const arch of DPS_ARCHETYPES) {
         const quality = dpsQuality[arch];
         if (quality >= 75) continue;
@@ -1323,26 +1824,29 @@ function detectDPSGaps(gaps, dpsQuality, ownedDPS, unownedLimitedS, sortCandidat
 
         const hasSubdpsOnly = quality === 0 && ownedDPS[arch].some(u => !legality.isCarry(u));
         const primaryCount = ownedDPS[arch].filter(legality.isCarry).length;
-        const reason = hasSubdpsOnly
+        const noneWorthNaming = ownedDPS[arch].filter(legality.isCarry).every(isBeneathMention);
+        const reason = storyPrefix(storyUnits.filter(u => getPrimaryDPSArchetype(u) === arch), hasSubdpsOnly
             ? `You have ${arch} sub-DPS agents but no primary ${arch} DPS to lead your teams`
             : quality === 0
             ? `You have no ${arch} DPS at all`
+            : noneWorthNaming
+            ? `You have only ${rankWords(ownedDPS[arch].filter(legality.isCarry))} ${arch} DPS`
             : quality <= 25
             ? `Your ${arch} DPS coverage is very weak — a premium ${arch} DPS would be a major upgrade`
             : !hasAnySRank
             ? `Your ${arch} coverage relies entirely on A-rank options — a premium DPS would be a significant upgrade`
             : quality <= 40
-            ? `Your best ${arch} option is borderline — a premium DPS would be a major improvement`
+            ? `${weakCarryPhrase(ownedDPS[arch].filter(legality.isCarry), arch) ?? `Your ${arch} DPS coverage is thin`} — a premium DPS would be a major improvement`
             : primaryCount <= 1
             ? `Your ${arch} options are limited to a single primary DPS — more options would give team-building flexibility`
-            : `You have decent ${arch} coverage, but a premium option would strengthen your roster`;
+            : `You have decent ${arch} coverage, but a premium option would strengthen your roster`);
 
         const candidates = sortCandidatesFn(
             unownedLimitedS.filter(u => getPrimaryDPSArchetype(u) === arch && !isSubdps(u))
         );
 
         if (candidates.length > 0) {
-            gaps.push({ id: `dps-${arch}`, title: `${capitalize(arch)} DPS`, reason, score, units: candidates });
+            gaps.push({ id: `dps-${arch}`, title: `${capitalize(arch)} DPS`, reason: String(reason), plainReason: reason.plain, score, units: candidates });
         }
     }
 }
@@ -1354,13 +1858,32 @@ function detectSupportGaps(gaps, ownedSupports, ownedDPS, dpsQuality, unownedLim
     );
     if (supportCandidates.length === 0) return;
 
-    // General gap: no premium support at all
+    // General gap: no premium support at all. Per carry, a candidate must be legal beside it and
+    // within SUPPORT_PROXIMITY of the best fit there: Lucia alone for Yixuan, "any of the above"
+    // for Zhu Yuan. Carries worth building on decide, if there are any. [PULL-07] [PULL-09]
     if (ownedLimitedSupports.length === 0) {
+        const carries = carriesNeedingSlots(legality);
+        if (carries === null) return;
+        const bestFit = new Map();
+        for (const carry of carries) {
+            const legal = supportCandidates
+                .filter(c => legality.serves(c, carry))
+                .map(c => ({ c, fit: mechanicsFitScore(c, carry) }));
+            const top = Math.max(0, ...legal.map(x => x.fit));
+            for (const { c, fit } of legal) {
+                if (fit < top * SUPPORT_PROXIMITY) continue;
+                bestFit.set(c.id, Math.max(bestFit.get(c.id) ?? 0, fit));
+            }
+        }
+        const units = carries.length === 0 ? [...supportCandidates]
+            : supportCandidates.filter(c => bestFit.has(c.id));
+        units.sort((a, b) => a.tier - b.tier || (bestFit.get(b.id) ?? 0) - (bestFit.get(a.id) ?? 0));
+        if (units.length === 0) return;
         gaps.push({
             id: 'support', title: 'Premium Support',
             reason: 'Your roster has no premium supports — a strong support multiplies your existing DPS significantly',
             score: 80,
-            units: [...supportCandidates].sort((a, b) => a.tier - b.tier)
+            units
         });
         return;
     }
@@ -1372,13 +1895,16 @@ function detectSupportGaps(gaps, ownedSupports, ownedDPS, dpsQuality, unownedLim
     for (const arch of DPS_ARCHETYPES) {
         if (dpsQuality[arch] <= 0) continue;
 
-        const primaryUnits = ownedDPS[arch].filter(legality.isCarry);
+        const primaryUnits = ownedDPS[arch].filter(u => legality.isCarry(u) && isWorthBuildingOn(u) && !fillsOwnTeam(u));
         if (primaryUnits.length === 0) continue;
         const bestDPS = primaryUnits.reduce((best, u) => u.tier < best.tier ? u : best);
         // Legal teams with this carry, not join tags alone — Sunna reaches anomaly through Nangong. [PULL-07]
-        const canJoinArchetype = (unit) => legality.canShareTeam(unit, bestDPS);
+        const canJoinArchetype = (unit) => legality.serves(unit, bestDPS);
 
-        const archCompatibleOwned = ownedLimitedSupports.filter(s => canJoinArchetype(s));
+        // An owned support covers only its intended archetypes; flex lets it be offered, not
+        // stand in: Yuzuha is no attack support for coverage. [PULL-07]
+        const archCompatibleOwned = ownedLimitedSupports.filter(s => canJoinArchetype(s)
+            && (s.mechanics?.archetypes?.intended ?? [arch]).includes(arch));
         const bestOwnedFit = archCompatibleOwned.reduce(
             (max, s) => Math.max(max, mechanicsFitScore(s, bestDPS)), 0
         );
@@ -1423,13 +1949,22 @@ function detectStunnerGap(gaps, stunnerQuality, ownedStunners, dpsQuality, unown
     const ownedLimitedStunners = ownedStunners.filter(u => u.rank === 'S' && u.limited);
     const limitedStunnerCount = ownedLimitedStunners.length;
 
+    // A candidate must be able to stun for a carry you own: one worth building on if there is
+    // one [PULL-09], otherwise any. With no carry at all, anyone can. [PULL-07]
+    const ownedCarries = carriesNeedingSlots(legality);
+    if (ownedCarries === null) return;
+    const stunsForRoster = (u) => ownedCarries.length === 0 || ownedCarries.some(c => legality.serves(u, c));
+
     // A limited stunner only covers the team types it can legally join. [PULL-07]
     const PLAYED_QUALITY = 40;
-    const played = DPS_ARCHETYPES.filter(a => dpsQuality[a] >= PLAYED_QUALITY);
-    const uncovered = played.filter(a => !ownedLimitedStunners.some(s => legality.canFieldWith(s, a)));
+    // Team types whose carries leave a stunner slot; Phoenix's team has none. [CODEP-06]
+    const fieldsFor = (u, a) => legality.carriesByArch[a].some(c => !fillsOwnTeam(c) && legality.serves(u, c));
+    const played = DPS_ARCHETYPES.filter(a => dpsQuality[a] >= PLAYED_QUALITY
+        && legality.carriesByArch[a].some(c => !fillsOwnTeam(c)));
+    const uncovered = played.filter(a => !ownedLimitedStunners.some(s => fieldsFor(s, a)));
 
     if (limitedStunnerCount > 0 && uncovered.length > 0) {
-        const fallback = ownedStunners.filter(s => uncovered.some(a => legality.canFieldWith(s, a)));
+        const fallback = ownedStunners.filter(s => uncovered.some(a => fieldsFor(s, a)));
         const fallbackBest = getBestTier(fallback);
         const fallbackQuality = fallbackBest !== null ? tierToQuality(fallbackBest) : 0;
         const score = fallbackQuality <= 10 ? 70 :
@@ -1438,9 +1973,14 @@ function detectStunnerGap(gaps, stunnerQuality, ownedStunners, dpsQuality, unown
         const names = ownedLimitedStunners.map(u => u.name);
         const nameList = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
         const archList = uncovered.length === 1 ? uncovered[0] : `${uncovered.slice(0, -1).join(', ')} or ${uncovered.at(-1)}`;
-        const reason = `Your limited stunner${names.length === 1 ? '' : 's'} ${nameList} can't join your ${archList} teams — a premium stunner for those would greatly strengthen them`;
+        // "Can't join" only when no legal team exists with what you own; Nangong beside Sunna can
+        // join an attack team, she just doesn't cover it. [PULL-07]
+        const joinsAtAll = uncovered.some(a => ownedLimitedStunners.some(st =>
+            legality.carriesByArch[a].some(c => legality.canShareTeam(st, c))));
+        const verb = joinsAtAll ? `${names.length === 1 ? "isn't" : "aren't"} enough coverage for` : "can't join";
+        const reason = `Your limited stunner${names.length === 1 ? '' : 's'} ${nameList} ${verb} your ${archList} teams — a premium stunner for those would greatly strengthen them`;
         const candidates = sortCandidatesFn(unownedLimitedS.filter(u =>
-            u.tags.includes('stun') && uncovered.some(a => legality.canFieldWith(u, a))
+            u.tags.includes('stun') && uncovered.some(a => fieldsFor(u, a))
         ));
         if (candidates.length > 0) {
             gaps.push({ id: 'stunner', title: 'Premium Stunner', reason, score, units: candidates, serves: uncovered });
@@ -1454,14 +1994,14 @@ function detectStunnerGap(gaps, stunnerQuality, ownedStunners, dpsQuality, unown
                       stunnerQuality <= 40 ? 45 : 35;
 
         const reason = stunnerQuality <= 10
-            ? 'You have no premium stunners — only A-rank options'
+            ? 'No stunner on your roster can anchor a team — your carries deal their biggest damage in stun windows'
             : stunnerQuality <= 25
-            ? 'Your best stunner is a lower-tier standard S-rank — an upgrade would greatly strengthen your teams'
+            ? `Your best stunner is ${describeUnit(bestOf(ownedStunners))} — an upgrade would greatly strengthen your teams`
             : stunnerQuality <= 40
             ? 'Your stunner options are limited — a premium stunner would improve team flexibility'
             : 'You have standard stunner options but no limited S-rank — a premium stunner would add flexibility for tougher content';
 
-        const candidates = sortCandidatesFn(unownedLimitedS.filter(u => u.tags.includes('stun')));
+        const candidates = sortCandidatesFn(unownedLimitedS.filter(u => u.tags.includes('stun') && stunsForRoster(u)));
         if (candidates.length > 0) {
             gaps.push({ id: 'stunner', title: 'Premium Stunner', reason, score, units: candidates });
         }
@@ -1471,7 +2011,7 @@ function detectStunnerGap(gaps, stunnerQuality, ownedStunners, dpsQuality, unown
         if (dpsQuality.attack >= 75 && (dpsQuality.rupture >= 75 || dpsQuality.armorer >= 75)) score = 60;
 
         const reason = 'You only have one limited stunner — a second option would give flexibility across different team compositions';
-        const candidates = sortCandidatesFn(unownedLimitedS.filter(u => u.tags.includes('stun')));
+        const candidates = sortCandidatesFn(unownedLimitedS.filter(u => u.tags.includes('stun') && stunsForRoster(u)));
         if (candidates.length > 0) {
             gaps.push({ id: 'stunner-depth', title: 'Stunner Coverage', reason, score, units: candidates });
         }
@@ -1489,8 +2029,11 @@ function detectSubdpsGap(gaps, dpsQuality, ownedSubdps, unownedLimitedS, sortCan
     const anomBest = getBestTier(ownedSubdps.anomaly.filter(u => isReactionPartner(u)));
     const anomSubdpsQuality = anomBest !== null ? tierToQuality(anomBest) : 0;
     if (dpsQuality.anomaly >= 50) {
+        const anomalyCarries = ownedUnits.filter(u => getPrimaryDPSArchetype(u) === 'anomaly'
+            && !isSubdps(u, ownedUnits) && !isLumenElement(u));
+        const declared = declaredTeamFilter(anomalyCarries);
         const candidates = sortCandidatesFn(
-            unownedLimitedS.filter(u => isSubdps(u, ownedUnits) && isReactionPartner(u))
+            unownedLimitedS.filter(u => isSubdps(u, ownedUnits) && isReactionPartner(u) && declared(u))
         );
         const weak = anomSubdpsQuality < 40;
         const outclassed = isOutclassed(anomBest, getBestTier(candidates));
@@ -1533,6 +2076,80 @@ function detectSubdpsGap(gaps, dpsQuality, ownedSubdps, unownedLimitedS, sortCan
     }
 }
 
+// An owned carry whose declared codependent team is one pull from complete: Velina for an owned
+// Phoenix + Remielle. The pull that turns an owned unit on outranks any coverage gap. [CODEP-07]
+// Pseudo-role sub-DPS and nothing else (Vivian, Velina); Remielle also supports.
+function isPureSubdps(unit) {
+    const roles = unit.mechanics?.pseudoRole;
+    return Array.isArray(roles) && roles.length > 0 && roles.every(e => (typeof e === 'string' ? e : e?.role) === 'subdps');
+}
+
+export function detectTeamCompletionGap(gaps, ownedUnits, unownedLimitedS, allUnits = ownedUnits, legality = makeTeamLegality(ownedUnits, allUnits)) {
+    // One legality rule [PULL-07]; never a T1.5, so the sentence names only who the card lists. [PULL-09]
+    const canComplete = (u, carry) => u.tier < NARROW_TIER && legality.serves(u, carry);
+    const topValue = (unit, team) => {
+        const spec = unit.mechanics.scaling.codependent;
+        return Math.max(...spec.cases.filter(c => !c.when
+            || evaluatePredicate(c.when, { team, self: unit, consumer: null })).map(c => w(c.value)));
+    };
+    const completes = new Map(); // candidate id → { unit, carries: Map(carryName → mateName) }
+    let lift = 0;
+    for (const carry of ownedUnits) {
+        if (!isCodependent(carry) || !isWorthBuildingOn(carry) || !hasDPSRole(carry)) continue;
+        // A plain-number codependent (Ye Shunguang) names no cases: her partners are whoever
+        // supplies the need no owned unit does (Sunna or Zhao). One pull completes her. [CODEP-07]
+        if (!isConditionalSpec(carry.mechanics.scaling.codependent)) {
+            const others = ownedUnits.filter(u => u.id !== carry.id);
+            const dep = checkTeamDependencies(carry, others, allUnits);
+            if (!dep.hasUnmetDependency) continue;
+            const providers = new Set(dep.notes.flatMap(n => n.providers.map(p => p.id)));
+            for (const u of unownedLimitedS.filter(u => providers.has(u.id) && canComplete(u, carry))) {
+                const mate = others.find(a => isValidTeam(carry, a, u));
+                if (!mate) continue;
+                if (!completes.has(u.id)) completes.set(u.id, { unit: u, carries: new Map() });
+                completes.get(u.id).carries.set(carry.name, null); // her partner, not a mate, completes her
+                lift = Math.max(lift, w(carry.mechanics.scaling.codependent));
+            }
+            continue;
+        }
+        const top = Math.max(...carry.mechanics.scaling.codependent.cases.map(c => w(c.value)));
+        const mates = ownedUnits.filter(u => u.id !== carry.id);
+        let current = 0;
+        for (const a of mates) for (const b of mates) {
+            if (a.id < b.id && isValidTeam(carry, a, b)) current = Math.max(current, topValue(carry, [carry, a, b]));
+        }
+        if (current >= top) continue;
+        for (const u of unownedLimitedS.filter(u => canComplete(u, carry))) {
+            // Two pure sub-DPS make no recommendable team: Velina/Remielle/Vivian. [CODEP-07]
+            const mate = mates.find(a => !(isPureSubdps(a) && isPureSubdps(u)) && isValidTeam(carry, a, u) && topValue(carry, [carry, a, u]) === top);
+            if (!mate) continue;
+            if (!completes.has(u.id)) completes.set(u.id, { unit: u, carries: new Map() });
+            completes.get(u.id).carries.set(carry.name, mate.name);
+            lift = Math.max(lift, top - current);
+        }
+    }
+    if (completes.size === 0) return;
+    const entries = [...completes.values()];
+    const carryNames = [...new Set(entries.flatMap(e => [...e.carries.keys()]))];
+    const first = entries[0];
+    const [carryName, mateName] = [...first.carries.entries()][0];
+    const team = !mateName ? carryName : first.carries.has(mateName) ? `${carryName} + ${mateName}` : `${carryName} and ${mateName}`;
+    const names = entries.map(e => e.unit.name);
+    // Past two candidates the ladder lists them; the sentence names what they share. [CODEP-07]
+    const roleOf = (u) => (hasDPSRole(u) && getPrimaryDPSArchetype(u) ? `${getPrimaryDPSArchetype(u)} DPS`
+        : u.tags.includes('stun') ? 'stunner' : u.tags.includes('support') ? 'support' : null);
+    const roles = [...new Set(entries.map(e => roleOf(e.unit)))];
+    const who = names.length <= 2 ? names.join(' or ')
+        : roles.length <= 2 && !roles.includes(null) ? `${/^[aeiou]/.test(roles[0]) ? 'An' : 'A'} ${roles.join(' or ')}` : 'One more pull';
+    gaps.push({
+        id: 'team-completion',
+        title: `Completes your ${carryNames.join(' + ')} team`,
+        reason: `${who} completes your ${team} team — ${carryNames.join(' and ')} ${carryNames.length === 1 ? 'is' : 'are'} far below full strength until then`,
+        score: lift >= 2 ? 90 : 70,
+        units: entries.map(e => e.unit)
+    });
+}
+
 function detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unownedLimitedS, dpsQuality, legality) {
     const primaryAnomalyOwned = ownedDPS.anomaly.filter(legality.isCarry);
     if (primaryAnomalyOwned.length === 0) return;
@@ -1556,22 +2173,18 @@ function detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unowne
 
     // Only check disorder coverage for non-lumen primary anomaly DPS
     if (nonLumenPrimary.length > 0) {
+        const declared = declaredTeamFilter(nonLumenPrimary);
         const candidates = unownedLimitedS
             .filter(u => {
-                if (isLumenElement(u)) return false;
+                if (isLumenElement(u) || !declared(u)) return false;
                 const isAnoSubdps = isSubdps(u) && isReactionPartner(u);
                 const pr = u.mechanics?.pseudoRole;
                 const isPseudoAnomaly = Array.isArray(pr) && pr.some(entry => (typeof entry === 'string' ? entry : entry?.role) === 'anomaly') && !isSubdps(u);
-                return isAnoSubdps || isPseudoAnomaly;
+                if (!(isAnoSubdps || isPseudoAnomaly)) return false;
+                // A partner of the carry's own element has nothing to react with. [GAP-02]
+                return nonLumenPrimary.some(dps => getDisorderElement(dps) !== getDisorderElement(u));
             })
-            .sort((a, b) => {
-                const aEl = getDisorderElement(a);
-                const bEl = getDisorderElement(b);
-                const aDiffers = nonLumenPrimary.some(dps => getDisorderElement(dps) !== aEl) ? 1 : 0;
-                const bDiffers = nonLumenPrimary.some(dps => getDisorderElement(dps) !== bEl) ? 1 : 0;
-                if (aDiffers !== bDiffers) return bDiffers - aDiffers;
-                return a.tier - b.tier;
-            });
+            .sort((a, b) => a.tier - b.tier);
 
         const covering = disorderPartners.filter(partner =>
             (partner.tier != null ? tierToQuality(partner.tier) : 0) >= PARTNER_QUALITY_THRESHOLD &&
@@ -1624,7 +2237,40 @@ function detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unowne
     // Refringe benefits are emergent from scoring. No lumen-specific gap needed.
 }
 
-function detectElementGaps(gaps, elementQuality, ownedByElement, unownedLimitedS, sortCandidatesFn, legality) {
+// T3 and below (the starter A-ranks every player owns) never count as coverage in words. [GAP-10]
+const isBeneathMention = (unit) => unit.tier >= 3;
+
+// "Until you acquire Pyrois through the story, you have no …". [GAP-10]
+// The plain reason is kept for other cards, where the story unit is beside the point. [GAP-10]
+function storyPrefix(storyUnits, reason) {
+    if (storyUnits.length === 0 || !/^You have (no|only) /.test(reason)) return reason;
+    const names = storyUnits.map(u => u.name).join(' or ');
+    const out = new String(`Until you acquire ${names} through the story, y${reason.slice(1)}`);
+    out.plain = reason;
+    return out;
+}
+
+// Truthful about units beneath mention without naming them: "A-rank", "standard S-rank".
+function rankWords(units) {
+    const kinds = new Set(units.map(u => u.rank === 'A' ? 'A-rank' : u.limited ? 'limited S-rank' : 'standard S-rank'));
+    return [...kinds].join(' and ');
+}
+const bestOf = (units) => [...units].sort((a, b) => a.tier - b.tier)[0];
+const describeUnit = (u) => u ? `${u.name} (${u.rank === 'A' ? 'A-rank' : u.limited ? 'limited S-rank' : 'standard S-rank'}, T${u.tier})` : 'weak';
+
+// How weak an owned best carry is, in words that match its tier: "borderline" is T2–T2.5 only;
+// below that the unit is named as far below the meta. [GAP-10]
+function weakCarryPhrase(carries, label) {
+    const best = carries.filter(u => !isBeneathMention(u)).sort((a, b) => a.tier - b.tier)[0];
+    if (!best) return null;
+    if (best.tier >= 2 && best.tier <= 2.5) return `Your ${label} DPS is borderline (${best.name}, T${best.tier})`;
+    if (best.tier > 2.5) return carries.length > 1
+        ? `Your ${label} DPS options are all far below the meta (best: ${best.name}, T${best.tier})`
+        : `Your only ${label} DPS, ${best.name} (T${best.tier}), is far below the meta`;
+    return null;
+}
+
+function detectElementGaps(gaps, elementQuality, ownedByElement, unownedLimitedS, sortCandidatesFn, legality, storyUnits = []) {
     for (const el of ELEMENTS) {
         // Lumen agents deal a teammate's element via Attribute Mutation — there is no
         // "lumen elemental damage" and no boss has lumen weakness, so the gap is meaningless.
@@ -1654,17 +2300,22 @@ function detectElementGaps(gaps, elementQuality, ownedByElement, unownedLimitedS
 
         // Element quality counts primary carries only, so say which kind of zero this is. [GAP-01]
         const hasSubdpsOnly = quality === 0 && (ownedByElement[el] || []).some(u => !legality.isCarry(u));
-        const reason = hasSubdpsOnly
+        const elCarries = (ownedByElement[el] || []).filter(u => legality.isCarry(u) && hasDPSRole(u));
+        const reason = storyPrefix(storyUnits.filter(u => getUnitElement(u) === el), hasSubdpsOnly
             ? `You have ${capitalize(el)} sub-DPS agents but no primary ${capitalize(el)} DPS to lead your teams`
             : quality === 0
             ? `You have no DPS options for ${capitalize(el)} content`
-            : `Your ${capitalize(el)} DPS is borderline — a premium option would significantly improve coverage`;
+            : elCarries.every(isBeneathMention)
+            ? `You have only ${rankWords(elCarries)} ${capitalize(el)} DPS`
+            : `${weakCarryPhrase(elCarries, capitalize(el))
+                ?? `Your ${capitalize(el)} DPS coverage is thin`} — a premium option would significantly improve coverage`);
 
         if (candidates.length > 0) {
             gaps.push({
                 id: `element-${el}`,
                 title: `${capitalize(el)} DPS`,
-                reason,
+                reason: String(reason),
+                plainReason: reason.plain,
                 score,
                 units: candidates
             });
@@ -1672,43 +2323,18 @@ function detectElementGaps(gaps, elementQuality, ownedByElement, unownedLimitedS
     }
 }
 
-function detectStunnerElementGap(gaps, ownedStunners, ownedByElement, elementQuality, unownedLimitedS, sortCandidatesFn, legality) {
-    const ownedLimitedStunners = ownedStunners.filter(u => u.rank === 'S' && u.limited);
-
-    for (const el of ELEMENTS) {
-        if (el === 'lumen') continue;
-        if (elementQuality[el] < 55) continue;
-
-        // Only a stunner who can join one of your carries of this element counts. [PULL-07]
-        const elCarries = ownedByElement[el].filter(legality.isCarry);
-        const joinsElCarry = (s) => elCarries.some(c => legality.canShareTeam(s, c));
-        if (ownedLimitedStunners.some(s => getUnitElement(s) === el && joinsElCarry(s))) continue;
-
-        const candidates = sortCandidatesFn(
-            unownedLimitedS.filter(u => u.tags.includes('stun') && getUnitElement(u) === el && joinsElCarry(u))
-        );
-        if (candidates.length === 0) continue;
-
-        const score = elementQuality[el] >= 95 ? 50 : 40;
-        gaps.push({
-            id: `stunner-element-${el}`,
-            title: `${capitalize(el)} Stunner`,
-            reason: `You have no limited ${capitalize(el)} stunner — a premium option would strengthen your ${capitalize(el)} team flexibility`,
-            score,
-            units: candidates
-        });
-    }
-}
+// No element stunner gap: a stunner is chosen by archetype (Dialyn for attack and rupture,
+// Nangong for anomaly), not by element. [PULL-07]
 
 function detectSynergies(gaps, ownedUnits, unownedLimitedS, unitByName, ownedByName, dpsQuality, elementQuality) {
     const rawSynergies = [];
 
     for (const unit of ownedUnits) {
-        if (unit.rank !== 'S') continue;
+        if (unit.rank !== 'S' || !isWorthBuildingOn(unit)) continue;
         if (!unit.synergy?.units?.length) continue;
         for (const partnerName of unit.synergy.units) {
             const partner = unitByName[partnerName];
-            if (!partner || !partner.limited || partner.rank !== 'S') continue;
+            if (!partner || !partner.limited || partner.rank !== 'S' || !isPullCandidate(partner)) continue;
             if (ownedByName[partner.name]) continue;
             rawSynergies.push({
                 recommended: partner,
@@ -1723,7 +2349,7 @@ function detectSynergies(gaps, ownedUnits, unownedLimitedS, unitByName, ownedByN
         if (!unit.synergy?.units?.length) continue;
         for (const partnerName of unit.synergy.units) {
             const partner = ownedByName[partnerName];
-            if (!partner || partner.rank !== 'S') continue;
+            if (!partner || partner.rank !== 'S' || !isWorthBuildingOn(partner)) continue;
             rawSynergies.push({
                 recommended: unit,
                 ownedPartner: partner,
@@ -1823,7 +2449,7 @@ function detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality
         tierToQuality(u.tier ?? 4) >= MIN_PAIR_QUALITY
     );
     const ownedSRankNonDPS = ownedUnits.filter(u =>
-        u.rank === 'S' && !hasDPSRole(u) &&
+        u.rank === 'S' && !hasDPSRole(u) && isWorthBuildingOn(u) &&
         (u.tags.includes('support') || u.tags.includes('defense') || u.tags.includes('stun'))
     );
 
@@ -1862,7 +2488,8 @@ function detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality
             (Array.isArray(candidate.mechanics?.pseudoRole) &&
              candidate.mechanics.pseudoRole.some(e => (typeof e === 'string' ? e : e?.role) === 'support'))
         );
-        const targets = isDPSCandidate ? ownedSRankNonDPS : ownedSRankDPS;
+        // A supplier is pitched to the roster's carries, not to a DPS playing sub-DPS. [GAP-05]
+        const targets = isDPSCandidate ? ownedSRankNonDPS : ownedSRankDPS.filter(u => legality.isCarry(u) && !fillsOwnTeam(u)); // [CODEP-06]
 
         // Quality gate: skip DPS candidates whose archetype+element are already well-covered
         // Lumen DPS skip the element quality check — they don't deal lumen damage
@@ -1880,6 +2507,15 @@ function detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality
             // Join-compatibility gate: skip pairs where the two units can't coexist on a team
             // The recommended unit must join its partner, directly or through a third. [PULL-07]
             if (!legality.joinsToward(candidate, owned)) continue;
+            // A sub-DPS pairs only with carries of an archetype it backs: Velina is no
+            // partner for Severian. [GAP-05]
+            if (!isDPSCandidate && hasDPSRole(candidate)) {
+                // A conditional sub-DPS role must switch on in this roster: Cissia needs a
+                // second electric attacker. [GAP-05]
+                if (!isSubdps(candidate, [owned])) continue;
+                const arch = legality.isCarry(owned) ? getPrimaryDPSArchetype(owned) : null;
+                if (arch && !subdpsArchetypes(candidate).includes(arch)) continue;
+            }
 
             const fit = isDPSCandidate
                 ? mechanicsFitScore(owned, candidate)
@@ -1901,13 +2537,22 @@ function detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality
 
         // Also check this candidate as a supplier to owned DPS, over a broader pool (no
         // MIN_PAIR_QUALITY gate) — a hybrid supplier like Remielle benefits every anomaly
-        // teammate equally, however low-tier.
+        // teammate equally, down to T1.5. [PULL-09]
         if (isHybridSupplier) {
             const hybridTargets = ownedUnits.filter(u =>
-                u.rank === 'S' && hasDPSRole(u)
+                u.rank === 'S' && hasDPSRole(u) && isWorthBuildingOn(u)
             );
+            const pr = candidate.mechanics?.pseudoRole;
+            const roleOn = owned => !Array.isArray(pr) || pr.every(e => typeof e === 'string' || !e?.when)
+                || pr.some(e => typeof e !== 'string'
+                    && evaluatePredicate(e.when, { team: [candidate, owned], self: candidate, consumer: null }));
             for (const owned of hybridTargets) {
                 if (!legality.joinsToward(candidate, owned)) continue; // [PULL-07]
+                // Same rule as a sub-DPS: its role must switch on beside this carry, and only for
+                // carries of an archetype it backs (Cissia is no partner for Claret). [GAP-05]
+                if (!roleOn(owned)) continue;
+                const ownedArch = legality.isCarry(owned) ? getPrimaryDPSArchetype(owned) : null;
+                if (ownedArch && !subdpsArchetypes(candidate).includes(ownedArch)) continue;
                 const fit = mechanicsFitScore(candidate, owned);
                 if (fit < 15) continue;
                 const pairScore = Math.min(45, Math.round(fit * 2.5));
@@ -2013,20 +2658,24 @@ function isBannerT0(unit, opportunitySet) {
     return unit.tier === 0 && opportunitySet.has(unit.id);
 }
 
-// One entry per unit: two banner T0s are separate pulls, not alternatives. [PULL-06]
-function detectBannerT0s(gaps, unownedLimitedS, opportunitySet) {
-    for (const unit of unownedLimitedS.filter(u => isBannerT0(u, opportunitySet))) {
-        gaps.push({
-            id: `${BANNER_T0_GAP_ID}:${unit.id}`,
-            title: 'Top-Tier Banner Agent',
-            reason: 'A T0 agent on a current or upcoming banner — a strong pull for almost any roster that can field them',
-            score: 70,
-            units: [unit]
-        });
-    }
+// One card lists every banner T0, in banner order; it never folds into a coverage card. [PULL-06]
+function detectBannerT0s(gaps, unownedLimitedS, opportunityIds) {
+    const opportunitySet = new Set(opportunityIds);
+    const units = unownedLimitedS.filter(u => isBannerT0(u, opportunitySet))
+        .sort((a, b) => opportunityIds.indexOf(a.id) - opportunityIds.indexOf(b.id));
+    if (units.length === 0) return;
+    gaps.push({
+        id: BANNER_T0_GAP_ID,
+        title: 'Top-Tier Banner Agent',
+        reason: 'A T0 agent on a current or upcoming banner — a strong pull for almost any roster that can field them',
+        score: 70,
+        units
+    });
 }
 
-function detectDepthGap(gaps, ownedDPS, dpsQuality, unownedLimitedS, sortCandidatesFn, legality, scoreOverrides) {
+const TITLED_PITCH = 'Void hunters and grandmasters tend to have significant power and longevity relative to other units, and are worth picking up when you have the opportunity';
+
+function detectDepthGap(gaps, ownedDPS, dpsQuality, unownedLimitedS, sortCandidatesFn, legality, scoreOverrides, opportunitySet = new Set()) {
     for (const arch of DPS_ARCHETYPES) {
         const primaryOwned = ownedDPS[arch].filter(u => u.rank === 'S' && u.limited && legality.isCarry(u));
 
@@ -2038,7 +2687,8 @@ function detectDepthGap(gaps, ownedDPS, dpsQuality, unownedLimitedS, sortCandida
 
         // Titled T0s bypass the quality/count gates — see coverage-and-gaps.md#gap-detectors. The
         // bypass is theirs alone; everyone else must pass the gates. [GAP-08]
-        const titled = candidates.filter(u => isTitled(u) && u.tier === 0);
+        // Only one you can pull now: off-banner, a title is just tier and coverage. [GAP-08]
+        const titled = candidates.filter(u => isTitled(u) && u.tier === 0 && opportunitySet.has(u.id));
         const gated = dpsQuality[arch] >= 75 && primaryOwned.length === 1;
         if (titled.length === 0 && !gated) continue;
 
@@ -2048,7 +2698,7 @@ function detectDepthGap(gaps, ownedDPS, dpsQuality, unownedLimitedS, sortCandida
             for (const u of candidates) if (!titled.includes(u)) scoreOverrides.set(`${u.id}:${id}`, 30);
         }
         const reason = hasTitledT0
-            ? `A titled ${arch} unit would unlock entirely new team compositions and fundamentally expand your ${arch} options`
+            ? TITLED_PITCH // fires only for a titled T0 on a banner [GAP-08]
             : `You only have one premium ${arch} DPS — a second option would give flexibility across different team compositions`;
 
         gaps.push({

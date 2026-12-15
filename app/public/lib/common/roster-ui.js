@@ -47,7 +47,7 @@ let _options = {
  * @param {Function} opts.onStateChange - Callback when roster state changes (for page-specific saves)
  * @param {Function} opts.shareUrlGenerator - Custom (unitStates, allUnits) => string; defaults to generateShareUrl
  * @param {string} opts.shareTitle - Title passed to the native share sheet (default 'My ZZZ roster')
- * @param {string[]} opts.lockedUnits - Unit IDs that are force-owned and non-toggleable
+ * @param {string[]|'initial'} opts.lockedUnits - Unit IDs that are force-owned and non-toggleable, or 'initial'
  * @param {boolean} opts.collapseKnownRoster - Start collapsed when a saved or shared roster exists;
  *        the drawer's open state on this page is then not persisted to other pages
  */
@@ -83,6 +83,10 @@ export async function initRoster(opts = {}) {
     initializeUnitStates();
     loadRosterState();
 
+    // 'initial' locks the units every player starts with (acquisition "initial").
+    if (_options.lockedUnits === 'initial') {
+        _options.lockedUnits = allUnits.filter(u => (u.acquisition ?? []).includes('initial')).map(u => u.id);
+    }
     for (const lockedId of _options.lockedUnits) {
         if (unitStates[lockedId]) {
             unitStates[lockedId].owned = true;
@@ -136,7 +140,7 @@ function initializeUnitStates() {
         if (!unitStates[unit.id]) {
             const isAvailable = unit.available !== false;
             //exclude Pyrois by default because he is only available for people who have sufficiently advanced the story
-            const defaultOwned = isAvailable && (unit.rank === 'A' || (unit.rank === 'S' && !unit.limited && unit.id !== 'pyrois'));
+            const defaultOwned = isAvailable && (unit.rank === 'A' || (unit.rank === 'S' && !unit.limited && !(unit.acquisition ?? []).includes('story')));
             const defaultUniversal = defaultOwned && getDefaultUniversal(unit);
             unitStates[unit.id] = {
                 owned: defaultOwned,

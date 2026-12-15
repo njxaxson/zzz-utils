@@ -27,20 +27,19 @@ have an ether anomaly carry.
 ## Gap detectors
 
 Each detector emits a gap with a title, a reason, a score and a candidate list drawn from
-unowned limited S-ranks.
+unowned limited S-ranks that [can be a pull](who-is-a-pull.md) [PULL-09].
 
 | Detector | Looks for |
 |----|----|
 | DPS by archetype | A missing or weak carry in one of the four archetypes |
-| Support | A missing or weak support |
-| Stunner (premium and depth) | Both quality and quantity — and a limited stunner who can't join some team type you play ([PULL-07](pull-engine.md#pull-07-who-can-play-together-is-decided-by-legal-teams)) |
-| Stunner element | A stunner of an element the roster lacks |
+| Support | A missing or weak support. An owned support covers only its `archetypes.intended`; flex 2+ lets it be offered, never counted (Yuzuha is no attack coverage, TEST 69 (e)) |
+| Stunner (premium and depth) | Both quality and quantity — and a limited stunner who can't join some team type you play; by archetype, never element ([PULL-07](pull-engine.md#pull-07-who-can-play-together-is-decided-by-legal-teams)) |
 | Sub-DPS | An anomaly carry with no reaction partner ([GAP-02](#gap-02-a-reaction-partner-must-be-able-to-react)) |
 | Anomaly partner | A partner to complete [reactions](../concepts/anomaly-reactions.md) |
 | Element coverage | An element with no carry |
 | Named synergies | `synergy.units` relationships the roster can nearly complete |
 | Mechanical synergies | Fit found through [`mechanicsFitScore`](mechanics-fit-score.md) |
-| Depth | Fires for **titled T0 carries regardless of archetype quality**; other carries only through the quality gate ([GAP-08](#gap-08-the-titled-t0-depth-bypass-belongs-to-the-titled-unit)) |
+| Depth | Fires for **titled T0 carries on a banner regardless of archetype quality**; other carries only through the quality gate ([GAP-08](#gap-08-the-titled-t0-depth-bypass-belongs-to-the-titled-unit)) |
 | Banner T0 | A T0 on the current or upcoming banners ([PULL-06](cards-and-priority.md#pull-06-the-banner-t0-floor)) |
 | Ladder team | The team a laddered codependent completes ([partner ladder](partner-ladder.md)) |
 
@@ -80,6 +79,8 @@ disorder, or a vortex when wind. **Role does not matter** — Jane Doe and Yanag
 on-field carries and disorder together fine. Lumen has no anomaly gauge, so Remielle never is
 one. The two gaps ask different questions:
 
+A partner candidate of every anomaly carry's own element is not listed at all.
+
 * **Reaction partner** — can your anomaly carries react at all? Any agent of another element
   counts, carries included; a lone carry is never her own partner.
 * **Sub-DPS** — is there an off-field partner? Two reacting carries is workable but not peak, so
@@ -99,7 +100,10 @@ Promeia / Remielle / Velina 630).
 archetypes in its `join`. This catches stunners with an unconditional `subdps` pseudoRole and no
 archetype tag: Roxy backs attack, armorer and rupture; Norma attack and rupture. Neither joins
 anomaly, so neither enters the reaction-partner check. Unowned, both are attack sub-DPS gap
-candidates.
+candidates. A sub-DPS (or hybrid supplier) makes a synergy claim only for an owned carry of an
+archetype it backs, and only if its conditional role switches on beside that carry: Velina is no
+partner for Severian, Cissia none for Claret or Sigrid. Suppliers are pitched to carries, never
+to a DPS playing sub-DPS in this roster.
 
 ### [GAP-06] A filled slot is still a gap when the candidate is far ahead
 
@@ -107,7 +111,8 @@ Both anomaly detectors fire at full score when the slot is below quality 40, and
 the best unowned candidate is `UPGRADE_TIERS` = 1.5 tiers ahead of the best owned sub-DPS (or
 covering partner). This stops Grace (T1.5, quality 40, only good at P6 beside Velina) holding the
 slot shut: Grace against Velina T0 meets it; Burnice or Jane Doe at T1 do not. **1.5 is fitted,
-not derived.** Intended consequences: Yanagi beside Miyabi gets the upgrade gap too, and on Aria,
+not derived.** Intended consequences: a pullable T1 sub-DPS beside Miyabi gets the upgrade gap too (TEST 4
+pins it with a pullable Yanagi; the real one is loss-pool, [PULL-09]), and on Aria,
 Jane Doe, Yanagi and Grace only the sub-DPS gap opens, because Aria T0.5 covers the partner gap.
 Pinned by recommendations TEST 2.
 
@@ -149,8 +154,9 @@ owned Velina change, and for the coverage gaps a promotion is further limited by
 
 ### [GAP-08] The titled-T0 Depth bypass belongs to the titled unit
 
-The Depth gap skips its quality and count gates when a titled T0 carry is available, because that
-unit changes what teams are possible. The bypass lists titled T0s only, and does not fire when
+The Depth gap skips its quality and count gates when a titled T0 carry is on a current or upcoming
+banner: a unit with a long shelf life you can pull now. Off-banner, a title is only tier and
+coverage, so the unit competes in its ordinary gaps (TEST 69 (c), (g)). The bypass lists titled T0s only, and does not fire when
 codependency gating removed the titled unit. Other candidates join the card only if the normal
 gate passes (quality ≥ 75 and a single premium carry), at that gate's score of 30, through
 `unitGapScoreOverrides` — otherwise Phoenix and Aria ride Miyabi's bypass, and Harumasa and Zhu

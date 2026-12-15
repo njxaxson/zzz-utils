@@ -5,6 +5,7 @@ priority: medium
 area: pull
 status: open
 opened: 2026-12-14
+closed: 2026-12-15
 tags: [PULL-04, PULL-07]
 related: [PULL-016-HIGH-community-review-eight-pull-recommendations-read-as-wrong.md]
 ---
@@ -62,4 +63,6 @@ include attack?
 
 ## Resolution
 
--
+Fix in place; open until the owner verifies it.
+
+A sub-DPS candidate makes a mechanical-synergy claim only for an owned carry of an archetype it backs ([GAP-05] in `detectMechanicalSynergies`). Velina backs anomaly, so Severian's wind passive no longer pitches her. TEST 56 passes. The Remielle reason is still not shown: it is a team value no pairwise fit sees. Owner ruling: the rule is right. Teams rarely cross archetypes; monoshock does, and is not good enough to drive recommendations.

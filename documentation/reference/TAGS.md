@@ -176,6 +176,8 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[CODEP-03]` | `../recommendations/codependency-gating.md` | A declared partner requirement is read by the pull engine only |
 | `[CODEP-04]` | `../recommendations/codependency-gating.md` | A codependent value is a priority ceiling |
 | `[CODEP-05]` | `../recommendations/codependency-gating.md` | A damage-class buff needs a consumer |
+| `[CODEP-06]` | `../recommendations/codependency-gating.md` | A carry whose declared team is full wants no stunner or support |
+| `[CODEP-07]` | `../recommendations/gap-cards.md` | A pull that completes an owned codependent's team comes first |
 | `[PULL-01]` | `../recommendations/partner-ladder.md` | The team card in `pull-engine.js` |
 | `[PRED-01]` | `../data-model/predicates.md` | `optional` — a conditional buff that is allowed not to fire |
 | `[PRED-02]` | `../data-model/predicates.md` | `allOf`, `othersDisorder`, and two-pass role activation |
@@ -217,10 +219,16 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[GAP-07]` | `../recommendations/coverage-and-gaps.md` | An owned carry is judged against the teams the roster can field |
 | `[GAP-08]` | `../recommendations/coverage-and-gaps.md` | The titled-T0 Depth bypass belongs to the titled unit |
 | `[GAP-09]` | `../recommendations/coverage-and-gaps.md` | A promoted carry only stands in for a candidate it could replace |
+| `[GAP-10]` | `../recommendations/gap-cards.md` | Weak-coverage words match the tier of the unit you own |
 | `[PULL-05]` | `../recommendations/cards-and-priority.md` | `unitVerdicts` is the only verdict source |
 | `[PULL-06]` | `../recommendations/cards-and-priority.md` | The banner-T0 floor |
 | `[PULL-07]` | `../recommendations/pull-engine.md` | Who can play together is decided by legal teams |
 | `[PULL-08]` | `../recommendations/cards-and-priority.md` | The priority budget, and the roster it was built from |
+| `[PULL-09]` | `../recommendations/who-is-a-pull.md` | Never a pull, narrow pulls, and who suggestions are built on |
+| `[PULL-10]` | `../recommendations/codependency-gating.md` | A codependent pull is capped by its partner, never sold with one |
+| `[PULL-11]` | `../recommendations/cards-and-priority.md` | A gap's ladder |
+| `[PULL-12]` | `../recommendations/scenario-tables.md` | One row per roster, and checks every row must pass |
+| `[PULL-13]` | `../recommendations/gap-cards.md` | Cards are gaps, and a unit is listed on every gap it fills |
 | `[CAL-01]` | `../engine/calibration.md` | The synthetic neutral boss is not in the fitting corpus |
 | `[CAL-02]` | `../engine/calibration.md` | Archetype pooling, and why the map is checked separately |
 | `[CAL-03]` | `../engine/calibration.md` | `MIN_SELF_ANCHOR_CARRIES` is 3 |

@@ -62,11 +62,23 @@ Still open for the fix: whether the titled-T0 Depth bypass survives in some form
 only when her codependent partners are owned. Remielle keeps her own route through the
 [partner ladder](../../recommendations/partner-ladder.md); this ruling does not touch her.
 
-**Test:** recommendations TEST 58, `KNOWN_RED` until fixed. (a) Removing the title tag from every
+**Test:** recommendations TEST 58, `KNOWN_RED` for part (c) only. (a) Removing the title tag from every
 unit but Remielle leaves every non-Depth list in the same order. (b) Sigrid and Severian are not
 rated below Ye Shunguang (passes today, a guard). (c) The card holding Ye Shunguang also offers
 Sigrid and Severian.
 
 ## Resolution
 
--
+Fix in place; open until the owner verifies it.
+
+Owner walk: every banner T0 sits on one Top-Tier Banner Agent card. Element stunner gaps
+("no limited Ether stunner") are removed: stunners are chosen by archetype. Pinned by TEST 57
+and TEST 70 (PULL-019 walk rows, and a check every row runs).
+
+Partly fixed. `sortCandidates` no longer sorts titled units first [PULL-09]; (a) and (b) pass.
+
+(c) is fixed by keeping every unit on its gap's card with its own verdict and note [PULL-02]; the
+card ranks as its best unit. The titled-T0 Depth bypass now fires only for a unit on a current or
+upcoming banner [GAP-08]; off-banner, Ye Shunguang competes in her ordinary coverage gaps. No
+partner card is offered for her while she is unowned [PULL-10]. TEST 58 passes in full and is out
+of `KNOWN_RED`.
