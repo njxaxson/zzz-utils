@@ -1297,12 +1297,268 @@ await runTest(55, 'Phoenix is Low beside Burnice/Velina/Remielle, High without B
     assert(!emberGap || !noPrimary(emberGap), `(d) defensive Burnice must cover evasive Ember: ${emberGap?.reason}`);
 });
 
+// TESTS 56-60: the community review (PULL-016). Each pins one child ticket's reproduction and
+// is KNOWN_RED until that ticket is fixed. Rosters are rebuilt from the complaint, starters included.
+const starters = ['Nicole', 'Anby', 'Billy'];
+const runRoster = (names, pool = allUnits) => {
+    const { unitStates, ownedUnits } = buildSyntheticRoster(pool, [...starters, ...names]);
+    return analyze(pool, unitStates, ownedUnits, { maxRecommendations: 20 });
+};
+const idOf = name => unitByName(allUnits, name).id;
+const gapsListing = (result, name, idPattern = /./) =>
+    result.allGaps.filter(g => idPattern.test(g.id) && g.units.some(u => u.id === idOf(name)));
+
+// TEST 56 (PULL-017): Velina is a wind anomaly sub-DPS, not a Severian attack partner. Severian's
+// wind self-buff [PULL-04] must not make her "mechanical synergy with your Severian".
+await runTest(56, 'Velina is not sold as synergy with Severian beside Remielle', () => {
+    const result = runRoster(['Severian', 'Remielle', 'Phoenix', 'Yuzuha']);
+    const offenders = gapsListing(result, 'Velina').filter(g =>
+        g.bestPairName === 'Severian' || /Severian/.test(`${g.title} ${g.reason}`));
+    assert(offenders.length === 0,
+        `Velina should not be pitched through Severian: ${offenders.map(g => `${g.id} "${g.reason}"`).join('; ')}`);
+});
+
+// TEST 57 (PULL-018): Lighter reaches Sunbringer only through a Calydon third (Pulchra). The Fire
+// Stunner gap must use the same join-chain rule as the synergy detector. [PULL-07]
+await runTest(57, 'Lighter is not a Fire Stunner candidate for Sunbringer', () => {
+    const result = runRoster(['Sunbringer', 'Piper', 'Pulchra', 'Lucy', 'Soukaku']);
+    const fire = findGap(result, 'stunner-element-fire');
+    assert(!fire || !fire.units.some(u => u.id === idOf('Lighter')),
+        `Lighter should not be offered as a premium fire stunner for Sunbringer: ${fire?.units.map(u => u.name).join(', ')}`);
+});
+
+// TEST 58 (PULL-019): no list puts a unit first for being titled. Stripping the title from every
+// unit but Remielle must leave every non-Depth gap's order unchanged. Owner: for an attack gap,
+// Ye Shunguang, Sigrid and Severian are "any of the above" — YSG, codependent on Sunna or Zhao,
+// must not be advocated past the other two.
+await runTest(58, 'Titled units are not sorted first; Ye Shunguang shares the attack card with Sigrid and Severian', () => {
+    const roster = ['Norma', 'Caesar', 'Lucy'];
+    const result = runRoster(roster);
+    const untitled = allUnits.map(u => (u.tags.includes('title') && u.name !== 'Remielle')
+        ? { ...u, tags: u.tags.filter(t => t !== 'title') } : u);
+    const control = runRoster(roster, untitled);
+
+    // (a) Same order with and without titles.
+    const moved = [];
+    for (const g of result.allGaps) {
+        if (g.id.startsWith('depth-')) continue;
+        const twin = control.allGaps.find(x => x.id === g.id);
+        if (!twin) continue;
+        const a = g.units.map(u => u.name).join(', ');
+        const b = twin.units.map(u => u.name).join(', ');
+        if (a !== b) moved.push(`${g.id}: [${a}] vs untitled [${b}]`);
+    }
+    assert(moved.length === 0, `(a) the title tag reorders candidates:\n        ${moved.join('\n        ')}`);
+
+    // (b) Sigrid (510.1) and Severian (529.0) out-team Ye Shunguang (354.8) on this roster.
+    const rank = { High: 3, Medium: 2, Low: 1 };
+    const v = name => rank[result.absoluteVerdicts.get(idOf(name))] ?? 0;
+    for (const name of ['Sigrid', 'Severian']) {
+        assert(v(name) >= v('Ye Shunguang'),
+            `(b) ${name} (${result.absoluteVerdicts.get(idOf(name))}) should not be below Ye Shunguang (${result.absoluteVerdicts.get(idOf('Ye Shunguang'))})`);
+    }
+
+    // (c) "Any of the above": no card of her own. The card that holds YSG holds Sigrid and Severian.
+    const ysgCard = result.recommendations.find(c => c.units.some(u => u.id === idOf('Ye Shunguang')));
+    if (ysgCard) {
+        const names = ysgCard.units.map(u => u.name);
+        assert(names.includes('Sigrid') && names.includes('Severian'),
+            `(c) Ye Shunguang's card "${ysgCard.title}" should also offer Sigrid and Severian: ${names.join(', ')}`);
+    }
+});
+
+// TEST 59 (PULL-020): every stunner card respects legality [PULL-07], including the "own none" and
+// "own one" branches. Nangong joins only on anomaly; Dialyn and Norma do not join anomaly.
+await runTest(59, 'Stunner cards only offer stunners who can stun for the roster', () => {
+    const stunGaps = /^stunner/;
+    const listed = (result, name) => gapsListing(result, name, stunGaps).map(g => g.id);
+
+    // (a) no limited stunner, attack-only roster: no Nangong.
+    const zhu = listed(runRoster(['Zhu Yuan', 'Seth']), 'Nangong');
+    assert(zhu.length === 0, `(a) Nangong offered to a Zhu Yuan roster in ${zhu.join(', ')}`);
+
+    // (b) no limited stunner, anomaly-only roster: no Dialyn, no Norma.
+    const anomaly = runRoster(['Miyabi', 'Yanagi', 'Soukaku']);
+    for (const name of ['Dialyn', 'Norma']) {
+        const ids = listed(anomaly, name);
+        assert(ids.length === 0, `(b) ${name} offered to a Miyabi/Yanagi roster in ${ids.join(', ')}`);
+    }
+
+    // (c) exactly one limited stunner (Norma), attack-only roster: no Nangong in Stunner Coverage.
+    const norma = listed(runRoster(['Norma', 'Caesar', 'Lucy']), 'Nangong');
+    assert(norma.length === 0, `(c) Nangong offered to a Norma/Caesar/Lucy roster in ${norma.join(', ')}`);
+});
+
+// TEST 60 (PULL-021): the Premium Support card respects legality and fit, including when the
+// roster owns no limited support. Lucia is the rupture support and declares avoid: attack.
+await runTest(60, 'Support cards fit the carry: Lucia for Yixuan, never for an attack roster', () => {
+    const supportGaps = /^support/;
+
+    // (a) Yixuan only: Lucia leads, and the attack/armorer supports are not offered.
+    const yix = runRoster(['Yixuan']);
+    const cards = yix.allGaps.filter(g => supportGaps.test(g.id));
+    assert(cards.length > 0, '(a) a Yixuan-only roster should get a support card');
+    for (const g of cards) {
+        assert(g.units[0]?.id === idOf('Lucia'),
+            `(a) ${g.id} should lead with Lucia: ${g.units.map(u => u.name).join(', ')}`);
+        const wrong = g.units.filter(u => ['Sunna', 'Astra', 'Cecilia', 'Robin'].includes(u.name));
+        assert(wrong.length === 0, `(a) ${g.id} offers non-rupture supports: ${wrong.map(u => u.name).join(', ')}`);
+    }
+
+    // (b) attack-only roster: no Lucia.
+    const atk = gapsListing(runRoster(['Zhu Yuan', 'Ellen', 'Soldier 11']), 'Lucia', supportGaps);
+    assert(atk.length === 0, `(b) Lucia offered to an attack roster in ${atk.map(g => g.id).join(', ')}`);
+});
+
+// TEST 61 (PULL-022): a codependent pull is never recommended without the partner it needs.
+// Owner: on a Remielle + Vivian base, Phoenix without Velina is not worth recommending; if Phoenix
+// is recommended at all, Velina must be, at least as high. Vivian is never a carry.
+await runTest(61, 'Phoenix on a Remielle + Vivian roster brings Velina with her', () => {
+    const rank = { High: 3, Medium: 2, Low: 1 };
+    const result = runRoster(['Remielle', 'Vivian']);
+    const verdict = name => result.absoluteVerdicts.get(idOf(name));
+
+    // (a) The owner's case.
+    if (verdict('Phoenix')) {
+        assert((rank[verdict('Velina')] ?? 0) >= rank[verdict('Phoenix')],
+            `(a) Phoenix is ${verdict('Phoenix')} but Velina is ${verdict('Velina') ?? 'No'}`);
+    }
+
+    // (b) The rule in general, on the same roster: every recommended card whose dependency note
+    // names missing partners has at least one of those partners recommended too.
+    for (const card of result.recommendations) {
+        for (const note of card.teamDependencyNotes ?? []) {
+            const ids = note.providers.map(p => p.id);
+            assert(ids.some(id => result.absoluteVerdicts.has(id)),
+                `(b) "${card.title}" needs one of [${note.providers.map(p => p.name ?? p.id).join(', ')}], none recommended`);
+        }
+    }
+});
+
+// TEST 62 (PULL-023): a card answers a roster gap, but must also say how its candidates compare,
+// with ladder operators (documentation/ux/ladders.md). Ju Fufu (T0.5, P6) is clearly ahead of
+// Lighter (T1) and Qingyi (T2) in a low-stunner roster's stunner gap.
+await runTest(62, 'Stunner gap orders Ju Fufu above Lighter and Qingyi with ladder markers', () => {
+    // Rungs of a ladder string: [{ names, op }] where op joins this rung to the next.
+    const rungsOf = ladder => {
+        const parts = ladder.replace(/[()[\]]/g, '').split(/\s*(>>|>|=|~)\s*/);
+        const rungs = [];
+        for (let i = 0; i < parts.length; i += 2) {
+            rungs.push({ names: parts[i].split(',').map(s => s.trim()), op: parts[i + 1] ?? null });
+        }
+        return rungs;
+    };
+    const strictlyAbove = (rungs, a, b) => {
+        const ia = rungs.findIndex(r => r.names.includes(a));
+        const ib = rungs.findIndex(r => r.names.includes(b));
+        return ia >= 0 && ib > ia && rungs.slice(ia, ib).some(r => r.op === '>' || r.op === '>>');
+    };
+
+    for (const roster of [['Ellen', 'Soukaku', 'Lycaon'], ['Zhu Yuan', 'Seth']]) {
+        const gap = findGap(runRoster(roster), 'stunner');
+        const label = roster.join('/');
+        assert(gap, `(${label}) fixture: expected a stunner gap`);
+        assert(typeof gap.ladder === 'string',
+            `(${label}) the stunner gap should carry a ladder string ranking its candidates, got ${gap.ladder}`);
+        const rungs = rungsOf(gap.ladder);
+        assert(strictlyAbove(rungs, 'Ju Fufu', 'Lighter'),
+            `(${label}) Ju Fufu should be strictly above Lighter: ${gap.ladder}`);
+        // Qingyi (T2) is not recommended at all once PULL-025 lands; if listed, she is below Ju Fufu.
+        if (rungs.some(r => r.names.includes('Qingyi'))) {
+            assert(strictlyAbove(rungs, 'Ju Fufu', 'Qingyi'),
+                `(${label}) Ju Fufu should be strictly above Qingyi: ${gap.ladder}`);
+        }
+    }
+});
+
+// TEST 63 (PULL-024): flex weight 2+ makes a unit joinable as the third slot in the pull engine's
+// team legality [PULL-07]. Owner: Yuzuha is flex 2 — attackers do not miss her anomaly buildup.
+await runTest(63, 'Flex 2+ units join any legal pair: Yuzuha supports Norma / Severian', () => {
+    const yuzuha = unitByName(allUnits, 'Yuzuha');
+    const roster = ['Norma', 'Severian', 'Caesar', 'Lucy'];
+    const supportGapsListing = result => gapsListing(result, 'Yuzuha', /^support/);
+    const withYuzuhaFlex = flex => allUnits.map(u => u.id === yuzuha.id ? { ...u, flex } : u);
+
+    // (a) Data: Yuzuha is flex 2.
+    assert(yuzuha.flex === 2, `(a) Yuzuha's flex weight should be 2, got ${yuzuha.flex}`);
+
+    // (b) At flex 2 she is an attack-support candidate for this roster.
+    const two = supportGapsListing(runRoster(roster, withYuzuhaFlex(2)));
+    assert(two.length > 0, '(b) a flex-2 Yuzuha should be offered as support for Norma / Severian');
+
+    // (c) At flex 1 she is not: the change must come from the flex weight, not from her join.
+    const one = supportGapsListing(runRoster(roster, withYuzuhaFlex(1)));
+    assert(one.length === 0, `(c) a flex-1 Yuzuha should not be offered to attack: ${one.map(g => g.id).join(', ')}`);
+});
+
+// TEST 64 (PULL-025): who may never be a pull. Owner: nothing at T2 or below, nothing on behalf of an
+// owned T2-or-below unit, T1.5 only in narrow cases (Orphie beside Trigger + SAnby), and never a
+// loss-pool (Caesar, Yanagi, Zhu Yuan) or free (SAnby, Jane Doe, Hugo) unit, whatever its tier.
+// Violations are collected across the whole sweep so one run lists them all.
+await runTest(64, 'No T2-or-below, loss-pool or free pulls; T1.5 only in narrow cases', () => {
+    const EXCLUDED = ['Caesar', 'Yanagi', 'Zhu Yuan', 'SAnby', 'Jane Doe', 'Hugo'];
+    const SWEEP = [
+        [], ['Zhu Yuan', 'Seth'], ['Ellen', 'Soukaku', 'Lycaon'], ['Harumasa', 'Seth', 'Anton'],
+        ['Norma', 'Caesar', 'Lucy'], ['Severian', 'Remielle', 'Vivian'], ['Yixuan'],
+        ['Miyabi', 'Yanagi', 'Soukaku'], ['Evelyn', 'Lucy', 'Burnice'], ['Caesar', 'Ellen'],
+        ['Harumasa', 'Qingyi'],
+    ];
+    const problems = [];
+    for (const roster of SWEEP) {
+        const label = roster.length ? roster.join('/') : 'starters';
+        const owned = new Set([...starters, ...roster]);
+        const result = runRoster(roster);
+        const verdictOf = u => result.absoluteVerdicts.get(u.id);
+
+        for (const u of allUnits) {
+            if (owned.has(u.name)) continue;
+            const v = verdictOf(u);
+            // (a) loss pool and free: no verdict, no gap.
+            if (EXCLUDED.includes(u.name)) {
+                const gaps = result.allGaps.filter(g => g.units.some(x => x.id === u.id)).map(g => g.id);
+                if (v || gaps.length) problems.push(`(a) ${label}: ${u.name} ${v ?? 'No'} in [${gaps.join(', ')}]`);
+                continue;
+            }
+            // (b) T2 or below: no verdict.
+            if (u.tier >= 2 && v) problems.push(`(b) ${label}: ${u.name} T${u.tier} is ${v}`);
+            // (d) T1.5: no verdict without Trigger + SAnby owned.
+            if (u.tier === 1.5 && v) problems.push(`(d) ${label}: ${u.name} T1.5 is ${v}`);
+        }
+
+        // (c) nothing on behalf of an owned T2-or-below S-rank.
+        const low = [...owned].map(n => unitByName(allUnits, n)).filter(u => u.rank === 'S' && u.tier >= 2);
+        for (const g of result.allGaps) {
+            for (const u of low) {
+                if (g.bestPairName === u.name || new RegExp(`your ${u.name}\\b`).test(g.reason)) {
+                    problems.push(`(c) ${label}: ${g.id} "${g.reason}"`);
+                }
+            }
+        }
+    }
+
+    // (e) The allowed T1.5 case still works: Orphie beside an owned Trigger + SAnby.
+    const orphie = runRoster(['Trigger', 'SAnby']).absoluteVerdicts.get(idOf('Orphie'));
+    if (!orphie) problems.push('(e) Trigger/SAnby: Orphie should still be recommended');
+
+    assert(problems.length === 0, `${problems.length} violation(s):\n        ${problems.join('\n        ')}`);
+});
+
 // Tests that are red ON PURPOSE. Same contract as test-mechanics.mjs's and test-rankings.mjs's
 // KNOWN_RED: exits 0 only
 // when the failing set is EXACTLY this map's keys — exits 1 the instant an entry starts
 // passing (stale, remove it) or anything else fails. Every entry needs a reason; never add
 // one just to silence a regression.
-const KNOWN_RED = new Map([]);
+const KNOWN_RED = new Map([
+    [56, 'PULL-017: Velina pitched as synergy with Severian'],
+    [57, 'PULL-018: Lighter offered as a Fire Stunner for Sunbringer'],
+    [58, 'PULL-019: titled units sorted first; Ye Shunguang on a card of her own'],
+    [59, 'PULL-020: no-limited / one-limited stunner branches skip legality'],
+    [60, 'PULL-021: no-limited support branch skips legality and fit'],
+    [61, 'PULL-022: Phoenix recommended without Velina'],
+    [62, 'PULL-023: cards carry no ladder of relative strength'],
+    [63, 'PULL-024: Yuzuha flex 1, and the pull engine ignores flex'],
+    [64, 'PULL-025: T2-or-below, loss-pool and free units recommended'],
+]);
 
 const failedNums = new Set(failures);
 const stale = [...KNOWN_RED.keys()].filter(n => ranTests.has(n) && !failedNums.has(n));
