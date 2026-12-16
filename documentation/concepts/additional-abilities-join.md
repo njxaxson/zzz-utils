@@ -36,6 +36,11 @@ is inherently very strong.
 The literal token `faction` inside a `join` array expands to the unit's own `faction` value.
 So a unit with `join: ["faction"]` needs a teammate from its own faction.
 
+### [TEAM-01] Any teammate of that faction meets it
+
+Every unit carries its faction as a tag, whether or not it joins on faction itself: Sunna's
+faction join is met by Aria, who joins on stun, support and anomaly.
+
 ## P-level unlocks
 
 Some units gain extra `join` entries at higher Potential levels — Lycaon at P1 and above, for

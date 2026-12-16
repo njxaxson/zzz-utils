@@ -46,3 +46,9 @@ starter A-ranks every player owns) are never named: a gap they alone cover says 
 attack DPS". A stunner reason names the best owned stunner by rank and tier. A gap an unowned
 `story` unit closes opens "Until you acquire Pyrois through the story, …" on its own card only;
 other cards repeat the plain reason. Pinned by TEST 70.
+
+### [GAP-11] No carry worth building on: the stunner card sits below the DPS cards
+
+An account with no carry worth building on still lacks a stunner, so the Premium Stunner card
+stays, but at raw 35 (Low), below every DPS card: "You have no premium stunner yet — the DPS
+you pull next will want one, but pull the DPS first".

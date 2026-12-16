@@ -12,7 +12,7 @@ update the numbers. Past changes go in [CHANGELOG.md](CHANGELOG.md); rulings in
 |----|----|
 | mechanics | **66 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | rankings | **118 pass, 0 fail**, exits 0. `KNOWN_RED` empty. TESTs 112 and 115 encode owner acceptances |
-| recommendations | **67 pass, 1 known red** (TEST 71, PULL-027), exits 0 |
+| recommendations | **68 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
 | bucketing | **10 pass, 0 fail**, exits 0 |
 | cohesion fixture | **12/12** owner judgements hold |
@@ -26,7 +26,7 @@ node calibration-check.mjs
 node documentation/doc-lint.mjs
 ```
 
-Mechanics and rankings `KNOWN_RED` maps are empty; recommendations lists TEST 71. See [the verification loop](tooling/verification-loop.md)
+All three `KNOWN_RED` maps are empty. See [the verification loop](tooling/verification-loop.md)
 for why an empty map still matters.
 
 ## Release review
@@ -37,11 +37,11 @@ Nothing open blocks the release.
 ## Open
 
 * **Pull Recommendations community review** ([PULL-016](issues/open/PULL-016-HIGH-community-review-eight-pull-recommendations-read-as-wrong.md)):
-  eight complaints plus PULL-025 and PULL-026. All have fixes in place awaiting owner verification;
-  PULL-021's second-stunner question waits on an owner ruling.
+  eight complaints plus PULL-025 to 027. PULL-017 to 023, PULL-025 and PULL-027 are tentatively resolved; the rest have
+  fixes in place awaiting owner verification. All stay open until the owner's full-pass walkthrough.
 
 * **Pull candidates chosen by fit disagree with the scorer** ([PULL-027](issues/open/PULL-027-HIGH-pull-candidates-chosen-by-fit-disagree-with-the-scorer.md)):
-  pinned by [scenario rows](recommendations/scenario-tables.md); waits on an owner design call.
+  tentatively resolved: weak stunners sit on the bottom rung (TEST 71).
 
 ## Deferred
 

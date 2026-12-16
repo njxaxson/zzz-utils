@@ -106,7 +106,9 @@ recommendations TEST 51.
 A card answers a roster gap; its `ladder` is recommendation strength in
 [ladder syntax](../ux/ladders.md), not the tier-list ladder. Order: open gaps filled (pairings and
 the banner card are not gaps), their size, then a stunner or support's fit to your carries, then
-resolved tier (`tiershift`). Two or more extra gaps is `>>`; any other step is `>`; else `[A, B]`.
+resolved tier (`tiershift`). Any step is `>`; a tie is `[A, B]`. When nothing separates a card's
+units and all share one archetype, a void hunter or grandmaster goes first; across archetypes
+(Yixuan and Aria on Ether) a title decides nothing.
 Owning Yidhari makes Ether `Aria > Yixuan`; Miyabi, `Yixuan > Aria`. Suggested follows the
 ladder; the banner card, opportunity not a gap, has none. A synergy line names a clearly better fit
 first ("Roxy has the strongest mechanical synergy with your Sunbringer, then Norma"). Pinned by

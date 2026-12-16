@@ -18,17 +18,18 @@ priorities.
 
 | # | Complaint | Ticket | Priority | State |
 |---|----|----|----|----|
-| 1 | Velina "has mechanical synergy with Severian", not with the owned Remielle | PULL-017 | medium | fix in place, awaiting owner verification |
-| 2 | Lighter offered as a premium option for Sunbringer | PULL-018 | medium | fix in place, awaiting owner verification |
-| 3 | Void hunters pushed over Sigrid and Severian, who match Ye Shunguang | PULL-019 | high | fix in place, awaiting owner verification |
-| 4 | Nangong offered for "ether stunner coverage" | PULL-020 | high | fix in place, awaiting owner verification |
-| 5 | Astra and Sunna offered for rupture in the same tier as Lucia; Pan never | PULL-021 | high | legality fixed; second-stunner question open |
-| 6 | Phoenix ahead of Velina on a Remielle + Vivian account | PULL-022 | medium | fix in place, awaiting owner verification |
-| 7 | Ju Fufu well below Lighter and Qingyi on a low-stunner account | PULL-023 | medium | fix in place, awaiting owner verification |
+| 1 | Velina "has mechanical synergy with Severian", not with the owned Remielle | PULL-017 | medium | tentatively resolved |
+| 2 | Lighter offered as a premium option for Sunbringer | PULL-018 | medium | tentatively resolved |
+| 3 | Void hunters pushed over Sigrid and Severian, who match Ye Shunguang | PULL-019 | high | tentatively resolved |
+| 4 | Nangong offered for "ether stunner coverage" | PULL-020 | high | tentatively resolved |
+| 5 | Astra and Sunna offered for rupture in the same tier as Lucia; Pan never | PULL-021 | high | tentatively resolved |
+| 6 | Phoenix ahead of Velina on a Remielle + Vivian account | PULL-022 | medium | tentatively resolved |
+| 7 | Ju Fufu well below Lighter and Qingyi on a low-stunner account | PULL-023 | medium | tentatively resolved |
 | 8 | Yuzuha ignored for attack; Caesar and Lucy favoured | PULL-024 | high | fix in place, awaiting owner verification |
 
-Follow-ups PULL-025 (loss-pool, starter and low-tier pulls) and PULL-026 (one legality rule;
-the Dialyn "can't join" wording) have fixes in place, awaiting owner verification.
+Follow-ups: PULL-025 (loss-pool, starter and low-tier pulls) is tentatively resolved; PULL-026
+(one legality rule; the Dialyn "can't join" wording) has a fix in place, awaiting owner verification. PULL-027
+(weak stunners on the bottom rung, no scorer cutoff) is tentatively resolved.
 
 ## Reproduction
 

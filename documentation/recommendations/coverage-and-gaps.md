@@ -32,7 +32,7 @@ unowned limited S-ranks that [can be a pull](who-is-a-pull.md) [PULL-09].
 | Detector | Looks for |
 |----|----|
 | DPS by archetype | A missing or weak carry in one of the four archetypes |
-| Support | A missing or weak support. An owned support covers only its `archetypes.intended`; flex 2+ lets it be offered, never counted (Yuzuha is no attack coverage, TEST 69 (e)) |
+| Support | One card per archetype you play, by support tier [PULL-14] |
 | Stunner (premium and depth) | Both quality and quantity — and a limited stunner who can't join some team type you play; by archetype, never element ([PULL-07](pull-engine.md#pull-07-who-can-play-together-is-decided-by-legal-teams)) |
 | Sub-DPS | An anomaly carry with no reaction partner ([GAP-02](#gap-02-a-reaction-partner-must-be-able-to-react)) |
 | Anomaly partner | A partner to complete [reactions](../concepts/anomaly-reactions.md) |
@@ -115,6 +115,28 @@ not derived.** Intended consequences: a pullable T1 sub-DPS beside Miyabi gets t
 pins it with a pullable Yanagi; the real one is loss-pool, [PULL-09]), and on Aria,
 Jane Doe, Yanagi and Grace only the sub-DPS gap opens, because Aria T0.5 covers the partner gap.
 Pinned by recommendations TEST 2.
+
+### [PULL-14] Support gaps are per archetype, by coverage level
+
+Each archetype with a carry worth building on gets its own support card; there is no generic
+"Premium Support" card. A support slot is a support or defense unit, or an unconditional
+pseudo-role support (Remielle); a pseudo-stunner (Caesar) is not. Its standing for a carry it
+serves: **dedicated** if `intended` covers the archetype; **alternate** if neither intended nor
+avoided and one of its top-weight buffs lands at full value there (ATK not on rupture or armorer).
+
+| Level | Who | Card |
+|----|----|----|
+| Full | limited S-rank, dedicated, T0.5 or better | none |
+| Partial | any other S-rank (Rina, Zhao, Yuzuha on attack) | 64 |
+| Stopgap | an A-rank (Nicole, Pan, Soukaku, Lucy) | 72 |
+| None | nothing that serves | 80 |
+
+Coverage is not recommendability: Nicole counts but is never named ("only A-rank supports"), and
+an A-rank never cancels an S-rank's synergy line. Candidates beat the owned level: dedicated
+first, alternates on a lower rung with a line saying why. A candidate whose join lacks the
+archetype names the owned teammates that switch it on ("Sunna supports anomaly teams alongside
+your Nangong"). An owned S-rank built for the archetype with no legal team yet covers nothing, and the
+card names it: "Sunna can work on anomaly teams, but only once you acquire the right partners".
 
 ### [GAP-03] Depth is for carries
 

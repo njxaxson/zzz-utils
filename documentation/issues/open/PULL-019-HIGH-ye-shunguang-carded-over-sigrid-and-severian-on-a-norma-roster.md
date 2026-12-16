@@ -3,7 +3,7 @@ id: PULL-019
 title: Ye Shunguang gets her own card over Sigrid and Severian, who out-team her on a Norma roster
 priority: high
 area: pull
-status: open
+status: tentatively-resolved
 opened: 2026-12-14
 tags: [GAP-08]
 related: [PULL-016-HIGH-community-review-eight-pull-recommendations-read-as-wrong.md]
@@ -30,7 +30,7 @@ The scorer disagrees. Best team each carry makes on this roster:
 ## Reproduction
 
 ```bash
-node pull-debug.js -10 -u "Nicole,Anby,Billy,Norma,Caesar,Lucy"
+node pull-debug.js -10 -o -u "Nicole,Anby,Billy,Norma,Caesar,Lucy"
 node compositions.js -N 1 -o -u "Nicole,Anby,Billy,Norma,Caesar,Lucy,Ye Shunguang"
 ```
 
@@ -69,7 +69,7 @@ Sigrid and Severian.
 
 ## Resolution
 
-Fix in place; open until the owner verifies it.
+Tentatively resolved: the owner has walked it. Stays open until the full-pass walkthrough of PULL-016.
 
 Owner walk: every banner T0 sits on one Top-Tier Banner Agent card. Element stunner gaps
 ("no limited Ether stunner") are removed: stunners are chosen by archetype. Pinned by TEST 57

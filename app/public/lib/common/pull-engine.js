@@ -202,7 +202,19 @@ export function makeTeamLegality(ownedUnits, allUnits = ownedUnits) {
         return (joinsOn(x, y) || isPullFlex(x)) && couldShareTeam(x, y);
     }
 
-    // Can x be used for y: x joins y, or x joins a third who joins y? [PULL-07]
+    // Is x built for y's archetype: intended, or a support whose top buff lands there (an
+    // alternate)? Gates the non-directional bridge below. [PULL-07] [PULL-14]
+    function intendsFor(x, y) {
+        const arch = carryArchetype(y);
+        if (!arch) return false;
+        if ((x.mechanics?.archetypes?.intended ?? []).some(spec => archetypeSpecMatches(spec, [arch], y))) return true;
+        return isSupportSlot(x) && topBuffLands(x, arch);
+    }
+
+    // Can x be used for y: x joins y and an owned third makes it legal; or an
+    // owned third better than T2 makes the three legal and x or the third is built for y's
+    // archetype. Trigger serves Sunbringer beside Rina, never beside Anby or Claret; Lighter
+    // never beside Caesar. [PULL-07]
     function joinsToward(x, y) {
         if (x.id === y.id) return false;
         if (offAnomalyStunner(x, y) || offAnomalyStunner(y, x)) return false;
@@ -211,7 +223,7 @@ export function makeTeamLegality(ownedUnits, allUnits = ownedUnits) {
         if (!cache.has(key)) {
             cache.set(key, joinsOn(x, y)
                 ? canShareTeam(x, y)
-                : hasLegalThird(x, y, t => joinsOn(x, t) && joinsOn(t, y)));
+                : hasLegalThird(x, y, t => t.tier < BRIDGE_TIER && (intendsFor(x, y) || intendsFor(t, y))));
         }
         return cache.get(key);
     }
@@ -229,7 +241,9 @@ export function makeTeamLegality(ownedUnits, allUnits = ownedUnits) {
         const arch = getPrimaryDPSArchetype(c);
         const intended = s.mechanics?.archetypes?.intended;
         const slot = ['stun', 'support', 'defense'].some(t => s.tags.includes(t)) && !hasDPSRole(s);
-        return slot && !!arch && !!intended && !intended.includes(arch) && !isPullFlex(s);
+        if (!(slot && !!arch && !!intended && !intended.includes(arch) && !isPullFlex(s))) return false;
+        // A support whose top buff lands there is an alternate, not off-intent. [PULL-14]
+        return !(isSupportSlot(s) && topBuffLands(s, arch));
     }
 
     const carriesByArch = {};
@@ -244,6 +258,9 @@ export function makeTeamLegality(ownedUnits, allUnits = ownedUnits) {
 
     return { canShareTeam, couldShareTeam, serves, joinsToward, canFieldWith, carriesByArch, isCarry };
 }
+
+// A third unit that makes a team legal must be better than T2 to be a basis for a pull. [PULL-07]
+const BRIDGE_TIER = 2;
 
 // Flex 2+ units join any pair that joins both ways, as the roster's FLEX does. [PULL-09]
 const PULL_FLEX_WEIGHT = 2;
@@ -262,17 +279,18 @@ function isLegalTrio(a, b, t) {
 const LADDER_GAP_STEP = 40;
 const LADDER_FIT_STEP = 5;
 const ladderKey = (u, gapsFilled) => {
-    const e = { n: 0, size: 0, fit: 0, synergy: false, held: false, clash: false, ...gapsFilled.get(u.id) };
+    const e = { n: 0, size: 0, fit: 0, synergy: false, held: false, clash: false, alt: false, ...gapsFilled.get(u.id) };
     // A held codependent has not earned her tiershift; a clash costs a full tier. [PULL-11]
     return { ...e, tier: (e.held ? u.tier : scoringTier(u)) + (e.clash ? 1 : 0) };
 };
 // A card's view: only gaps at least half its own size count, so a 20-point Sub-DPS slot
 // doesn't lift Norma over Dialyn on a 70-point stunner card. [PULL-11]
-function ladderView(gapsFilled, cardScore) {
+// A card's alternates (supports not built for its archetype) sit below everyone else on it. [PULL-14]
+function ladderView(gapsFilled, cardScore, alternates = null) {
     const view = new Map();
     for (const [id, e] of gapsFilled) {
         const counted = (e.scores ?? []).filter(x => x >= cardScore / 2);
-        view.set(id, { ...e, n: counted.length, size: counted.reduce((a, b) => a + b, 0) });
+        view.set(id, { ...e, n: counted.length, size: counted.reduce((a, b) => a + b, 0), alt: !!alternates?.has(id) });
     }
     return view;
 }
@@ -313,7 +331,7 @@ function ladderSort(units, gapsFilled) {
     const k = (u) => ladderKey(u, gapsFilled);
     const eff = (u) => k(u).tier - (lifted.has(u.id) ? 0.5 : 0);
     const own = (u) => (lifted.get(u.id) === 'own' ? 1 : 0);
-    return [...units].sort((a, b) => k(a).held - k(b).held || k(b).n - k(a).n || band.get(a.id) - band.get(b.id)
+    return [...units].sort((a, b) => k(a).held - k(b).held || k(a).alt - k(b).alt || k(b).n - k(a).n || band.get(a.id) - band.get(b.id)
         || eff(a) - eff(b) || own(b) - own(a) || k(a).tier - k(b).tier);
 }
 function ladderRungs(units, gapsFilled = new Map()) {
@@ -323,12 +341,14 @@ function ladderRungs(units, gapsFilled = new Map()) {
         const base = ladderKey(u, gapsFilled);
         const k = { ...base, band: band.get(u.id), own: lifted.get(u.id) === 'own', tier: base.tier - (lifted.has(u.id) ? 0.5 : 0) };
         const last = rungs.at(-1);
-        if (last && last.held === k.held && last.n === k.n && last.band === k.band && last.own === k.own
+        if (last && last.held === k.held && last.alt === k.alt && last.n === k.n && last.band === k.band && last.own === k.own
             && last.tier === k.tier) last.units.push(u);
         else rungs.push({ ...k, units: [u] });
     }
-    // Nothing mechanical separates anyone: a void hunter or grandmaster goes first. [PULL-11]
-    if (rungs.length === 1) {
+    // Nothing mechanical separates anyone and all share one archetype: a void hunter or
+    // grandmaster goes first. Across archetypes (Yixuan, Aria) a title decides nothing. [PULL-11]
+    const archetypes = new Set(rungs[0]?.units.map(u => hasDPSRole(u) ? getPrimaryDPSArchetype(u) : null));
+    if (rungs.length === 1 && archetypes.size === 1) {
         const titled = rungs[0].units.filter(isTitled), rest = rungs[0].units.filter(u => !isTitled(u));
         if (titled.length && rest.length) return [{ units: titled }, { units: rest }];
     }
@@ -945,8 +965,6 @@ function sortCandidates(units, ownedDPSUnits = []) {
 }
 
 const SUPPORT_GOOD_FIT = 15;
-// Same proximity the synergy detector keeps close runners-up with.
-const SUPPORT_PROXIMITY = 0.5;
 
 /**
  * Run the full pull recommendation analysis.
@@ -1072,7 +1090,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     // Story units (Pyrois) close a gap in time; their gaps say so. [GAP-10]
     const storyUnits = allUnits.filter(u => acquiredBy(u, 'story') && !unitStates[u.id]?.owned && hasDPSRole(u));
     detectCoverage((out, v, ov) => detectDPSGaps(out, v.dpsQuality, ownedDPS, unownedLimitedS, sortWithDPS, v, storyUnits));
-    detectSupportGaps(gaps, ownedSupports, ownedDPS, dpsQuality, unownedLimitedS, legality);
+    detectSupportGaps(gaps, ownedUnits, ownedDPS, dpsQuality, unownedLimitedS, legality);
     detectStunnerGap(gaps, stunnerQuality, ownedStunners, dpsQuality, unownedLimitedS, sortWithDPS, legality);
     detectSubdpsGap(gaps, dpsQuality, ownedSubdps, unownedLimitedS, sortWithDPS, ownedUnits);
     detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unownedLimitedS, dpsQuality, legality);
@@ -1082,16 +1100,6 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality, elementQuality, unitGapScoreOverrides, legality);
     detectCoverage((out, v, ov) => detectDepthGap(out, ownedDPS, v.dpsQuality, unownedLimitedS, sortWithDPS, v, ov, opportunitySet));
     detectBannerT0s(gaps, unownedLimitedS, opportunityIds);
-    // With no premium support owned, a banner-T0 support you are already told to pull is listed
-    // on the support card too: Cecilia beside Robin for Sunbringer. [PULL-13]
-    const generalSupport = gaps.find(g => g.id === 'support');
-    if (generalSupport) {
-        for (const u of unownedLimitedS.filter(u => isBannerT0(u, opportunitySet) && !hasDPSRole(u)
-            && (u.tags.includes('support') || u.tags.includes('defense')))) {
-            if (!generalSupport.units.some(x => x.id === u.id)) generalSupport.units.push(u);
-        }
-    }
-
     // Remove (not just deprioritize) codependent units that can't form a team or activate
     // their buffs, or whose ceiling is 0 — see codependency-gating.md. Only the affected unit
     // is dropped; the rest of its gap card survives.
@@ -1181,11 +1189,11 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     // A stunner or support's fit to the carries you own; a DPS's coverage is its own. [PULL-11]
     for (const [id, e] of gapsFilled) {
         const u = allUnits.find(x => x.id === id);
-        if (!u || hasDPSRole(u)) continue;
-        e.fit = Math.max(0, ...worthyOwnedCarries.filter(c => legality.serves(u, c)).map(c => mechanicsFitScore(u, c)));
+        if (!u || (hasDPSRole(u) && !isSupportSlot(u))) continue;
+        e.fit = Math.max(0, ...worthyOwnedCarries.filter(c => c.id !== u.id).filter(c => legality.serves(u, c)).map(c => mechanicsFitScore(u, c)));
     }
     // The banner card is opportunity, not a gap: its units don't compete, so it has no ladder. [PULL-11]
-    for (const gap of gaps) if (gap.units?.length > 1 && gap.id !== BANNER_T0_GAP_ID) gap.ladder = gapLadder(gap.units, ladderView(gapsFilled, gap.score));
+    for (const gap of gaps) if (gap.units?.length > 1 && gap.id !== BANNER_T0_GAP_ID) gap.ladder = gapLadder(gap.units, ladderView(gapsFilled, gap.score, gap.alternates));
 
     for (const gap of gaps) {
         gap.rawScore = gap.score;
@@ -1346,7 +1354,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
             .some(([k, v]) => w(v) > 0 && (k === 'anomaly-crit' || k === `anomaly-crit:${el}`)));
     }
 
-    function ceilingNotes(c) {
+    function ceilingNotes(c, unit) {
         const notes = [];
         if (c.level === 0) {
             if (c.tag) notes.push({
@@ -1369,8 +1377,8 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
                 const names = c.better.slice(0, 2).map(p => p.name).join(' or ');
                 notes.push({
                     text: c.tag
-                        ? `Works with your ${c.partner.name}, but reaches full potential with ${names}`
-                        : `Reaches full potential with ${names}`,
+                        ? `${unit.name} works with your ${c.partner.name}, but has better potential with ${names}`
+                        : `${unit.name} has better potential with ${names}`,
                     providers: c.better,
                     upgrade: true // a step up, not a requirement, unless it leaves the unit Low [PULL-10]
                 });
@@ -1388,7 +1396,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         const ceiling = ceilings.get(unit.id) ?? codependenceCeiling(unit, ownedUnits, allUnits);
         if (ceiling?.declared) {
             // A declared spec replaces the deduced drop rather than stacking with it. [CODEP-04]
-            result = { priority: capPriority(basePriority, CEILING_PRIORITY[ceiling.level]), notes: ceilingNotes(ceiling) };
+            result = { priority: capPriority(basePriority, CEILING_PRIORITY[ceiling.level]), notes: ceilingNotes(ceiling, unit) };
         } else {
             const dep = checkTeamDependencies(unit, ownedUnits, allUnits);
             if (dep.hasUnmetDependency || dep.cannotFormTeam) {
@@ -1503,7 +1511,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         const cardProfiles = card.gap.id === BANNER_T0_GAP_ID ? recommendedProfiles.slice(0, 5) : (() => {
             const byId = new Map(recommendedProfiles.map(p => [p.unit.id, p]));
             const shown = [];
-            for (const rung of ladderRungs(recommendedProfiles.map(p => p.unit), ladderView(gapsFilled, card.gap.score))) {
+            for (const rung of ladderRungs(recommendedProfiles.map(p => p.unit), ladderView(gapsFilled, card.gap.score, card.gap.alternates))) {
                 if (shown.length >= 5) break;
                 const room = 5 - shown.length;
                 rung.units.forEach((u, i) => { if (i < room || ownedSynergyIds.has(u.id)) shown.push(byId.get(u.id)); });
@@ -1565,6 +1573,15 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
             }
         }
 
+        // A team line ("Remielle completes a triple-anomaly team with your Miyabi and Yanagi") says
+        // more than her synergy line with the same owned units; keep only the team line. [PULL-13]
+        const teamLines = [card.gap, ...cardProfiles.flatMap(p => p.contributions.map(c => c.gap))]
+            .filter(g => g.id.startsWith('ladder-') && g.covers && (g === card.gap || structuralReasons.has(g.id)));
+        for (const g of teamLines) {
+            const e = mechSynergyByUnit.get(g.units[0].name);
+            if (e && [...e.pairs].every(p => g.covers.includes(p))) mechSynergyByUnit.delete(g.units[0].name);
+        }
+
         // Format mech-synergy entries: one sentence per unit, listing all pairs
         const additionalReasons = [];
         // One line per owned partner set: "Cecilia, Sunna and Astra have mechanical synergy with your Severian".
@@ -1585,7 +1602,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         };
         for (const { pairs, names, priority } of byPairs.values()) {
             // Groups follow the card's ladder: names on its top rung, then the rest in ladder order. [PULL-11]
-            const rungs = ladderRungs(cardProfiles.map(p => p.unit), ladderView(gapsFilled, card.gap.score));
+            const rungs = ladderRungs(cardProfiles.map(p => p.unit), ladderView(gapsFilled, card.gap.score, card.gap.alternates));
             const rungOf = new Map(rungs.flatMap((r, i) => r.units.map(u => [u.name, i])));
             const pos = new Map(rungs.flatMap(r => r.units).map((u, i) => [u.name, i]));
             const sorted = [...names].sort((x, y) => (pos.get(x) ?? 99) - (pos.get(y) ?? 99));
@@ -1623,7 +1640,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         mergeElementLines(additionalReasons);
         // Suggested in ladder order, so the two never disagree. [PULL-11]
         const isBannerCard = card.gap.id === BANNER_T0_GAP_ID;
-        const units = isBannerCard ? kept.map(k => k.profile.unit) : ladderOrder(kept.map(k => k.profile.unit), ladderView(gapsFilled, card.gap.score));
+        const units = isBannerCard ? kept.map(k => k.profile.unit) : ladderOrder(kept.map(k => k.profile.unit), ladderView(gapsFilled, card.gap.score, card.gap.alternates));
         const rec = {
             priority: kept.map(k => k.priority).reduce((b, p) => (PRIORITY_VALS[p] > PRIORITY_VALS[b] ? p : b)),
             title: displayTitle,
@@ -1634,13 +1651,13 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
             units
         };
         if (notes.length) rec.teamDependencyNotes = notes;
-        if (units.length > 1 && !isBannerCard) rec.ladder = gapLadder(units, ladderView(gapsFilled, card.gap.score)); // [PULL-11]
+        if (units.length > 1 && !isBannerCard) rec.ladder = gapLadder(units, ladderView(gapsFilled, card.gap.score, card.gap.alternates)); // [PULL-11]
         // A unit below the top rung because an owned carry already covers its element says so:
         // "Yidhari provides sufficient Ice coverage, so other attack agents are recommended before Sigrid". [PULL-11]
         const archOfCard = /^(?:dps|depth)-(\w+)$/.exec(card.gap.id)?.[1];
         if (archOfCard && rec.ladder) {
             const held = new Map(); // owned cover → units held back
-            const rungs = ladderRungs(units, ladderView(gapsFilled, card.gap.score));
+            const rungs = ladderRungs(units, ladderView(gapsFilled, card.gap.score, card.gap.alternates));
             const rungOf = new Map(rungs.flatMap((r, i) => r.units.map(u => [u.id, i])));
             units.forEach((u) => {
                 const above = units.filter(a => rungOf.get(a.id) < rungOf.get(u.id));
@@ -1671,6 +1688,25 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
                 const join = (xs) => xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
                 const El = el[0].toUpperCase() + el.slice(1);
                 additionalReasons.push({ reason: `${u.name} shares ${join(mates)}'s ${El} element, so they trigger no disorders together — ${join(passed.map(a => a.name))} ${passed.length === 1 ? 'is' : 'are'} recommended before ${u.name}`, priority: rec.priority });
+            }
+        }
+        // Alternates say why they sit lower; a conditional support names the teammate it needs. [PULL-14]
+        const supportArch = /^support-(\w+)$/.exec(card.gap.id)?.[1];
+        if (supportArch) {
+            const join = (xs) => xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
+            const alts = units.filter(u => card.gap.alternates?.has(u.id)).map(u => u.name);
+            const built = units.filter(u => !card.gap.alternates?.has(u.id)).map(u => u.name);
+            if (alts.length && built.length) additionalReasons.push({ reason: `${join(alts)} ${alts.length === 1 ? 'works' : 'work'} on ${supportArch} teams, but ${join(built)} ${built.length === 1 ? 'is' : 'are'} built for them`, priority: rec.priority });
+            // One line per set of teammates: "Sunna and Cecilia support anomaly teams alongside your Nangong".
+            const byMates = new Map();
+            for (const { unit, with: mates } of card.gap.conditional ?? []) {
+                if (!units.some(u => u.id === unit.id) || mates.length === 0) continue;
+                const key = join(mates.map(m => m.name));
+                byMates.set(key, [...(byMates.get(key) ?? []), unit]);
+            }
+            for (const [mates, us] of byMates) {
+                const named = units.filter(u => us.includes(u)).map(u => u.name);
+                additionalReasons.push({ reason: `${join(named)} ${named.length === 1 ? 'supports' : 'support'} ${supportArch} teams alongside your ${mates}`, priority: rec.priority });
             }
         }
         Object.defineProperty(rec, '_card', { value: card, enumerable: false });
@@ -1763,7 +1799,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
             if (!unitVerdicts.has(u.id)) unitVerdicts.set(u.id, verdictFor(u));
         }
         // Shown in ladder order; the banner card in banner order. [PULL-11]
-        rec.units = rec._card.gap.id === BANNER_T0_GAP_ID ? rec._card.gap.units.filter(u => rec.units.includes(u)) : ladderOrder(rec.units, ladderView(gapsFilled, rec._card.gap.score));
+        rec.units = rec._card.gap.id === BANNER_T0_GAP_ID ? rec._card.gap.units.filter(u => rec.units.includes(u)) : ladderOrder(rec.units, ladderView(gapsFilled, rec._card.gap.score, rec._card.gap.alternates));
         // Profiles the card does not show follow its first entry.
         if (!rec._card._budgeted) {
             Object.defineProperty(rec._card, '_budgeted', { value: true });
@@ -1851,96 +1887,108 @@ function detectDPSGaps(gaps, dpsQuality, ownedDPS, unownedLimitedS, sortCandidat
     }
 }
 
-function detectSupportGaps(gaps, ownedSupports, ownedDPS, dpsQuality, unownedLimitedS, legality) {
-    const ownedLimitedSupports = ownedSupports.filter(u => u.rank === 'S' && u.limited);
-    const supportCandidates = unownedLimitedS.filter(u =>
-        !hasDPSRole(u) && (u.tags.includes('support') || u.tags.includes('defense'))
-    );
-    if (supportCandidates.length === 0) return;
+// Which archetypes a buff lands on at full value. ATK lands at 0.33 on rupture and 0.5 on
+// armorer, as in the scorer; element damage lands everywhere. [PULL-14]
+const BUFF_ONLY_ON = {
+    buildup: ['anomaly'], disorders: ['anomaly'], anomaly: ['anomaly'], 'anomaly-crit': ['anomaly'], ap: ['anomaly'], am: ['anomaly'],
+    sheer: ['rupture'], hp: ['rupture'], laceration: ['armorer'], def: ['armorer'], aftershock: ['attack'],
+    atk: ['attack', 'anomaly'],
+};
+function buffLandsFully(key, arch) {
+    const base = key.split(':')[0];
+    if (ELEMENTS.includes(base)) return true;
+    return (BUFF_ONLY_ON[base] ?? DPS_ARCHETYPES).includes(arch);
+}
+const buffWeight = (v) => typeof v === 'number' ? v : Math.max(0, ...(v?.cases ?? []).map(c => c.value ?? 0));
+// At least one of the unit's highest-weight buffs lands at full value on the archetype. [PULL-14]
+function topBuffLands(unit, arch) {
+    const buffs = Object.entries(unit.mechanics?.buffs ?? {}).map(([k, v]) => [k, buffWeight(v)]).filter(([, w]) => w > 0);
+    const top = Math.max(0, ...buffs.map(([, w]) => w));
+    return top > 0 && buffs.some(([k, w]) => w === top && buffLandsFully(k, arch));
+}
 
-    // General gap: no premium support at all. Per carry, a candidate must be legal beside it and
-    // within SUPPORT_PROXIMITY of the best fit there: Lucia alone for Yixuan, "any of the above"
-    // for Zhu Yuan. Carries worth building on decide, if there are any. [PULL-07] [PULL-09]
-    if (ownedLimitedSupports.length === 0) {
-        const carries = carriesNeedingSlots(legality);
-        if (carries === null) return;
-        const bestFit = new Map();
-        for (const carry of carries) {
-            const legal = supportCandidates
-                .filter(c => legality.serves(c, carry))
-                .map(c => ({ c, fit: mechanicsFitScore(c, carry) }));
-            const top = Math.max(0, ...legal.map(x => x.fit));
-            for (const { c, fit } of legal) {
-                if (fit < top * SUPPORT_PROXIMITY) continue;
-                bestFit.set(c.id, Math.max(bestFit.get(c.id) ?? 0, fit));
-            }
-        }
-        const units = carries.length === 0 ? [...supportCandidates]
-            : supportCandidates.filter(c => bestFit.has(c.id));
-        units.sort((a, b) => a.tier - b.tier || (bestFit.get(b.id) ?? 0) - (bestFit.get(a.id) ?? 0));
-        if (units.length === 0) return;
-        gaps.push({
-            id: 'support', title: 'Premium Support',
-            reason: 'Your roster has no premium supports — a strong support multiplies your existing DPS significantly',
-            score: 80,
-            units
-        });
-        return;
-    }
+// A unit that can fill a team's support slot: a support or defense unit, or an unconditional
+// pseudo-role support (Remielle, not Cissia's two-electric case). A pseudo-stunner (Caesar) is not. [PULL-14]
+function isSupportSlot(unit) {
+    const roles = unit.mechanics?.pseudoRole ?? [];
+    if (roles.some(e => e === 'stun' || e?.role === 'stun')) return false;
+    const pseudoSupport = roles.some(e => e === 'support' || (e?.role === 'support' && !e.when));
+    if (hasDPSRole(unit)) return pseudoSupport;
+    return pseudoSupport || unit.tags.includes('support') || unit.tags.includes('defense');
+}
 
-    // Per-archetype: only premium (limited S) supports count toward coverage — A-ranks are
-    // stopgaps and shouldn't mask the need for a real one.
-    const hasFewPremiumSupports = ownedLimitedSupports.length <= 1;
+// A support's standing for one carry: dedicated (`intended`), alternate (neither intended nor
+// avoided, its top buff lands), or none. Either way it must serve the carry. [PULL-14]
+function supportStanding(unit, carry, arch, legality) {
+    if (unit.id === carry.id) return null;
+    const a = unit.mechanics?.archetypes ?? {};
+    const hit = (list) => (list ?? []).some(spec => archetypeSpecMatches(spec, [arch], carry));
+    if (hit(a.avoid) || !legality.serves(unit, carry)) return null;
+    if (hit(a.intended)) return 'dedicated';
+    return topBuffLands(unit, arch) ? 'alternate' : null;
+}
 
+// Coverage levels [PULL-14]: full (limited, dedicated, T0.5 or better), partial (any other
+// S-rank), stopgap (an A-rank), none. T3 and below cover nothing.
+const COVERAGE = { none: 0, stopgap: 1, partial: 2, full: 3 };
+function coverageLevel(unit, standing) {
+    if (!standing || unit.tier >= 3) return COVERAGE.none;
+    if (unit.rank !== 'S') return COVERAGE.stopgap;
+    return standing === 'dedicated' && unit.limited && unit.tier <= 0.5 ? COVERAGE.full : COVERAGE.partial;
+}
+// Partial or stopgap coverage lowers the card by less than one priority level. [PULL-14]
+const SUPPORT_GAP_SCORE = { [COVERAGE.none]: 80, [COVERAGE.stopgap]: 72, [COVERAGE.partial]: 64 };
+
+// One support gap per archetype you play, sized by its best owned coverage. Candidates beat it:
+// dedicated first, alternates on a lower rung. [PULL-14]
+function detectSupportGaps(gaps, ownedUnits, ownedDPS, dpsQuality, unownedLimitedS, legality) {
     for (const arch of DPS_ARCHETYPES) {
         if (dpsQuality[arch] <= 0) continue;
-
-        const primaryUnits = ownedDPS[arch].filter(u => legality.isCarry(u) && isWorthBuildingOn(u) && !fillsOwnTeam(u));
-        if (primaryUnits.length === 0) continue;
-        const bestDPS = primaryUnits.reduce((best, u) => u.tier < best.tier ? u : best);
-        // Legal teams with this carry, not join tags alone — Sunna reaches anomaly through Nangong. [PULL-07]
-        const canJoinArchetype = (unit) => legality.serves(unit, bestDPS);
-
-        // An owned support covers only its intended archetypes; flex lets it be offered, not
-        // stand in: Yuzuha is no attack support for coverage. [PULL-07]
-        const archCompatibleOwned = ownedLimitedSupports.filter(s => canJoinArchetype(s)
-            && (s.mechanics?.archetypes?.intended ?? [arch]).includes(arch));
-        const bestOwnedFit = archCompatibleOwned.reduce(
-            (max, s) => Math.max(max, mechanicsFitScore(s, bestDPS)), 0
-        );
-        if (bestOwnedFit >= SUPPORT_GOOD_FIT) continue;
-
-        const MIN_CANDIDATE_FIT = SUPPORT_GOOD_FIT / 3;
-        const ranked = supportCandidates
-            .filter(c => canJoinArchetype(c))
-            .map(c => ({ unit: c, fit: mechanicsFitScore(c, bestDPS) }))
-            .filter(c => c.fit > bestOwnedFit && c.fit >= MIN_CANDIDATE_FIT)
-            .sort((a, b) => {
-                if (a.unit.tier !== b.unit.tier) return a.unit.tier - b.unit.tier;
-                return b.fit - a.fit;
-            })
-            .map(x => x.unit);
-        if (ranked.length === 0) continue;
-
-        // Fit below a minimum threshold counts as zero — a tiny incidental
-        // contribution is not real coverage.
-        const effectiveFit = bestOwnedFit < 5 ? 0 : bestOwnedFit;
-        const coverage = effectiveFit / SUPPORT_GOOD_FIT;
-        // High base when DPS is strong OR when the player has very few premium
-        // supports — a single specialist support leaves other archetypes exposed.
-        const baseScore = (dpsQuality[arch] >= 75 || hasFewPremiumSupports) ? 80 : 65;
-        const score = Math.round(baseScore * (1 - coverage));
-
-        const reason = bestOwnedFit < 5
-            ? `Your ${arch} teams have no well-fitted support — a strong ${arch}-compatible support would be a major upgrade`
-            : `Your best support for ${arch} teams is a weak fit — a better ${arch}-compatible support would significantly improve your teams`;
-
+        const carries = ownedDPS[arch].filter(u => legality.isCarry(u) && isWorthBuildingOn(u) && !fillsOwnTeam(u));
+        if (carries.length === 0) continue;
+        const rate = (u) => {
+            const standings = carries.map(c => supportStanding(u, c, arch, legality)).filter(Boolean);
+            const standing = standings.includes('dedicated') ? 'dedicated' : standings[0] ?? null;
+            return { u, standing, level: coverageLevel(u, standing) };
+        };
+        const byLevel = (a, b) => b.level - a.level || (a.standing === 'dedicated' ? -1 : 0) - (b.standing === 'dedicated' ? -1 : 0) || a.u.tier - b.u.tier;
+        const best = ownedUnits.filter(isSupportSlot).map(rate).filter(x => x.level > 0).sort(byLevel)[0];
+        const level = best?.level ?? COVERAGE.none;
+        if (level === COVERAGE.full) continue;
+        const offered = unownedLimitedS.filter(isSupportSlot).map(rate).filter(x => x.level > level);
+        if (offered.length === 0) continue;
+        // An owned S-rank built for this archetype with no legal team yet (Sunna beside a lone
+        // Miyabi) covers nothing, but the card says why rather than "only A-rank". [PULL-14]
+        const dormant = ownedUnits.filter(u => isSupportSlot(u) && u.rank === 'S'
+            && (u.mechanics?.archetypes?.intended ?? []).includes(arch) && rate(u).level === 0
+            && carries.some(c => legality.couldShareTeam(u, c))).sort((a, b) => a.tier - b.tier)[0];
+        const reason = dormant && level < coverageLevel(dormant, 'dedicated')
+            ? `${dormant.name} can work on ${arch} teams, but only once you acquire the right partners`
+            : level === COVERAGE.none
+            ? `You have no ${arch} support — a dedicated ${arch} support multiplies your ${arch} DPS significantly`
+            : level === COVERAGE.stopgap
+            ? ((best.u.acquisition ?? []).includes('initial')
+                ? `You have only A-rank ${arch} supports — a limited ${arch} support would be a major upgrade`
+                : `Your best ${arch} support is ${best.u.name}, an A-rank stopgap — a limited ${arch} support would be a major upgrade`)
+            : best.standing === 'alternate'
+            ? `Your best ${arch} support is ${best.u.name}, who works on ${arch} teams but isn't built for them — a dedicated ${arch} support would be an upgrade`
+            : !best.u.limited
+            ? `Your best ${arch} support is ${best.u.name}, a standard S-rank — a limited ${arch} support would be an upgrade`
+            : `Your best ${arch} support is ${best.u.name} (T${best.u.tier}) — a top-tier ${arch} support would be an upgrade`;
+        // A support whose join doesn't name the archetype needs a teammate to switch on: name the
+        // owned ones (never an initial unit). [PULL-14]
+        const enablers = (u) => ownedUnits.filter(t => t.id !== u.id && t.tier < 3 && !(t.acquisition ?? []).includes('initial')
+            && joinsOn(u, t) && carries.some(c => (c.id === t.id ? legality.canShareTeam(u, c) : isLegalTrio(u, c, t))));
         gaps.push({
             id: `support-${arch}`,
             title: `${capitalize(arch)} Support`,
             reason,
-            score,
-            units: ranked
+            score: SUPPORT_GAP_SCORE[level],
+            coverage: level,
+            units: offered.sort(byLevel).map(x => x.u),
+            alternates: new Set(offered.filter(x => x.standing === 'alternate').map(x => x.u.id)),
+            conditional: offered.filter(x => !(x.u.join ?? []).includes(arch) && !isPullFlex(x.u))
+                .map(x => ({ unit: x.u, with: enablers(x.u) })),
         });
     }
 }
@@ -1953,12 +2001,12 @@ function detectStunnerGap(gaps, stunnerQuality, ownedStunners, dpsQuality, unown
     // one [PULL-09], otherwise any. With no carry at all, anyone can. [PULL-07]
     const ownedCarries = carriesNeedingSlots(legality);
     if (ownedCarries === null) return;
-    const stunsForRoster = (u) => ownedCarries.length === 0 || ownedCarries.some(c => legality.serves(u, c));
+    const stunsForRoster = (u) => ownedCarries.length === 0 || ownedCarries.some(c => legality.serves(u, c) && stunnerFitsCarry(u, c));
 
     // A limited stunner only covers the team types it can legally join. [PULL-07]
     const PLAYED_QUALITY = 40;
     // Team types whose carries leave a stunner slot; Phoenix's team has none. [CODEP-06]
-    const fieldsFor = (u, a) => legality.carriesByArch[a].some(c => !fillsOwnTeam(c) && legality.serves(u, c));
+    const fieldsFor = (u, a) => legality.carriesByArch[a].some(c => !fillsOwnTeam(c) && legality.serves(u, c) && stunnerFitsCarry(u, c));
     const played = DPS_ARCHETYPES.filter(a => dpsQuality[a] >= PLAYED_QUALITY
         && legality.carriesByArch[a].some(c => !fillsOwnTeam(c)));
     const uncovered = played.filter(a => !ownedLimitedStunners.some(s => fieldsFor(s, a)));
@@ -1989,12 +2037,17 @@ function detectStunnerGap(gaps, stunnerQuality, ownedStunners, dpsQuality, unown
     }
 
     if (limitedStunnerCount === 0) {
-        const score = stunnerQuality <= 10 ? 70 :
+        // With no carry worth building on, the stunner waits for the DPS it will serve. [GAP-11]
+        const noCarry = !DPS_ARCHETYPES.some(a => legality.carriesByArch[a].some(isWorthBuildingOn));
+        const score = noCarry ? NO_CARRY_STUNNER_SCORE :
+                      stunnerQuality <= 10 ? 70 :
                       stunnerQuality <= 25 ? 55 :
                       stunnerQuality <= 40 ? 45 : 35;
 
-        const reason = stunnerQuality <= 10
-            ? 'No stunner on your roster can anchor a team — your carries deal their biggest damage in stun windows'
+        const reason = noCarry
+            ? "You have no premium stunner yet — the DPS you pull next will want one, but pull the DPS first"
+            : stunnerQuality <= 10
+            ? `Your ${ownedCarries.length && ownedCarries.every(c => getPrimaryDPSArchetype(c) === 'anomaly') ? 'anomaly' : 'crit'} DPS units want optimal stunners to maximize their damage potential`
             : stunnerQuality <= 25
             ? `Your best stunner is ${describeUnit(bestOf(ownedStunners))} — an upgrade would greatly strengthen your teams`
             : stunnerQuality <= 40
@@ -2016,6 +2069,15 @@ function detectStunnerGap(gaps, stunnerQuality, ownedStunners, dpsQuality, unown
             gaps.push({ id: 'stunner-depth', title: 'Stunner Coverage', reason, score, units: candidates });
         }
     }
+}
+
+// Below every DPS gap: a carry comes before the stunner that serves it. [GAP-11]
+const NO_CARRY_STUNNER_SCORE = 35;
+
+// A stunless carry (Ye Shunguang) is recommended only the stunners its synergy names. [PULL-15]
+function stunnerFitsCarry(s, c) {
+    if (c.mechanics?.utility?.stunless !== true) return true;
+    return (c.synergy?.units ?? []).includes(s.name) || (s.synergy?.units ?? []).includes(c.name);
 }
 
 // A filled slot is still a gap when the best unowned candidate is this many tiers ahead. [GAP-06]
@@ -2460,8 +2522,9 @@ function detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality
     const STUN_UPGRADE_MARGIN = 1.1;
     const coverValue = (u, dps, slot) => mechanicsFitScore(u, dps) * coverWeight(u, slot);
     const ownedStunUnits = ownedUnits.filter(u => u.tags.includes('stun'));
+    // An A-rank support is a stopgap: it never makes an S-rank's synergy redundant. [PULL-14]
     const ownedSupportDefUnits = ownedUnits.filter(u =>
-        !hasDPSRole(u) && (u.tags.includes('support') || u.tags.includes('defense'))
+        !hasDPSRole(u) && (u.tags.includes('support') || u.tags.includes('defense')) && u.rank === 'S'
     );
     const bestCover = (units, dps, slot) => Math.max(0, ...units
         .filter(u => u.id !== dps.id && legality.joinsToward(u, dps))
@@ -2645,6 +2708,7 @@ function detectLadderTeam(gaps, candidate, ceiling) {
         id: `ladder-${candidate.id}`,
         title: `${candidate.name}: ${capitalize(size)}-${capitalize(tag)} Team`,
         reason: `${candidate.name} completes a ${size}-${tag} team with your ${ceiling.partner.name} and ${ceiling.second.name}`,
+        covers: [ceiling.partner.name, ceiling.second.name],
         score: LADDER_GAP_SCORE[ceiling.level],
         units: [candidate]
     });

@@ -200,7 +200,7 @@ No gap ever offers partners for a unit you do not own. A candidate held back by 
 leaves it Low) is rated no higher than the best of those partners, and is dropped when none of
 them is recommended. Verdicts are judged once, then again with the caps. On a Remielle + Vivian
 roster Velina is High and Phoenix follows her; Vivian is never a carry, so she never lifts the
-cap. A plain upgrade note ("reaches full potential with") needs no partner unless the unit is Low.
+cap. A plain upgrade note ("has better potential with") needs no partner unless the unit is Low.
 Pinned by recommendations TEST 61, TEST 69 (d) and sweep invariants (g), (m).
 
 ### [CODEP-06] A carry whose declared team is full wants no stunner or support

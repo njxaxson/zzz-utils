@@ -3,7 +3,7 @@ id: PULL-021
 title: Lucia, Sunna and Astra are listed as equals for a Yixuan roster
 priority: high
 area: pull
-status: open
+status: tentatively-resolved
 opened: 2026-12-14
 tags: [PULL-07]
 related: [PULL-016-HIGH-community-review-eight-pull-recommendations-read-as-wrong.md, PULL-020-HIGH-nangong-offered-as-a-stunner-to-a-zhu-yuan-roster.md]
@@ -25,8 +25,8 @@ offers Lucia, who declares `avoid: attack`.
 ## Reproduction
 
 ```bash
-node pull-debug.js -d -u "Nicole,Anby,Billy,Yixuan"
-node pull-debug.js -d -u "Nicole,Anby,Billy,Zhu Yuan,Ellen,Soldier 11"
+node pull-debug.js -o -u "Nicole,Anby,Billy,Yixuan"
+node pull-debug.js -o -u "Nicole,Anby,Billy,Zhu Yuan,Ellen,Soldier 11"
 ```
 
 Both print `support … → Cecilia (upcoming), Lucia, Robin, Sunna, Astra`.
@@ -53,6 +53,8 @@ told to pull a second stunner?
 **Test:** recommendations TEST 60 (passes). (a) On the Yixuan roster every support card leads with Lucia and lists none of Sunna, Astra, Cecilia or Robin. (b) On the attack roster Lucia is not listed. Pan and the second stunner wait on the questions above.
 
 ## Resolution
+
+Tentatively resolved: the owner has walked it. Stays open until the full-pass walkthrough of PULL-016.
 
 Partly fixed. The no-owned-support branch of `detectSupportGaps` now checks legality per owned
 carry and keeps supports within 75% of the best legal fit [PULL-09]: Lucia alone for Yixuan,

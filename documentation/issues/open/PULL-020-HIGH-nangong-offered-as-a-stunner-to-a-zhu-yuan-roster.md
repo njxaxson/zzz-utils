@@ -3,7 +3,7 @@ id: PULL-020
 title: Nangong is offered as a stunner to rosters she cannot stun for
 priority: high
 area: pull
-status: open
+status: tentatively-resolved
 opened: 2026-12-14
 closed: 2026-12-15
 tags: [PULL-07]
@@ -29,10 +29,10 @@ Two things go wrong, and the second is the bigger one.
 ## Reproduction
 
 ```bash
-node pull-debug.js -d -u "Nicole,Anby,Billy,Aria"
-node pull-debug.js -d -u "Nicole,Anby,Billy,Zhu Yuan,Seth"
-node pull-debug.js -d -u "Nicole,Anby,Billy,Miyabi,Yanagi,Soukaku"
-node pull-debug.js -d -u "Nicole,Anby,Billy,Norma,Caesar,Lucy"
+node pull-debug.js -o -u "Nicole,Anby,Billy,Aria"
+node pull-debug.js -o -u "Nicole,Anby,Billy,Zhu Yuan,Seth"
+node pull-debug.js -o -u "Nicole,Anby,Billy,Miyabi,Yanagi,Soukaku"
+node pull-debug.js -o -u "Nicole,Anby,Billy,Norma,Caesar,Lucy"
 ```
 
 They print, in order: `stunner-element-ether → Nangong`;
@@ -58,7 +58,7 @@ comps" also needs reading: is Nangong ever right for an attack team?
 
 ## Resolution
 
-Fix in place; open until the owner verifies it.
+Tentatively resolved: the owner has walked it. Stays open until the full-pass walkthrough of PULL-016.
 
 Fixed. The no-owned-stunner and one-owned-stunner branches of `detectStunnerGap` keep only
 stunners who could legally stun for an owned carry worth building on (`couldStunFor`, [PULL-09]),

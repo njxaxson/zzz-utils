@@ -3,7 +3,7 @@ id: PULL-018
 title: Lighter is offered as a premium fire stunner for Sunbringer, ahead of Norma
 priority: medium
 area: pull
-status: open
+status: tentatively-resolved
 opened: 2026-12-14
 closed: 2026-12-15
 tags: [PULL-07]
@@ -21,7 +21,7 @@ Players do not consider Lighter a premium partner for Sunbringer. Norma is the e
 ## Reproduction
 
 ```bash
-node pull-debug.js -d -u "Nicole,Anby,Billy,Sunbringer,Piper,Pulchra,Lucy,Soukaku"
+node pull-debug.js -o -u "Nicole,Anby,Billy,Sunbringer,Piper,Pulchra,Lucy,Soukaku"
 ```
 
 Prints `stunner-element-fire … → Lighter`.
@@ -57,6 +57,6 @@ only the gap's legality and the word "premium" are wrong.
 
 ## Resolution
 
-Fix in place; open until the owner verifies it.
+Tentatively resolved: the owner has walked it. Stays open until the full-pass walkthrough of PULL-016.
 
 `detectStunnerElementGap` now asks `joinsTowardOrDirect`: the stunner must join the carry directly or through a legal third [PULL-09]. Lighter reaches Sunbringer only through Pulchra and is gone; Norma joins directly and is offered. Fit is unchanged. Owner ruling: Lighter's fire buff and debuff would help Sunbringer, but no realistically good team joins the two, so legality is the whole fix. TEST 57 passes.

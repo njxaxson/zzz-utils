@@ -60,7 +60,7 @@ Low with a note saying so. See [PRED-04](../data-model/predicates.md#pred-04-min
 | Level 1–3 | A card titled *Remielle: Triple-Anomaly Team* — "Remielle completes a triple-anomaly team with your X and Y" |
 | Level 0 | No card; she is removed from every list |
 | Nothing reacts | *Your X and Y share an element — nothing for them to react with* |
-| Below the top case | *Works with your X, but reaches full potential with Y* — Y is every unowned unit that, swapped into her best team, reaches level 3 |
+| Below the top case | *Remielle works with your X, but has better potential with Y* — Y is every unowned unit that, swapped into her best team, reaches level 3. A team line naming the same owned units ("Remielle completes a triple-anomaly team with your Miyabi and Yanagi") replaces her synergy line |
 
 ## It replaces the deduced drop, it does not stack
 

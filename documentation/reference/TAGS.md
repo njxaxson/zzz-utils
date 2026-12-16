@@ -130,6 +130,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[COMP-02]` | `../engine/l4-components.md` | Totalize: no recovery double count, and a lower totalize-qty rate |
 | `[COMP-03]` | `../engine/l4-components.md` | A declared quick-assist need is met once |
 | `[COMP-04]` | `../engine/l4-components.md` | A stunner sub-DPS is paid for her own damage |
+| `[TEAM-01]` | `../concepts/additional-abilities-join.md` | A faction join is met by any teammate of that faction |
 | `[TWM-01]` | `../engine/teamwork-multiplier.md` | Why SAnby is not double-charged |
 | `[TWM-02]` | `../engine/teamwork-multiplier.md` | Two views of cohesion, so an unmet weight-2 need does not cost the boss matchup |
 | `[TWM-03]` | `../engine/teamwork-multiplier.md` | An idle pseudo-role caps cohesion — on a neutral carry only |
@@ -220,6 +221,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[GAP-08]` | `../recommendations/coverage-and-gaps.md` | The titled-T0 Depth bypass belongs to the titled unit |
 | `[GAP-09]` | `../recommendations/coverage-and-gaps.md` | A promoted carry only stands in for a candidate it could replace |
 | `[GAP-10]` | `../recommendations/gap-cards.md` | Weak-coverage words match the tier of the unit you own |
+| `[GAP-11]` | `../recommendations/gap-cards.md` | No carry worth building on: the stunner card sits below the DPS cards |
 | `[PULL-05]` | `../recommendations/cards-and-priority.md` | `unitVerdicts` is the only verdict source |
 | `[PULL-06]` | `../recommendations/cards-and-priority.md` | The banner-T0 floor |
 | `[PULL-07]` | `../recommendations/pull-engine.md` | Who can play together is decided by legal teams |
@@ -229,6 +231,8 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[PULL-11]` | `../recommendations/cards-and-priority.md` | A gap's ladder |
 | `[PULL-12]` | `../recommendations/scenario-tables.md` | One row per roster, and checks every row must pass |
 | `[PULL-13]` | `../recommendations/gap-cards.md` | Cards are gaps, and a unit is listed on every gap it fills |
+| `[PULL-14]` | `../recommendations/coverage-and-gaps.md` | Support gaps are per archetype, by coverage level |
+| `[PULL-15]` | `../recommendations/pull-engine.md` | A stunless carry is recommended only the stunners its synergy names |
 | `[CAL-01]` | `../engine/calibration.md` | The synthetic neutral boss is not in the fitting corpus |
 | `[CAL-02]` | `../engine/calibration.md` | Archetype pooling, and why the map is checked separately |
 | `[CAL-03]` | `../engine/calibration.md` | `MIN_SELF_ANCHOR_CARRIES` is 3 |

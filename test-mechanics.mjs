@@ -22,6 +22,7 @@
 
 import { loadAllData, deepFreeze } from './lib/data.js';
 import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, getShillRating, getBossShillRatings, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, CHAIN_BUFF_CENTRALITY, ELEMENT_MATCH_RATE, VARIANT_WEAKNESS_PREMIUM, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist, evaluatePredicate, isCodependent } from './app/public/lib/common/team-scorer.js';
+import { isValidTeam, joinsOn } from './app/public/lib/common/team-builder.js';
 import { filterBosses } from './lib/boss-filter.js';
 import { getStrengthRating } from './app/public/lib/common/strength-rating.js';
 import { buildRosterTeams, canFormTeam } from './app/public/lib/common/team-pool.js';
@@ -2769,6 +2770,19 @@ async function main() {
         // (c) It is the flag that gates it: Nekomata made dominant pays nothing.
         const domNeko = worth('Dialyn', dominant('Nekomata'));
         assert(domNeko === 0, `the gate must read scaling.dominant, not names: dominant Nekomata paid ${domNeko}`);
+    });
+
+    // TEST 67: a faction join is met by any teammate of that faction, whether or not the teammate
+    // joins on faction itself (Sunna joins Aria). [TEAM-01]
+    run('TEST 67: faction join — met by any same-faction teammate', () => {
+        const all = allUnits;
+        const misses = [];
+        for (const x of all) for (const y of all) {
+            if (x.id === y.id || !x.faction || x.faction !== y.faction || !x.join?.includes('faction')) continue;
+            if (!joinsOn(x, y)) misses.push(`${x.name}->${y.name}`);
+        }
+        assert(misses.length === 0, `faction joins that never fire: ${misses.join(', ')}`);
+        assert(isValidTeam(unitNamed('Aria'), unitNamed('Sunna')), 'Aria/Sunna must be a valid duo');
     });
 
     // Summary

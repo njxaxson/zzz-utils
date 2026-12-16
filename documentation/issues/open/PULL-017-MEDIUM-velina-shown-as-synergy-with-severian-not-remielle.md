@@ -3,7 +3,7 @@ id: PULL-017
 title: Velina is shown as synergy with Severian instead of with the owned Remielle
 priority: medium
 area: pull
-status: open
+status: tentatively-resolved
 opened: 2026-12-14
 closed: 2026-12-15
 tags: [PULL-04, PULL-07]
@@ -23,7 +23,7 @@ card never mentions.
 ## Reproduction
 
 ```bash
-node pull-debug.js -d -u "Nicole,Anby,Billy,Severian,Remielle,Phoenix,Yuzuha"
+node pull-debug.js -o -u "Nicole,Anby,Billy,Severian,Remielle,Phoenix,Yuzuha"
 ```
 
 Prints `mech-synergy-severian … Sunna, Velina, Astra and Trigger` and, on Velina's card,
@@ -63,6 +63,6 @@ include attack?
 
 ## Resolution
 
-Fix in place; open until the owner verifies it.
+Tentatively resolved: the owner has walked it. Stays open until the full-pass walkthrough of PULL-016.
 
 A sub-DPS candidate makes a mechanical-synergy claim only for an owned carry of an archetype it backs ([GAP-05] in `detectMechanicalSynergies`). Velina backs anomaly, so Severian's wind passive no longer pitches her. TEST 56 passes. The Remielle reason is still not shown: it is a team value no pairwise fit sees. Owner ruling: the rule is right. Teams rarely cross archetypes; monoshock does, and is not good enough to drive recommendations.

@@ -5,7 +5,6 @@ priority: medium
 area: pull
 status: open
 opened: 2026-12-15
-closed: 2026-12-15
 tags: [PULL-07, PULL-09]
 ---
 
@@ -13,6 +12,18 @@ tags: [PULL-07, PULL-09]
 
 On a Yixuan + Dialyn roster the stunner card read "Your limited stunner Dialyn can't join your
 rupture teams". Dialyn joins Yixuan. Found during the PULL-016 triage.
+
+## Reproduction
+
+```bash
+node pull-debug.js -o -16 -u "Nicole,Anby,Billy,Yixuan,Dialyn"
+node pull-debug.js -o -16 -u "Nicole,Anby,Billy,Yixuan,Nangong"
+node pull-debug.js -o -16 -u "Nicole,Anby,Billy,Miyabi,Dialyn"
+```
+
+**Before the fix** (commit 8d54c32: `git archive 8d54c32 | tar -x -C <dir>`, then run from `<dir>`): the first says "Your limited stunner Dialyn can't
+join your rupture teams". **Today** it says nothing of the kind. The other two are true claims and
+must keep saying "can't join" (Nangong for rupture, Dialyn for anomaly), before and after.
 
 ## Diagnosis
 

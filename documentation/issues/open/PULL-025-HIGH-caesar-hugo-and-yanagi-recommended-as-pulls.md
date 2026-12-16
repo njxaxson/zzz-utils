@@ -3,7 +3,7 @@ id: PULL-025
 title: Caesar, Hugo and Yanagi are recommended as pulls — low tiers, the loss pool and free units are not excluded
 priority: high
 area: pull
-status: open
+status: tentatively-resolved
 opened: 2026-12-15
 closed: 2026-12-15
 related: [PULL-016-HIGH-community-review-eight-pull-recommendations-read-as-wrong.md, PULL-023-MEDIUM-ju-fufu-listed-level-with-lighter-and-qingyi.md]
@@ -69,6 +69,6 @@ recommended beside Trigger + SAnby (passes today, a guard).
 
 ## Resolution
 
-Fix in place; open until the owner verifies it.
+Tentatively resolved: the owner has walked it. Stays open until the full-pass walkthrough of PULL-016.
 
 `acquisition` is an array on the unit object: `loss-pool` (Caesar, Yanagi, Zhu Yuan), `starter` (SAnby, Jane Doe + shop, Hugo), `free` (Zhao, Robin, Harumasa), `shop` (Qingyi, Burnice). Loss-pool, starter and T2-or-below are never pulls; T1.5 and free units only in pairing gaps, or (free) as the best legal fit for an owned carry; owned T2-or-below units are never the basis [PULL-09]. TEST 64 adds (f) free units in no ordinary gap on the sweep and (g) Zhao for YSG, Robin for Claret. TESTs 4, 35, 54 and 55 use pullable clones.

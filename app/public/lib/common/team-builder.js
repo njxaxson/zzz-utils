@@ -9,15 +9,14 @@
  * Expands 'faction' join keywords into actual faction values for join validation.
  */
 function expandFactionJoins(units) {
+    // Every unit carries its faction, whether or not it joins on faction itself. [TEAM-01]
     return units.map(unit => {
-        if (unit.join && unit.join.includes('faction') && unit.faction) {
-            return {
-                ...unit,
-                join: unit.join.map(j => j === 'faction' ? unit.faction : j),
-                tags: [...unit.tags, unit.faction]
-            };
-        }
-        return unit;
+        if (!unit.faction) return unit;
+        return {
+            ...unit,
+            join: unit.join?.map(j => j === 'faction' ? unit.faction : j) ?? unit.join,
+            tags: [...unit.tags, unit.faction]
+        };
     });
 }
 

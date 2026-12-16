@@ -3,7 +3,7 @@ id: PULL-022
 title: Phoenix is recommended on a Remielle + Vivian roster, and Velina, whom she needs, is not
 priority: medium
 area: pull
-status: open
+status: tentatively-resolved
 opened: 2026-12-14
 closed: 2026-12-15
 tags: [CODEP-03, CODEP-04]
@@ -26,7 +26,7 @@ never recommends.
 ## Reproduction
 
 ```bash
-node pull-debug.js -d -u "Nicole,Anby,Billy,Remielle,Vivian"
+node pull-debug.js -o -u "Nicole,Anby,Billy,Remielle,Vivian"
 ```
 
 Prints `#7 [LOW] Phoenix … ⚠ Reaches full potential with Velina [Velina]`. No gap lists Velina.
@@ -55,6 +55,6 @@ are).
 
 ## Resolution
 
-Fix in place; open until the owner verifies it.
+Tentatively resolved: the owner has walked it. Stays open until the full-pass walkthrough of PULL-016.
 
 A capped or dropped codependent now brings a `partner-<id>` gap listing the partners it lacks, at its own gap score [PULL-10]. On Remielle + Vivian, "Partner for Phoenix: Velina" sits above Phoenix's Low card. TEST 61 passes: (a) Velina at least as high as Phoenix; (b) every dependency note on a card has a recommended provider (YSG's partner gap also names Sunna and Zhao).
