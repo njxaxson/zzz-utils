@@ -10,6 +10,7 @@ import {
 
 import { writeStorage } from '../common/preview.js';
 import { analyze, getUnitElement } from '../common/pull-engine.js';
+import { parseLadder, drawLadderRow } from './tier-ladders.js';
 import { normalizeBannerSchedule } from '../common/banners.js';
 
 const PAGE_STORAGE_KEY = 'zzz-pull-recommendations';
@@ -394,10 +395,8 @@ function createRecommendationCard(rec, activeSet, upcomingSet) {
         allReasons.push(formatDependencyReason(unitName, note, activeSet, upcomingSet));
     }
     const reasonsHtml = `<ul class="rec-reasons">${allReasons.map(r => `<li class="rec-reason">${r}</li>`).join('')}</ul>`;
-    // Relative strength within the gap, in ladder syntax. [PULL-11]
-    const ladderHtml = rec.ladder
-        ? `<div class="rec-ladder" title="Relative strength within this gap">${rec.ladder.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`
-        : '';
+    // Relative strength within the gap, drawn as the tier-list ladder draws it. [PULL-11]
+    const ladderHtml = rec.ladder ? recLadderHtml(rec, activeSet, upcomingSet) : null;
 
     return `
         <div class="pull-rec-card result-card priority-${priorityClass}">
@@ -407,13 +406,26 @@ function createRecommendationCard(rec, activeSet, upcomingSet) {
                     <span class="rec-title">${rec.title}</span>
                 </div>
                 ${reasonsHtml}
-                ${ladderHtml}
             </div>
-            <div class="rec-unit-list">
-                ${unitsHtml}
+            <div class="rec-unit-list${ladderHtml ? ' has-ladder' : ''}" ${ladderHtml ? 'title="Relative strength within this gap"' : ''}>
+                ${ladderHtml ?? unitsHtml}
             </div>
         </div>
     `;
+}
+
+// The card's units as a ladder of tiles; a unit the ladder leaves out follows it unranked.
+function recLadderHtml(rec, activeSet, upcomingSet) {
+    const byName = new Map(rec.units.map(u => [u.name, u]));
+    let ast;
+    try { ast = parseLadder(rec.ladder); } catch { return null; }
+    const drawn = new Set();
+    const html = drawLadderRow(ast, {
+        tierOf: n => byName.get(n)?.tier ?? 4,
+        card: n => { drawn.add(n); const u = byName.get(n); return u ? createRecUnitCard(u, activeSet, upcomingSet) : ''; }
+    });
+    const rest = rec.units.filter(u => !drawn.has(u.name)).map(u => createRecUnitCard(u, activeSet, upcomingSet)).join('');
+    return html + (rest ? `<div class="rec-unit-rest">${rest}</div>` : '');
 }
 
 /**

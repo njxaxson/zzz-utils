@@ -1,7 +1,6 @@
 # Coverage and Gap Detection
 
-Before the [pull engine](pull-engine.md) can say what you are missing, it has to say what you
-have.
+The [pull engine](pull-engine.md) first measures what you have.
 
 ## Coverage
 
@@ -43,17 +42,14 @@ unowned limited S-ranks that [can be a pull](who-is-a-pull.md) [PULL-09].
 | Banner T0 | A T0 on the current or upcoming banners ([PULL-06](cards-and-priority.md#pull-06-the-banner-t0-floor)) |
 | Ladder team | The team a laddered codependent completes ([partner ladder](partner-ladder.md)) |
 
-Depth deserves the emphasis. It recognises paradigm-shift carries that create entirely new
-archetypes — a unit that is worth pulling even though you already have a good carry in its
-archetype, because it changes what teams are possible. It is for carries only
-([GAP-03](#gap-03-depth-is-for-carries)).
+Depth recognises paradigm-shift carries worth pulling even beside a good carry in their
+archetype. It is for carries only ([GAP-03](#gap-03-depth-is-for-carries)).
 
 ## Its own disorder-partner check
 
-The pull engine keeps a separate disorder-partner check for gap gating rather than sharing the
-scorer's. It must stay
-[variant-aware](../concepts/anomaly-reactions.md) for the same reason the scorer is, or it will
-gate a unit out for lacking a partner the scorer is happily scoring.
+The pull engine keeps its own disorder-partner check for gap gating. It must stay
+[variant-aware](../concepts/anomaly-reactions.md) like the scorer's, or it gates out a unit the
+scorer happily scores.
 
 ## Sub-DPS buckets
 
@@ -89,10 +85,8 @@ A partner candidate of every anomaly carry's own element is not listed at all.
 
 The wording names vortex alongside disorder because Velina never makes a disorder; the two stay
 one need because no measured roster separates them. Where Velina goes unnamed, Vivian does too —
-a [GAP-06] threshold question. Roxy's `anomaly:wind` utility vortexes in the scorer and she is
-legal beside Aria and Promeia, but she is **not** a reaction partner: at T0.5 she would close the
-gap on rosters whose best teams need a real anomaly partner (Roxy / Promeia / Orphie 389 against
-Promeia / Remielle / Velina 630).
+a [GAP-06] threshold question. Roxy vortexes in the scorer but is **not** a
+reaction partner: at T0.5 she would close the gap on rosters whose best teams need a real one.
 
 ### [GAP-05] A sub-DPS backs the archetypes it joins
 
@@ -111,10 +105,8 @@ Both anomaly detectors fire at full score when the slot is below quality 40, and
 the best unowned candidate is `UPGRADE_TIERS` = 1.5 tiers ahead of the best owned sub-DPS (or
 covering partner). This stops Grace (T1.5, quality 40, only good at P6 beside Velina) holding the
 slot shut: Grace against Velina T0 meets it; Burnice or Jane Doe at T1 do not. **1.5 is fitted,
-not derived.** Intended consequences: a pullable T1 sub-DPS beside Miyabi gets the upgrade gap too (TEST 4
-pins it with a pullable Yanagi; the real one is loss-pool, [PULL-09]), and on Aria,
-Jane Doe, Yanagi and Grace only the sub-DPS gap opens, because Aria T0.5 covers the partner gap.
-Pinned by recommendations TEST 2.
+not derived.** A pullable T1 sub-DPS beside Miyabi gets the upgrade
+gap too (TEST 4). Pinned by recommendations TEST 2.
 
 ### [PULL-14] Support gaps are per archetype, by coverage level
 
@@ -157,9 +149,8 @@ joined everyone rated an anomaly roster with Yuzuha and Nangong (both anomaly-on
   stunner and support available elsewhere;
 * three or more High gaps cap it at Solid Foundation.
 
-The composite and calibration factor are untouched, so gap scores do not depend on this. Averaging
-each team type's carry, stunner and support instead was rejected: it dropped every sparse roster
-a tier, narrow or not.
+Gap scores do not depend on this. Rejected: averaging each team type's carry, stunner and support
+(it dropped every sparse roster a tier).
 
 ### [GAP-07] An owned carry is judged against the teams the roster can field
 
@@ -182,8 +173,7 @@ coverage, so the unit competes in its ordinary gaps (TEST 69 (c), (g)). The bypa
 codependency gating removed the titled unit. Other candidates join the card only if the normal
 gate passes (quality ≥ 75 and a single premium carry), at that gate's score of 30, through
 `unitGapScoreOverrides` — otherwise Phoenix and Aria ride Miyabi's bypass, and Harumasa and Zhu
-Yuan ride Ye Shunguang's. Pinned by recommendations TEST 55, with GAP-07. No titled-T0 anomaly
-carry exists (Miyabi is T0.5), so TEST 55(c) uses a T0 copy of her to pin the rule.
+Yuan ride Ye Shunguang's. Pinned by recommendations TEST 55, with GAP-07.
 
 ### [GAP-09] A promoted carry only stands in for a candidate it could replace
 
@@ -199,6 +189,4 @@ defensive candidates take the plain gap ids; evasive candidates take the same ga
 identically, otherwise an `<id>:evasive` twin, so each card's reason is the coverage that
 candidate was judged against.
 
-Everything else keeps the unconditional promotion — support and stunner fit, legality, the
-anomaly-partner check and the roster rating. A Grace/Velina team is a real team whoever you pull.
-Pinned by recommendations TEST 55 (d), with synthetic clones.
+Everything else keeps the unconditional promotion. Pinned by recommendations TEST 55 (d), with synthetic clones.

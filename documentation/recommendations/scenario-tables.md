@@ -18,6 +18,5 @@ on a pairing card; no "Partner for" card; every card of two or more has a ladder
 your X" names an owned unit below T2.
 
 Add a row whenever a bug report shows a roster. When a fix lands, break it on purpose and check
-that some row fails; a rule no row catches needs a row. TEST 71 holds the rows of an open issue
-([PULL-027](../issues/open/PULL-027-HIGH-pull-candidates-chosen-by-fit-disagree-with-the-scorer.md))
-and sits in `KNOWN_RED`, so TEST 70 stays clean.
+that some row fails; a rule no row catches needs a row. TEST 71 pins that a weak stunner (Lighter for
+Sigrid or Evelyn, Trigger for Ye Shunguang) may be offered only alone on the bottom rung.

@@ -9,8 +9,7 @@ A unit is worth pulling because of the teams it lets you build. So roster gaps a
 the same terms the scorer uses to reward teams.
 
 The engine imports directly from `team-scorer.js` — the effective-scaling and effective-role
-lookups, the conditional resolvers — so a data change propagates to both. The connection is
-conceptual, not merely mechanical.
+lookups, the conditional resolvers — so a data change propagates to both.
 
 **It never calls `scoreTeamForBoss`.** It reasons about mechanics, not about matchups, so it has
 no notion of a raw or calibrated score.
@@ -37,10 +36,9 @@ no notion of a raw or calibrated score.
 
 ### [PULL-02] The codependency/ladder penalty is per unit, not per card
 
-The penalty is computed per unit; the [card](cards-and-priority.md) keeps the hobbled unit, with
-its own verdict and note, and ranks as its best unit. A card is a group of candidates sharing a gap;
-penalising the whole card would let Remielle's codependency demote Aria, Jane Doe and Yanagi, who
-share her Anomaly Depth card and have nothing wrong with them.
+The [card](cards-and-priority.md) keeps the hobbled unit, with its own verdict and note, and ranks
+as its best unit. Penalising the whole card would let Remielle's codependency demote Aria and
+Yanagi, who share her Anomaly Depth card.
 
 ### [PULL-07] Who can play together is decided by legal teams
 
@@ -53,22 +51,19 @@ cases are in [PULL-09](who-is-a-pull.md). Two rules keep "legal" honest:
 * no member may declare the carry's archetype in [`archetypes.avoid`](../data-model/declared-archetypes.md)
   — Lucia can join an attack team through her `stun` join, but declares attack as the wrong tool.
 
-Every detector asks one question, `serves(x, carry)`: X joins the carry (or is flex 2+) and a
-legal team exists; or an owned third makes the three legal, the third is better than T2, and X or
-the third is built for the carry's archetype (intended, or a support alternate [PULL-14]). A
-mechanical-synergy claim uses the same bridge (`joinsToward`). Trigger serves Sunbringer beside
-Rina (she intends armorer), never beside Anby (T4) or Claret (neither intends armorer); Lighter
-never serves Sunbringer beside Caesar; Sunna serves Miyabi beside Cecilia or Nangong; Cecilia
-serves Miyabi beside Lycaon; Zhao never serves a rupture carry beside Lucy or Soukaku. A stunner without `anomaly`
-in its `join` is for no anomaly carry. A stunner or support declaring `archetypes.intended` is
+Every detector asks `serves(x, carry)`: X joins the carry (or is flex 2+) and a legal team
+exists; or an owned third better than T2 makes the three legal and X or the third is built for the
+carry's archetype (intended, or a support alternate [PULL-14]). Synergy claims use the same bridge
+(`joinsToward`). Trigger serves Sunbringer beside Rina, never Anby or Claret; Lighter never beside
+Caesar; Sunna serves Miyabi beside Cecilia or Nangong. A stunner without `anomaly` in its `join`
+is for no anomaly carry. A stunner or support declaring `archetypes.intended` is
 only for those carries unless flex 2+ (Nangong, Cecilia; not Yuzuha). An owned
 stunner covers a candidate unless the candidate beats it by over 10% on fit × `tierToQuality`:
-Koleda never covers Norma, Trigger still covers Ju Fufu for SAnby. Supports compare fit only. Rejected: direct join only (drops Orphie); faction-only hops
-barred; "either joins the other" (Nangong for Sigrid).
+Koleda never covers Norma. Supports compare fit only. Rejected: direct join only (drops Orphie);
+"either joins the other" (Nangong for Sigrid).
 
 ### [PULL-15] A stunless carry is recommended only the stunners its synergy names
 
-A carry with `utility.stunless` (Ye Shunguang) gets no stun from a stunner, so a stunner is
-recommended for her only when either unit's `synergy.units` names the other (Dialyn). Other
-stunners still play on her teams; they are just not a reason to pull. Her other carries keep
-their own stunners.
+A `utility.stunless` carry (Ye Shunguang) is offered a stunner only when either unit's
+`synergy.units` names the other (Dialyn). Others still play on her teams; they are not a reason
+to pull.

@@ -4432,13 +4432,10 @@ a.unit-card {
     line-height: 1.4;
 }
 
-/* Relative strength within a card's gap, in ladder syntax. */
-.rec-ladder {
-    margin-top: 0.5rem;
-    color: var(--text-primary);
-    font-size: 0.85rem;
-    overflow-wrap: anywhere;
-}
+/* A card's units drawn as a ladder: the tier-list ladder boxes around the portrait tiles. */
+.rec-unit-list.has-ladder { display: block; }
+.rec-unit-list.has-ladder .rec-unit { width: 88px; }
+.rec-unit-rest { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 
 /* Recommended units: portrait tiles in their own darker panel. */
 .rec-unit-list {
@@ -4593,6 +4590,7 @@ a.rec-unit:hover {
 
     .rec-unit { width: auto; }
     .rec-unit .unit-name { font-size: 0.62rem; }
+    .rec-unit-list.has-ladder .rec-unit { width: 72px; }
 }
 
 @media (max-width: 480px) {

@@ -74,3 +74,8 @@ self-targeted ones out. Otherwise two reads go wrong:
 Recommendations TEST 47 pins both. See
 [`[BUFF-09]`](../data-model/buffs-and-debuffs.md).
 
+### [PULL-16] Wind and lumen are never disorder partners
+
+An anomaly carry with `scaling.disorders` earns disorder credit from an anomaly teammate of
+another element, except wind (it reacts by vortex) and lumen (it fills no anomaly gauge). Neither
+Velina nor Remielle has mechanical synergy with Miyabi on that count. Pinned by recommendations TEST 70.

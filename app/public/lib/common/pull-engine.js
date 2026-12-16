@@ -590,7 +590,8 @@ export function mechanicsFitScore(supplier, consumer) {
     if (isAnoDPS && w(cScaling.disorders) > 0) {
         const sRoles = getEffectiveRoles(supplier);
         const sIsAno = supplier.tags.includes('anomaly') || sRoles.includes('anomaly');
-        if (sIsAno && sElement !== cElement) {
+        // Wind reacts by vortex and lumen fills no gauge: neither makes a disorder. [PULL-16]
+        if (sIsAno && sElement !== cElement && sElement !== 'wind' && sElement !== 'lumen') {
             score += w(cScaling.disorders) * 4;
         }
         if (w(sUtil.disorders) > 0) {
@@ -1137,7 +1138,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         // Completing an owned codependent's team is a strong mechanical reason: Zhao for Ye
         // Shunguang without Sunna. Still never T1.5. [PULL-09]
         gap.units = gap.units.filter(u => !isNarrowPull(u)
-            || (u.tier < NARROW_TIER && acquiredBy(u, 'free') && (gap.id === 'team-completion' || bestFitInGap(u, gap))));
+            || (u.tier < NARROW_TIER && acquiredBy(u, 'free') && (isCompletionGap(gap) || bestFitInGap(u, gap))));
     }
     for (let i = gaps.length - 1; i >= 0; i--) {
         if (gaps[i].units && gaps[i].units.length === 0) gaps.splice(i, 1);
@@ -1265,7 +1266,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     const holder = new Map(); // gapId → the gap it folds into
     for (const g of categorical) {
         const ids = new Set(g.units.map(u => u.id));
-        if (g.id === 'team-completion') continue; // its own pull, never a subset of coverage [CODEP-07]
+        if (isCompletionGap(g)) continue; // its own pull, never a subset of coverage [CODEP-07]
         if (g.id === BANNER_T0_GAP_ID) continue; // every banner T0 stays on it [PULL-06]
         const wider = categorical.filter(h => h !== g && g.units.every(u => h.units.some(x => x.id === u.id))
             && family(h) === family(g)
@@ -1377,7 +1378,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
                 const names = c.better.slice(0, 2).map(p => p.name).join(' or ');
                 notes.push({
                     text: c.tag
-                        ? `${unit.name} works with your ${c.partner.name}, but has better potential with ${names}`
+                        ? `${unit.name} can work with these ${c.tag} agents, but your best teams would include ${names}`
                         : `${unit.name} has better potential with ${names}`,
                     providers: c.better,
                     upgrade: true // a step up, not a requirement, unless it leaves the unit Low [PULL-10]
@@ -1581,6 +1582,13 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
             const e = mechSynergyByUnit.get(g.units[0].name);
             if (e && [...e.pairs].every(p => g.covers.includes(p))) mechSynergyByUnit.delete(g.units[0].name);
         }
+        // On a completion card, a synergy line with the carry it completes repeats the card. [CODEP-07]
+        if (isCompletionGap(card.gap)) {
+            for (const [name, e] of mechSynergyByUnit) {
+                for (const p of [...e.pairs]) if (card.gap.covers.includes(p)) e.pairs.delete(p);
+                if (e.pairs.size === 0) mechSynergyByUnit.delete(name);
+            }
+        }
 
         // Format mech-synergy entries: one sentence per unit, listing all pairs
         const additionalReasons = [];
@@ -1748,7 +1756,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         const fresh = rec.units.filter(u => !unitVerdicts.has(u.id) && !ownEntry(u));
         const pool = fresh.length > 0 ? fresh : rec.units;
         // Completing an owned codependent's team outranks everything. [CODEP-07]
-        const completes = rec._card.gap.id === 'team-completion' ? 1 : 0;
+        const completes = isCompletionGap(rec._card.gap) ? 1 : 0;
         return [completes, fresh.length > 0 ? 1 : 0, ...pool.map(u => unitRankKey(u, rec)).sort(compareKeys)[0]];
     };
 
@@ -2146,6 +2154,8 @@ function isPureSubdps(unit) {
     return Array.isArray(roles) && roles.length > 0 && roles.every(e => (typeof e === 'string' ? e : e?.role) === 'subdps');
 }
 
+const isCompletionGap = (g) => g.id.startsWith('team-completion');
+
 export function detectTeamCompletionGap(gaps, ownedUnits, unownedLimitedS, allUnits = ownedUnits, legality = makeTeamLegality(ownedUnits, allUnits)) {
     // One legality rule [PULL-07]; never a T1.5, so the sentence names only who the card lists. [PULL-09]
     const canComplete = (u, carry) => u.tier < NARROW_TIER && legality.serves(u, carry);
@@ -2155,7 +2165,7 @@ export function detectTeamCompletionGap(gaps, ownedUnits, unownedLimitedS, allUn
             || evaluatePredicate(c.when, { team, self: unit, consumer: null })).map(c => w(c.value)));
     };
     const completes = new Map(); // candidate id → { unit, carries: Map(carryName → mateName) }
-    let lift = 0;
+    const liftOf = new Map(); // carry name → levels a completing pull adds
     for (const carry of ownedUnits) {
         if (!isCodependent(carry) || !isWorthBuildingOn(carry) || !hasDPSRole(carry)) continue;
         // A plain-number codependent (Ye Shunguang) names no cases: her partners are whoever
@@ -2170,7 +2180,7 @@ export function detectTeamCompletionGap(gaps, ownedUnits, unownedLimitedS, allUn
                 if (!mate) continue;
                 if (!completes.has(u.id)) completes.set(u.id, { unit: u, carries: new Map() });
                 completes.get(u.id).carries.set(carry.name, null); // her partner, not a mate, completes her
-                lift = Math.max(lift, w(carry.mechanics.scaling.codependent));
+                liftOf.set(carry.name, w(carry.mechanics.scaling.codependent));
             }
             continue;
         }
@@ -2187,29 +2197,51 @@ export function detectTeamCompletionGap(gaps, ownedUnits, unownedLimitedS, allUn
             if (!mate) continue;
             if (!completes.has(u.id)) completes.set(u.id, { unit: u, carries: new Map() });
             completes.get(u.id).carries.set(carry.name, mate.name);
-            lift = Math.max(lift, top - current);
+            liftOf.set(carry.name, top - current);
         }
     }
     if (completes.size === 0) return;
-    const entries = [...completes.values()];
-    const carryNames = [...new Set(entries.flatMap(e => [...e.carries.keys()]))];
-    const first = entries[0];
-    const [carryName, mateName] = [...first.carries.entries()][0];
-    const team = !mateName ? carryName : first.carries.has(mateName) ? `${carryName} + ${mateName}` : `${carryName} and ${mateName}`;
-    const names = entries.map(e => e.unit.name);
+    // One card per team: carries joined by a shared completing pull. Ye Shunguang's partner
+    // never shares a card with Phoenix's. [CODEP-07]
+    const groupOf = new Map();
+    const find = (n) => { while (groupOf.get(n) !== n) n = groupOf.get(n); return n; };
+    for (const e of completes.values()) {
+        const names = [...e.carries.keys()];
+        for (const n of names) if (!groupOf.has(n)) groupOf.set(n, n);
+        for (const n of names.slice(1)) groupOf.set(find(n), find(names[0]));
+    }
+    const groups = new Map(); // root carry → entries
+    for (const e of completes.values()) {
+        const root = find([...e.carries.keys()][0]);
+        if (!groups.has(root)) groups.set(root, []);
+        groups.get(root).push(e);
+    }
     // Past two candidates the ladder lists them; the sentence names what they share. [CODEP-07]
     const roleOf = (u) => (hasDPSRole(u) && getPrimaryDPSArchetype(u) ? `${getPrimaryDPSArchetype(u)} DPS`
         : u.tags.includes('stun') ? 'stunner' : u.tags.includes('support') ? 'support' : null);
-    const roles = [...new Set(entries.map(e => roleOf(e.unit)))];
-    const who = names.length <= 2 ? names.join(' or ')
-        : roles.length <= 2 && !roles.includes(null) ? `${/^[aeiou]/.test(roles[0]) ? 'An' : 'A'} ${roles.join(' or ')}` : 'One more pull';
-    gaps.push({
-        id: 'team-completion',
-        title: `Completes your ${carryNames.join(' + ')} team`,
-        reason: `${who} completes your ${team} team — ${carryNames.join(' and ')} ${carryNames.length === 1 ? 'is' : 'are'} far below full strength until then`,
-        score: lift >= 2 ? 90 : 70,
-        units: entries.map(e => e.unit)
-    });
+    const list = (xs) => xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+    for (const entries of groups.values()) {
+        const carryNames = [...new Set(entries.flatMap(e => [...e.carries.keys()]))];
+        const first = entries[0];
+        const [carryName, mateName] = [...first.carries.entries()][0];
+        const team = !mateName ? carryName : first.carries.has(mateName) ? `${carryName} + ${mateName}` : `${carryName} and ${mateName}`;
+        const names = entries.map(e => e.unit.name);
+        const roles = [...new Set(entries.map(e => roleOf(e.unit)))];
+        const who = names.length <= 2 ? names.join(' or ')
+            : roles.length <= 2 && !roles.includes(null) ? `${/^[aeiou]/.test(roles[0]) ? 'An' : 'A'} ${roles.join(' or ')}` : 'One more pull';
+        // "Far below" only for a carry two or more levels short; one level short is "below". [CODEP-07]
+        const far = carryNames.filter(n => liftOf.get(n) >= 2);
+        const short = far.length > 0 ? far : carryNames;
+        const lift = Math.max(...carryNames.map(n => liftOf.get(n)));
+        gaps.push({
+            id: `team-completion:${carryNames.join('+')}`,
+            title: `Completes your ${carryNames.join(' + ')} team`,
+            reason: `${who} completes your ${team} team — ${list(short)} ${short.length === 1 ? 'is' : 'are'} ${far.length > 0 ? 'far ' : ''}below full strength until then`,
+            score: lift >= 2 ? 90 : 70,
+            covers: carryNames,
+            units: entries.map(e => e.unit)
+        });
+    }
 }
 
 function detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unownedLimitedS, dpsQuality, legality) {

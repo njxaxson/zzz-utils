@@ -233,6 +233,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[PULL-13]` | `../recommendations/gap-cards.md` | Cards are gaps, and a unit is listed on every gap it fills |
 | `[PULL-14]` | `../recommendations/coverage-and-gaps.md` | Support gaps are per archetype, by coverage level |
 | `[PULL-15]` | `../recommendations/pull-engine.md` | A stunless carry is recommended only the stunners its synergy names |
+| `[PULL-16]` | `../recommendations/mechanics-fit-score.md` | Wind and lumen are never disorder partners |
 | `[CAL-01]` | `../engine/calibration.md` | The synthetic neutral boss is not in the fitting corpus |
 | `[CAL-02]` | `../engine/calibration.md` | Archetype pooling, and why the map is checked separately |
 | `[CAL-03]` | `../engine/calibration.md` | `MIN_SELF_ANCHOR_CARRIES` is 3 |

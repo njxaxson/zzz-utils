@@ -3,10 +3,10 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
-**Pull Recommendations: who is a pull, one legality rule, scenario tables**, 2026-12-15 (PULL-016, PULL-027).
+**Pull Recommendations review**, 2026-12-16 (PULL-016 to 027).
 
-* Loss-pool, starter and T2-or-below units are never pulls; free and T1.5 units only for a pairing; titles no longer sort first [PULL-09].
-* One `serves` rule [PULL-07]; full-team carries [CODEP-06]; partner caps [PULL-10]; ladders [PULL-11]; cards are gaps [PULL-13]; team completion first [CODEP-07].
+* No loss-pool, starter or T2-or-below pulls [PULL-09]; one `serves` rule, bridge gated by tier and intent [PULL-07]; faction joins fire [TEAM-01].
+* Cards are gaps with ladders [PULL-11] [PULL-13]; support coverage per archetype [PULL-14]; stunless carries get named stunners [PULL-15]; no-carry stunner card last [GAP-11].
 
 **Tier list ladders**, 2026-12-13 ([ladders](ux/ladders.md)). Notes show the ladders behind a tier.
 

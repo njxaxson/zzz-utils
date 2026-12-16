@@ -4,7 +4,7 @@ Current state only, measured not remembered: if you change the engine, re-run th
 update the numbers. Past changes go in [CHANGELOG.md](CHANGELOG.md); rulings in
 [adjudications](notes/adjudications.md).
 
-**Last verified:** 2026-12-15, after the PULL-016 fixes.
+**Last verified:** 2026-12-16, after the Pull Recommendations review closed.
 
 ## Test status
 
@@ -36,12 +36,8 @@ Nothing open blocks the release.
 
 ## Open
 
-* **Pull Recommendations community review** ([PULL-016](issues/open/PULL-016-HIGH-community-review-eight-pull-recommendations-read-as-wrong.md)):
-  eight complaints plus PULL-025 to 027. PULL-017 to 023, PULL-025 and PULL-027 are tentatively resolved; the rest have
-  fixes in place awaiting owner verification. All stay open until the owner's full-pass walkthrough.
-
-* **Pull candidates chosen by fit disagree with the scorer** ([PULL-027](issues/open/PULL-027-HIGH-pull-candidates-chosen-by-fit-disagree-with-the-scorer.md)):
-  tentatively resolved: weak stunners sit on the bottom rung (TEST 71).
+* **Five cards is too few for thin rosters** ([PULL-028](issues/open/PULL-028-MEDIUM-five-cards-too-few-for-thin-rosters.md)):
+  the card count should follow roster depth. Not started.
 
 ## Deferred
 

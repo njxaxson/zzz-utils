@@ -2005,6 +2005,24 @@ await runTest(70, 'Scenario table: what a player with this roster should and sho
         { name: 'Dialyn + Ye Shunguang: Sunna or Zhao completes her team, first and High; no mate named', roster: ['Dialyn', 'Ye Shunguang'],
           expect: [firstCard('Sunna'), atLeast('Sunna', 'High'), onCard(/^Completes your Ye Shunguang team$/, ['Sunna', 'Zhao']),
               saysWith('Sunna', /Sunna or Zhao completes your Ye Shunguang team —/), neverSays(/Ye Shunguang and \w+ team/)] },
+        { name: 'Deep roster with Phoenix, Remielle and Ye Shunguang: one completion card per team, each its own ladder',
+          roster: ['Aria', 'Astra', 'Caesar', 'Cissia', 'Lucia', 'Miyabi', 'Nangong', 'Phoenix', 'Qingyi', 'Remielle', 'Robin', 'Roxy', 'Sigrid', 'Ye Shunguang',
+              'Koleda', 'Lycaon', 'Nekomata', 'Pyrois', 'Rina', 'Soldier 11', 'Anton', 'Ben', 'Corin', 'Komano', 'Lucy', 'Pan Yinhu', 'Piper', 'Pulchra', 'Seth', 'Soukaku'],
+          expect: [onCard(/^Completes your Phoenix \+ Remielle team$/, ['Velina']), onCard(/^Completes your Ye Shunguang team$/, ['Sunna', 'Zhao']),
+              noCard(/^Completes your .*Phoenix.*Ye Shunguang|^Completes your .*Ye Shunguang.*Phoenix/),
+              saysWith('Velina', /Velina completes your Phoenix \+ Remielle team — Phoenix is far below full strength until then/),
+              neverSays(/Remielle (and|are) .*far below|Remielle is far below/),
+              neverSays(/(Sunna|Zhao) has mechanical synergy with your Ye Shunguang/),
+              saysWith('Sunna', /Sunna has mechanical synergy with your Aria/), neverSays(/Velina has .*synergy with your .*Miyabi/)] },
+        // Wind reacts by vortex, never disorder; frost vortexes poorly. [PULL-16]
+        { name: 'Miyabi alone: neither Velina (wind) nor Remielle (lumen) is pitched as synergy with her', roster: ['Miyabi'],
+          expect: [neverSays(/Velina has .*synergy with your .*Miyabi/), neverSays(/Remielle has .*synergy with your .*Miyabi/)] },
+        { name: 'Neither wind (Velina) nor lumen (Remielle) earns disorder credit with Miyabi: both fits stay under the synergy bar', roster: ['Miyabi'],
+          expect: [() => { const by = n => allUnits.find(u => u.name === n); const miyabi = by('Miyabi');
+              const bad = ['Velina', 'Remielle'].filter(n => mechanicsFitScore(by(n), miyabi) >= 15);
+              return bad.length ? `${bad.join(', ')} fit Miyabi at the synergy bar or above` : null; }] },
+        { name: 'Miyabi + Yanagi: Velina is never pitched as synergy with Miyabi', roster: ['Miyabi', 'Yanagi'],
+          expect: [neverSays(/Velina has .*synergy with your .*Miyabi/)] },
         { name: 'Ye Shunguang + Sunna: her team is complete, no completion card', roster: ['Ye Shunguang', 'Sunna'],
           expect: [noCard(/^Completes your/)] },
         { name: 'SAnby: only units that can play attack complete her team (no Lucia, Robin, or T1.5 Orphie)', roster: ['SAnby'],
@@ -2222,12 +2240,14 @@ await runTest(70, 'Scenario table: what a player with this roster should and sho
         { name: 'Miyabi/Yanagi/Soukaku: Remielle gets the triple-anomaly line, not a synergy line too', roster: ['Miyabi', 'Yanagi', 'Soukaku'],
           expect: [saysWith('Remielle', /Remielle completes a triple-anomaly team with your Miyabi and Yanagi/),
               neverSays(/Remielle[\w, ]* (?:has|have)[\w ]* mechanical synergy/), saysWith('Yuzuha', /Yuzuha has mechanical synergy with your Miyabi/),
-              saysWith('Remielle', /Remielle works with your Miyabi, but has better potential with Velina/), neverSays(/full potential/)] },
+              saysWith('Remielle', /Remielle can work with these anomaly agents, but your best teams would include Velina/), neverSays(/full potential/)] },
         // An owned support with no legal team yet is named as waiting on partners, not called A-rank. [PULL-14]
         { name: 'Miyabi + Sunna: Sunna is named as waiting on partners', roster: ['Miyabi', 'Sunna'],
           expect: [saysWith('Yuzuha', /Sunna can work on anomaly teams, but only once you acquire the right partners/), neverSays(/only A-rank anomaly supports/)] },
         { name: 'Miyabi alone: the A-rank line stays when no support is waiting', roster: ['Miyabi'],
           expect: [saysWith('Yuzuha', /You have only A-rank anomaly supports/)] },
+        { name: 'Promeia + Alice: the Velina note never implies swapping out an owned anomaly agent', roster: ['Promeia', 'Alice'],
+          expect: [saysWith('Remielle', /Remielle can work with these anomaly agents, but your best teams would include Velina/), neverSays(/works with your Promeia/)] },
         // The PULL-024 reproductions.
         { name: 'PULL-024: Norma/Severian/Yuzuha: Yuzuha is partial attack coverage, named', roster: ['Norma', 'Severian', 'Yuzuha'],
           expect: [r => /^Your best attack support is Yuzuha, who works on attack teams but isn't built for them/.test(r.allGaps.find(x => x.id === 'support-attack')?.reason ?? '') ? null
