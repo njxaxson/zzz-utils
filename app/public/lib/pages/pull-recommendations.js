@@ -10,7 +10,7 @@ import {
 
 import { writeStorage } from '../common/preview.js';
 import { analyze, getUnitElement } from '../common/pull-engine.js';
-import { parseLadder, drawLadderRow } from './tier-ladders.js';
+import { parseLadder, ladderNames } from './tier-ladders.js';
 import { normalizeBannerSchedule } from '../common/banners.js';
 
 const PAGE_STORAGE_KEY = 'zzz-pull-recommendations';
@@ -414,18 +414,17 @@ function createRecommendationCard(rec, activeSet, upcomingSet) {
     `;
 }
 
-// The card's units as a ladder of tiles; a unit the ladder leaves out follows it unranked.
+// The card's tiles in ladder order, a › at each break in pull priority; a tie has none. A unit
+// the ladder leaves out follows it unranked.
 function recLadderHtml(rec, activeSet, upcomingSet) {
     const byName = new Map(rec.units.map(u => [u.name, u]));
     let ast;
     try { ast = parseLadder(rec.ladder); } catch { return null; }
-    const drawn = new Set();
-    const html = drawLadderRow(ast, {
-        tierOf: n => byName.get(n)?.tier ?? 4,
-        card: n => { drawn.add(n); const u = byName.get(n); return u ? createRecUnitCard(u, activeSet, upcomingSet) : ''; }
-    });
-    const rest = rec.units.filter(u => !drawn.has(u.name)).map(u => createRecUnitCard(u, activeSet, upcomingSet)).join('');
-    return html + (rest ? `<div class="rec-unit-rest">${rest}</div>` : '');
+    const tile = n => byName.has(n) ? createRecUnitCard(byName.get(n), activeSet, upcomingSet) : '';
+    const html = ast.items.map((it, k) =>
+        (k ? '<span class="rec-ladder-op" aria-label="ahead of">›</span>' : '') + ladderNames({ items: [it], ops: [] }).map(tile).join('')).join('');
+    const drawn = new Set(ladderNames(ast));
+    return html + rec.units.filter(u => !drawn.has(u.name)).map(u => createRecUnitCard(u, activeSet, upcomingSet)).join('');
 }
 
 /**

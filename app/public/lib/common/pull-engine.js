@@ -286,10 +286,17 @@ const ladderKey = (u, gapsFilled) => {
 // A card's view: only gaps at least half its own size count, so a 20-point Sub-DPS slot
 // doesn't lift Norma over Dialyn on a 70-point stunner card. [PULL-11]
 // A card's alternates (supports not built for its archetype) sit below everyone else on it. [PULL-14]
-function ladderView(gapsFilled, cardScore, alternates = null) {
+// The role a gap fills: a carry, a sub-DPS partner, a stunner or a support. [PULL-11]
+function gapRole(gap) {
+    return /^(dps|depth|element)-/.test(gap.id) ? 'carry' : /^(subdps-|anomaly-partner)/.test(gap.id) ? 'partner'
+        : /^stunner/.test(gap.id) ? 'stunner' : /^support/.test(gap.id) ? 'support' : gap.id;
+}
+// Only gaps in the card's own role count: Cissia's Electric DPS gap says nothing about her as an
+// attack sub-DPS. [PULL-11]
+function ladderView(gapsFilled, cardScore, alternates = null, role = null) {
     const view = new Map();
     for (const [id, e] of gapsFilled) {
-        const counted = (e.scores ?? []).filter(x => x >= cardScore / 2);
+        const counted = (e.scores ?? []).filter((x, i) => x >= cardScore / 2 && (role === null || e.roles?.[i] === role));
         view.set(id, { ...e, n: counted.length, size: counted.reduce((a, b) => a + b, 0), alt: !!alternates?.has(id) });
     }
     return view;
@@ -1096,6 +1103,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     detectSubdpsGap(gaps, dpsQuality, ownedSubdps, unownedLimitedS, sortWithDPS, ownedUnits);
     detectAnomalyPartnerGap(gaps, ownedUnits, ownedDPS, ownedSubdps, unownedLimitedS, dpsQuality, legality);
     detectTeamCompletionGap(gaps, ownedUnits, unownedLimitedS, allUnits, legality);
+    detectTriggerSAnbyOrphieGap(gaps, ownedUnits, allUnits);
     detectCoverage((out, v, ov) => detectElementGaps(out, v.elementQuality, ownedByElement, unownedLimitedS, sortWithDPS, v, storyUnits));
     detectSynergies(gaps, ownedUnits, unownedLimitedS, unitByName, ownedByName, dpsQuality, elementQuality);
     detectMechanicalSynergies(gaps, ownedUnits, unownedLimitedS, dpsQuality, elementQuality, unitGapScoreOverrides, legality);
@@ -1138,7 +1146,8 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         // Completing an owned codependent's team is a strong mechanical reason: Zhao for Ye
         // Shunguang without Sunna. Still never T1.5. [PULL-09]
         gap.units = gap.units.filter(u => !isNarrowPull(u)
-            || (u.tier < NARROW_TIER && acquiredBy(u, 'free') && (isCompletionGap(gap) || bestFitInGap(u, gap))));
+            || (u.tier < NARROW_TIER && acquiredBy(u, 'free') && (isCompletionGap(gap) || bestFitInGap(u, gap)))
+            || gap.id === TSO_GAP_ID); // Orphie completes it at T1.5 [CODEP-08]
     }
     for (let i = gaps.length - 1; i >= 0; i--) {
         if (gaps[i].units && gaps[i].units.length === 0) gaps.splice(i, 1);
@@ -1163,8 +1172,8 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     for (const gap of gaps) {
         if (PAIRING_GAP.test(gap.id) || gap.id.startsWith('mech-synergy-') || gap.id === BANNER_T0_GAP_ID) continue;
         for (const u of gap.units ?? []) {
-            const e = gapsFilled.get(u.id) ?? { n: 0, size: 0, scores: [] };
-            gapsFilled.set(u.id, { n: e.n + 1, size: e.size + gap.score, scores: [...e.scores, gap.score] });
+            const e = gapsFilled.get(u.id) ?? { n: 0, size: 0, scores: [], roles: [] };
+            gapsFilled.set(u.id, { n: e.n + 1, size: e.size + gap.score, scores: [...e.scores, gap.score], roles: [...e.roles, gapRole(gap)] });
         }
     }
     // Held back by a missing partner (Phoenix without Velina): listed tier, below the unhindered.
@@ -1194,7 +1203,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         e.fit = Math.max(0, ...worthyOwnedCarries.filter(c => c.id !== u.id).filter(c => legality.serves(u, c)).map(c => mechanicsFitScore(u, c)));
     }
     // The banner card is opportunity, not a gap: its units don't compete, so it has no ladder. [PULL-11]
-    for (const gap of gaps) if (gap.units?.length > 1 && gap.id !== BANNER_T0_GAP_ID) gap.ladder = gapLadder(gap.units, ladderView(gapsFilled, gap.score, gap.alternates));
+    for (const gap of gaps) if (gap.units?.length > 1 && gap.id !== BANNER_T0_GAP_ID) gap.ladder = gapLadder(gap.units, ladderView(gapsFilled, gap.score, gap.alternates, gapRole(gap)));
 
     for (const gap of gaps) {
         gap.rawScore = gap.score;
@@ -1254,7 +1263,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
 
     // Cards are gaps, not units: a unit is listed on every categorical gap it fills (Claret
     // under Armorer and Electric), because the gaps are what the player covers. A gap whose
-    // units all sit on a broader gap folds into it as a reason (Stunner Coverage into Premium
+    // units all sit on a broader gap folds into it as a reason (Stunner Depth into Premium
     // Stunner, a banner T0 into its archetype). A pairing gap is a reason, and a card only for
     // the units no other card lists. [PULL-13]
     const isPairing = (g) => PAIRING_GAP.test(g.id) || g.id.startsWith('mech-synergy-');
@@ -1327,6 +1336,8 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     function getCompositePriority(profile) {
         let highCount = 0, medCount = 0, lowCount = 0;
         for (const { gap } of profile.contributions) {
+            // A synergy pairing is not a gap: Claret's synergies don't lift Armorer Depth. [PULL-13]
+            if (gap.id.startsWith('mech-synergy-')) continue;
             if (gap.priority === 'High') highCount++;
             else if (gap.priority === 'Medium') medCount++;
             else lowCount++;
@@ -1505,6 +1516,8 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
     const ownedSynergyIds = new Set(gaps.filter(g => g.id.startsWith('mech-synergy-')).flatMap(g => (g.units ?? []).map(u => u.id)));
     const recommendations = [];
     for (const card of sortedCards) {
+        // Synergy is a reason line on a gap card, never a card of its own. [PULL-13]
+        if (card.gap.id.startsWith('mech-synergy-')) continue;
         // The first five recommended units by the card's ladder. A rung tied across the fifth slot
         // continues only for units with synergy to one you own: Lighter beside Trigger for Soldier 11,
         // not for a lone Severian. A dropped unit takes no slot. [PULL-11]
@@ -1512,7 +1525,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         const cardProfiles = card.gap.id === BANNER_T0_GAP_ID ? recommendedProfiles.slice(0, 5) : (() => {
             const byId = new Map(recommendedProfiles.map(p => [p.unit.id, p]));
             const shown = [];
-            for (const rung of ladderRungs(recommendedProfiles.map(p => p.unit), ladderView(gapsFilled, card.gap.score, card.gap.alternates))) {
+            for (const rung of ladderRungs(recommendedProfiles.map(p => p.unit), ladderView(gapsFilled, card.gap.score, card.gap.alternates, gapRole(card.gap)))) {
                 if (shown.length >= 5) break;
                 const room = 5 - shown.length;
                 rung.units.forEach((u, i) => { if (i < room || ownedSynergyIds.has(u.id)) shown.push(byId.get(u.id)); });
@@ -1526,17 +1539,8 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         const cardPriority = cardPriorityOf(card);
         const cardPriorityRank = GAP_PRIORITY_RANK[cardPriority] ?? 0;
 
-        const isMechSynergyCard = card.gap.id.startsWith('mech-synergy-') && card.gap.bestPairName;
-
-        // Mech-synergy cards title on the recommended name(s) — "Lighter, Norma" over "Synergy with Evelyn".
-        const displayTitle = isMechSynergyCard
-            ? cardUnits.map(u => u.name).join(', ')
-            : card.gap.title;
-
+        const displayTitle = card.gap.title;
         let displayReason = card.gap.reason;
-        if (isMechSynergyCard) {
-            displayReason = buildMechSynergyReason(cardUnits, card.gap.bestPairName);
-        }
 
         // mechSynergyByUnit collapses multiple pairs per unit into one sentence; structuralReasons dedupes by gap ID.
         const mechSynergyByUnit = new Map(); // unitName → { pairs: Set, priority }
@@ -1583,7 +1587,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
             if (e && [...e.pairs].every(p => g.covers.includes(p))) mechSynergyByUnit.delete(g.units[0].name);
         }
         // On a completion card, a synergy line with the carry it completes repeats the card. [CODEP-07]
-        if (isCompletionGap(card.gap)) {
+        if (isCompletionGap(card.gap) || card.gap.id === TSO_GAP_ID) {
             for (const [name, e] of mechSynergyByUnit) {
                 for (const p of [...e.pairs]) if (card.gap.covers.includes(p)) e.pairs.delete(p);
                 if (e.pairs.size === 0) mechSynergyByUnit.delete(name);
@@ -1591,7 +1595,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         }
 
         // Format mech-synergy entries: one sentence per unit, listing all pairs
-        const additionalReasons = [];
+        const additionalReasons = card.gap.note ? [{ reason: card.gap.note, priority: 'High' }] : [];
         // One line per owned partner set: "Cecilia, Sunna and Astra have mechanical synergy with your Severian".
         const byPairs = new Map(); // owned partners → { names, priority }
         for (const [unitName, { pairs, priority }] of mechSynergyByUnit) {
@@ -1610,7 +1614,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         };
         for (const { pairs, names, priority } of byPairs.values()) {
             // Groups follow the card's ladder: names on its top rung, then the rest in ladder order. [PULL-11]
-            const rungs = ladderRungs(cardProfiles.map(p => p.unit), ladderView(gapsFilled, card.gap.score, card.gap.alternates));
+            const rungs = ladderRungs(cardProfiles.map(p => p.unit), ladderView(gapsFilled, card.gap.score, card.gap.alternates, gapRole(card.gap)));
             const rungOf = new Map(rungs.flatMap((r, i) => r.units.map(u => [u.name, i])));
             const pos = new Map(rungs.flatMap(r => r.units).map((u, i) => [u.name, i]));
             const sorted = [...names].sort((x, y) => (pos.get(x) ?? 99) - (pos.get(y) ?? 99));
@@ -1648,9 +1652,10 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
         mergeElementLines(additionalReasons);
         // Suggested in ladder order, so the two never disagree. [PULL-11]
         const isBannerCard = card.gap.id === BANNER_T0_GAP_ID;
-        const units = isBannerCard ? kept.map(k => k.profile.unit) : ladderOrder(kept.map(k => k.profile.unit), ladderView(gapsFilled, card.gap.score, card.gap.alternates));
+        const units = isBannerCard ? kept.map(k => k.profile.unit) : ladderOrder(kept.map(k => k.profile.unit), ladderView(gapsFilled, card.gap.score, card.gap.alternates, gapRole(card.gap)));
         const rec = {
-            priority: kept.map(k => k.priority).reduce((b, p) => (PRIORITY_VALS[p] > PRIORITY_VALS[b] ? p : b)),
+            priority: [kept.map(k => k.priority).reduce((b, p) => (PRIORITY_VALS[p] > PRIORITY_VALS[b] ? p : b)), card.gap.maxPriority ?? 'High']
+                .reduce((a, b) => (PRIORITY_VALS[a] <= PRIORITY_VALS[b] ? a : b)), // [CODEP-08]
             title: displayTitle,
             reason: displayReason,
             additionalReasons,
@@ -1659,13 +1664,13 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
             units
         };
         if (notes.length) rec.teamDependencyNotes = notes;
-        if (units.length > 1 && !isBannerCard) rec.ladder = gapLadder(units, ladderView(gapsFilled, card.gap.score, card.gap.alternates)); // [PULL-11]
+        if (units.length > 1 && !isBannerCard) rec.ladder = gapLadder(units, ladderView(gapsFilled, card.gap.score, card.gap.alternates, gapRole(card.gap))); // [PULL-11]
         // A unit below the top rung because an owned carry already covers its element says so:
         // "Yidhari provides sufficient Ice coverage, so other attack agents are recommended before Sigrid". [PULL-11]
         const archOfCard = /^(?:dps|depth)-(\w+)$/.exec(card.gap.id)?.[1];
         if (archOfCard && rec.ladder) {
             const held = new Map(); // owned cover → units held back
-            const rungs = ladderRungs(units, ladderView(gapsFilled, card.gap.score, card.gap.alternates));
+            const rungs = ladderRungs(units, ladderView(gapsFilled, card.gap.score, card.gap.alternates, gapRole(card.gap)));
             const rungOf = new Map(rungs.flatMap((r, i) => r.units.map(u => [u.id, i])));
             units.forEach((u) => {
                 const above = units.filter(a => rungOf.get(a.id) < rungOf.get(u.id));
@@ -1807,7 +1812,7 @@ export function analyze(allUnits, unitStates, ownedUnits, { maxRecommendations =
             if (!unitVerdicts.has(u.id)) unitVerdicts.set(u.id, verdictFor(u));
         }
         // Shown in ladder order; the banner card in banner order. [PULL-11]
-        rec.units = rec._card.gap.id === BANNER_T0_GAP_ID ? rec._card.gap.units.filter(u => rec.units.includes(u)) : ladderOrder(rec.units, ladderView(gapsFilled, rec._card.gap.score, rec._card.gap.alternates));
+        rec.units = rec._card.gap.id === BANNER_T0_GAP_ID ? rec._card.gap.units.filter(u => rec.units.includes(u)) : ladderOrder(rec.units, ladderView(gapsFilled, rec._card.gap.score, rec._card.gap.alternates, gapRole(rec._card.gap)));
         // Profiles the card does not show follow its first entry.
         if (!rec._card._budgeted) {
             Object.defineProperty(rec._card, '_budgeted', { value: true });
@@ -2066,18 +2071,35 @@ function detectStunnerGap(gaps, stunnerQuality, ownedStunners, dpsQuality, unown
         if (candidates.length > 0) {
             gaps.push({ id: 'stunner', title: 'Premium Stunner', reason, score, units: candidates });
         }
-    } else if (limitedStunnerCount === 1) {
-        let score = 40;
-        if (dpsQuality.attack >= 75 || dpsQuality.rupture >= 75 || dpsQuality.armorer >= 75) score = 50;
-        if (dpsQuality.attack >= 75 && (dpsQuality.rupture >= 75 || dpsQuality.armorer >= 75)) score = 60;
-
-        const reason = 'You only have one limited stunner — a second option would give flexibility across different team compositions';
-        const candidates = sortCandidatesFn(unownedLimitedS.filter(u => u.tags.includes('stun') && stunsForRoster(u)));
+    } else {
+        // Depth is per team type: one played with at most one premium stunner (limited, T0.5 or
+        // better) that fields it. Dialyn alone for attack and rupture opens it beside Trigger and
+        // Nangong. [GAP-12]
+        const premium = ownedLimitedStunners.filter(u => u.tier <= PREMIUM_STUNNER_TIER);
+        const pool = unownedLimitedS.filter(u => u.tags.includes('stun'));
+        // Only team types a candidate could deepen: Nangong's anomaly teams have no second. [GAP-12]
+        const thin = played.filter(a => premium.filter(s => fieldsFor(s, a)).length <= 1 && pool.some(u => fieldsFor(u, a)));
+        if (thin.length === 0) return;
+        const strong = thin.filter(a => dpsQuality[a] >= 75).length;
+        const score = strong >= 2 ? 60 : strong === 1 ? 50 : 40;
+        const list = (xs) => xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
+        const sole = new Map(); // premium stunner → the thin team types she alone fields
+        const bare = [];
+        for (const a of thin) {
+            const s = premium.find(p => fieldsFor(p, a));
+            if (s) sole.set(s, [...(sole.get(s) ?? []), a]); else bare.push(a);
+        }
+        const parts = [...sole].map(([s, archs]) => `${s.name} is your only premium stunner for your ${list(archs)} teams`);
+        if (bare.length) parts.push(`your ${list(bare)} teams have no premium stunner`);
+        const said = parts.join('; ');
+        const reason = `${said[0].toUpperCase()}${said.slice(1)} — another premium stunner would give flexibility across team compositions`;
+        const candidates = sortCandidatesFn(pool.filter(u => thin.some(a => fieldsFor(u, a))));
         if (candidates.length > 0) {
-            gaps.push({ id: 'stunner-depth', title: 'Stunner Coverage', reason, score, units: candidates });
+            gaps.push({ id: 'stunner-depth', title: 'Stunner Depth', reason, score, units: candidates, serves: thin });
         }
     }
 }
+const PREMIUM_STUNNER_TIER = 0.5;
 
 // Below every DPS gap: a carry comes before the stunner that serves it. [GAP-11]
 const NO_CARRY_STUNNER_SCORE = 35;
@@ -2155,6 +2177,28 @@ function isPureSubdps(unit) {
 }
 
 const isCompletionGap = (g) => g.id.startsWith('team-completion');
+
+// The one hand-written team: Trigger, SAnby and Orphie. SAnby is a starter and Orphie T1.5, so no
+// rule derives it; owning two of the three offers the third, SAnby included, at Medium at most. [CODEP-08]
+const TSO_GAP_ID = 'trigger-sanby-orphie';
+const TSO_TEAM = ['trigger', 'sanby', 'orphie'];
+function detectTriggerSAnbyOrphieGap(gaps, ownedUnits, allUnits) {
+    const owned = TSO_TEAM.filter(id => ownedUnits.some(u => u.id === id));
+    if (owned.length !== 2) return;
+    const missing = allUnits.find(u => TSO_TEAM.includes(u.id) && !owned.includes(u.id));
+    if (!missing) return;
+    const names = owned.map(id => ownedUnits.find(u => u.id === id).name);
+    gaps.push({
+        id: TSO_GAP_ID,
+        title: `Completes your ${names.join(' + ')} team`,
+        reason: `${missing.name} completes your ${names.join(' + ')} team`,
+        note: "This team isn't essential, but SAnby and Orphie get the most out of each other with the full team",
+        score: 55,
+        maxPriority: 'Medium',
+        covers: names,
+        units: [missing]
+    });
+}
 
 export function detectTeamCompletionGap(gaps, ownedUnits, unownedLimitedS, allUnits = ownedUnits, legality = makeTeamLegality(ownedUnits, allUnits)) {
     // One legality rule [PULL-07]; never a T1.5, so the sentence names only who the card lists. [PULL-09]

@@ -1751,12 +1751,16 @@ const cardOnly = (titleRe, arch) => r => {
 };
 // Checked on every row: things no player should ever be told.
 const ALWAYS = [
+    // Synergy is a reason line on a gap card, never a card of its own. [PULL-13]
+    r => { const bad = r.recommendations.filter(c => /^mech-synergy-/.test(c._card?.gap.id ?? ''));
+        return bad.length ? `synergy-only card: ${bad.map(c => c.title).join(', ')}` : null; },
     // Support gaps are per archetype: a generic "Premium Support" card is never a gap. [PULL-14]
     r => r.recommendations.some(c => c.title === 'Premium Support') ? 'a generic Premium Support card' : null,
-    r => { const bad = r.recommendations.flatMap(c => c.units).filter(u => !(u.rank === 'S' && u.limited) || u.tier >= 2
+    // The Trigger/SAnby/Orphie card may offer SAnby, a starter. [CODEP-08]
+    r => { const bad = r.recommendations.filter(c => c._card?.gap.id !== 'trigger-sanby-orphie').flatMap(c => c.units).filter(u => !(u.rank === 'S' && u.limited) || u.tier >= 2
             || (u.acquisition ?? []).some(a => a === 'loss-pool' || a === 'starter'));
         return bad.length ? `never-pulls recommended: ${[...new Set(bad.map(u => u.name))].join(', ')}` : null; },
-    r => { const bad = r.recommendations.filter(c => c.units.some(u => u.tier >= 1.5) && !/^(mech-synergy-|synergy-|ladder-)/.test(c._card?.gap.id ?? ''));
+    r => { const bad = r.recommendations.filter(c => c.units.some(u => u.tier >= 1.5) && !/^(mech-synergy-|synergy-|ladder-|trigger-sanby-orphie$)/.test(c._card?.gap.id ?? ''));
         return bad.length ? `T1.5 outside a pairing: ${bad.map(c => c.title).join(', ')}` : null; },
     r => r.recommendations.some(c => /^Partner for/.test(c.title)) ? 'a "Partner for" card (partners for a unit you do not own)' : null,
     // Suggested never contradicts the ladder: each unit's rung is at or after the previous one's. [PULL-11]
@@ -1892,7 +1896,45 @@ await runTest(70, 'Scenario table: what a player with this roster should and sho
           expect: [cardLeads(/Support/, ['Lucia']), notOffered('Astra'), notOffered('Cecilia')] },
         { name: 'Norma + Severian: Yuzuha is offered as their support', roster: ['Norma', 'Severian', 'Caesar', 'Lucy'],
           expect: [offered('Yuzuha')] },
-        { name: 'Trigger + SAnby: Orphie is offered for the pairing', roster: ['Trigger', 'SAnby'], expect: [offered('Orphie')] },
+        // The owner's own roster. [PULL-11] [PULL-13]
+        { name: 'Owner roster: no Ju Fufu/Lighter synergy card, Armorer Depth sits at its own Low, Attack Sub-DPS puts Cissia last',
+          roster: ['Alice', 'Astra', 'Dialyn', 'Evelyn', 'Grace', 'Harumasa', 'Koleda', 'Komano', 'Lucia', 'Lucy', 'Lycaon', 'Miyabi',
+              'Nangong', 'Nekomata', 'Pan Yinhu', 'Phoenix', 'Piper', 'Promeia', 'Pulchra', 'Pyrois', 'Remielle', 'Rina', 'Seth', 'Soldier 11',
+              'Soukaku', 'Sunbringer', 'Sunna', 'Trigger', 'Velina', 'Vivian', 'Yanagi', 'Ye Shunguang', 'Yixuan', 'Yuzuha', 'Zhao', 'Anton', 'Ben', 'Corin'], banners: BANNERS,
+          expect: [noCard(/Ju Fufu|Lighter/),
+              r => { const c = r.recommendations.find(c => c.title === 'Armorer Depth'); return !c || c.priority === 'Low' ? null : `Armorer Depth is ${c.priority}`; },
+              r => { const c = r.recommendations.find(c => c.title === 'Attack Sub-DPS'); return c?.ladder === 'Norma > Roxy > Cissia' ? null : `Attack Sub-DPS ladder: ${c?.ladder}`; }] },
+        // The one hand-written team: two of Trigger, SAnby and Orphie offer the third, SAnby included,
+        // at Medium at most, with a line saying the team isn't essential. [CODEP-08]
+        { name: 'Trigger + SAnby: Orphie completes the team, with the not-essential line and no repeated synergy line', roster: ['Trigger', 'SAnby'],
+          expect: [onCard(/^Completes your Trigger \+ SAnby team$/, ['Orphie']),
+              saysWith('Orphie', /This team isn't essential, but SAnby and Orphie get the most out of each other with the full team/),
+              neverSays(/Orphie has .*synergy with your SAnby/)] },
+        { name: 'SAnby + Orphie: Trigger completes the team', roster: ['SAnby', 'Orphie'],
+          expect: [onCard(/^Completes your SAnby \+ Orphie team$/, ['Trigger'])] },
+        { name: 'Trigger + Orphie: SAnby, though a starter, is offered to complete it', roster: ['Trigger', 'Orphie'],
+          expect: [onCard(/^Completes your Trigger \+ Orphie team$/, ['SAnby'])] },
+        { name: 'Owner roster + SAnby: the Trigger/SAnby/Orphie card is never High, even before the budget', banners: BANNERS,
+          roster: ['Alice', 'Astra', 'Dialyn', 'Evelyn', 'Grace', 'Harumasa', 'Koleda', 'Komano', 'Lucia', 'Lucy', 'Lycaon', 'Miyabi',
+              'Nangong', 'Nekomata', 'Pan Yinhu', 'Phoenix', 'Piper', 'Promeia', 'Pulchra', 'Pyrois', 'Remielle', 'Rina', 'Seth', 'Soldier 11',
+              'Soukaku', 'Sunbringer', 'Sunna', 'Trigger', 'Velina', 'Vivian', 'Yanagi', 'Ye Shunguang', 'Yixuan', 'Yuzuha', 'Zhao', 'Anton', 'Ben', 'Corin', 'SAnby'],
+          expect: [r => { const c = r.recommendations.find(c => /^Completes your Trigger \+ SAnby team$/.test(c.title));
+              if (!c) return 'no Trigger + SAnby completion card';
+              return c.priority === 'High' || c.budgetedFrom === 'High' ? `card is ${c.budgetedFrom ?? c.priority} before the budget` : null; }] },
+        // Stunner depth is per team type: one with at most one premium stunner. [GAP-12]
+        { name: 'Owner roster: Stunner Depth names Dialyn for attack and rupture and offers Norma, Ju Fufu, Roxy and Lighter', banners: BANNERS,
+          roster: ['Alice', 'Astra', 'Dialyn', 'Evelyn', 'Grace', 'Harumasa', 'Koleda', 'Komano', 'Lucia', 'Lucy', 'Lycaon', 'Miyabi',
+              'Nangong', 'Nekomata', 'Pan Yinhu', 'Phoenix', 'Piper', 'Promeia', 'Pulchra', 'Pyrois', 'Remielle', 'Rina', 'Seth', 'Soldier 11',
+              'Soukaku', 'Sunbringer', 'Sunna', 'Trigger', 'Velina', 'Vivian', 'Yanagi', 'Ye Shunguang', 'Yixuan', 'Yuzuha', 'Zhao', 'Anton', 'Ben', 'Corin'],
+          expect: [onCard(/^Stunner Depth$/, ['Norma', 'Ju Fufu', 'Roxy', 'Lighter']),
+              saysWith('Norma', /Dialyn is your only premium stunner for your attack and rupture teams/),
+              neverSays(/Nangong is your only premium stunner|anomaly teams have no premium stunner/)] },
+        { name: 'Severian + Trigger: a T1 stunner leaves attack with no premium stunner', roster: ['Severian', 'Trigger'],
+          expect: [onCard(/^Stunner Depth$/, ['Roxy', 'Norma', 'Dialyn']), saysWith('Roxy', /Your attack teams have no premium stunner/)] },
+        { name: 'Miyabi + Nangong: no Stunner Depth, since no candidate can stun anomaly teams', roster: ['Miyabi', 'Nangong'],
+          expect: [noCard(/^Stunner Depth$/)] },
+        { name: 'Yixuan + Dialyn + Norma: two premium stunners for rupture, no Stunner Depth', roster: ['Yixuan', 'Dialyn', 'Norma'],
+          expect: [noCard(/^Stunner Depth$/)] },
         { name: 'Claret: Robin is offered as her free, best-fit support', roster: ['Claret'], expect: [offered('Robin')] },
         { name: 'Ye Shunguang + Norma, no Sunna: Zhao is offered', roster: ['Ye Shunguang', 'Norma'], expect: [offered('Zhao')] },
         { name: 'Zhu Yuan + Seth, few stunners: Ju Fufu ranks above Lighter on the stunner card', roster: ['Zhu Yuan', 'Seth'],

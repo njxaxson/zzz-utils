@@ -104,8 +104,9 @@ recommendations TEST 51.
 ### [PULL-11] A gap's ladder
 
 A card answers a roster gap; its `ladder` is recommendation strength in
-[ladder syntax](../ux/ladders.md), not the tier-list ladder. Order: open gaps filled (pairings and
-the banner card are not gaps), their size, then a stunner or support's fit to your carries, then
+[ladder syntax](../ux/ladders.md), not the tier-list ladder. Order: open gaps filled in the card's own
+role (carry, partner, stunner or support; pairings and the banner card are not gaps, and Cissia's
+Electric DPS gap doesn't count on Attack Sub-DPS), their size, then a stunner or support's fit to your carries, then
 resolved tier (`tiershift`). Any step is `>`; a tie is `[A, B]`. When nothing separates a card's
 units and all share one archetype, a void hunter or grandmaster goes first; across archetypes
 (Yixuan and Aria on Ether) a title decides nothing.

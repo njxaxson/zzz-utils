@@ -179,6 +179,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[CODEP-05]` | `../recommendations/codependency-gating.md` | A damage-class buff needs a consumer |
 | `[CODEP-06]` | `../recommendations/codependency-gating.md` | A carry whose declared team is full wants no stunner or support |
 | `[CODEP-07]` | `../recommendations/gap-cards.md` | A pull that completes an owned codependent's team comes first |
+| `[CODEP-08]` | `../recommendations/gap-cards.md` | Trigger, SAnby and Orphie: the one hand-written team |
 | `[PULL-01]` | `../recommendations/partner-ladder.md` | The team card in `pull-engine.js` |
 | `[PRED-01]` | `../data-model/predicates.md` | `optional` — a conditional buff that is allowed not to fire |
 | `[PRED-02]` | `../data-model/predicates.md` | `allOf`, `othersDisorder`, and two-pass role activation |
@@ -222,6 +223,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[GAP-09]` | `../recommendations/coverage-and-gaps.md` | A promoted carry only stands in for a candidate it could replace |
 | `[GAP-10]` | `../recommendations/gap-cards.md` | Weak-coverage words match the tier of the unit you own |
 | `[GAP-11]` | `../recommendations/gap-cards.md` | No carry worth building on: the stunner card sits below the DPS cards |
+| `[GAP-12]` | `../recommendations/gap-cards.md` | Stunner depth is per team type |
 | `[PULL-05]` | `../recommendations/cards-and-priority.md` | `unitVerdicts` is the only verdict source |
 | `[PULL-06]` | `../recommendations/cards-and-priority.md` | The banner-T0 floor |
 | `[PULL-07]` | `../recommendations/pull-engine.md` | Who can play together is decided by legal teams |

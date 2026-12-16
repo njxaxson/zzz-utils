@@ -4432,10 +4432,15 @@ a.unit-card {
     line-height: 1.4;
 }
 
-/* A card's units drawn as a ladder: the tier-list ladder boxes around the portrait tiles. */
-.rec-unit-list.has-ladder { display: block; }
-.rec-unit-list.has-ladder .rec-unit { width: 88px; }
-.rec-unit-rest { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+/* A break in pull priority between a card's tiles, sized to the tiles. */
+.rec-ladder-op {
+    align-self: center;
+    padding: 0 0.15rem;
+    color: var(--text-secondary);
+    font-size: 4.2rem;
+    font-weight: 700;
+    line-height: 1;
+}
 
 /* Recommended units: portrait tiles in their own darker panel. */
 .rec-unit-list {
@@ -4590,7 +4595,9 @@ a.rec-unit:hover {
 
     .rec-unit { width: auto; }
     .rec-unit .unit-name { font-size: 0.62rem; }
-    .rec-unit-list.has-ladder .rec-unit { width: 72px; }
+    .rec-unit-list.has-ladder { display: flex; flex-wrap: wrap; align-items: center; }
+    .rec-unit-list.has-ladder .rec-unit { width: 84px; }
+    .rec-ladder-op { font-size: 3rem; }
 }
 
 @media (max-width: 480px) {

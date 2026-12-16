@@ -1,49 +1,47 @@
 # Gap cards
 
-What a card is, how cards rank against each other, and the gaps that read most like advice.
-Part of the [pull engine](pull-engine.md); priority and verdicts are in
+What a card is and the gaps that read most like advice. Priority and verdicts are in
 [cards and priority](cards-and-priority.md).
 
 ## Code notes
 
 ### [PULL-13] Cards are gaps, and a unit is listed on every gap it fills
 
-Each gap is a card listing its own candidates: Claret sits under Armorer DPS and Electric DPS. A
-gap whose units all sit on a broader gap of the same category folds into it (Attack Depth into
-Attack DPS, never Wind into Attack) unless that card would not show them in its first five.
-Stunner gaps are by archetype, never element. Pairing gaps are reasons, and cards only for units
-no other card lists.
-
-A card's bullets are its own category's: folded gaps and pairings, plus element lines on an
-archetype you already play with a real carry ("no Electric DPS" beside Miyabi says why Kafka).
-One Top-Tier Banner Agent card lists every banner T0 in banner order, never folds, and keeps every
-reason.
-
-A unit with a verdict stays on every gap card, Low at worst; its verdict is its best entry.
-
-In the [priority budget](cards-and-priority.md#priority-budget) a card ranks by the units no
-earlier pick placed, so a repeat listing shows the gap without winning a second slot. A banner T0
-ranks on the banner card only. An unfilled stunner or support slot is fresh coverage. Pinned by recommendations TEST 70 (scenario table) and TEST 51 (d).
+Each gap is a card of its own candidates (Claret under Armorer DPS and Electric DPS), at Low at
+worst; a unit's verdict is its best entry. A gap whose units all sit on a broader same-category
+card folds into it (Attack Depth into Attack DPS, never Wind into Attack) if that card shows
+them. Stunner gaps are by archetype, never element. Mechanical synergy is only a reason line:
+never a card, never part of the many-gaps lift (Claret's synergies don't lift Armorer Depth).
+Bullets are the card's own category, plus element lines on an archetype you play. One Top-Tier
+Banner Agent card lists every banner T0 and never folds. In the budget a card ranks by units no
+earlier pick placed; an unfilled stunner or support slot counts. Pinned by TESTs 70 and 51 (d).
 
 ### [CODEP-07] A pull that completes an owned codependent's team comes first
 
-Any owned codependent carry worth building on. A case spec whose top case no owned pair meets
-opens a `team-completion` card, one per team, for a pull that meets it beside one owned unit: "Completes your Phoenix +
-Remielle team" (Velina). A plain spec with an unmet need opens it for that need's providers:
-"Sunna or Zhao completes your Ye Shunguang team". Candidates must `serve` the carry and be below
-T1.5; a `free` one may (Zhao). Scored 90 for a lift of two or more, else 70; never folds, ranks
-first. A declared spec's met ceiling is not capped by the deduced providers ([CODEP-04](codependency-gating.md#codep-04-a-codependent-value-is-a-priority-ceiling)),
-so Remielle reads High beside an owned Phoenix and Velina. Pinned by TEST 70.
+A case spec no owned pair tops opens one `team-completion` card per team for a pull that tops it
+beside one owned unit (Velina for Phoenix + Remielle); a plain spec opens it for its unmet need's
+providers (Sunna or Zhao for Ye Shunguang). Candidates `serve` the carry below T1.5, or are
+`free` (Zhao). Scored 90 for a lift of two or more, else 70; never folds, ranks first. A met
+declared ceiling isn't capped by deduced providers ([CODEP-04](codependency-gating.md#codep-04-a-codependent-value-is-a-priority-ceiling)). Pinned by TEST 70.
 
 ### [GAP-10] Weak-coverage words match the tier of the unit you own
 
-"Borderline" means a best owned carry at T2–T2.5 and names it: "Your Ether DPS is borderline
-(Zhu Yuan, T2.5)". Between T2.5 and T3 is "far below the meta", with unit and tier. T3 and below (the
-starter A-ranks every player owns) are never named: a gap they alone cover says "only A-rank
-attack DPS". A stunner reason names the best owned stunner by rank and tier. A gap an unowned
-`story` unit closes opens "Until you acquire Pyrois through the story, …" on its own card only;
-other cards repeat the plain reason. Pinned by TEST 70.
+"Borderline" is a best owned carry at T2–T2.5, named; T2.5–T3 is "far below the meta". T3 and
+below (starter A-ranks) are never named: "only A-rank attack DPS". A gap a `story` unit closes
+says "Until you acquire Pyrois through the story, …" on its own card only. Pinned by TEST 70.
 
 ### [GAP-11] No carry worth building on: the stunner card sits below the DPS cards
 
-The Premium Stunner card stays at raw 35 (Low), below every DPS card: "…but pull the DPS first".
+Premium Stunner stays at raw 35 (Low): "…but pull the DPS first".
+
+### [GAP-12] Stunner depth is per team type
+
+Stunner Depth opens for each played team type with at most one premium stunner (limited, T0.5+)
+that a candidate could deepen: "Dialyn is your only premium stunner for your attack and rupture
+teams". Pinned by TEST 70.
+
+### [CODEP-08] Trigger, SAnby and Orphie: the one hand-written team
+
+`detectTriggerSAnbyOrphieGap` is a deliberate hard-code: no rule derives a team of a starter and
+a T1.5. Two of the three offer the third (SAnby too), capped at Medium, never first, with "This
+team isn't essential, …". Pinned by TEST 70.
