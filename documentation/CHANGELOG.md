@@ -3,6 +3,11 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**Pseudorupture: Hunter bars attack and armorer by defense; Trigger shreds 2.5**, 2026-12-17.
+
+* A −1.5 archetype is barred below 44% defense bypass, then ramps from −1 to neutral at 66%; spent shred and PEN earn no L4 [SHILL-06].
+* `stats.pen` is PEN ratio (baselines 0) and `stats.shred` is new: Sunbringer, Ye Shunguang, Yanagi, Claret, Rina.
+
 **Pull Recommendations review**, 2026-12-16 (PULL-016 to 027).
 
 * No loss-pool, starter or T2-or-below pulls [PULL-09]; one `serves` rule, bridge gated by tier and intent [PULL-07]; faction joins fire [TEAM-01].
@@ -58,7 +63,4 @@ low attack stat caps her aftershock.
 * Exact best-100 allocation search [BUCK-04]. Sigrid's chains need is 2 and her wind credit a flat switch [SCAL-08]; Defiler favours Seed.
 
 **Stunner own output; Ju Fufu's chain centrality; rank band widened**, 2026-11-18 (SCORE-157, SCORE-158, SCORE-160).
-
-* Norma and Roxy earn credit for their own damage [COMP-04]; greedy ultimate-scalers favour free ultimates [ULT-03]; chain buffs scale with chain centrality [BUFF-18].
-* Rank band widened [BUCK-01]; a buildup debuff no longer cuts kit procs [WEAK-03]; frost premium re-fit [WEAK-01].
 

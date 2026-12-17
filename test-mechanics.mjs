@@ -21,7 +21,7 @@
  */
 
 import { loadAllData, deepFreeze } from './lib/data.js';
-import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, getShillRating, getBossShillRatings, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, CHAIN_BUFF_CENTRALITY, ELEMENT_MATCH_RATE, VARIANT_WEAKNESS_PREMIUM, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist, evaluatePredicate, isCodependent } from './app/public/lib/common/team-scorer.js';
+import { archetypeSpecMatches, parseArchetypeSpec, chargeableElementArms, getBasicDamage, getBasicDamageBaseline, getMaxBurstWeight, quickAssistCohesionWeight, scoreTeamForBoss, resolveBossVariation, getShillRating, getBossShillRatings, computeDefenseBypass, resolveConditionalValue, getEffectiveScaling, effectiveDisorderSupply, effectiveDisorderWeakSupply, getChainMagnitude, CHAIN_BUFF_CENTRALITY, ELEMENT_MATCH_RATE, VARIANT_WEAKNESS_PREMIUM, UnitContext, getTeammateBuffs, getSelfBuffSpecs, isDPS, isStun, isSupport, isOnField, getElement, getEffectiveRoles, hasSubDPSRole, hasCounterAssist, evaluatePredicate, isCodependent } from './app/public/lib/common/team-scorer.js';
 import { isValidTeam, joinsOn } from './app/public/lib/common/team-builder.js';
 import { filterBosses } from './lib/boss-filter.js';
 import { getStrengthRating } from './app/public/lib/common/strength-rating.js';
@@ -2783,6 +2783,66 @@ async function main() {
         }
         assert(misses.length === 0, `faction joins that never fire: ${misses.join(', ')}`);
         assert(isValidTeam(unitNamed('Aria'), unitNamed('Sunna')), 'Aria/Sunna must be a valid duo');
+    });
+
+    // TEST 68: pseudorupture. A carry archetype rated -1.5 is barred by defense: disqualified below
+    // 44% bypass, priced as -1 at the floor, ramping to neutral at 66%. Shreds add, PEN adds, the
+    // pools multiply; own stats reach only the unit. Spent shred and PEN earn no L4. -2 and -1 are
+    // never relieved, and the carry keeps its archetype. [SHILL-06]
+    run('TEST 68: pseudorupture — -1.5 loader, bypass stacking, floor/ramp/ceiling, spent shred, -2 and -1 untouched', () => {
+        const rated = shill => ({ ...NEUTRAL_BOSS, mechanics: { ...NEUTRAL_BOSS.mechanics, shill } });
+        const clone = (srcName, name, patch) => {
+            const c = JSON.parse(JSON.stringify(unitNamed(srcName)));
+            c.id = name.toLowerCase(); c.name = name;
+            c.mechanics = { ...c.mechanics, ...patch };
+            return c;
+        };
+        // (a) The loader takes -1.5 for a non-rupture carry archetype only.
+        assert(getBossShillRatings(rated({ attack: -1.5 })).attack === -1.5, 'attack -1.5 must load');
+        for (const bad of [{ rupture: -1.5 }, { stun: -1.5 }, { attack: -1.25 }]) {
+            let threw = false;
+            try { getBossShillRatings(rated(bad)); } catch { threw = true; }
+            assert(threw, `the loader must reject ${JSON.stringify(bad)}`);
+        }
+        // (b) Stacking, at 10% per point, in whole percents.
+        const carry = clone('Sigrid', 'BypassCarry', { stats: { shred: 2 } });
+        const shredder = d => clone('Nicole', `Shred${d}`, { debuffs: { defense: d }, buffs: {} });
+        const pener = p => clone('Rina', `Pen${p}`, { buffs: { pen: p }, stats: { pen: 9 } });
+        const bp = (unit, team) => computeDefenseBypass(unit, team);
+        assert(bp(carry, [carry, shredder(2.5)]) === 45, `own shred and a teammate's add: got ${bp(carry, [carry, shredder(2.5)])}`);
+        assert(bp(carry, [carry, pener(3)]) === 44, `shred and PEN multiply (1 - 0.8 x 0.7): got ${bp(carry, [carry, pener(3)])}`);
+        assert(bp(carry, [carry, shredder(9), shredder(4)]) === 100, 'shred caps at 100%');
+        const ally = shredder(0);
+        assert(bp(ally, [carry, ally]) === 0, 'a unit\'s own shred reaches only its own damage');
+        assert(bp(carry, [carry, pener(0)]) === 20, 'a teammate\'s own PEN stat is not a squad buff');
+
+        // (c) Floor, ramp and ceiling, through the score. Trigger (2.5) + a shredder of weight d.
+        const sig = unitNamed('Sigrid'), trig = unitNamed('Trigger');
+        const run15 = (d, shill = { attack: -1.5 }, opts = {}) => {
+            const trace = {};
+            const s = scoreTeamForBoss([trig, sig, shredder(d)], rated(shill), { ...opts, trace });
+            return { s, trace };
+        };
+        assert(run15(1.5).s <= 0, 'a 40% bypass is below the floor and must disqualify');
+        assert(run15(1.5, { attack: -1.5 }, { lenient: true }).s > 0, 'lenient mode must keep a barred carry in play');
+        const floor = run15(1.9), mid = run15(3), full = run15(4.1), over = run15(6);
+        assert(floor.s > 0 && Math.abs(floor.trace.shill - -0.14) < 1e-9, `44% sits on the floor, priced as -1: shill ${floor.trace.shill}`);
+        assert(Math.abs(mid.trace.shill - -0.07) < 1e-9, `55% is half way up the ramp: shill ${mid.trace.shill}`);
+        assert(full.trace.shill === 0 && over.trace.shill === 0, `66% and above are neutral, never a bonus: ${full.trace.shill}, ${over.trace.shill}`);
+        assert(full.trace.pseudorupture?.bypass === 66 && full.trace.carryArchetype === 'attack',
+            `the trace names the bypass and the carry stays an attacker: ${JSON.stringify(full.trace.pseudorupture)}, ${full.trace.carryArchetype}`);
+
+        // (d) Spent shred earns no L4 for the barred carry; on a neutral boss it does.
+        assert(full.trace.l4 < run15(4.1, {}).trace.l4, `L4 must drop when the shred is spent: ${full.trace.l4} vs ${run15(4.1, {}).trace.l4}`);
+
+        // (e) -2 is a ban and -1 a plain penalty: bypass relieves neither.
+        assert(run15(6, { attack: -2 }).s <= 0, 'attack -2 must disqualify whatever the bypass');
+        assert(Math.abs(run15(6, { attack: -1 }).trace.shill - -0.14) < 1e-9, 'attack -1 must keep its full penalty whatever the bypass');
+
+        // (f) Anomaly qualifies where the boss bars it by defense, and not where it bans it.
+        const yanagiTeam = ['Yanagi', 'Rina', 'Anby'].map(unitNamed);
+        assert(scoreTeamForBoss(yanagiTeam, rated({ anomaly: -1.5 })) > 0, 'Yanagi with Rina (65%) must qualify on an anomaly -1.5 boss');
+        assert(scoreTeamForBoss(yanagiTeam, rated({ anomaly: -2 })) <= 0, 'Yanagi must stay barred on an anomaly -2 boss');
     });
 
     // Summary

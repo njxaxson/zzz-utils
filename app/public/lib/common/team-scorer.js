@@ -233,6 +233,13 @@ const COUNTER_ASSIST_FALLOFF = [1, 0.25, 0];
 // Carry archetypes: -1 is strong (disqualifies by score), +1 mild, +2 the full shill. -2 is
 // disqualified in strict mode; lenient keeps the team and pays the -1 value.
 const ARCHETYPE_SHILL_FACTOR = { '-2': -0.14, '-1': -0.14, 0: 0, 1: 0.03, 2: 0.10 };
+// A non-rupture carry archetype rated -1.5 is barred by defense: disqualified until the carry's
+// defense bypass reaches the floor, then priced from -1's factor up to neutral at full. Bypass
+// is compared in whole percents, so stacks that land exactly on a threshold stay there. [SHILL-06]
+export const DEFENSE_BARRED_RATING = -1.5;
+const BYPASS_PER_POINT = 0.10;
+const PSEUDORUPTURE_FLOOR = 44;
+const PSEUDORUPTURE_FULL = 66;
 // Roles are judged on whether the team fields one, with their own values per role. [SHILL-02]
 const ROLE_SHILL_FACTOR = {
     stun:    { '-2': -0.10, '-1': -0.10, 0: 0, 1: 0.03, 2: 0.03 },
@@ -768,7 +775,11 @@ export function getBossShillRatings(boss) {
     }
     for (const [key, value] of Object.entries(raw)) {
         if (!SHILL_KEYS.has(key)) throw new Error(`${name}: unknown shill key "${key}"`);
-        if (!Number.isInteger(value) || value < -2 || value > 2) throw new Error(`${name}: shill.${key} must be an integer from -2 to 2, got ${value}`);
+        if (value === DEFENSE_BARRED_RATING) {
+            if (!DPS_ROLES.includes(key) || key === 'rupture') throw new Error(`${name}: shill.${key} cannot be ${value}; only a non-rupture carry archetype can be barred by defense`);
+            continue;
+        }
+        if (!Number.isInteger(value) || value < -2 || value > 2) throw new Error(`${name}: shill.${key} must be an integer from -2 to 2 (or ${DEFENSE_BARRED_RATING} for a carry archetype), got ${value}`);
     }
     const ratings = Object.freeze({ ...raw });
     shillCache.set(mech, ratings);
@@ -794,6 +805,42 @@ export function formatShillRatings(boss) {
 // The keys a boss rates at exactly `rating`.
 export function getShillKeysRated(boss, rating) {
     return Object.entries(getBossShillRatings(boss)).filter(([, v]) => v === rating).map(([k]) => k);
+}
+
+// PSEUDORUPTURE [SHILL-06]
+// A DPS whose archetype the boss rates -1.5 (barred by defense, not banned).
+export function isDefenseBarred(unit, boss) {
+    if (!boss || !isDPS(unit)) return false;
+    const ratings = getBossShillRatings(boss);
+    return DPS_ROLES.some(r => unit.tags.includes(r) && ratings[r] === DEFENSE_BARRED_RATING);
+}
+
+// How much of the target's defense `unit` ignores, in whole percents. Shreds add and PEN ratios
+// add; the two pools multiply. Own stats reach only the unit's damage; teammates' defense
+// debuffs (enemy-wide) and PEN buffs (squad-wide) reach everyone.
+export function computeDefenseBypass(unit, team) {
+    let shred = getStat(unit, 'shred'), pen = getStat(unit, 'pen');
+    for (const s of team) {
+        if (s === unit) continue;
+        const ctx = { team, self: s, consumer: unit };
+        shred += resolveConditionalValue(s.mechanics?.debuffs?.defense, ctx);
+        pen += resolveConditionalValue(s.mechanics?.buffs?.pen, ctx);
+    }
+    const shredPart = Math.min(1, shred * BYPASS_PER_POINT);
+    const penPart = Math.min(1, pen * BYPASS_PER_POINT);
+    return Math.round(100 * (1 - (1 - shredPart) * (1 - penPart)));
+}
+
+function defenseBypassOf(unit, team) {
+    return unit._defenseBypass ?? computeDefenseBypass(unit, team);
+}
+
+// The archetype factor for a defense-barred carry: -1's value at the floor, neutral at full.
+// Below the floor only lenient mode reaches here, and it pays -2's value.
+function pseudoruptureFactor(bypass) {
+    if (bypass < PSEUDORUPTURE_FLOOR) return ARCHETYPE_SHILL_FACTOR[-2];
+    const t = Math.min(1, (bypass - PSEUDORUPTURE_FLOOR) / (PSEUDORUPTURE_FULL - PSEUDORUPTURE_FLOOR));
+    return ARCHETYPE_SHILL_FACTOR[-1] * (1 - t);
 }
 export function getBossAssists(boss) { return boss.mechanics?.assists ?? 0; }
 export function getBossChainParry(boss) { return boss.mechanics?.chainParry === true; }
@@ -1730,13 +1777,13 @@ export function getBasicDamageBaseline(unit) {
 // integer-INDEXED with no fallback (BURST_ULTIMATE, CHAIN_MAGNITUDE, ...); a 2.5 handed to one
 // of those yields undefined and then NaN. Never key a table by a stat value.
 const STAT_BASELINE_BY_CLASS = {
-    attack:  { atk: 3,   def: 1, hp: 1, cr: 3,   cd: 3,   pen: 1, am: 0, ap: 0 },
-    anomaly: { atk: 2,   def: 1, hp: 1, cr: 0.5, cd: 0.5, pen: 1, am: 2, ap: 2 },
-    rupture: { atk: 1,   def: 1, hp: 3, cr: 2,   cd: 3,   pen: 0, am: 0, ap: 0 },
-    armorer: { atk: 0,   def: 3, hp: 1, cr: 3,   cd: 0,   pen: 1, am: 0, ap: 0 },
-    stun:    { atk: 2,   def: 1, hp: 1, cr: 1,   cd: 1,   pen: 0, am: 0, ap: 0 },
-    defense: { atk: 2,   def: 2, hp: 2, cr: 0.5, cd: 0.5, pen: 0, am: 0, ap: 0 },
-    support: { atk: 3,   def: 1, hp: 1, cr: 0,   cd: 0,   pen: 0, am: 0, ap: 0 },
+    attack:  { atk: 3,   def: 1, hp: 1, cr: 3,   cd: 3,   pen: 0, shred: 0, am: 0, ap: 0 },
+    anomaly: { atk: 2,   def: 1, hp: 1, cr: 0.5, cd: 0.5, pen: 0, shred: 0, am: 2, ap: 2 },
+    rupture: { atk: 1,   def: 1, hp: 3, cr: 2,   cd: 3,   pen: 0, shred: 0, am: 0, ap: 0 },
+    armorer: { atk: 0,   def: 3, hp: 1, cr: 3,   cd: 0,   pen: 0, shred: 0, am: 0, ap: 0 },
+    stun:    { atk: 2,   def: 1, hp: 1, cr: 1,   cd: 1,   pen: 0, shred: 0, am: 0, ap: 0 },
+    defense: { atk: 2,   def: 2, hp: 2, cr: 0.5, cd: 0.5, pen: 0, shred: 0, am: 0, ap: 0 },
+    support: { atk: 3,   def: 1, hp: 1, cr: 0,   cd: 0,   pen: 0, shred: 0, am: 0, ap: 0 },
 };
 
 /**
@@ -2361,7 +2408,9 @@ const ARMORER_LEVER_FULL = 3;
 
 // Summed lever supply available to `armorer` from the rest of the team. Conditional values are
 // resolved against this armorer as recipient, so Koleda/Roxy's armorer-only Laceration counts.
-function getArmorerLeverSupply(armorer, team) {
+// Shred and PEN are spent, not levers, for an armorer barred by defense. [SHILL-06]
+function getArmorerLeverSupply(armorer, team, boss = null) {
+    const defenseSpent = isDefenseBarred(armorer, boss);
     let primary = 0, secondary = 0;
     for (const s of team) {
         if (s === armorer) continue;
@@ -2371,6 +2420,7 @@ function getArmorerLeverSupply(armorer, team) {
             resolveConditionalValue(buffs?.cr, ctx),
             resolveConditionalValue(buffs?.laceration, ctx),
             resolveConditionalValue(buffs?.def, ctx));
+        if (defenseSpent) continue;
         secondary += resolveConditionalValue(buffs?.pen, ctx)
             + resolveConditionalValue(s.mechanics?.debuffs?.defense, ctx);
     }
@@ -3074,6 +3124,19 @@ function checkDisqualifications(team, boss, debug, lenient = false) {
                 if (debug) console.log(`  ${unit.name} matches boss anti-type ${antiType} (lenient): ${LENIENT_BLOCKED_DPS_PENALTY}`);
             }
         }
+    }
+
+    // A DPS barred by defense needs its own bypass to reach the floor. [SHILL-06]
+    for (const unit of dpsUnits) {
+        if (!isDefenseBarred(unit, boss)) continue;
+        const bypass = defenseBypassOf(unit, team);
+        if (bypass >= PSEUDORUPTURE_FLOOR) continue;
+        if (!lenient) {
+            if (debug) console.log(`  DISQUALIFIED: ${unit.name} is barred by defense and bypasses only ${bypass}%`);
+            return DQ;
+        }
+        penalty += LENIENT_BLOCKED_DPS_PENALTY;
+        if (debug) console.log(`  ${unit.name} barred by defense, ${bypass}% bypass (lenient): ${LENIENT_BLOCKED_DPS_PENALTY}`);
     }
 
     // Resistance reads DAMAGE DEALERS, not just DPS-role units, so a subdps whose element the
@@ -3780,7 +3843,12 @@ export function computeShillFactor(team, boss, debug = false) {
             r = OFF_STATE_ANOMALY_RATING;
             if (debug) console.log(`  Shill: ${carry.name}'s element can't use the boss's anomaly state → rated ${r}`);
         }
-        if (r !== 0) {
+        if (r === DEFENSE_BARRED_RATING) {
+            const bypass = defenseBypassOf(carry, team);
+            const relief = pseudoruptureFactor(bypass);
+            factor *= 1 + relief;
+            if (debug) console.log(`  Shill factor: ${carry.name} is barred by defense, ${bypass}% bypass (pseudorupture) → ×${(1 + relief).toFixed(3)}`);
+        } else if (r !== 0) {
             factor *= 1 + ARCHETYPE_SHILL_FACTOR[r];
             if (debug) console.log(`  Shill factor: ${carry.name}'s archetype rated ${r} → ×${(1 + ARCHETYPE_SHILL_FACTOR[r]).toFixed(3)}`);
         }
@@ -4388,8 +4456,12 @@ function scoreBaselineAffinity(supplier, consumer, debug, options = {}) {
         }
     }
 
+    // A carry barred by defense spends shred and PEN getting past it; the shill factor pays for
+    // that, so L4 does not. [SHILL-06]
+    const defenseSpent = isDefenseBarred(consumer, options?.boss);
+
     // PEN buffs → non-rupture DPS
-    if (supplierBuffs.pen) {
+    if (supplierBuffs.pen && !defenseSpent) {
         const cw = resolveBaselineWeight(consumer, 'pen');
         if (cw > 0) {
             const discount = options?.antiRupture ? 0.5 : 1;
@@ -4446,7 +4518,7 @@ function scoreBaselineAffinity(supplier, consumer, debug, options = {}) {
     }
 
     // Defense debuffs → non-rupture DPS and stunners
-    if (supplierDebuffs.defense) {
+    if (supplierDebuffs.defense && !defenseSpent) {
         const cw = resolveBaselineWeight(consumer, 'defense');
         if (cw > 0) {
             const discount = options?.antiRupture ? 0.5 : 1;
@@ -4765,7 +4837,7 @@ function scoreStunEmergence(supplier, consumer, debug) {
 
 const DIAMETRIC_RATE = 0.20;
 
-function countDiametricPairs(consumer, team, { antiRupture = false } = {}) {
+function countDiametricPairs(consumer, team, { antiRupture = false, boss = null } = {}) {
     let pairs = 0;
     let maxFloor = 0;
     const consumerElement = getElement(consumer);
@@ -4811,7 +4883,8 @@ function countDiametricPairs(consumer, team, { antiRupture = false } = {}) {
         }
     }
 
-    if (atkCdSuppliers.size > 0 && defDebuffSuppliers.size > 0) {
+    // No buff x shred pair for a carry barred by defense: the shred is spent. [SHILL-06]
+    if (atkCdSuppliers.size > 0 && defDebuffSuppliers.size > 0 && !isDefenseBarred(consumer, boss)) {
         const hasDistinct = [...atkCdSuppliers.keys()].some(s => !defDebuffSuppliers.has(s))
             || [...defDebuffSuppliers.keys()].some(s => !atkCdSuppliers.has(s));
         if (hasDistinct) {
@@ -5181,7 +5254,7 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
     // Diametric synergy: proportional amplifier on consumer's incoming L4
     if (debug) console.log('    Diametric synergy:');
     for (const consumer of team) {
-        const { count: pairs } = countDiametricPairs(consumer, team);
+        const { count: pairs } = countDiametricPairs(consumer, team, { boss });
         if (pairs > 0) {
             const multiplier = 1 + pairs * DIAMETRIC_RATE;
             const base = consumerScores.get(consumer.name) || 0;
@@ -5332,7 +5405,7 @@ function computeTeamworkMultiplier(team, structureScore, debug, diametricPairs =
         // see documentation/concepts/armorer-laceration-gash-maim.md. Applies to every armorer,
         // buff-carrying or not.
         if (isArmorer(unit)) {
-            const supply = getArmorerLeverSupply(unit, team);
+            const supply = getArmorerLeverSupply(unit, team, boss);
             const leverUtil = ARMORER_LEVER_MISS_UTIL + (1 - ARMORER_LEVER_MISS_UTIL)
                 * Math.min(1, supply / ARMORER_LEVER_FULL);
             addTerm(unit, 'armorer levers', `supply ${supply.toFixed(2)}, util ${leverUtil.toFixed(2)}`,
@@ -5687,6 +5760,7 @@ function scoreTeamContexts(team, boss, options = {}) {
         unit._effectiveAP = computeEffectiveAP(unit);
         unit._procInput = computeProcInput(unit, team);
         unit._procDamage = computeProcDamage(unit, unit._effectiveAP);
+        unit._defenseBypass = computeDefenseBypass(unit, team);   // [SHILL-06]
     }
 
     if (debug) {
@@ -5785,7 +5859,7 @@ function scoreTeamContexts(team, boss, options = {}) {
     let maxDiametricFloor = 0;
     const antiRuptureBoss = antiRupture;
     for (const unit of team) {
-        const { count, floor } = countDiametricPairs(unit, team, { antiRupture: antiRuptureBoss });
+        const { count, floor } = countDiametricPairs(unit, team, { antiRupture: antiRuptureBoss, boss });
         maxDiametricPairs = Math.max(maxDiametricPairs, count);
         maxDiametricFloor = Math.max(maxDiametricFloor, floor);
     }
@@ -5834,6 +5908,10 @@ function scoreTeamContexts(team, boss, options = {}) {
         trace.teamwork = teamwork;
         trace.element = element;
         trace.shill = shillFactor - 1;
+        const carry = getPrimaryCarry(team);
+        if (carry && isDefenseBarred(carry, boss)) {
+            trace.pseudorupture = { carry: carry.name, bypass: carry._defenseBypass, factor: pseudoruptureFactor(carry._defenseBypass) };
+        }
         trace.dominant = dominant;
         trace.final = score;
     }

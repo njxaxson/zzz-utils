@@ -36,7 +36,8 @@ Note that `favored` and `released` are top-level, **not** inside `mechanics`.
 
 ## `shill` — how the boss rates each archetype and role
 
-`shill` is an object of ratings from −2 to +2 [SHILL-01].
+`shill` is an object of ratings from −2 to +2, plus −1.5 for a carry archetype barred by defense
+[SHILL-01] [SHILL-06].
 
 **Keys.**
 
@@ -49,7 +50,7 @@ Note that `favored` and `released` are top-level, **not** inside `mechanics`.
 * a string `shill`;
 * a leftover `anti`;
 * an unknown key;
-* a rating outside −2…+2.
+* a rating outside −2…+2, or −1.5 on a role or on rupture.
 
 **Variations** replace the whole object (see `variations` below), so a variation spells out every
 non-zero key.
@@ -57,6 +58,7 @@ non-zero key.
 | Rating | Carry archetype (the primary carry's) | Role (does the team field it?) |
 |----|----|----|
 | −2 | Any DPS of it is disqualified (lenient: penalised) | Fielding it is disqualified (lenient: penalised) |
+| −1.5 | Barred by defense: disqualified until shred and PEN bypass enough of it, then −1 rising to neutral | Not allowed |
 | −1 | A strong factor penalty: disqualified by score, not automatically | A factor penalty when fielded |
 | 0 | Neutral | Neutral |
 | +1 | A mild factor bonus | A mild factor bonus when fielded |
@@ -196,7 +198,7 @@ Design intent only. Full weakness and resistance lists and current shill ratings
 | **Girtablullu** | `chainParry: true` — limited-rotation units cannot reduce the assist requirement |
 | **Sacrifice Bringer** | `freezable`, weak to `ice:frost`: favours Miyabi over Promeia |
 | **Discordant Solo** | `weak: veils` for Sunna's ether veils; `control: 2`, the Counter Assist showcase |
-| **Primordial Nightmare / Wandering Hunter / Stagnant Aberrant** | Several −2 ratings narrow the field to one viable archetype. Nightmare rates attack +1 ([boss design levers](../concepts/boss-design-levers.md)) |
+| **Primordial Nightmare / Wandering Hunter / Stagnant Aberrant** | Several −2 ratings narrow the field to one viable archetype. Nightmare rates attack +1 ([boss design levers](../concepts/boss-design-levers.md)); Hunter bars attack and armorer by defense (−1.5) |
 
 ## Code notes
 
@@ -295,11 +297,12 @@ TEST 100 (e) and (f).
 
 | Rule | Rating it reads |
 |----|----|
-| L1 disqualification | carry archetypes at −2 |
+| L1 disqualification | carry archetypes at −2, and at −1.5 below the bypass floor |
 | L3 shill credit | keys at +2 |
 | Pseudo-role penalty | 15 per point below 0 |
 | L4 anti-rupture discount | rupture ≤ −1 |
 | [COMP-05] rupture-shill multiplier | rupture ≥ 2 |
+| [SHILL-06] pseudorupture | carry archetypes at −1.5 |
 
 ### [SHILL-02] Ratings price the team through one proportional factor
 
@@ -370,3 +373,26 @@ detonate with wind, and her disorders are shut off — the anomaly-reaction equi
 "Less credit" isn't enough; the play should be actively discouraged. The boss's anomaly +2 rewards
 vortex anomaly, so a carry who can't vortex is off-archetype for it in practice, and −1 is the
 existing "disqualified by score" level.
+
+### [SHILL-06] Pseudorupture: a −1.5 carry archetype is barred by defense
+
+A rupture-favouring boss holds attack and armorer back with very high defense, which enough shred
+and PEN pierce. −2 stays an absolute ban (Hunter's anomaly, which also meets anomaly resistance);
+−1 is not about defense and is never relieved.
+
+* **Bypass**, per DPS, in whole percents: own `stats.shred` plus teammates' `debuffs.defense`, and
+  own `stats.pen` plus teammates' `buffs.pen`, at 10% per point. Each pool caps at 100%; the two
+  combine as `1 − (1 − shred) × (1 − PEN)`.
+* **Below 44%** the DPS is disqualified (lenient: penalised). At 44% the carry is priced as −1,
+  ramping to neutral at 66% and never above. Owner ruling: the team spends its slots cancelling a
+  penalty, not adding damage.
+* Trigger plus Nicole is 65%, the top of the ramp; full relief needs the carry's own shred or PEN
+  (Sunbringer, Claret).
+* **Spent, not paid twice.** For a barred DPS, L4 prices shred and PEN at 0, the buff × shred
+  diametric pair is skipped, and armorer lever supply drops shred and PEN.
+* **The archetype is unchanged:** no Sheer, Lucia or [COMP-05] credit, and no off-element waiver.
+* **Never coverage (owner ruling).** The pull engine counts carries by tag, so a pseudorupture line
+  never closes a rupture gap. `buildCustomBoss` writes only −2 and 0, so a deselected archetype on
+  Team Recommendations stays a hard filter.
+
+Pinned by mechanics TEST 68, rankings TEST 120 and recommendations TEST 72.

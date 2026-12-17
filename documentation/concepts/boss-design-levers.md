@@ -8,6 +8,8 @@ boss's `shill` ratings (owner ruling). Read this before rating a boss's `attack`
 * **Anomaly: buildup.** Only anomaly is heavily affected by buildup weakness or resistance.
 * **Rupture: defense and HP.** Rupture trades lower raw damage for bypassing defense.
   * **Favouring rupture:** very high defense (Wandering Hunter, about 60% above most bosses).
+    Enough shred and PEN pierce it, so such a boss rates attack and armorer −1.5, barred by
+    defense, not −2 [SHILL-06]. Anomaly is −1.5 too unless the boss also resists anomaly (Hunter: −2).
   * **Normal defense:** the bypass balances the lower raw damage; level with attack and armorer.
   * **Resisting rupture:** half the usual defense and much more HP. Score is damage relative to
     max HP, so high-raw-damage archetypes win and the bypass is worth little.

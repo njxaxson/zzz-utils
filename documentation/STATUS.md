@@ -4,15 +4,15 @@ Current state only, measured not remembered: if you change the engine, re-run th
 update the numbers. Past changes go in [CHANGELOG.md](CHANGELOG.md); rulings in
 [adjudications](notes/adjudications.md).
 
-**Last verified:** 2026-12-16, after the Pull Recommendations review closed.
+**Last verified:** 2026-12-17, after pseudorupture was built.
 
 ## Test status
 
 | Suite | State |
 |----|----|
-| mechanics | **66 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **118 pass, 0 fail**, exits 0. `KNOWN_RED` empty. TESTs 112 and 115 encode owner acceptances |
-| recommendations | **68 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
+| mechanics | **68 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
+| rankings | **119 pass, 0 fail**, exits 0. `KNOWN_RED` empty. TESTs 112 and 115 encode owner acceptances |
+| recommendations | **69 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
 | plan | **8 pass, 0 fail** |
 | bucketing | **10 pass, 0 fail**, exits 0 |
 | cohesion fixture | **12/12** owner judgements hold |

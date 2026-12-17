@@ -24,4 +24,6 @@ export const CLASSES = ['attack', 'anomaly', 'rupture', 'armorer', 'stun', 'supp
 // these, but never the stat itself, so an unmet `scaling.ap` is not a missing partner.
 // One list so the two cannot drift. `sheer` is deliberately absent: it is a damage type, not a
 // base stat, even though `scaling.sheer` exists.
-export const STAT_KEYS = ['atk', 'def', 'hp', 'cr', 'cd', 'pen', 'am', 'ap'];
+// `pen` is PEN ratio and `shred` the unit's own defense shred or ignore, both at 10% per point;
+// only the defense-bypass model reads them. [SHILL-06]
+export const STAT_KEYS = ['atk', 'def', 'hp', 'cr', 'cd', 'pen', 'shred', 'am', 'ap'];

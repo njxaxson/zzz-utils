@@ -101,7 +101,7 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[ARCH-02]` | `../archetypes/README.md` | Primary carry selection ignores pseudo-DPS |
 | `[ARCH-03]` | `../archetypes/README.md` | The monoshock calibration override |
 | `[ARCH-04]` | `../archetypes/README.md` | Archetype fit calibration: intended is zero, avoid is -40 |
-| `[ARCH-05]` | `../archetypes/README.md` | **Retired**, superseded by [SHILL-02]: The titled off-shill bonus is half the shill bonus, and used to be double it |
+| `[ARCH-05]` | `../archetypes/README.md` | **Retired**, superseded by [SHILL-02]: the titled off-shill bonus |
 | `[ARCH-06]` | `../data-model/declared-archetypes.md` | The qualifier grammar |
 | `[BUFF-01]` | `../data-model/buffs-and-debuffs.md` | Supplier buffs a damage type the consumer deals |
 | `[BUFF-02]` | `../data-model/buffs-and-debuffs.md` | Anomaly crit-damage efficiency is 30%, not 0% |
@@ -156,11 +156,12 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[WEAK-01]` | `../data-model/boss-object.md` | A boss weakness understands element variants |
 | `[WEAK-02]` | `../data-model/boss-object.md` | The crit-damage weakness pays every damage dealer by crit exposure |
 | `[WEAK-03]` | `../data-model/boss-object.md` | The buildup debuff: self-excluded, carries only, and it leaves proc surpluses alone |
-| `[WEAK-04]` | `../data-model/boss-object.md` | **Retired**, now a −1 rating priced by [SHILL-02]: A content debuff is a mitigable anti-shill: the targeted archetype always pays part of it |
+| `[WEAK-04]` | `../data-model/boss-object.md` | **Retired** into a −1 rating [SHILL-02]: content debuffs as mitigable anti-shills |
 | `[SHILL-01]` | `../data-model/boss-object.md` | A boss rates each archetype and role, from −2 to +2 |
 | `[SHILL-02]` | `../data-model/boss-object.md` | Ratings price the team through one proportional factor |
 | `[SHILL-03]` | `../data-model/boss-object.md` | On its own +2 boss, a carry pays part of its off-element penalty |
 | `[SHILL-05]` | `../data-model/boss-object.md` | Each further favored unit on one team earns less |
+| `[SHILL-06]` | `../data-model/boss-object.md` | Pseudorupture: −1.5 bars an archetype until shred and PEN bypass defense |
 | `[SHILL-04]` | `../data-model/boss-object.md` | On a wind-state boss, an anomaly carry that can't use the state is rated −1 |
 | `[AP-01]` | `../data-model/stats.md` | Effective Anomaly Proficiency is a property of the unit, not the team |
 | `[AP-02]` | `../data-model/stats.md` | Disorder damage reads proc damage; the disorder NEED does not |
@@ -244,4 +245,4 @@ Populated during the comment pass. One row per tag, newest last within a prefix.
 | `[CAL-05]` | `../engine/calibration.md` | Per-archetype targets: an archetype's ceiling can sit above the others |
 | `[CTX-01]` | `../engine/unit-context.md` | Resolving onto the unit was shared mutable state, and nothing pinned the cleanup |
 | `[FAV-01]` | `../ux/favorites.md` | Identity and storage |
-| `[WALK-01]` | `../tooling/boss-walk.md` | What a profile is |
+| `[WALK-01]` | `../tooling/boss-walk.md` | What a profile is |

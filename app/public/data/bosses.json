@@ -160,7 +160,7 @@
         "mechanics": {
             "weaknesses": ["fire", "ice"],
             "resistances": ["physical"],
-            "shill": { "attack": -2, "anomaly": -2, "rupture": 2, "armorer": -2 },
+            "shill": { "attack": -1.5, "anomaly": -2, "rupture": 2, "armorer": -1.5 },
             "assists": 2
         }
     },

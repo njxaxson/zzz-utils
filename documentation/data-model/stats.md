@@ -3,7 +3,7 @@
 A unit's **stat line** — what it has, as distinct from what it needs (`scaling`) and what it
 hands out (`buffs`).
 
-Keys: `atk`, `def`, `hp`, `cr`, `cd`, `pen`, `am`, `ap`. The canonical list is `STAT_KEYS` in
+Keys: `atk`, `def`, `hp`, `cr`, `cd`, `pen`, `shred`, `am`, `ap`. The canonical list is `STAT_KEYS` in
 `constants.js`, and the pull engine reads the same list.
 
 ## Scale
@@ -73,11 +73,21 @@ whose buff runs off another stat needs the same override**; nothing will warn yo
 The engine assumes these stats are maxed, so a buff weight encodes the capped value (Rina's Pen
 Ratio buff maxes easily from equipment).
 
-### Two zeroes in the table are real, not gaps
+### Zeroes in the table are real, not gaps
 
-`armorer.atk` and `rupture.pen` are **literally zero**, as the character sheet shows: an armorer's
-page shows Laceration where ATK would be, a rupture agent's Sheer damage where PEN would be.
-Armorer damage scales off DEF. Do not "fix" either to a small non-zero value.
+`armorer.atk` is **literally zero**, as the character sheet shows: an armorer's page shows
+Laceration where ATK would be. Armorer damage scales off DEF. Do not "fix" it to a small value.
+
+### `pen` and `shred`: the unit's own defense bypass
+
+Unlike the 0–3 stats, these are percentages at 10% per point. Only the defense-bypass model reads
+them, for a DPS whose archetype the boss bars by defense [SHILL-06].
+
+* **`pen`** is PEN ratio, as geared for endgame: the default loadout's PEN-ratio disc is in it.
+  Nearly every unit's is 0, every class baseline included. Yanagi 3.5 (37%), Claret 2.5, Rina 6.5:
+  the stat her squad `buffs.pen: 3` is computed from.
+* **`shred`** is the unit's own defense shred or defense ignore, reaching its own damage only:
+  Sunbringer 2, Ye Shunguang 2 (W1).
 
 ## The two anomaly stats
 

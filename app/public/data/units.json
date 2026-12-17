@@ -310,6 +310,7 @@
         "join": ["stun", "support", "armorer"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
+            "stats": { "pen": 2.5 },
             "damage": { "ultimate:strong": 2, "chain": 3 },
             "buffs" : { "laceration": 2 },
             "scaling": { "buffs" : 0 }
@@ -1053,6 +1054,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "archetypes" : { "intended" : ["armorer", "attack", "anomaly"], "avoid": ["rupture"] },
+            "stats": { "pen": 6.5 },
             "buffs": { "pen": 3, "atk": 2, "def": 2, "anomaly:electric": 1 },
             "scaling": { "ap": true },
             "utility": { "quick-assists": true }
@@ -1290,6 +1292,7 @@
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "elementalVariant": "genesisFlare",
+            "stats": { "shred": 2 },
             "damage": { "enhanced": 2, "ultimate:double": 3, "chain:extra": 1, "chain": 1, "scar": 3 },
             "buffs": { "laceration": 2 },
             "utility": { "rotations": "selfish" },
@@ -1354,7 +1357,7 @@
             "onfield": false,
             "damage": { "aftershock": 3, "basic": 2.5 },
             "buffs": { "stun-multiplier": 3, "dmg": 3 },
-            "debuffs": { "defense": 2 },
+            "debuffs": { "defense": 2.5 },
             "scaling": { "cr": 3 },
             "utility": { "quick-assists": true }
         },
@@ -1429,7 +1432,7 @@
         "flex": 2,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
-            "stats": { "am": 1.5, "ap": 2 },
+            "stats": { "am": 1.5, "ap": 2, "pen": 3.5 },
             "pseudoRole": [{ "role": "subdps", "when": { "hasUnit": "miyabi" } }],
             "damage": { "polarity": 2 },
             "buffs": { "disorders": 2 },
@@ -1455,6 +1458,7 @@
         "synergy": { "units": ["Dialyn"], "tags": [], "avoid": [] },
         "mechanics": {
             "elementalVariant": "honedEdge",
+            "stats": { "shred": 2 },
             "damage": { "ultimate:strong": 4, "ultimate:double": 3, "chain": 3 },
             "utility": { "stunless": true },
             "scaling": { "dominant": true, "ultimates": 3, "veils": 2, "codependent": 3 }

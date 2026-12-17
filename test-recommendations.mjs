@@ -2359,6 +2359,20 @@ await runTest(71, 'Scenario table, PULL-027: weak stunners sit alone on the bott
 });
 
 
+// TEST 72: pseudorupture is a stopgap, never rupture coverage (owner). Sunbringer with Trigger and
+// Nicole can score on Wandering Hunter, but a roster with no rupture carry still has a rupture gap,
+// and its candidates are rupture carries. [SHILL-06]
+await runTest(72, 'Pseudorupture never fills a rupture gap: Sunbringer/Trigger/Nicole still gets rupture recommended', () => {
+    const roster = ['Sunbringer', 'Robin', 'Trigger', 'Rina', 'Sigrid', 'Nicole', 'Anby', 'Billy'];
+    const { unitStates, ownedUnits } = buildSyntheticRoster(allUnits, roster);
+    const result = analyze(allUnits, unitStates, ownedUnits, { maxRecommendations: 20 });
+    assert(hasGap(result, 'dps-rupture'), 'the rupture DPS gap must fire for a roster with only pseudorupture lines');
+    const gap = findGap(result, 'dps-rupture');
+    assert(gap.units.length > 0, 'the rupture gap must offer candidates');
+    const off = gap.units.filter(u => !u.tags.includes('rupture'));
+    assert(off.length === 0, `rupture gap candidates must be rupture carries, got ${off.map(u => u.name).join(', ')}`);
+});
+
 const KNOWN_RED = new Map([]);
 
 const failedNums = new Set(failures);

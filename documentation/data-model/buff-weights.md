@@ -105,7 +105,7 @@ Its own scale, set by its one supplier ([BUFF-13]).
 
 | In-game | Weight | Units |
 |----|----|----|
-| −25% | 2 | Trigger |
+| −25% | 2.5 | Trigger |
 | −40% | 4 | Nicole |
 
 ## PEN — `buffs.pen`

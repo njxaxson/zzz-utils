@@ -21,7 +21,7 @@
  */
 
 import { loadAllData, deepFreeze } from './lib/data.js';
-import { getPrimaryCarry, scoreTeamForBoss, resolveBossVariation, getBossResistances, getBossWeaknesses, hasSubDPSRole, getElement } from './app/public/lib/common/team-scorer.js';
+import { getPrimaryCarry, scoreTeamForBoss, resolveBossVariation, getBossResistances, getBossWeaknesses, hasSubDPSRole, getElement, getShillRating, DEFENSE_BARRED_RATING } from './app/public/lib/common/team-scorer.js';
 import { NEUTRAL_BOSS, assert, makeAllViableTeamEntries, filterIncludeOneOf, getTopViableTeams, scoreForTeamString, scoreMapForBoss, withBosses } from './lib/scoring-test-utils.js';
 import { rankBandEpsilon } from './app/public/lib/common/team-builder.js';
 import { getStrengthRating } from './app/public/lib/common/strength-rating.js';
@@ -2762,15 +2762,15 @@ async function main() {
     const has = (row, name) => row.team.some(u => u.name === name);
     const teamOf = (rows, names) => rows.find(r => r.team.length === names.length && names.every(n => has(r, n)));
 
-    // TEST 103: Sunbringer (3.4, fire armorer void hunter). Closed to fire-resistant bosses and
-    // bosses rating armorer -2; on armorer -1 bosses (Girtablullu, Aberrant) viable but below the
+    // TEST 103: Sunbringer (3.4, fire armorer void hunter). Closed to fire-resistant bosses (Hunter
+    // bars armorers by defense instead, pinned by TEST 120); on armorer -1 bosses (Girtablullu, Aberrant) viable but below the
     // best anomaly team; tops Kusarikku and contends on Truvia; Norma's Roscaelifer join reaches her.
     // Her best team is Roxy/Sunbringer/Robin where nothing is on element; on fire-weak bosses
     // (Kusarikku, Truvia, Pompey) Norma/Sunbringer/Robin may lead instead by about 1.6, since
     // Norma is fire and her free chains are priced properly (owner, 2026-11-17, [SCORE-156]). Claret does not
     // out-partner a stunner, even on Kusarikku where Claret is favored. [ARM-06]
-    run('TEST 103: Sunbringer — DQ where fire is resisted or armorers are -2, under anomaly where -1, #1 on Kusarikku, top 3 on Truvia, best team Roxy/Robin', () => {
-        for (const id of ['typhon', 'fiend', 'vesper', 'sweeper', 'hunter']) {
+    run('TEST 103: Sunbringer — DQ where fire is resisted, under anomaly where armorers are -1, #1 on Kusarikku, top 3 on Truvia, best team Roxy/Robin', () => {
+        for (const id of ['typhon', 'fiend', 'vesper', 'sweeper']) {
             const row = rankedOn(id).find(r => has(r, 'Sunbringer'));
             assert(!row, `${id}: no Sunbringer team should be viable, got ${row?.label}`);
         }
@@ -2814,6 +2814,7 @@ async function main() {
 
     // TEST 104: Robin (3.4, ether defense, the armorer support). Her best team contains an armorer
     // wherever an armorer is on element, and she out-supports Nicole beside Claret on Kusarikku.
+    // Not where the boss bars armorers by defense: an armorer team there is a stopgap. [SHILL-06]
     run('TEST 104: Robin — best team has an armorer wherever one is on element; beats Nicole beside Roxy/Claret', () => {
         const armorerElements = new Set(allUnits.filter(u => u.tags.includes('armorer'))
             .flatMap(u => u.tags.filter(t => ['fire', 'ice', 'electric', 'physical', 'ether', 'wind', 'lumen'].includes(t))));
@@ -2821,6 +2822,7 @@ async function main() {
             if (!boss.id) continue;
             const weak = (boss.mechanics?.weaknesses || []).map(w => w.split(':')[0]);
             if (!weak.some(e => armorerElements.has(e))) continue;
+            if (getShillRating(boss, 'armorer') === DEFENSE_BARRED_RATING) continue;
             const rows = rankedOn(boss.id);
             if (!rows.some(r => r.team.some(u => u.tags.includes('armorer')))) continue;
             const best = rows.find(r => has(r, 'Robin'));
@@ -3409,6 +3411,89 @@ async function main() {
             }
         }
         assert(violations.length === 0, `Hugie vs Yidhari:\n      ${violations.join('\n      ')}`);
+    });
+
+    // TEST 120: pseudorupture on Wandering Hunter (owner). Hunter bars attack and armorer by defense
+    // (-1.5), so enough shred and PEN let them in; anomaly stays banned (-2). Calibrated.
+    // (a) Sunbringer's best team beats the best Komano/Lucia team.
+    // (b) The Trigger/Nicole fallbacks for Ellen and Pyrois rate OK at best, below Koleda/Komano/Pan.
+    // (c) Sunbringer with no shredder beside her is still barred.
+    // (d) No anomaly team scores.
+    // (e) Evelyn and Soldier 11 with Trigger and Nicole or Rina may beat Koleda/Komano/Pan (one
+    //     standard S-rank), but not Komano with a stronger cast.
+    // (f) Trigger/Sigrid/Nicole: her supports' value is spent on defense, so her tier and the
+    //     weakness carry her level with Koleda/Komano/Lucia (same band), under Norma/Komano/Lucia. [SHILL-06]
+    run('TEST 120: pseudorupture on Hunter — Sunbringer over Komano/Lucia, fallbacks OK at best, anomaly barred', () => {
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const hunter = bosses.find(b => b.id === 'hunter');
+        const cal = team => {
+            const trace = {};
+            const raw = scoreTeamForBoss(team, hunter, { trace });
+            return raw <= 0 ? null : calibrate(raw, trace.carryArchetype, calibration);
+        };
+        const best = pred => {
+            let top = null;
+            for (const { label, team } of allTeamEntries) {
+                if (!pred(team)) continue;
+                const c = cal(team);
+                if (c != null && (!top || c > top.cal)) top = { cal: c, label, team };
+            }
+            return top;
+        };
+        const has = (team, name) => team.some(u => u.name === name);
+        const sun = best(t => has(t, 'Sunbringer'));
+        const kom = best(t => has(t, 'Komano') && has(t, 'Lucia'));
+        assert(sun && kom, 'need a viable Sunbringer team and a viable Komano/Lucia team on Hunter');
+        assert(sun.cal > kom.cal,
+            `(a) ${sun.label} (${sun.cal.toFixed(1)}) must beat ${kom.label} (${kom.cal.toFixed(1)})`);
+
+        const one = label => scoreForTeamString(label, allUnits)[0].team;
+        const kkp = cal(one('Koleda/Komano/Pan Yinhu'));
+        for (const label of [
+            'Trigger/Ellen/Nicole',
+            'Trigger/Pyrois/Nicole',
+        ]) {
+            const team = one(label);
+            const c = cal(team);
+            assert(c != null, `(b) ${label} must qualify on Hunter`);
+            const rating = getStrengthRating(c, team).label;
+            assert(rating === 'OK', `(b) ${label} (${c.toFixed(1)}) must rate OK, got ${rating}`);
+            assert(c < kkp, `(b) ${label} (${c.toFixed(1)}) must sit below Koleda/Komano/Pan (${kkp.toFixed(1)})`);
+        }
+
+        assert(cal(one('Sunbringer/Robin/Koleda')) == null, '(c) Sunbringer/Robin/Koleda bypasses 20% and must stay barred');
+
+        const anomaly = allTeamEntries.find(({ team }) => team.some(u => u.tags.includes('anomaly')) && cal(team) != null);
+        assert(!anomaly, `(d) no anomaly team may score on Hunter, got ${anomaly?.label}`);
+
+        const komanoCast = [
+            'Norma/Komano/Pan Yinhu',
+            'Koleda/Komano/Lucia',
+        ].map(label => ({ label, cal: cal(one(label)) }));
+        for (const label of [
+            'Trigger/Evelyn/Nicole',
+            'Trigger/Evelyn/Rina',
+            'Trigger/Soldier 11/Nicole',
+            'Trigger/Soldier 11/Rina',
+        ]) {
+            const c = cal(one(label));
+            assert(c != null, `(e) ${label} must qualify on Hunter`);
+            for (const k of komanoCast) {
+                assert(k.cal != null && c < k.cal, `(e) ${label} (${c.toFixed(1)}) must sit below ${k.label} (${k.cal?.toFixed(1)})`);
+            }
+        }
+
+        const sigridTeam = one('Trigger/Sigrid/Nicole');
+        const sigrid = cal(sigridTeam);
+        const nkl = cal(one('Norma/Komano/Lucia'));
+        const kklTeam = one('Koleda/Komano/Lucia');
+        const kkl = cal(kklTeam);
+        assert(sigrid != null && nkl != null && kkl != null, '(f) Trigger/Sigrid/Nicole, Norma/Komano/Lucia and Koleda/Komano/Lucia must all qualify');
+        assert(sigrid < nkl, `(f) Trigger/Sigrid/Nicole (${sigrid.toFixed(1)}) must sit below Norma/Komano/Lucia (${nkl.toFixed(1)})`);
+        const sigridBand = getStrengthRating(sigrid, sigridTeam).label;
+        const kklBand = getStrengthRating(kkl, kklTeam).label;
+        assert(sigridBand === kklBand,
+            `(f) Trigger/Sigrid/Nicole (${sigrid.toFixed(1)}, ${sigridBand}) must rate level with Koleda/Komano/Lucia (${kkl.toFixed(1)}, ${kklBand})`);
     });
 
     // Summary
