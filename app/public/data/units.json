@@ -244,14 +244,23 @@
         "tier": 0,
         "available": false,
         "tags": ["support", "wind", "assist:defensive"],
-        "join": ["attack", "stun", "faction"],
+        "join": ["attack", "faction"],
         "flex": 1,
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "stats": { "atk": 1, "cr": 3 },
             "archetypes" : { "intended" : ["attack"], "avoid": ["armorer"] },
             "damage": { "aftershock": 2, "basic": 2 },
-            "buffs": { "atk": 3, "cd": 2, "stun-multiplier": 1 },
+            "buffs": { "atk": 3, "cd": 3, "stun-multiplier": 1 },
+            "debuffs": {
+                "wind": {
+                    "optional": true,
+                    "cases": [
+                        { "when": { "countTag": "wind", "minCount": 2 }, "value": 1 },
+                        { "value": 0 }
+                    ]
+                }
+            },
             "utility": {
                 "quick-assists": true,
                 "veils": 1,
@@ -458,7 +467,7 @@
         "tier": 0.5,
         "available": false,
         "tags": ["rupture", "ice", "assist:defensive"],
-        "join": ["stun", "support", "defense"],
+        "join": ["stun", "support", "faction"],
         "synergy": { "units": [], "tags": [], "avoid": [] },
         "mechanics": {
             "utility": { "heal:self": true }

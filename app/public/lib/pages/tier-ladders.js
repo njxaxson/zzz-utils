@@ -90,7 +90,7 @@ function groupBoxes(s, ctx) {
         const t = ctx.tierOf(m.names[0]);
         const html = m.names.map(ctx.card).join('');
         const last = boxes.at(-1);
-        if (last && last.t === t) last.inner += `<span class="ladder-inop">${SYMBOL[m.op]}</span>${html}`;
+        if (last && last.t === t) last.inner += `<span class="ladder-inop" data-op="${m.op}">${SYMBOL[m.op]}</span>${html}`;
         else boxes.push({ t, op: m.op, inner: html });
     }
     return boxes;
@@ -105,24 +105,25 @@ function rungBoxes(it, ctx) {
 
 // Desktop: left to right, the tier under each box.
 export function drawLadderRow(s, ctx) {
-    const op = o => `<span class="ladder-op">${SYMBOL[o]}</span>`;
+    const op = o => `<span class="ladder-op" data-op="${o}">${SYMBOL[o]}</span>`;
     const box = b => `<div class="ladder-col" data-tier="${b.t}"><div class="ladder-box">${b.inner}</div><div class="ladder-cap">T${b.t}</div></div>`;
     const rungs = s.items.map((it, k) => {
         const boxes = rungBoxes(it, ctx);
         const html = boxes.map((b, j) => (j && b.op ? op(b.op) : '') + box(b)).join('');
-        return (k ? op(s.ops[k - 1]) : '') + (boxes.length > 1 ? `<div class="ladder-frame">${html}</div>` : html);
+        // Single-box rungs get an invisible frame so every tile sits at the same height.
+        return (k ? op(s.ops[k - 1]) : '') + `<div class="ladder-frame${boxes.length > 1 ? '' : ' solo'}">${html}</div>`;
     });
     return `<div class="ladder-flow">${rungs.join('')}</div>`;
 }
 
 // Phone: top to bottom, best first, the tier label on the left like the grid.
 export function drawLadderColumn(s, ctx) {
-    const op = o => `<div class="ladder-vop">${SYMBOL[o]}</div>`;
+    const op = o => `<div class="ladder-vop" data-op="${o}">${SYMBOL[o]}</div>`;
     const row = b => `<div class="ladder-vrow" data-tier="${b.t}"><span class="tier-label" data-tier="${b.t}">T${b.t}</span><div class="ladder-box">${b.inner}</div></div>`;
     const rungs = s.items.map((it, k) => {
         const boxes = rungBoxes(it, ctx);
         const html = boxes.map((b, j) => (j && b.op ? op(b.op) : '') + row(b)).join('');
-        return (k ? op(s.ops[k - 1]) : '') + (boxes.length > 1 ? `<div class="ladder-vframe">${html}</div>` : html);
+        return (k ? op(s.ops[k - 1]) : '') + `<div class="ladder-vframe${boxes.length > 1 ? '' : ' solo'}">${html}</div>`;
     });
     return `<div class="ladder-column">${rungs.join('')}</div>`;
 }

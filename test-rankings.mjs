@@ -3121,7 +3121,9 @@ async function main() {
     });
 
     // TEST 112: the Thrall & Sobek carry ladder, best team per carry, calibrated (owner, 2026-11-16):
-    //   Ye Shunguang     sheer power
+    //   Ye Shunguang     sheer power; tops Sigrid
+    //   Severian         level with YSG: 3.5's mono-wind Cecilia push may edge him past her by less
+    //                    than a rank band (owner, 2026-12-20)
     //   Severian, Sigrid effortless clears, within two rank bands (owner, 2026-11-19)
     //   Starlight Billy  a cakewalk, at Sigrid's level: may edge her by less than a rank band, as both
     //                    are near-400 here (owner, 2026-11-25); may pass Severian, his best matchup beside
@@ -3129,7 +3131,7 @@ async function main() {
     //   Yidhari          an easy clear, below Billy
     //   Nekomata (P6)    at or under Yidhari
     // Ellen and Hugo rate at least OK and sit under the top five; Hugo is not ordered against Nekomata.
-    run('TEST 112: Thrall carry ladder — YSG > Severian ≈ Sigrid ≈ Starlight Billy > Yidhari ≥ Nekomata', () => {
+    run('TEST 112: Thrall carry ladder — YSG ≈ Severian, YSG > Sigrid, Severian ≈ Sigrid ≈ Starlight Billy > Yidhari ≥ Nekomata', () => {
         const boss = bosses.find(b => b.name.includes('Thrall'));
         assert(boss, 'Thrall & Sobek not found');
         assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
@@ -3150,7 +3152,9 @@ async function main() {
         const violations = [];
         const want = (ok, msg) => { if (!ok) violations.push(msg); };
         const band = rankBandEpsilon(Math.max(s('Severian'), s('Sigrid')));
-        want(s('Ye Shunguang') > Math.max(s('Severian'), s('Sigrid')), 'Ye Shunguang must top Severian and Sigrid');
+        want(s('Ye Shunguang') > s('Sigrid'), 'Ye Shunguang must top Sigrid');
+        want(Math.abs(s('Ye Shunguang') - s('Severian')) < rankBandEpsilon(Math.max(s('Ye Shunguang'), s('Severian'))),
+            'Ye Shunguang and Severian must sit within one rank band, either way');
         want(Math.abs(s('Severian') - s('Sigrid')) < 2 * band, `Severian and Sigrid must sit within two rank bands (${(2 * band).toFixed(1)})`);
         want(s('Sigrid') > s('Starlight Billy') - band, 'Starlight Billy may edge Sigrid by less than a rank band, no more');
         want(s('Starlight Billy') > s('Yidhari'), 'Starlight Billy must beat Yidhari');

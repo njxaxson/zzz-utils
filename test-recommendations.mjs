@@ -2212,7 +2212,7 @@ await runTest(70, 'Scenario table: what a player with this roster should and sho
         ...[
             ['attack', 'Severian', [['Sunna'], 'full'], [['Yuzuha'], 'partial'], [['Rina'], 'partial'],
                 [[], 'stopgap'], [['Lucy'], 'stopgap'], [['Caesar'], 'stopgap']],
-            ['anomaly', 'Miyabi', [['Yuzuha'], 'full'], [['Rina'], 'partial'], [['Cecilia', 'Lycaon'], 'partial'], [['Zhao'], 'partial'],
+            ['anomaly', 'Miyabi', [['Yuzuha'], 'full'], [['Rina'], 'partial'], [['Cecilia', 'Nangong'], 'partial'], [['Cecilia', 'Lycaon'], 'stopgap'], [['Zhao'], 'partial'],
                 [[], 'stopgap'], [['Soukaku'], 'stopgap'], [['Cecilia'], 'stopgap']],
             ['rupture', 'Yixuan', [['Lucia'], 'full'], [['Pan Yinhu'], 'stopgap'], [[], 'none'], [['Astra'], 'none'], [['Zhao'], 'none']],
             ['armorer', 'Sunbringer', [['Robin'], 'full'], [['Rina'], 'partial'], [[], 'stopgap'], [['Cecilia'], 'none-but-nicole']],
@@ -2251,7 +2251,7 @@ await runTest(70, 'Scenario table: what a player with this roster should and sho
         ...[['Trigger', 'Sunbringer', ['Rina'], true], ['Trigger', 'Sunbringer', [], false], ['Trigger', 'Sunbringer', ['Claret'], false],
             ['Lighter', 'Sunbringer', ['Caesar'], false], ['Lighter', 'Sunbringer', ['Pulchra'], false], ['Lighter', 'Claret', ['Caesar'], false],
             ['Lighter', 'Yixuan', ['Lucy'], false], ['Trigger', 'Starlight Billy', [], false], ['Zhao', 'Yidhari', ['Lucy'], false], ['Zhao', 'Yidhari', ['Soukaku'], false],
-            ['Cecilia', 'Kafka', [], false], ['Sunna', 'Miyabi', ['Cecilia'], true], ['Cecilia', 'Miyabi', ['Sunna'], true], ['Cecilia', 'Miyabi', ['Lycaon'], true],
+            ['Cecilia', 'Kafka', [], false], ['Sunna', 'Miyabi', ['Cecilia'], true], ['Cecilia', 'Miyabi', ['Sunna'], true], ['Cecilia', 'Miyabi', ['Nangong'], true], ['Cecilia', 'Miyabi', ['Lycaon'], false],
             ['Sunna', 'Miyabi', ['Nangong'], true], ['Sunna', 'Miyabi', [], false], ['Nicole', 'Severian', [], true]]
             .map(([x, c, extra, want]) => ({ name: `bridge: ${x} ${want ? 'serves' : 'does not serve'} ${c}${extra.length ? ' beside your ' + extra.join(', ') : ' on starters'}`, roster: [c, ...extra],
                 expect: [(r, owned) => makeTeamLegality(owned, allUnits).serves(allUnits.find(u => u.name === x), allUnits.find(u => u.name === c)) === want

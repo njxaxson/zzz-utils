@@ -5049,6 +5049,7 @@ button.tier-label {
 
 .ladder-cap {
     margin-top: 0.15rem;
+    line-height: 0.9rem;
     font-family: 'Orbitron', sans-serif;
     font-size: 0.6rem;
     font-weight: 700;
@@ -5057,18 +5058,37 @@ button.tier-label {
     white-space: nowrap;
 }
 
-.ladder-op {
-    margin-top: 1.3rem;
-    padding: 0 0.3rem;
+.ladder-op,
+.ladder-inop {
     color: var(--text-secondary);
-    font-size: 1.2rem;
     font-weight: 700;
+    line-height: 1;
+}
+
+/* Operators stretch to the rung and centre on the tile row: the padding skips
+   the frame, the box border and padding above, and the tier caption below. */
+.ladder-op {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    padding: calc(0.2rem + 1px + 3px + 0.3rem) 0.3rem calc(0.3rem + 1px + 0.15rem + 0.9rem + 0.1rem + 1px);
+    font-size: 1.7rem;
 }
 
 .ladder-inop {
     padding: 0 0.05rem;
-    color: var(--text-secondary);
-    font-weight: 700;
+    font-size: 1.3rem;
+}
+
+/* ≈ draws much larger than the guillemets at the same size. */
+.ladder-op[data-op="~"]   { font-size: 1.15rem; }
+.ladder-inop[data-op="~"] { font-size: 0.9rem; }
+
+/* ≈ also inks higher in its em box than the guillemets; drop it to their centre. */
+.ladder-op[data-op="~"],
+.ladder-inop[data-op="~"] {
+    position: relative;
+    top: 0.12em;
 }
 
 /* A rung that spans tiers: one frame, a box per tier. */
@@ -5081,8 +5101,15 @@ button.tier-label {
     border-radius: 8px;
 }
 
+/* A one-box rung: same vertical offsets as a frame, nothing drawn. */
+.ladder-frame.solo {
+    border-color: transparent;
+    padding-left: 0;
+    padding-right: 0;
+}
+
 .ladder-frame .ladder-op {
-    padding: 0 0.1rem;
+    padding: calc(3px + 0.3rem) 0.1rem calc(0.3rem + 1px + 0.15rem + 0.9rem);
 }
 
 /* The clicked agent: a white ring and soft glow around the tile. */
@@ -5231,6 +5258,14 @@ button.tier-label {
     padding: 0.3rem 0.3rem 0.3rem 0;
     border: 1px dashed var(--rule-strong);
     border-radius: 8px;
+}
+
+.ladder-vframe.solo {
+    border-color: transparent;
+}
+
+.ladder-vop[data-op="~"] {
+    font-size: 1.1rem;
 }
 
 .ladder-vframe .ladder-vop {
