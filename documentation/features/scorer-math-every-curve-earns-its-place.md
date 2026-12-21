@@ -47,9 +47,9 @@ them, but that is a much larger project and not part of this spec.
 
 ## Open questions
 
-* Step 3's sample: which support lines best represent each archetype? [CONFIRM: sample teams]
+* Open item 2's sample: which support lines best represent each archetype? [CONFIRM: sample teams]
 
 ## Related
 
-* [Intent-sized ranking tests](intent-sized-ranking-tests.md): band-sized assertions make step 3's
-  measurements easier to judge.
+* [Intent-sized tests](intent-sized-ranking-tests.md): band-sized assertions make open item 2's
+  measurements easier to judge, and its `partners` suite is the one that item moves.

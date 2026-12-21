@@ -21,7 +21,7 @@ stunner joining on anomaly pairs with an anomaly carry; Nangong pairs with nothi
 **FLEX compatibility per agent**, 2026-12-08 ([roster FLEX](ux/roster-flex.md)). `units.json`
 `flex` 0–3 decides who can be FLEX, who warns, and who starts FLEX; UI only.
 
-**Deadly Assault boss icons: weak to, resists, favors**, 2026-12-03 ([spec](issues/resolved/FEATURE-da-boss-mechanics.md)).
+**Deadly Assault boss icons: weak to, resists, favors**, 2026-12-03.
 
 **Komano Good on Wandering Hunter and Pompey**, 2026-12-03 (SCORE-180). The rupture no-fuss
 credit tapers gently below T1 instead of stopping at T1.5 [COMP-05].
@@ -56,11 +56,3 @@ low attack stat caps her aftershock.
 
 * Sunbringer and Robin available; Sunbringer gains scar and greed [BURST-02]; Maim is burst [ARM-07]; armorer keeps attack's factor without feeding its anchor [CAL-04].
 * Rupture no-fuss credit [COMP-05]; AoD conjunctive bonus trimmed [AOD-01]; wind-vortex exemption [ELEM-02].
-
-**Element is one factor per team; exact allocation search**, 2026-11-19 (SCORE-159, SCORE-162).
-
-* One proportional element factor replaces three charges [ELEM-01] [LEN-05] [WEAK-01]; no cut for a second on-element DPS [ARCH-02].
-* Exact best-100 allocation search [BUCK-04]. Sigrid's chains need is 2 and her wind credit a flat switch [SCAL-08]; Defiler favours Seed.
-
-**Stunner own output; Ju Fufu's chain centrality; rank band widened**, 2026-11-18 (SCORE-157, SCORE-158, SCORE-160).
-

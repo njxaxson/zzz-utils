@@ -38,8 +38,7 @@ Each step is skippable; **Skip setup** is always visible.
    additional ability), and an offer to mark the player's owned agents with `flex` weight 2+,
    weight 3 first, matching the FLEX tip rule on Agent Teams.
 4. **Keep it safe.** The roster lives in this browser only; **Share** gives a link that restores it.
-   (On phones that's the share sheet, once
-   [Native share on mobile](../issues/resolved/mobile-native-share.md) ships.)
+   (On phones that's the share sheet.)
 
 Then drop the player into the page they came to.
 

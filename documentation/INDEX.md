@@ -156,11 +156,12 @@ defined by slot count rather than by carry:
 ### `features/` — accepted future features
 
 One spec per feature. An idea with no spec here has likely been considered and rejected.
-[Accessibility pass](features/accessibility.md) ·
-[classification baseline](features/classification-baseline.md) (idea) ·
-[first-visit roster setup](features/first-visit-roster-setup.md) ·
-[intent-sized ranking tests](features/intent-sized-ranking-tests.md) ·
-[every curve in the scorer earns its place](features/scorer-math-every-curve-earns-its-place.md)
+[intent-sized tests](features/intent-sized-ranking-tests.md) ·
+[every curve in the scorer earns its place](features/scorer-math-every-curve-earns-its-place.md).
+Low priority: [accessibility pass](features/low-priority/accessibility.md) ·
+[first-visit roster setup](features/low-priority/first-visit-roster-setup.md).
+Deferred: [W-Engine priorities](features/deferred/w-engines.md).
+Questionable: [classification baseline](features/questionable/classification-baseline.md).
 
 ### `reference/`
 
