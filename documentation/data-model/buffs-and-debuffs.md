@@ -351,8 +351,7 @@ supply. Do not reintroduce a `rupture` synergy tag on Ju Fufu; these buffs repla
 
 Like `chains`, it has no `BUFF_IMPACT` entry, so cohesion prices it at `IMPACT_UNIT`. Pinned by
 mechanics TEST 59; rankings TEST 105 (YSG position across YSG bosses) and TESTs 107–110 (rupture
-ladders). Roxy beside rupture is working as intended:
-[SCORE-149](../issues/resolved/SCORE-149-HIGH-roxy-trails-ju-fufu-beside-rupture-carries.md).
+ladders). Roxy beside rupture is working as intended.
 
 ### [BUFF-14] A weight-1 damage tag is a third of a recipient
 

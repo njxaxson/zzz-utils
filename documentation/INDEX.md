@@ -31,7 +31,7 @@ thing that will make the rest make sense, and [GLOSSARY.md](GLOSSARY.md) defines
 | Working on the Deadly Assault **plan** (pins, fixed teams, share link) | [custom plans](bucketing/deadly-assault.md#custom-plans-pins), then [ux/pages](ux/pages.md#deadly-assault-matchups) |
 | Working on **favorite teams** (star, Favorites page, share link) | [ux/favorites](ux/favorites.md), then [ux/pages](ux/pages.md#favorites) |
 | Adding an agent to the tier list, or editing a **ladder** | [ux/ladders](ux/ladders.md) — every agent on the grid needs a ladder or a `refs` entry |
-| Changing an agent's **tier**, or its tier-list justification | [tier notes](issues/resolved/tier-notes.md), then the [verification loop](tooling/verification-loop.md) (a tier is an engine input) |
+| Changing an agent's **tier**, or its tier-list justification | [tier notes](ux/tier-notes.md), then the [verification loop](tooling/verification-loop.md) (a tier is an engine input) |
 | Changing the **agent picker** (focus tiles and popup) | [ux/pages](ux/pages.md#agent-picker-shared) |
 | Changing **lenient mode** or what a lenient result may be labelled | [lenient mode](engine/element-resistance.md#lenient-mode) ([LEN-01..04](reference/TAGS.md)) |
 | Changing how results **look** (cards, tiles, spacing, mobile) | [ux/README](ux/README.md), then the page in [ux/pages](ux/pages.md) |
@@ -45,7 +45,7 @@ thing that will make the rest make sense, and [GLOSSARY.md](GLOSSARY.md) defines
 | About to try something clever | [known pitfalls](notes/known-pitfalls.md) — it may already have been measured and rejected |
 | Wondering what is broken right now | [STATUS.md](STATUS.md) and `issues/open/` (created when something is open) |
 | Wondering when and why something changed | [CHANGELOG.md](CHANGELOG.md) (last 30 days), then `git log` |
-| Proposing or picking up a future feature | The specs in [features/](features/). An idea without one has been considered and rejected |
+| Proposing or picking up a future feature | [Rejected features](features/rejected.md) first, then the specs in [features/](features/) |
 
 ## The map
 
@@ -132,6 +132,7 @@ defined by slot count rather than by carry:
 [responsive](ux/responsive.md) ·
 [pages](ux/pages.md) ·
 [roster FLEX](ux/roster-flex.md) ·
+[tier notes](ux/tier-notes.md) ·
 [settled UX calls](ux/decisions.md)
 
 ### `tooling/`
@@ -151,15 +152,17 @@ defined by slot count rather than by carry:
 ### `issues/`
 
 [How the issue system works](issues/README.md) ·
-`open/` · [deferred](issues/deferred/) · [resolved](issues/resolved/)
+`open/` · [deferred](issues/deferred/) · `resolved/` (gitignored)
 
 ### `features/` — accepted future features
 
-One spec per feature. An idea with no spec here has likely been considered and rejected.
+One spec per feature. Turned-down ideas and why: [rejected](features/rejected.md).
 [intent-sized tests](features/intent-sized-ranking-tests.md) ·
-[every curve in the scorer earns its place](features/scorer-math-every-curve-earns-its-place.md).
+[every curve in the scorer earns its place](features/scorer-math-every-curve-earns-its-place.md) ·
+[release readiness check](features/release-readiness-check.md).
 Low priority: [accessibility pass](features/low-priority/accessibility.md) ·
-[first-visit roster setup](features/low-priority/first-visit-roster-setup.md).
+[first-visit roster setup](features/low-priority/first-visit-roster-setup.md) ·
+[nav by player goal](features/low-priority/nav-by-player-goal.md).
 Deferred: [W-Engine priorities](features/deferred/w-engines.md).
 Questionable: [classification baseline](features/questionable/classification-baseline.md).
 

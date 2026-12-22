@@ -250,8 +250,7 @@ rounding moves scores, so it is its own step (scorer math, round only for displa
 Every tier read in `team-scorer.js` goes through `scoringTier(unit)`, which is
 `mechanics.tiershift ?? tier`. That covers L2 tier and rank credit [PIPE-07], primary-carry
 selection, and the conventional and rupture no-fuss fit credits. The displayed `tier` is
-untouched; the tier list and the pull engine keep reading it. Spec:
-`issues/resolved/FEATURE-tier-shift.md`.
+untouched; the tier list and the pull engine keep reading it.
 
 | Unit | Displayed tier | `tiershift` |
 |----|----|----|

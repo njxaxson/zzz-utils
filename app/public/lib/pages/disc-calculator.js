@@ -26,7 +26,7 @@ const MAINSTATS = [
     ["HP"],                                                                                     // Slot 2 - Fixed
     ["DEF"],                                                                                    // Slot 3 - Fixed
     ["ATK %", "HP %", "DEF %", "Anomaly Proficiency", "Crit Rate", "Crit Damage"],             // Slot 4
-    ["ATK %", "HP %", "DEF %", "PEN Ratio", "Fire Damage", "Ice Damage", "Electric Damage", "Ether Damage", "Physical Damage"], // Slot 5
+    ["ATK %", "HP %", "DEF %", "PEN Ratio", "Fire Damage", "Ice Damage", "Electric Damage", "Ether Damage", "Physical Damage", "Wind Damage"], // Slot 5
     ["ATK %", "HP %", "DEF %", "Anomaly Mastery", "Impact", "Energy Regen"]                    // Slot 6
 ];
 

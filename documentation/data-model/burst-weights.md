@@ -4,7 +4,6 @@ The companion to [buff weights](buff-weights.md): the weight a `damage.chain`,
 `damage['ultimate:*']` or `damage.enhanced` entry **should** carry, given the in-game multiplier.
 Use it when modelling or checking a unit. The bands are the owner's;
 `units.json` carries them. What the keys do is in [damage and burst](damage-and-burst.md).
-Background: [SCORE-161](../issues/resolved/SCORE-161-HIGH-chain-and-ultimate-magnitudes-drifted-from-game-data.md).
 
 ## What each key means (owner ruling)
 

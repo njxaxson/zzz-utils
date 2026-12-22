@@ -243,7 +243,7 @@ function createBossCard(boss) {
         <button type="button" class="boss-card ${weaknessClass} ${isSelected ? 'selected' : ''} ${hasVariations ? 'has-variations' : ''}" 
                 data-boss-id="${boss.id}" 
                 aria-pressed="${isSelected}"
-                aria-label="${displayName} - Weak to ${getBossWeaknesses(resolvedBoss).join(', ')}${activeVariationId ? ' (variant: ' + activeVariationId + ')' : ''}">
+                aria-label="${bossAriaLabel(displayName, resolvedBoss, activeVariationId)}">
             <div class="boss-avatar">
                 ${avatarHtml}
                 ${badgeHtml}
@@ -545,6 +545,13 @@ function flipBossImage(img, newSrc) {
     };
 }
 
+// Element variants ('ice:frost') read as their base element; a boss with none says so.
+function bossAriaLabel(name, boss, variationId) {
+    const weak = [...new Set(getBossWeaknesses(boss).map(w => w.split(':')[0]))];
+    const weakStr = weak.length ? `Weak to ${weak.join(', ')}` : 'No weaknesses';
+    return `${name} - ${weakStr}${variationId ? ` (variant: ${variationId})` : ''}`;
+}
+
 function cycleBossVariation(bossId) {
     const boss = allBosses.find(b => b.id === bossId);
     if (!boss || !boss.variations) return;
@@ -608,9 +615,7 @@ function cycleBossVariation(bossId) {
         card.classList.add(newWeaknessClass);
 
         // 5. Update aria-label
-        const weakStr = getBossWeaknesses(resolvedBoss).join(', ');
-        const varStr = activeVariationId ? ` (variant: ${activeVariationId})` : '';
-        card.setAttribute('aria-label', `${resolvedBoss.shortName || boss.shortName} - Weak to ${weakStr}${varStr}`);
+        card.setAttribute('aria-label', bossAriaLabel(resolvedBoss.shortName || boss.shortName, resolvedBoss, activeVariationId));
     }
 
     savePageToStorage();

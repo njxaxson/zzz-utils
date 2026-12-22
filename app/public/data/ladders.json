@@ -14,7 +14,7 @@
     { "id": "rupture-stunners", "tab": "Rupture Stunners", "desc": "The stunner on a conventional rupture team.", "refs": [], "ladder": "(Dialyn ~ Norma ~ Ju Fufu) > Roxy >> [Koleda, Qingyi] > [Pulchra, Caesar]" },
     { "id": "armorer-stunners", "tab": "Armorer Stunners", "desc": "The stunner on a conventional armorer team.", "refs": [], "ladder": "(Roxy ~ Norma) > Trigger > Koleda > Lycaon >> Caesar > Anby" },
     
-    { "id": "dps-electric", "tab": "Electric DPS", "desc": "Relative strength against an electric-weak boss.", "refs": [], "ladder": "Claret > [Seed, Cissia] > SAnby > [Yanagi, Grace] >> Harumasa >> Anton" },
+    { "id": "dps-electric", "tab": "Electric DPS", "desc": "Relative strength against an electric-weak boss.", "refs": [], "ladder": "[Claret, Kafka] > [Seed, Cissia] > SAnby > [Yanagi, Grace] >> Harumasa >> Anton" },
     { "id": "dps-fire",     "tab": "Fire DPS",     "desc": "Relative strength against a fire-weak boss.",      "refs": [], "ladder": "[Sunbringer, Phoenix] > [Banyue, Evelyn] > Soldier 11 >> Komano >> Ben" },
     { "id": "dps-ice",      "tab": "Ice DPS",      "desc": "Relative strength against an ice-weak boss.",      "refs": [], "ladder": "[Sigrid, Miyabi, Promeia] > [Hugie, Yidhari] >> (Hugo ~ Ellen)" },
     { "id": "dps-physical", "tab": "Physical DPS", "desc": "Relative strength against a physical-weak boss.",  "refs": ["Ye Shunguang"], "ladder": "Ye Shunguang > Starlight Billy > [Alice, Nekomata] > Jane Doe > Piper >> Corin > Billy" },

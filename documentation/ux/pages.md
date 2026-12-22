@@ -112,8 +112,8 @@ three ids sorted [FAV-01], so the same trio is filled everywhere. The cards them
 ## Tier List
 
 A grid: one row per tier, columns Crit DPS / Anomaly DPS / Stun / Support, 56px agent tiles.
-Content comes from `units.json` (tiers) and `tier-notes.json` (the reasoning). Spec:
-[tier notes](../issues/resolved/tier-notes.md).
+Content comes from `units.json` (tiers) and `tier-notes.json` (the reasoning); see
+[tier notes](tier-notes.md).
 
 * **Agent tiles are buttons.** A click, or Enter / Space, opens the note panel. The native
   tooltip shows the one-line summary, so hovering hints that there is more.
@@ -129,7 +129,7 @@ Content comes from `units.json` (tiers) and `tier-notes.json` (the reasoning). S
   debugging. Without it, a preview unit's history stays out of Recent Changes and the badges too.
 * **As-of view:** `?release=3.3.2` shows the list as of that release and overrides `preview`.
   `?since=2.0.1` is the hard start of Recent Changes; nothing earlier shows. The full rules are in the
-  [tier-notes spec](../issues/resolved/tier-notes.md).
+  [tier notes](tier-notes.md).
 * **Shareable links:** the open note is mirrored in the URL hash (`tier-list.html#remielle`,
   `#T1.5`), so the address bar can be copied as-is.
 * **Intro and Recent Changes:** "What the tiers mean" and "Where this list differs from

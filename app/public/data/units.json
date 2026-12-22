@@ -98,7 +98,7 @@
             "utility": { "quick-assists": 3, "chains": 2, "heal:team": true, "rotations": "limited" }
         },
         "faction": "Stars of Lyra",
-        "displayText": "The best generalist support in the game, Astra can round out nearly any team outside of armorers.",
+        "displayText": "One of the most generalist supports in the game, Astra works best on attack teams but can also help anomaly and rupture teams.",
         "gender": "female",
         "species": "human"
     },
@@ -277,7 +277,7 @@
         "faction": "Angels of Delusion",
         "displayText": "Mentor and tutor for our delusional angels, this lovely lady is the latest attack support specialist.",
         "gender": "female",
-        "species": "thiren:fish"
+        "species": "thiren:fish:half"
     },
     {
         "id": "cissia",
@@ -473,9 +473,9 @@
             "utility": { "heal:self": true }
         },
         "faction": "Ridu Times",
-        "displayText": "A persistent reporter. That's all I got.",
+        "displayText": "A persistent reporter who fights with newspaper constructs. For those of you who prefer your ice rupture agent sans tentacles.",
         "gender": "female",
-        "species": "thiren:raven"
+        "species": "thiren:raven:half"
     },
     {
         "id": "hugo",
@@ -836,7 +836,7 @@
         "faction": "Obol Squad",
         "displayText": "Clumsy off-field attack agent that does aftershock damage and buffs teammates. Not recommended as an on-field DPS.",
         "gender": "female",
-        "species": "thiren:ram:half:clone"
+        "species": "thiren:dragon:half:clone"
     },
     {
         "id": "pan",
@@ -1473,7 +1473,7 @@
             "scaling": { "dominant": true, "ultimates": 3, "veils": 2, "codependent": 3 }
         },
         "faction": "Yunkui Summit",
-        "displayText": "Void Hunter Ye Shunguang is currently the strongest DPS agent in the game. Wants lots of ether veils to help push her into her enlightened state, though - you will need either Sunna or Zhao to fully leverage her damage output.",
+        "displayText": "Void Hunter Ye Shunguang is among the strongest DPS agents in the game. Wants lots of ether veils to help push her into her enlightened state, though - you will need either Sunna or Zhao to fully leverage her damage output.",
         "gender": "female",
         "species": "thiren:horse:half"
     },
@@ -1539,7 +1539,7 @@
             "scaling": { "ap": 2 }
         },
         "faction": "Spook Shack",
-        "displayText": "Hands-down the best support agent for anomaly teams. Her smug face can even change her element to match a teammate. Remielle has supplanted her in some cases, but she is still top-tier.",
+        "displayText": "One of the strongest support agents for anomaly teams. Her smug face can even change her element to match a teammate. Remielle has supplanted her in most cases, but she is still top-tier.",
         "gender": "female",
         "species": "human"
     },

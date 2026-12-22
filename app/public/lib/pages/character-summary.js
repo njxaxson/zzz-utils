@@ -1,5 +1,5 @@
 import { writeStorage } from '../common/preview.js';
-import { getElement, isSRank, isLimited, isARank, getTeammateBuffs } from '../common/team-scorer.js';
+import { getElement, isSRank, isLimited, isARank, getTeammateBuffs, hasCounterAssist } from '../common/team-scorer.js';
 import { ELEMENTS } from '../common/constants.js';
 
 let allUnits = [];
@@ -253,6 +253,7 @@ function buildCard(unit) {
         `<span class="char-tag">${role}</span>`,
         `<span class="char-tag">${assist}</span>`
     ];
+    if (hasCounterAssist(unit)) tags.push(`<span class="char-tag">Counter Assist</span>`);
     
     // Add Sub-DPS tag if present in pseudoRole
     const pseudoRoles = Array.isArray(unit.mechanics?.pseudoRole)
@@ -354,6 +355,10 @@ function buildSynergyLine(unit) {
         if (teamBuffs.aftershock) buffs.push(formatMechanic('Aftershock', teamBuffs.aftershock));
         if (teamBuffs.abloom) buffs.push(formatMechanic('Abloom', teamBuffs.abloom));
         if (teamBuffs.chain) buffs.push(formatMechanic('Chain Attacks', teamBuffs.chain));
+        if (teamBuffs.chains) buffs.push(formatMechanic('Chain Attacks', teamBuffs.chains));
+        if (teamBuffs.ultimates) buffs.push(formatMechanic('Ultimates', teamBuffs.ultimates));
+        if (teamBuffs.laceration) buffs.push(formatMechanic('Laceration', teamBuffs.laceration));
+        if (teamBuffs.anomaly) buffs.push(formatMechanic('Anomaly Damage', teamBuffs.anomaly));
         if (teamBuffs.sheer) buffs.push(formatMechanic('Sheer Damage', teamBuffs.sheer));
         if (teamBuffs.def) buffs.push(formatMechanic('DEF', teamBuffs.def));
         if (teamBuffs.pen) buffs.push(formatMechanic('PEN', teamBuffs.pen));
@@ -367,14 +372,14 @@ function buildSynergyLine(unit) {
         for (const el of ELEMENTS) {
             const crit = teamBuffs[`anomaly-crit:${el}`];
             if (crit) buffs.push(formatElementalMechanic(`${cap(el)} Anomaly Crit`, crit, el));
+            const proc = teamBuffs[`anomaly:${el}`];
+            if (proc) buffs.push(formatElementalMechanic(`${cap(el)} Anomaly Damage`, proc, el));
         }
 
         // Elemental buffs
-        if (teamBuffs.ice) buffs.push(formatElementalMechanic('Ice Damage', teamBuffs.ice, 'ice'));
-        if (teamBuffs.fire) buffs.push(formatElementalMechanic('Fire Damage', teamBuffs.fire, 'fire'));
-        if (teamBuffs.electric) buffs.push(formatElementalMechanic('Electric Damage', teamBuffs.electric, 'electric'));
-        if (teamBuffs.ether) buffs.push(formatElementalMechanic('Ether Damage', teamBuffs.ether, 'ether'));
-        if (teamBuffs.physical) buffs.push(formatElementalMechanic('Physical Damage', teamBuffs.physical, 'physical'));
+        for (const el of ELEMENTS) {
+            if (teamBuffs[el]) buffs.push(formatElementalMechanic(`${cap(el)} Damage`, teamBuffs[el], el));
+        }
     }
     if (buffs.length > 0) {
         parts.push(`<span class="mech-label">Buffs:</span> ${buffs.join(', ')}`);
@@ -388,11 +393,10 @@ function buildSynergyLine(unit) {
         if (mechanics.debuffs.dmg) debuffs.push(formatMechanic('General Damage Taken', mechanics.debuffs.dmg));
         
         // Elemental debuffs
-        if (mechanics.debuffs.ice) debuffs.push(formatElementalMechanic('Ice Defense Shred', mechanics.debuffs.ice, 'ice'));
-        if (mechanics.debuffs.fire) debuffs.push(formatElementalMechanic('Fire Defense Shred', mechanics.debuffs.fire, 'fire'));
-        if (mechanics.debuffs.electric) debuffs.push(formatElementalMechanic('Electric Defense Shred', mechanics.debuffs.electric, 'electric'));
-        if (mechanics.debuffs.ether) debuffs.push(formatElementalMechanic('Ether Defense Shred', mechanics.debuffs.ether, 'ether'));
-        if (mechanics.debuffs.physical) debuffs.push(formatElementalMechanic('Physical Defense Shred', mechanics.debuffs.physical, 'physical'));
+        for (const el of ELEMENTS) {
+            const shred = mechanics.debuffs[el];
+            if (shred) debuffs.push(formatElementalMechanic(`${cap(el)} Defense Shred`, shred, el));
+        }
     }
     if (debuffs.length > 0) {
         parts.push(`<span class="mech-label">Debuffs:</span> ${debuffs.join(', ')}`);
