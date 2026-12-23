@@ -25,7 +25,7 @@ codependent, and deduces the discount from the unit's own team-scoped conditiona
 A unit with no such buff (SAnby, Ye Shunguang) reads 1 and is untouched.
 
 **Do not write `true`.** It reads as 1 under the shared weight convention, which is a Low
-ceiling. Mechanics TEST 53 fails if any unit declares it.
+ceiling. Mechanics MP09 fails if any unit declares it.
 
 ## Deduced or declared?
 

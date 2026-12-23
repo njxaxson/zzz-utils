@@ -128,7 +128,7 @@ Marionettes and HollowVenger Truvia. **Settled — do not raise it to change the
 `Lighter/Severian/Astra` trails `Lighter/Evelyn/Astra` on Butcher (Evelyn uses Lighter's buffs and Astra far better). Sigrid vs
 Severian, owner ruling: ice-only-weak → Sigrid; wind-only-weak → Severian; weak to both → about
 even; neutral to both → Sigrid. Rupture and armorer are untouched by design. Pinned by mechanics
-TEST 45 (each gate, including Orphie as the support) and rankings TEST 99.
+MS07 (each gate, including Orphie as the support) and rankings RC04.
 
 ### [COMP-02] Totalize: no recovery double count, and a lower totalize-qty rate
 
@@ -143,7 +143,7 @@ Sigrid's, and among ice DPS beats only Ellen.
 totalize carry: more stunners mean more stun time to convert. It is not a double count. Rejected:
 removing it, because Hugo's best Marionettes team drops to OK. The rate is tight at both ends: at
 4.2 Marionettes clears Good by 0.7 and Revenant sits 0.6 under Great; at 4 Marionettes falls out of
-Good. Pinned by rankings TEST 101 (ice ordering on every boss) and TEST 102 (the Good floor).
+Good. Pinned by rankings RC05 (ice ordering on every boss) and RU10 (the Good floor).
 
 ### [COMP-03] A declared quick-assist need is met once
 
@@ -155,7 +155,7 @@ as an appetite, so it never halves the [COMP-01] credit.
 
 Only declared needs work this way. The implicit 0.25 quick-assist need every carry gets is paid
 per supplier; applying the rule to it moves a large part of the corpus outside Severian and Anton.
-Pinned by rankings TEST 95 (Roxy over Norma for Severian on wind-weak bosses).
+Pinned by rankings RP32 (Roxy over Norma for Severian on wind-weak bosses).
 
 ### [COMP-04] A stunner sub-DPS is paid for her own damage
 
@@ -165,10 +165,10 @@ the damage it deals itself; otherwise only its tier and the buffs it receives wo
 
 16 is the smallest rate at which Roxy beats Ju Fufu beside Severian and Sunna on all nine acceptance
 bosses, Ju Fufu's off-field bonus included. Beside Cecilia, who switches on Severian's wind buff
-herself, Ju Fufu may lead Roxy by up to one band (rankings TEST 111). Owner rulings: Norma leads Dialyn beside
-Starlight Billy (TEST 61); Roxy shares a rung with Ju Fufu beside Starlight Billy and Yidhari on
-Thrall (TESTs 108, 109); Roxy sits above Koleda for rupture (TESTs 109, 110). Yixuan's ladder
-(TEST 107) is held by [ULT-03].
+herself, Ju Fufu may lead Roxy by up to one band (rankings RP39). Owner rulings: Norma leads Dialyn beside
+Starlight Billy (RP22); Roxy shares a rung with Ju Fufu beside Starlight Billy and Yidhari on
+Thrall (RP36, RP37); Roxy sits above Koleda for rupture (RP37, RP38). Yixuan's ladder
+(RP35) is held by [ULT-03].
 
 ### [COMP-05] Rupture no-fuss credit
 
@@ -180,7 +180,7 @@ archetype.
 * `RUPTURE_NO_FUSS_CREDIT` 50 for T1 and above, less 5 per tier step below (Komano, T2.5: 42.5).
   Not the attack ladder's fall to 0: rupture's pool is thin, and Komano, the one A-rank carry, is
   a reasonable pick for the game. Owner ruling: his best team is Good, not Great, on Hunter and
-  Pompey (rankings TEST 118); a flat 50 makes Hunter Great.
+  Pompey (rankings RU14); a flat 50 makes Hunter Great.
 * **No fuss:** a `chains` need of weight 1 (Starlight Billy), and a gating need the carry supplies
   itself (Banyue's interrupt-resistance [TWM-04]). Other declared needs scale it down as in
   [COMP-01], which rules Yixuan out (ultimates and greedy).
@@ -194,4 +194,4 @@ Billy over Yidhari on Thrall and under Sigrid (he may pass Severian there); Bany
 Kusarikku. Yidhari and Banyue lines set most of rupture's anchor teams.
 
 **The credit is permanent modelling** (owner ruling). Only the ×5 rupture-shill multiplier was a
-stopgap, retired with [SHILL-02]. Pinned by mechanics TEST 61.
+stopgap, retired with [SHILL-02]. Pinned by mechanics MS10.

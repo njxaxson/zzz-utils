@@ -63,7 +63,7 @@ Things to measure before deciding:
 * Express avoid as a cohesion cap instead (avoided = a lower ceiling), and see what moves. The
   −40 is pinned by two tests ([ARCH-04]); the cap would have to reproduce both.
 * Or express the neutral cap as a flat charge, and see whether Nangong/Pyrois/Sunna can still sit
-  beside Dialyn/Pyrois/Sunna on Vesper (rankings TEST 98) without a share-of-score charge.
+  beside Dialyn/Pyrois/Sunna on Vesper (rankings RP33) without a share-of-score charge.
 
 ## Resolution
 

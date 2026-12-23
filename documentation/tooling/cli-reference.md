@@ -60,11 +60,11 @@ Each script enables a subset. Two scripts — `pulled.js` and `tiers.js` — ena
 | `score-delta.mjs` | Two positional dump files, plus `--predict NAME[,NAME…]`, `--predict-none`, `--eps N` (default 0.05), `--top N` (default 20), `--exceptions N` (default 40) |
 | `generate-calibration.mjs` | `--check` (exit 1 if the committed file is stale), `--preview` / `-p` (writes `calibration.preview.json`) |
 | `calibration-check.mjs` | `--boss NAME`, `--top N`, `--mix`, `--alignment`, `--preview`, `--json` |
-| `test-cohesion.mjs` | `--verbose` / `-v`, `--fail`, `--stated` |
 | `top-teams.mjs` | `boss <id> [profiles] [variants]` or `tiercheck [K]`, plus `--released`. Best team per profile on one boss, calibrated, with rating and fillers. Built for the [boss walk](boss-walk.md) |
 | `scoring-diff.js` | Two positional saved ranking files. Does **not** use `lib/cli.js` |
-| `test-mechanics.mjs` | Engine-mechanics assertion suite (isolated rules, not roster rankings). Accepts a `-N` test filter |
-| `test-rankings.mjs` | Roster-ranking assertion suite (score floors/orderings/ladders). Accepts a `-N` test filter |
+| `release-check.mjs` | `--full` (also the four suites, calibration-check, doc-lint), `--preview` |
+| `test-mechanics.mjs` | Engine-mechanics assertion suite (isolated rules, not roster rankings). Flags: `-MB03` (one test), `--suite <name>` |
+| `test-rankings.mjs` | Roster-ranking assertion suite (score floors/orderings/ladders). Flags: `-RP03` (one test), `--suite <name>` |
 | `test-recommendations.mjs` | Pull engine assertion suite |
 | `test-bucketing.mjs` | Deadly Assault allocation suite — contended units (Dialyn, Remielle, Sunna) and solver rules (rank bands, no shared units). Accepts a `-N` test filter |
 | `test-plan.mjs` | Deadly Assault custom plan — pins, fixed teams and unowned pinned agents through the solver, plan validation, share-link encoding. Accepts a `-N` test filter |

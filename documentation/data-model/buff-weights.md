@@ -63,7 +63,7 @@ Lengthens the stun window.
 | +30% | **6** (tuned) | Severian, only to self, only beside another wind unit |
 
 Severian's weight is **deliberately above** his +30%, so that Roxy, whose wind turns the buff on,
-beats Norma beside him on wind-weak bosses (rankings TEST 95; owner ruling).
+beats Norma beside him on wind-weak bosses (rankings RP32; owner ruling).
 
 ## ATK (flat) — `buffs.atk`
 

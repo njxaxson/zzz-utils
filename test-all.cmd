@@ -2,38 +2,29 @@
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-rem Runs all five suites, then regenerates and re-certifies calibration.
-rem Stops at the first non-zero exit code. Calibration is only touched if every suite exits 0.
+rem Regenerates calibration, runs all four suites, then certifies.
+rem Stops at the first non-zero exit code. Suites run only if calibration regenerates.
 rem A zero exit from the KNOWN_RED suites means "no NEW failures", not "nothing red" - see CLAUDE.md.
 
-for %%S in (test-mechanics test-rankings test-recommendations test-bucketing test-cohesion) do (
+for %%F in ("" "--preview") do (
+    node generate-calibration.mjs %%~F
+    if errorlevel 1 (
+        echo.
+        echo FAILED: generate-calibration.mjs %%~F
+        exit /b 1
+    )
+)
+
+for %%S in (test-mechanics test-rankings test-recommendations test-bucketing) do (
     echo.
     echo ==== node %%S.mjs ====
     node %%S.mjs
     if errorlevel 1 (
         echo.
-        echo FAILED: %%S.mjs exited with code !errorlevel!. Calibration NOT regenerated.
+        echo FAILED: %%S.mjs exited with code !errorlevel!.
         exit /b 1
     )
 )
-echo.
-echo ==== node generate-calibration.mjs --check ====
-node generate-calibration.mjs --check
-if errorlevel 1 (
-    echo.
-    echo FAILED: generate-calibration.mjs --check exited with code %errorlevel%.
-    exit /b 1
-)
-
-echo.
-echo ==== node generate-calibration.mjs --check --preview ====
-node generate-calibration.mjs --check --preview
-if errorlevel 1 (
-    echo.
-    echo FAILED: generate-calibration.mjs --check --preview exited with code %errorlevel%.
-    exit /b 1
-)
-
 echo.
 echo ==== node calibration-check.mjs ====
 node calibration-check.mjs

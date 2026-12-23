@@ -72,11 +72,11 @@ describe the same rotation. Rejected: lowering the requirement by one per limite
 count, and under-asks a 2-assist boss whose two-unit chain hits both units.
 
 The cyclic-chain model, the rotation-of-one case and the chainParry behaviour are owner rulings.
-Grace/Remielle/Velina is non-viable on both of rankings TEST 90's element-neutral bosses, so that
+Grace/Remielle/Velina is non-viable on both of rankings RP29's element-neutral bosses, so that
 test pins only the disqualification.
 
 A synthetic `assists` above 3 is capped at the rotation size, so a 3-unit team can never be "two
-short of 4". Mechanics TEST 37 pins "two short" with a bare team (0 of 2).
+short of 4". Mechanics MB04 pins "two short" with a bare team (0 of 2).
 
 ### [DEFA-02] A selfish unit's assist type decides the whole chain
 
@@ -87,4 +87,4 @@ Chain parry changes nothing, because she supplies the parrying characters hersel
 
 Teammates' assists never count beside her, in either direction, so a Sunbringer team earns no
 extra-defensive-assist bonus from a defensive teammate (owner: she takes all the assists).
-Mechanics TEST 58 pins both directions; rankings TEST 103 pins `Roxy/Sunbringer/Rina` on Kusarikku.
+Mechanics MS08 pins both directions; rankings RU11 pins `Roxy/Sunbringer/Rina` on Kusarikku.

@@ -7,6 +7,8 @@
 
 import { ELEMENTS } from '../common/constants.js';
 import { isShown, PREVIEW } from '../common/preview.js';
+import { parseVersionParam, asUpperBound, versionKey, versionLabel, comparePatch, isReleasedBy, movesFor,
+    checkNotes, checkRelease, logIssues } from '../common/data-checks.js';
 import { loadLadders, laddersFor, pruneLadder, drawLadderRow, drawLadderColumn } from './tier-ladders.js';
 
 const TIERS = ['0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4'];
@@ -18,23 +20,10 @@ const COLUMNS = [
     { id: 'support', label: 'Support', matchFn: unit => hasRole(unit, ['support', 'defense']) }
 ];
 
-const PHASE_LABELS = { 1: 'first banner', 2: 'second banner' };
-
 // Matches the 768px phone breakpoint: the note panel is a bottom sheet at or below it.
 const SHEET_QUERY = window.matchMedia('(max-width: 768px)');
 
 let notes = { bands: {}, agents: {} };
-
-// `X[.Y[.B]]` → { version: 'X.Y', phase: B }. A missing Y is 0; a missing or 0 B means the whole patch.
-function parseVersionParam(value) {
-    const m = /^(\d+)(?:\.(\d+))?(?:\.(\d+))?$/.exec(value ?? '');
-    return m ? { version: `${+m[1]}.${+(m[2] ?? 0)}`, phase: +(m[3] ?? 0) } : null;
-}
-
-// A release is an upper bound, so a patch with no banner means the end of the patch.
-function asUpperBound(r) {
-    return r && (r.phase ? r : { ...r, phase: Infinity });
-}
 
 const PARAMS = new URLSearchParams(location.search);
 // The page shows `since`..`release`, both inclusive; set in init(). The URL's `?release` / `?since`
@@ -63,11 +52,6 @@ function escapeHtml(text) {
 
 // --- History ---
 
-function versionKey(entry) {
-    const [major, minor = 0] = String(entry.version).split('.').map(Number);
-    return [major, minor, entry.phase ?? 0];
-}
-
 function compareVersions(a, b) {
     const ka = versionKey(a), kb = versionKey(b);
     for (let i = 0; i < Math.max(ka.length, kb.length); i++) {
@@ -77,22 +61,8 @@ function compareVersions(a, b) {
     return 0;
 }
 
-function versionLabel(entry) {
-    const phase = PHASE_LABELS[entry.phase];
-    return phase ? `${entry.version}, ${phase}` : String(entry.version);
-}
-
-// Patch-level comparison; an entry with no banner matches either banner of its patch.
-function comparePatch(a, b) {
-    const [a1, a2] = versionKey(a), [b1, b2] = versionKey(b);
-    return a1 - b1 || a2 - b2;
-}
-
-// Undated (baseline) entries always count; dated ones only up to the release.
 function isReleased(entry, bound = RELEASE) {
-    if (!bound || entry.version == null) return true;
-    const d = comparePatch(entry, bound);
-    return d < 0 || (d === 0 && (entry.phase == null || entry.phase <= bound.phase));
+    return isReleasedBy(entry, bound);
 }
 
 function isSince(entry, since) {
@@ -100,19 +70,8 @@ function isSince(entry, since) {
     return d > 0 || (d === 0 && (entry.phase == null || entry.phase >= (since.phase ?? 0)));
 }
 
-// Every dated history entry, with the tier it moved from (null = debut). With no dated debut in
-// the notes, the debut comes from units.json `released`, at the oldest known tier.
 function allMoves(name) {
-    const history = notes.agents[name]?.history ?? [];
-    const moves = history
-        .map((entry, i) => ({ name, entry, from: history[i + 1]?.tier ?? null }))
-        .filter(m => m.entry.version != null);
-    const unit = unitByName.get(name);
-    const oldest = history[history.length - 1];
-    if (unit?.released != null && (!oldest || oldest.version == null)) {
-        moves.push({ name, entry: { version: String(unit.released), tier: oldest?.tier ?? unit.tier }, from: null });
-    }
-    return moves;
+    return movesFor(name, notes.agents[name]?.history, unitByName.get(name));
 }
 
 // The moves up to the release.
@@ -608,34 +567,6 @@ function wirePanel(unitsById) {
     });
 }
 
-// --- Drift check ---
-
-// Warns when the notes and units.json disagree. The only check: there are no UI tests.
-function checkNotes(units) {
-    const byName = new Map(units.map(u => [u.name, u]));
-    for (const [name, note] of Object.entries(notes.agents)) {
-        const unit = byName.get(name);
-        if (!unit) { console.warn(`tier-notes.json: "${name}" matches no unit`); continue; }
-        const tier = note.history?.[0]?.tier;
-        if (tier != null && tier !== unit.tier) {
-            console.warn(`tier-notes.json: ${name}'s newest history tier is ${tier}, units.json says ${unit.tier}`);
-        }
-    }
-}
-
-// Warns when an agent's debut and its `available` flag disagree about the default release.
-function checkRelease(units, defaultRelease) {
-    if (!defaultRelease) return;
-    for (const unit of units) {
-        const debut = allMoves(unit.name).at(-1);
-        if (!debut) continue;
-        const out = isReleased(debut.entry, defaultRelease);
-        if (out === (unit.available === false)) {
-            console.warn(`tier-notes.json: ${unit.name} debuts in ${versionLabel(debut.entry)}, but units.json says available: ${unit.available !== false}`);
-        }
-    }
-}
-
 async function init() {
     const [units, loadedNotes, loadedLadders] = await Promise.all([
         fetch('./data/units.json').then(r => r.json()),
@@ -651,11 +582,11 @@ async function init() {
     const defaultRelease = asUpperBound(parseVersionParam(loadedNotes?.release));
     RELEASE = asUpperBound(parseVersionParam(PARAMS.get('release'))) ?? (PREVIEW ? null : defaultRelease);
     SINCE = parseVersionParam(PARAMS.get('since')) ?? parseVersionParam(loadedNotes?.since);
-    checkRelease(units, defaultRelease);
+    logIssues(checkRelease(units, notes.agents, defaultRelease));
 
     // `?preview=true` also shows unreleased units and their notes; a URL `?release` overrides it.
     const available = unitsAsOf(units);
-    checkNotes(units);
+    logIssues(checkNotes(units, notes.agents, available.map(u => u.name)));
 
     // Only units on the page count, so a hidden unit's history stays hidden with it.
     const shownNames = available.map(u => u.name);

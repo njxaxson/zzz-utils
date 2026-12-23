@@ -30,7 +30,7 @@ Two things are wrong:
   here. After the SCORE-173 round it was 352.1 Great. SCORE-168's re-anchor then lifted every anomaly team by
   about 2.3, which put it back over the 353.0 line.
 * **Nangong/Alice/Yuzuha should beat it.** Alice is favored on this boss and on-element; Miyabi is neither.
-  Rankings TEST 28 pins only Nangong/Alice/Yuzuha ≥ Miyabi/Vivian/Yuzuha, and that passes.
+  Rankings RC01 pins only Nangong/Alice/Yuzuha ≥ Miyabi/Vivian/Yuzuha, and that passes.
 
 ## Reproduction
 

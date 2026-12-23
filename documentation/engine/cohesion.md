@@ -117,9 +117,8 @@ contributes no term says so. The same terms are on `trace.cohesionTerms` for tes
 * [Utility](../data-model/utility.md) — the three provision keys carved out of the
   declared-need judgement.
 * [Diametric synergy](diametric-synergy.md) — the cohesion floor.
-* `test-cohesion.mjs` — the objective function for support fit. A cohesion change that
-  leaves it green is the only kind worth keeping. See
-  [the verification loop](../tooling/verification-loop.md).
+* [The verification loop](../tooling/verification-loop.md) — support-fit judgements are pinned by
+  ranking tests.
 
 ## Code notes
 
@@ -188,15 +187,15 @@ on their own path, which already uses a max ("Relevance is combined across the t
 never an average" in [buffs and debuffs](../data-model/buffs-and-debuffs.md)).
 
 This is what lets Yanagi carry `scaling.buffs: 1` while `yanagi-over-burnice-yuzuha-third` holds.
-Pinned by mechanics TEST 56.
+Pinned by mechanics MD10.
 
 **Two owner ladders it touches are settled.** It lifts every Nangong team (native stun, default
 weight 2):
 
 * `Nangong/Miyabi/Sunna` against `Miyabi/Remielle/Vivian` for Miyabi's #2 on Butcher and
-  Marionettes (rankings TEST 82): the rise is correct; the ordering holds because the element
+  Marionettes (rankings RP27): the rise is correct; the ordering holds because the element
   factor never pays the pseudo-DPS Nangong as the carry — see `[ARCH-02]`
   ([archetypes](../archetypes/README.md)).
-* `Nangong/Promeia/Yuzuha` against `Promeia/Vivian/Yuzuha` (TEST 48). Owner ruling: PVY leads,
+* `Nangong/Promeia/Yuzuha` against `Promeia/Vivian/Yuzuha` (RB13). Owner ruling: PVY leads,
   because Vivian's P6 buffs combine with Promeia's abloom buff. Both stay above
   `Nangong/Vivian/Yuzuha`.

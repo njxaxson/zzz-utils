@@ -120,8 +120,7 @@ same way and check both directions. Ask the engine, not the tags.**
 
 The Evelyn stunner ladder was "100% correct" when the owner was shown the engine's output, then
 reversed against player statistics. Recognising output isn't checking it. Ask for the ordering
-*before* showing scores. The cohesion fixture marks entries `stated` or `confirmed` for this
-reason. Numbers written into notes go stale silently the same way: re-measure before you quote one.
+*before* showing scores. Numbers written into notes go stale silently the same way: re-measure before you quote one.
 
 ## A boundary drawn from a disputed classification is a false constraint
 
@@ -145,7 +144,7 @@ Find the comparison that sits near a real boundary, and mutation-check every new
 
 ## A test asserting a constant's VALUE pins the constant, not the mechanism
 
-Mechanics TEST 32 proves a conjunctive group pays only when every unit is present. It asserted
+Mechanics MF06 proves a conjunctive group pays only when every unit is present. It asserted
 `L5 >= 55`, so re-deriving the bonus to 45 turned it red with no change to the gating. A mechanism
 test asserts the **shape** (paid vs not, ordered vs not). Magnitude belongs in a rankings test
 about sizing. If re-deriving a constant *should* break the test, it belongs in rankings.
@@ -163,8 +162,8 @@ about sizing. If re-deriving a constant *should* break the test, it belongs in r
 
 ## Remielle's number-two rung is decided by noise, not by any constant
 
-`Miyabi/Remielle/Vivian` as Miyabi's #2 (rankings TEST 82) holds by under a point across the
-whole range of `ANOMALY_SUPPLY_PRESENCE`. **A passing TEST 82 is not evidence that the constant
+`Miyabi/Remielle/Vivian` as Miyabi's #2 (rankings RP27) holds by under a point across the
+whole range of `ANOMALY_SUPPLY_PRESENCE`. **A passing RP27 is not evidence that the constant
 is right.** The structural cause is that Remielle's Luminize rebound fires off her own meter, but
 burst is only paid inside a stun window, so on that stunless team her biggest hit scores nothing.
 Don't chase the rung with the constant. A real fix is architectural: price burst that isn't
@@ -190,8 +189,8 @@ conventional-fit credit to need-free armorers so Claret (a thin kit) keeps her p
 two armorers on one factor, the credit is the only thing separating them:
 
 * Phoenix ahead on Pompey needs armorer's target under about 382.
-* Claret Excellent on UCC and Defiler (rankings TEST 115) then needs a credit of 26 or more.
-* Sunbringer "clear and away" ahead of Claret where they're on equal footing (owner; rankings TEST 103
+* Claret Excellent on UCC and Defiler (rankings RU13) then needs a credit of 26 or more.
+* Sunbringer "clear and away" ahead of Claret where they're on equal footing (owner; rankings RU11
   pins her #1 on Kusarikku) needs it under about 5.
 
 No pair satisfies all three, and the owner's Sunbringer ruling decides it. The Pompey gap is Phoenix

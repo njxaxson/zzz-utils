@@ -1,8 +1,7 @@
 # FEATURE: Release readiness check
 
-**Status:** accepted (owner). Maintenance tooling only: no engine, data or UI change. Nothing is
-built. Build after the [test reorganization](intent-sized-ranking-tests.md), whose suite layout and
-verification loop this relies on.
+**Status:** accepted (owner). Maintenance tooling only: no engine, data or UI change. Built; open
+until the owner has checked it.
 
 ## The problem
 

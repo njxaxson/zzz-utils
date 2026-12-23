@@ -1,7 +1,7 @@
 # FEATURE: Intent-sized tests, split by what each test claims
 
 **Status:** accepted (owner). Covers the rankings and mechanics runners. Test tooling only; no
-engine or data change. Nothing is built.
+engine or data change. Built; open until the owner has checked it.
 
 Four changes to the test runners that belong together:
 

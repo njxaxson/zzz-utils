@@ -190,4 +190,4 @@ kit that loads double ultimates, heavy chains, an enhanced attack and Maim into 
 gets a correspondingly large extra block. `BURST_SCAR_RETURN` is `{ 1: 0.15, 2: 0.25, 3: 0.4 }`;
 Sunbringer declares `scar: 3`, so her burst weight is multiplied by 1.4. Burst weight only reaches
 small channels (stun emergence, recovery debuffs, a stunner sub-DPS's own output). Her
-`enhanced` tag is her real enhanced attack, separate from Emberburst. Pinned by mechanics TEST 62.
+`enhanced` tag is her real enhanced attack, separate from Emberburst. Pinned by mechanics MA07.

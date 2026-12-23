@@ -98,7 +98,7 @@ DPS or stunner — the same tier as `cr`, `def` and `laceration`, one above `pen
 Shred earns it on its own merits: it stacks across suppliers and raises Laceration without the
 armorer receiving a buff, so it costs nothing in buff-utilisation fit. Reachable only by Claret
 with Nicole or Trigger. Related: [PIPE-01](../engine/layers.md#pipe-01-the-solo-carry-bonus-is-sized-against-the-mechanics-it-sits-beside)
-(TEST 71, Trigger vs Roxy on electric-weak UCC).
+(RP23, Trigger vs Roxy on electric-weak UCC).
 
 ### [ARM-03] A DEF buff is a primary lever in the damage-lever dependency
 
@@ -107,21 +107,21 @@ and Laceration. Robin's sole armorer lever is DEF; without it Norma/Sunbringer/R
 and takes the full miss.
 
 DEF sits in the per-supplier `max` with CR and Laceration, not summed, because one support's buff
-package is one lever's worth of field time. Pinned by mechanics TEST 51.
+package is one lever's worth of field time. Pinned by mechanics MA05.
 
 ### [ARM-04] The second armorer is paid like a sub-DPS
 
 With two armorers, the lower-tier one (Claret beside Sunbringer) is the secondary carry for tier
 credit. In L4 she receives teammates' buffs at the sub-DPS share, as a sub-DPS stunner does for
 chain buffs [BUFF-11]; her own kit is unchanged. A full-carry payment would count Robin's buffs
-twice and land Sunbringer's Laceration buff on Claret at full value. Pinned by mechanics TEST 54.
+twice and land Sunbringer's Laceration buff on Claret at full value. Pinned by mechanics MA06.
 
 ### [ARM-05] One shared pool, one Maim
 
 Every Gash meter draws on one pool, so two armorers must not earn two Maims. Armorers are ranked
 primary-first by `rankSameTypeDPS`, and the secondary detonator's Maim is zero
 (`MAIM_DETONATOR_FALLOFF`). She still counts as a Gash builder. `scaling.maim` feeding [SCAL-05] is
-unaffected. Pinned by mechanics TEST 54.
+unaffected. Pinned by mechanics MA06.
 
 ### [ARM-06] Two armorers with no stunner are a no-stunner team
 
@@ -135,7 +135,7 @@ factor to about 0.81–0.87 (not swept); 0.85 is the mildest round value inside 
 
 On electric-weak bosses (Defiler, UCC) Claret/Sunbringer/Robin leads Roxy/Sunbringer/Robin by about
 4 points; the owner scoped the ruling to fire-weak and neutral bosses, so that is accepted. Pinned
-by rankings TEST 103.
+by rankings RU11.
 
 ### [ARM-07] Maim is a burst fired at will, and its base is sized as one
 
@@ -145,5 +145,5 @@ the smallest round value that lifts Roxy/Claret/Robin on The Defiler to Excellen
 margin.
 
 Rejected: scaling Maim by the team's best stun infrastructure, because it reorders which stunner
-Claret prefers (rankings TEST 71, Lycaon over Koleda on Marionettes). A flat base cannot. Pinned by
-mechanics TEST 54.
+Claret prefers (rankings RP23, Lycaon over Koleda on Marionettes). A flat base cannot. Pinned by
+mechanics MA06.

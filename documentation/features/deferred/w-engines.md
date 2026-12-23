@@ -189,7 +189,7 @@ Leave room for these; v1 implements none of them.
 
 ## Things to watch
 
-* **No engine change.** Nothing here touches scoring, so the six suites and calibration don't apply.
+* **No engine change.** Nothing here touches scoring, so the test suites and calibration don't apply.
   `node generate-calibration.mjs --check` should still exit 0 after the work, as proof.
 * **Tests:** this is UI and data, so it's verified in the browser, not by a test script.
   Browser checklist (Chrome and Firefox):

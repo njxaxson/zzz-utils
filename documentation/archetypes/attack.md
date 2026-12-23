@@ -34,8 +34,8 @@ which benches Norma, Sigrid's best stunner, while Severian's best stunners are u
 Cecilia, a wind support, switches on Severian's wind self-buff and frees his stunner pick, but
 gives Sigrid nothing, so where she joins Severian may lead by up to two bands.
 
-Pinned where it matters most: Revenant (rankings TEST 100, two bands) and Thrall (TEST 112) hold
-the "even" rows. Beside the stunners, Sigrid and Severian read as sidegrades too: rankings TEST 111.
+Pinned where it matters most: Revenant (rankings RB14, two bands) and Thrall (RC06) hold
+the "even" rows. Beside the stunners, Sigrid and Severian read as sidegrades too: rankings RP39.
 
 ## Evolution
 

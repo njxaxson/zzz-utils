@@ -171,7 +171,7 @@ const ANOMALY_ELEMENT_MULT = 4;
 // point of need whenever ANY source of that element is present, not per unit of supply. Exactly one
 // unit qualifies today: Sigrid, whose `anomaly:wind: 1` Roxy switches on (players: Roxy is her best
 // stunner, just ahead of Norma). 40 is fitted, not derived: Roxy ≳ Norma beside Sigrid, with
-// Sigrid within two bands of Severian on Thrall (rankings TESTs 112, 113).
+// Sigrid within two bands of Severian on Thrall (rankings RC06, RP40).
 // If a second unit ever uses this mechanic, REFIT this number against both units — do not reuse it.
 // When the conventional-fit credit [COMP-01] is next reviewed, that may be its right home. [SCAL-08]
 const ANOMALY_KIT_SWITCH = 40;
@@ -377,7 +377,7 @@ function vortexValue(tier) {
 }
 
 // Frost sits at 0.8 against a threshold of 1.0, so the whole "Miyabi wastes Velina" judgement
-// (rankings TEST 62) rests on a gap of 0.2. Raising frost to 1.0 or lowering this threshold
+// (rankings RS15) rests on a gap of 0.2. Raising frost to 1.0 or lowering this threshold
 // would silently delete that cohesion charge and hand Nangong/Miyabi/Velina roughly +70 —
 // silently, because nothing else reads the comparison. Fail loudly instead.
 if (VORTEX_TIERS['ice:frost'] >= VORTEX_PRIMARY_MIN) {
@@ -385,7 +385,7 @@ if (VORTEX_TIERS['ice:frost'] >= VORTEX_PRIMARY_MIN) {
         `VORTEX_TIERS['ice:frost'] (${VORTEX_TIERS['ice:frost']}) must stay below ` +
         `VORTEX_PRIMARY_MIN (${VORTEX_PRIMARY_MIN}), or the wasted-vortex cohesion charge on a ` +
         `Miyabi + wind team stops firing. If frost genuinely deserves to clear the threshold, ` +
-        `that is a deliberate re-ruling of rankings TEST 62, not a tuning tweak.`);
+        `that is a deliberate re-ruling of rankings RS15, not a tuning tweak.`);
 }
 // Refringe: bonus applied to each non-lumen anomaly teammate when a lumen agent is on
 // the team with Lumiflux Buildup. Large by design — comparable to vortex/disorder bonuses.
@@ -1865,8 +1865,8 @@ const AM_FOR_FULL_CONVERSION = 3;   // Mastery at which a converter's conversion
 // replacing it. Hence presence-weighted rather than an even split: a body that procs at all
 // contributes, and how hard it procs adjusts that contribution.
 //
-// WARNING: the Miyabi/Remielle/Vivian rung (rankings TEST 82, mechanics TEST 24) passes on well
-// under a point at EVERY value of this constant. Do not read a passing TEST 82 as evidence that
+// WARNING: the Miyabi/Remielle/Vivian rung (rankings RP27, mechanics MS01) passes on well
+// under a point at EVERY value of this constant. Do not read a passing RP27 as evidence that
 // this number is right — the rung is decided by noise. See
 // documentation/notes/known-pitfalls.md for the structural reason.
 const ANOMALY_SUPPLY_PRESENCE = 0.65;
@@ -2253,7 +2253,7 @@ function getGreed(unit) {
 /**
  * How much burst window this team is short of, in greed units. Zero unless at least TWO units
  * need the window above the floor; the greediest keeps it, everyone else's greed is squeezed
- * out, so the charge scales with the greed squeezed out (mechanics TEST 24).
+ * out, so the charge scales with the greed squeezed out (mechanics MS01).
  */
 function getBurstContention(team) {
     const greeds = team.map(getGreed).filter(g => g > GREED_CONTENTION_FLOOR);
@@ -3071,7 +3071,7 @@ function computeBuffUtilization(supplier, team, out = null) {
     }
     // KNOWN GAP: a partially-landing stat buff is not charged — Sunna's atk:3 reaches a rupture
     // carry at relevance 0.33, so carrying it can lower utilization below not having it at all.
-    // Proportional charging was tried and breaks the calibrated support ordering (TEST 9); the
+    // Proportional charging was tried and breaks the calibrated support ordering (RP07); the
     // real fix needs the fit ratio to become authoritative over the absolute-supply threshold.
     return 1 - (1 - baseUtil) * (scalingBuffs / 3);
 }
@@ -3477,7 +3477,7 @@ function classifyTeamStructure(team, debug) {
             return STRUCTURE.UNCONVENTIONAL_VIABLE;
         }
         // The third declaration form: a `join` with no non-carry activation at all. Same-element
-        // is still not interaction (rankings TEST 89) — this reads one declared array, never the
+        // is still not interaction (rankings RS22) — this reads one declared array, never the
         // pair. Rupture has no equivalent branch because it never accepts a second rupture carry;
         // a rupture-mandating unit would need one adding here. [PIPE-03]
         if (attackers.some(mandatesDualCarry)) {
@@ -5039,7 +5039,7 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
             // stored tier is what the wasted-vortex cohesion charge compares against
             // VORTEX_PRIMARY_MIN, and Miyabi's frost sits 0.2 below it — scale the stored value
             // by any of these and that charge silently disappears, worth about +70 to the team it
-            // exists to punish. Mechanics TEST 28 asserts the stored tier is unmoved; a constant
+            // exists to punish. Mechanics MD06 asserts the stored tier is unmoved; a constant
             // guard cannot check this, which is why it is a test.
             // ...except when the pool cannot support a vortex team at all. VORTEX_PRIMARY_MIN is
             // already the engine's "is there a vortex carry here" threshold — the same question
@@ -5139,7 +5139,7 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
         // Deliberately NOT scaled by proc damage. This channel prices the consumer's own
         // CONVERSION — Miyabi turning disorders into enhanced attacks — which is driven by how
         // many disorders arrive, not by how hard they hit. Two things went wrong when it was
-        // scaled: a non-anomaly consumer (mechanics TEST 17's synthetic Nicole, `ap` 0) had its
+        // scaled: a non-anomaly consumer (mechanics MD03's synthetic Nicole, `ap` 0) had its
         // whole payout zeroed, and multiplying a supply-driven term by a constant amplified
         // supply differences enough to invert the Yanagi/Burnice rung. Disorder DAMAGE is priced
         // in the flat channel above; this is a different question. [AP-02]
@@ -5231,7 +5231,7 @@ function scoreMechanicalSynergy(team, debug, options = {}) {
                 // run on crit, but Luminize and Refringe scale on Proficiency alone and hers is
                 // low — which is exactly why the owner calls her one of Remielle's weakest
                 // partners. Using proc damage here inverted that and made her Remielle's BEST,
-                // overtaking Nangong/Miyabi/Yuzuha and breaking rankings TEST 79 and 82. Disorder
+                // overtaking Nangong/Miyabi/Yuzuha and breaking rankings RP24 and 82. Disorder
                 // is the channel that reads proc damage; this one does not. [AP-03]
                 if (!isNativeLumen(u)
                     && getEffectiveRoles(u).includes('anomaly')
@@ -5353,7 +5353,7 @@ function scoreAdditionalSynergies(team, debug) {
 
 const STRUCTURE_FACTOR = new Map([
     [STRUCTURE.CONVENTIONAL_BONUS, 1.0],
-    // Sized against the TEST 4 Nightmare ladder. [PIPE-05]
+    // Sized against the RP02 Nightmare ladder. [PIPE-05]
     [STRUCTURE.STUNLESS_WITH_STUNNER, 0.959],
     [STRUCTURE.UNCONVENTIONAL_VIABLE, 0.85],
     // Harsher than merely-unconventional, and the ONLY thing holding the supportless judgement

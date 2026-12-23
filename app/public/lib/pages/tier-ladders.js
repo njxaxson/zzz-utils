@@ -3,51 +3,14 @@
  * Syntax and rules: documentation/ux/ladders.md.
  */
 
-const OPS = new Set(['>>', '>', '=', '~', ',']);
+import { parseLadder, ladderNames, checkLadders, logIssues } from '../common/data-checks.js';
+
+export { parseLadder, ladderNames };
+
 // When a skipped agent sat between two operators, its neighbours join with the stronger one.
 const STRENGTH = { '>>': 4, '>': 3, '~': 2, ',': 1, '=': 0 };
 // Never rotated, on desktop or phone. A comma inside `()` means order without a gap claim.
 const SYMBOL = { '>': '›', '>>': '»', '=': '=', '~': '≈', ',': '›' };
-
-// "A > (B ~ C) >> [D, E]" → { items, ops }. An item is { t: 'name', n } | { t: 'set', names } | { t: 'grp', seq }.
-export function parseLadder(src) {
-    const toks = [];
-    for (const m of src.matchAll(/\s*(>>|>|=|~|,|\(|\)|\[|\])\s*|([^>=~,()[\]]+)/g)) {
-        const tok = (m[1] ?? m[2]).trim();
-        if (tok) toks.push(tok);
-    }
-    let i = 0;
-    const next = () => toks[i++];
-    const expect = t => { if (next() !== t) throw new Error(`expected "${t}"`); };
-    const name = () => {
-        const t = next();
-        if (t == null || OPS.has(t) || '()[]'.includes(t)) throw new Error(`expected a name, got "${t ?? 'end'}"`);
-        return t;
-    };
-    function item() {
-        if (toks[i] === '(') { next(); const s = seq(); expect(')'); return { t: 'grp', seq: s }; }
-        if (toks[i] === '[') {
-            next();
-            const names = [name()];
-            while (toks[i] === ',') { next(); names.push(name()); }
-            expect(']');
-            return { t: 'set', names };
-        }
-        return { t: 'name', n: name() };
-    }
-    function seq() {
-        const items = [item()], ops = [];
-        while (OPS.has(toks[i])) { ops.push(next()); items.push(item()); }
-        return { items, ops };
-    }
-    const s = seq();
-    if (i < toks.length) throw new Error(`unexpected "${toks[i]}"`);
-    return s;
-}
-
-export function ladderNames(s) {
-    return s.items.flatMap(it => it.t === 'name' ? [it.n] : it.t === 'set' ? it.names : ladderNames(it.seq));
-}
 
 // Drops agents the page doesn't show. An emptied group drops out.
 export function pruneLadder(s, shown) {
@@ -128,29 +91,14 @@ export function drawLadderColumn(s, ctx) {
     return `<div class="ladder-column">${rungs.join('')}</div>`;
 }
 
-// --- Drift check ---
-
-// Parses every ladder and warns on anything that would draw wrong. The only check: there are no UI tests.
+// Parses every ladder, logging anything that would draw wrong. A ladder that won't parse is left out.
 export function loadLadders(raw, unitNames, gridNames) {
-    const ladders = [];
-    const ids = new Set();
-    for (const l of raw ?? []) {
-        const where = `ladders.json: ${l.id}`;
-        if (ids.has(l.id)) console.warn(`${where}: duplicate id`);
-        ids.add(l.id);
+    logIssues(checkLadders(raw, unitNames, gridNames));
+    return (raw ?? []).flatMap(l => {
         let ast;
-        try { ast = parseLadder(l.ladder ?? ''); } catch (e) { console.warn(`${where}: ${e.message}`); continue; }
-        const names = ladderNames(ast);
-        const refs = l.refs ?? [];
-        for (const n of new Set([...names, ...refs])) if (!unitNames.has(n)) console.warn(`${where}: "${n}" matches no unit`);
-        for (const n of new Set(names.filter((n, i) => names.indexOf(n) !== i))) console.warn(`${where}: ${n} appears twice`);
-        for (const n of refs.filter(r => names.includes(r))) console.warn(`${where}: ${n} is both on the ladder and in refs`);
-        ladders.push({ ...l, refs, ast, names: new Set(names) });
-    }
-    for (const n of gridNames) {
-        if (!ladders.some(l => l.names.has(n) || l.refs.includes(n))) console.warn(`ladders.json: ${n} is on no ladder and in no refs`);
-    }
-    return ladders;
+        try { ast = parseLadder(l.ladder ?? ''); } catch { return []; }
+        return [{ ...l, refs: l.refs ?? [], ast, names: new Set(ladderNames(ast)) }];
+    });
 }
 
 // Ladder order: ladders naming the agent in refs, then ladders the agent is on; file order within each.

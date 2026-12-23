@@ -60,7 +60,7 @@ it, so a player's own plan is answered rather than refused (Abysmal if lenient c
 ### [LEN-01] Why lenient mode keeps a stunnerless team on a stun-shill boss
 
 A stun-shill boss only takes real damage inside stun windows, so strict mode treats a stunner (or
-a stunless carry) as a hard requirement (rankings TESTs 50 and 75).
+a stunless carry) as a hard requirement (mechanics MB14 and MB15).
 
 That requirement is not a verdict on whether the team can clear: `Yixuan / Pan Yinhu / Lucia` has
 no stunner and clears Thrall in the real game. Lenient keeps the team and charges a flat
@@ -72,7 +72,7 @@ that team a band.
 
 A roster one short of the assists a boss demands is usually still playable: the player parries or
 dodges the gap by hand. Lenient lowers the bar by exactly one (`max(0, required - 1)`); two short
-is still disqualified. No score penalty. Pinned by test-mechanics TEST 37.
+is still disqualified. No score penalty. Pinned by test-mechanics MB04.
 
 ### [LEN-03] Why lenient mode prices a resisted or anti-typed DPS instead of disqualifying it
 
@@ -83,7 +83,7 @@ physical-resistant bosses outright.
 
 Lenient charges `LENIENT_BLOCKED_DPS_PENALTY` (-40) per offending DPS, before the teamwork
 multiplier like every L1 term, once per rule broken (anti-typed and resisted pays twice). Pinned
-by test-mechanics TEST 38.
+by test-mechanics MB05.
 
 ### [LEN-04] Why a lenient result is never labelled better than OK
 
@@ -92,7 +92,7 @@ land it in Great or Excellent. So
 `getStrengthRating` takes `lenient` and caps the label at **OK**; a lower label is kept, and
 Abysmal still outranks the cap. Every page that shows a strength label passes the flag; the label
 keeps its `*`. The number is untouched, so sorting and allocation are unaffected. Pinned by
-test-mechanics TEST 39.
+test-mechanics MB06.
 
 ### [ELEM-01] The element matchup is one factor per team
 
@@ -121,9 +121,9 @@ beats a T0. Size on different-element pairs only; same-element pairs (Pyrois and
 Sigrid) say nothing about this rate.
 
 **Why sub-DPS are not averaged with the carry.** An average cannot tell Seed and Cissia both hitting
-the weakness from SAnby hitting it while Orphie's fire is resisted (rankings TEST 19). A flat half
+the weakness from SAnby hitting it while Orphie's fire is resisted (rankings RB01). A flat half
 for every sub-DPS over-pays pseudo-DPS and borrowed elements (bucketing TEST 2). Pinned by
-mechanics TESTs 41 and 57.
+mechanics MB07 and 57.
 
 ### [ELEM-02] On a wind-weak boss, an anomaly carry beside wind anomaly is not off-element
 
@@ -131,7 +131,7 @@ Wind anomaly damages through vortexes, which need a non-wind anomaly partner who
 how hard they hit. So on a wind-weak boss, an anomaly carry beside a wind anomaly unit (Velina)
 counts as neutral, not off-element (and not as a bonus). A carry that is on-element anyway keeps its credit (Yanagi
 beside Velina on electric/wind Typhon). Owner ruling: without it a wind-only-weak boss like
-Girtablullu has no Excellent team at all. Pinned by mechanics TEST 57 (g)-(i).
+Girtablullu has no Excellent team at all. Pinned by mechanics MF08 (g)-(i).
 
 An off-element anomaly *sub-DPS* beside an on-element carry needs no rule: an off-element sub-DPS is
 never charged unless its element is resisted [ELEM-01].

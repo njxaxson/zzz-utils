@@ -68,7 +68,7 @@ survives re-entry by construction. Its `delete` inside the search stays, because
 `isUnmorphedLumen` reads the field's absence as the recursion terminator; that is the algorithm,
 not hygiene.
 
-Pinned by TEST 35 in `test-mechanics.mjs` and, more bluntly, by the five test suites
+Pinned by MP06 in `test-mechanics.mjs` and, more bluntly, by the test suites
 deep-freezing the roster after load (`deepFreeze` in `lib/data.js`): any write throws rather than
 landing. The freeze is deliberately *not* inside `loadUnits`, so that mutating the roster in
 memory and re-scoring, which [agent notes](../notes/agent-notes.md) calls the second most

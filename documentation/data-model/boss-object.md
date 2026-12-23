@@ -228,7 +228,7 @@ is true only when the weakness *is* a variant and the unit is that variant:
 Promeia's plain ice on Bringer is a full plain match (owner ruling). The premium is **flat**.
 Rejected: a multiplicative premium, because it scales what partners add too and made Remielle worth
 as much beside Miyabi on Bringer as with Promeia/Velina. 80 is the smallest round value that lifts
-`Miyabi/Astra/Yuzuha` on Bringer to **Good**. Pinned by mechanics TEST 41 and rankings TEST 96.
+`Miyabi/Astra/Yuzuha` on Bringer to **Good**. Pinned by mechanics MB07 and rankings RU09.
 
 ### [WEAK-02] The crit-damage weakness pays every damage dealer by crit exposure
 
@@ -271,7 +271,7 @@ carry is `shortfall × BUILDUP_DEBUFF_PER_UNIT`.
 through anomaly buildup. Roxy's wind application is driven by her own Impact, Energy Regen and DEF;
 Alice's extra physical procs are polarity procs, free and unrelated to buildup. Rejected: scaling
 the surplus by `1 − shortfall / debuff`, because it left Roxy with no wind procs on Revenant, which
-misreads her kit. Mechanics TEST 46 part (c) pins it.
+misreads her kit. Mechanics MB08 part (c) pins it.
 
 **Severian is unaffected by construction.** His wind-teammate condition is `countTag: "wind"`,
 which reads tags.
@@ -286,7 +286,7 @@ The design intent stands (owner ruling): Scorched Horizon and Infernal Revenant 
 neither is a strict −2, because each is deliberately left open to a carry that can mitigate it.
 Horizon is wind- and ice-weak so Sigrid and Severian can take it with crit-damage support; Miyabi
 straddles the line on Revenant. A −2 would disqualify exactly those teams. Pinned by rankings
-TEST 100 (e) and (f).
+RB14 (e) and (f).
 
 ### [SHILL-01] A boss rates each archetype and role, from −2 to +2
 
@@ -348,7 +348,7 @@ Priest (weak to ether, rupture +2), off-element rupture carries sat under on-ele
 
 **Why not more.** The owner's principle is archetype over element *across* archetypes. A large
 waiver stops element separating two carries of the shilled archetype (Miyabi lines rise against
-on-element anomaly on Fiend and Girtablullu, Alice on Solo: rankings TESTs 28, 47, 83, 90), and
+on-element anomaly on Fiend and Girtablullu, Alice on Solo: rankings RC01, RC02, RP28, RP29), and
 keeps off-element carries Excellent where the owner disagrees (Evelyn on Revenant, Yixuan on
 Wandering Hunter, Miyabi on Fiend). Rejected: 0, because it drops Starlight Billy out of Excellent
 on Priest.
@@ -359,7 +359,7 @@ on Priest.
 | Starlight Billy | Excellent (Aria about 4 ahead; accepted, about equal in practice) |
 | Pyrois, Banyue | Great (level) |
 
-Pinned by mechanics TEST 64 (f).
+Pinned by mechanics MB11 (f).
 
 ### [SHILL-04] On a wind-state boss, an anomaly carry that can't use the state is rated −1
 
@@ -395,4 +395,4 @@ and PEN pierce. −2 stays an absolute ban (Hunter's anomaly, which also meets a
   never closes a rupture gap. `buildCustomBoss` writes only −2 and 0, so a deselected archetype on
   Team Recommendations stays a hard filter.
 
-Pinned by mechanics TEST 68, rankings TEST 120 and recommendations TEST 72.
+Pinned by mechanics MB12, rankings RB16 and recommendations TEST 72.

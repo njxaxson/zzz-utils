@@ -80,7 +80,7 @@ on so what-if planning is possible, and the picker still supports it being off (
 disabled (that treatment is reserved for agents who cannot join the selection). Agent Teams passes a `describe` hook that fades agents who cannot join the current
 selection (a roster agent is checked against the roster's teams; an unowned one with
 `canFormTeam` in `team-pool.js`, which applies the same legality and FLEX rule as
-`buildRosterTeams`, pinned by test-mechanics TEST 40); the plan passes none.
+`buildRosterTeams`, pinned by test-mechanics MS05); the plan passes none.
 
 ## Favorites
 

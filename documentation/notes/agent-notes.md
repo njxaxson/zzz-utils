@@ -112,17 +112,15 @@ change usually moves the score for several reasons at once.
 
 ## After the change
 
-Run all six suites and then regenerate calibration — a change to the scorer or the data
-invalidates the per-archetype anchors, and the suites cannot catch that because they all assert
-against raw scores. The exact commands are in CLAUDE.md. Never hand-edit
+Regenerate calibration, then run the four suites — a change to the scorer or the data
+invalidates the per-archetype anchors. The exact commands are in CLAUDE.md. Never hand-edit
 `app/public/data/calibration.json`.
 
 ## Asking the owner
 
 * Ask for the expected ordering **before** showing scores. Confirming engine output produced one
   ruling that was later reversed against player statistics, and every adjudication obtained that
-  way carries the same risk. The cohesion fixture marks each entry `stated` or `confirmed`
-  precisely so the weaker ones can be identified later.
+  way carries the same risk.
 * A boss-conditional reordering is often **legitimate**. Two ladders in this repo hold on
   element-favourable bosses and invert on neutral ones, and in both cases forcing them
   everywhere was proved impossible with any uniform lever before the owner accepted the

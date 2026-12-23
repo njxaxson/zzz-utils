@@ -1,6 +1,7 @@
 import { writeStorage } from '../common/preview.js';
 import { getElement, isSRank, isLimited, isARank, getTeammateBuffs, hasCounterAssist } from '../common/team-scorer.js';
 import { ELEMENTS } from '../common/constants.js';
+import { BUFF_LABELS, ELEMENT_ANOMALY_LABELS, DEBUFF_LABELS } from '../common/summary-labels.js';
 
 let allUnits = [];
 let filters = { rank: [], element: [], role: [], faction: [], tier: [], owned: false };
@@ -348,35 +349,16 @@ function buildSynergyLine(unit) {
     const teamBuffs = getTeammateBuffs(unit);
     const buffs = [];
     if (teamBuffs) {
-        if (teamBuffs.atk) buffs.push(formatMechanic('Attack', teamBuffs.atk));
-        if (teamBuffs.buildup) buffs.push(formatMechanic('Anomaly Buildup', teamBuffs.buildup));
-        if (teamBuffs.ap) buffs.push(formatMechanic('Anomaly Proficiency', teamBuffs.ap));
-        if (teamBuffs.am) buffs.push(formatMechanic('Anomaly Mastery', teamBuffs.am));
-        if (teamBuffs.aftershock) buffs.push(formatMechanic('Aftershock', teamBuffs.aftershock));
-        if (teamBuffs.abloom) buffs.push(formatMechanic('Abloom', teamBuffs.abloom));
-        if (teamBuffs.chain) buffs.push(formatMechanic('Chain Attacks', teamBuffs.chain));
-        if (teamBuffs.chains) buffs.push(formatMechanic('Chain Attacks', teamBuffs.chains));
-        if (teamBuffs.ultimates) buffs.push(formatMechanic('Ultimates', teamBuffs.ultimates));
-        if (teamBuffs.laceration) buffs.push(formatMechanic('Laceration', teamBuffs.laceration));
-        if (teamBuffs.anomaly) buffs.push(formatMechanic('Anomaly Damage', teamBuffs.anomaly));
-        if (teamBuffs.sheer) buffs.push(formatMechanic('Sheer Damage', teamBuffs.sheer));
-        if (teamBuffs.def) buffs.push(formatMechanic('DEF', teamBuffs.def));
-        if (teamBuffs.pen) buffs.push(formatMechanic('PEN', teamBuffs.pen));
-        if (teamBuffs['stun-multiplier']) buffs.push(formatMechanic('Stun Multiplier', teamBuffs['stun-multiplier']));
-        if (teamBuffs.cr) buffs.push(formatMechanic('Crit Rate', teamBuffs.cr));
-        if (teamBuffs.cd) buffs.push(formatMechanic('Crit Damage', teamBuffs.cd));
-        if (teamBuffs.dmg) buffs.push(formatMechanic('General Damage', teamBuffs.dmg));
-        if (teamBuffs.disorders) buffs.push(formatMechanic('Disorders', teamBuffs.disorders));
-        if (teamBuffs.vortex) buffs.push(formatMechanic('Vortex', teamBuffs.vortex));
-        if (teamBuffs['anomaly-crit']) buffs.push(formatMechanic('Anomaly Crit', teamBuffs['anomaly-crit']));
-        for (const el of ELEMENTS) {
-            const crit = teamBuffs[`anomaly-crit:${el}`];
-            if (crit) buffs.push(formatElementalMechanic(`${cap(el)} Anomaly Crit`, crit, el));
-            const proc = teamBuffs[`anomaly:${el}`];
-            if (proc) buffs.push(formatElementalMechanic(`${cap(el)} Anomaly Damage`, proc, el));
+        for (const [key, label] of Object.entries(BUFF_LABELS)) {
+            if (teamBuffs[key]) buffs.push(formatMechanic(label, teamBuffs[key]));
         }
-
-        // Elemental buffs
+        // Per element: the anomaly pairs first, then the plain element damage buffs.
+        for (const el of ELEMENTS) {
+            for (const [key, label] of Object.entries(ELEMENT_ANOMALY_LABELS)) {
+                const value = teamBuffs[`${key}:${el}`];
+                if (value) buffs.push(formatElementalMechanic(`${cap(el)} ${label}`, value, el));
+            }
+        }
         for (const el of ELEMENTS) {
             if (teamBuffs[el]) buffs.push(formatElementalMechanic(`${cap(el)} Damage`, teamBuffs[el], el));
         }
@@ -388,11 +370,9 @@ function buildSynergyLine(unit) {
     // Debuffs
     const debuffs = [];
     if (mechanics.debuffs) {
-        if (mechanics.debuffs.defense) debuffs.push(formatMechanic('Defense Shred', mechanics.debuffs.defense));
-        if (mechanics.debuffs.recovery) debuffs.push(formatMechanic('Delayed Stun Recovery', mechanics.debuffs.recovery));
-        if (mechanics.debuffs.dmg) debuffs.push(formatMechanic('General Damage Taken', mechanics.debuffs.dmg));
-        
-        // Elemental debuffs
+        for (const [key, label] of Object.entries(DEBUFF_LABELS)) {
+            if (mechanics.debuffs[key]) debuffs.push(formatMechanic(label, mechanics.debuffs[key]));
+        }
         for (const el of ELEMENTS) {
             const shred = mechanics.debuffs[el];
             if (shred) debuffs.push(formatElementalMechanic(`${cap(el)} Defense Shred`, shred, el));

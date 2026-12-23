@@ -144,7 +144,7 @@ nothing.
 **The need channel is deliberately NOT scaled by proc damage.** It prices the consumer's
 *conversion* (Miyabi turning disorders into enhanced attacks), which depends on how many disorders
 arrive, not how hard they hit. Scaling it zeroes a non-anomaly consumer with `ap: 0` (mechanics
-TEST 17) and inverts the Yanagi/Burnice rung. Do not "fix" the asymmetry; it is the point.
+MD03) and inverts the Yanagi/Burnice rung. Do not "fix" the asymmetry; it is the point.
 
 ### [AP-03] Luminize and Refringe scale on Proficiency, never on raw proc damage
 

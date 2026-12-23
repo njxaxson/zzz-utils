@@ -40,7 +40,7 @@ when together they cover it).
 | Boss weakness (`effectiveDisorderWeakSupply`, boss `weak: disorders`) | Full credit to 3 sources, marginal value falling to zero at 5, **hard cap** | The game stops paying past 5 sources |
 
 The consumer's logarithm is scaled by the need, so its slope is exactly 1 at the need and it joins
-the linear part smoothly. **Mechanics TEST 20 pins both shapes** and goes red if they are collapsed
+the linear part smoothly. **Mechanics MD05 pins both shapes** and goes red if they are collapsed
 into one function.
 
 ## Undersupply
@@ -83,7 +83,7 @@ exactly when a polarity unit is present.
 `impliedDisorderNeed`: a DPS not playing sub-DPS on the team, with its own `buffs.disorders` and
 `scaling.buffs`, wants disorders that much — `scaling.buffs` says how badly it suffers when its own
 buff goes unconsumed, and only disorders consume a disorder buff. That means Kafka (need 2). Yanagi
-would get 1, but beside Miyabi he plays sub-DPS and is excluded (rankings TEST 81).
+would get 1, but beside Miyabi he plays sub-DPS and is excluded (rankings RP26).
 
 **It feeds only the L4 disorder-need payment**, never a teamwork need or the declared-need load.
 With no disorder supply the payment is 0, so a vortex team costs Kafka nothing beyond the cohesion

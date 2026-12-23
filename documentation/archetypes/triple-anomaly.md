@@ -61,7 +61,7 @@ What closed the blindness was not a better declaration but the **anomaly-supply 
 partner's worth to Remielle is their Proficiency times their proc rate, summed as a weighted
 count. That is why Aria is a strong Remielle partner and Miyabi a weak one, and it is mechanical.
 
-**Rankings TEST 90 pins the resulting ladder.** It is boss-conditional and asserted only on the two
+**Rankings RP29 pins the resulting ladder.** It is boss-conditional and asserted only on the two
 element-neutral bosses, because elemental scoring legitimately reorders the lower rungs.
 
 ## Third-slot ordering on the Vivian track
@@ -70,11 +70,11 @@ Playtested, best first:
 
 > Miyabi, Alice, Promeia, Yanagi, Jane, Aria, Piper
 
-**Pinned by rankings TEST 93**, on the same two bosses. Swapping Velina for Vivian reorders the
+**Pinned by rankings RP31**, on the same two bosses. Swapping Velina for Vivian reorders the
 track substantially, and the two big movers are the reason the second ladder exists at all:
 
 * **Miyabi goes from second-from-bottom to first.** Velina is wind and Miyabi is frost, whose
-  vortex tier is 0.8 — she wastes a wind enabler, which is the anti-pattern TEST 62 charges for.
+  vortex tier is 0.8 — she wastes a wind enabler, which is the anti-pattern RS15 charges for.
   Vivian is ether, so the pair makes **disorders** instead, and disorder damage reads proc damage
   rather than Proficiency. That is the one channel Miyabi's crit-driven procs dominate `[AP-02]`.
   She is the only carry on the roster who prefers the Vivian seat: **+78.0**, where everyone else

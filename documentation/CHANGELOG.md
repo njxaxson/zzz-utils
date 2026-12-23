@@ -3,6 +3,11 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**Tests split into suites; release check added**, 2026-12-23.
+
+* Ranking and mechanics tests live in `tests/` with per-suite IDs (`-RP03`, `--suite`); the cohesion file is now ranking tests.
+* `node release-check.mjs` checks data drift and calibration freshness before a release ([verification loop](tooling/verification-loop.md)).
+
 **Pseudorupture: Hunter bars attack and armorer by defense; Trigger shreds 2.5**, 2026-12-17.
 
 * A −1.5 archetype is barred below 44% defense bypass, then ramps from −1 to neutral at 66%; spent shred and PEN earn no L4 [SHILL-06].
@@ -51,8 +56,3 @@ low attack stat caps her aftershock.
 
 * `mechanics.shill` is a −2…+2 rating object priced by one factor [SHILL-01] [SHILL-02]; on-archetype beats on-weakness [ELEM-01] [SHILL-03]; per-archetype calibration targets [CAL-05].
 * `scaling.dominant` clash [SCAL-09]; L2 tier credit per role [PIPE-07] [PIPE-08]. New [boss walk guide](tooling/boss-walk.md) [WALK-01].
-
-**3.4 first half live; Maim priced as burst; one-way calibration pooling**, 2026-11-22.
-
-* Sunbringer and Robin available; Sunbringer gains scar and greed [BURST-02]; Maim is burst [ARM-07]; armorer keeps attack's factor without feeding its anchor [CAL-04].
-* Rupture no-fuss credit [COMP-05]; AoD conjunctive bonus trimmed [AOD-01]; wind-vortex exemption [ELEM-02].

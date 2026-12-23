@@ -101,7 +101,7 @@ allocation path:
 equally good, on the **calibrated** scale.
 
 **The governing case: Norma against Dialyn beside Starlight Billy/Lucia on Thrall & Sobek**
-(rankings TEST 61, bucketing TEST 8). Owner ruling: the two stunners are interchangeable for
+(rankings RP22, bucketing TEST 8). Owner ruling: the two stunners are interchangeable for
 Starlight Billy, a sidegrade rather than a ranking, so the gap between
 `Norma / Starlight Billy / Lucia` and `Dialyn / Starlight Billy / Lucia` (about 1.9%) **has to
 fall inside one band**; the ratio rounds up to **0.02**. The floor of 5 stops a low-scoring
@@ -109,7 +109,7 @@ matchup from getting a hair-thin band. The second case, Dialyn/YSG/Sunna against
 on Thrall, needs only about 0.011.
 
 Since allocations are ordered by total [BUCK-03], the band only labels ranks and breaks exact
-ties. Tests that assert "more than one band apart" (rankings TESTs 90 and 93) depend on it.
+ties. Tests that assert "more than one band apart" (rankings RP29 and RP31) depend on it.
 **If this ever needs re-tuning, re-check both pairs above** — bucketing TEST 5 asserts the shape
 of the band, not these cases.
 

@@ -45,9 +45,10 @@ A rung spanning tiers is a dashed frame with a box per tier. Symbols are never r
   "ladder": "(Phoenix > Aria > Promeia) > (Alice > Burnice) > (Jane Doe > Grace > Yanagi) >> Piper" }
 ```
 
-* **`refs`:** agents who open the ladder without being on it. Only for a ladder about a specific
-  team they form (Velina/Remielle, Miyabi/Yuzuha); never for agents the slot merely sits beside, or
-  a general category (Attack stunners).
+* **`refs`:** agents who open this ladder first. Either an agent not on it, for a ladder about a
+  specific team they form (Velina/Remielle, Miyabi/Yuzuha), never one the slot merely sits beside
+  or a general category (Attack stunners); or an agent on it, to make it their default (Ye Shunguang
+  on Physical DPS).
 * **Ladder order** (tabs, phone list): ladders naming the agent in `refs`, then ladders the agent
   is on, file order within each; the first is the default. Should two ladders ever share `refs`
   agents who each need a different one first, add a top-level `"defaults": { "Agent": "ladder-id" }`
@@ -65,5 +66,4 @@ A rung spanning tiers is a dashed frame with a box per tier. Symbols are never r
   emptied group drops out. `?preview=true` and a future `?release=` draw previews in place.
 * **A past `?release=`** (before `tier-notes.json`'s `release`) shows no tray and no Ladders list.
 * **Console warnings**, the only check (no UI tests): a parse failure, an unknown name in a ladder
-  or `refs`, an agent twice in one ladder, an agent both on a ladder and in its `refs`, a duplicate
-  `id`, an agent on the grid with no ladder.
+  or `refs`, an agent twice in one ladder, a duplicate `id`, an agent on the grid with no ladder.

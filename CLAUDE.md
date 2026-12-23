@@ -40,23 +40,27 @@ enforces these rules, and an edit hook runs it on every doc you touch:
 | `app/public/data/bosses.json` | Boss data |
 | `lib/calibration.js` · `app/public/lib/common/calibration.js` | Archetype calibration transform (node / browser copies) |
 | `app/public/data/calibration.json` | Generated per-archetype anchors — regenerate, don't hand-edit |
-| `*.js` / `*.mjs` at repo root | CLI scripts (`matchups.js`, `compositions.js`, `test-mechanics.mjs`, `test-rankings.mjs`, …) |
+| `*.js` / `*.mjs` at repo root | CLI scripts (`matchups.js`, `compositions.js`, `test-mechanics.mjs`, `test-rankings.mjs` and their suites in `tests/`, …) |
 | `documentation/` | Everything else |
 
 ## Verification loop
 
-After any change to `team-scorer.js`, `pull-engine.js`, or the data files, run **all six**:
+After any change to `team-scorer.js`, `pull-engine.js`, or the data files, regenerate calibration, then run **all four** suites and certify:
 
 ```bash
-node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-plan.mjs && node test-bucketing.mjs && node test-cohesion.mjs
+node generate-calibration.mjs && node generate-calibration.mjs --preview
+node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-bucketing.mjs
+node calibration-check.mjs
 ```
 
 After any change under `documentation/`, `node documentation/doc-lint.mjs` must exit 0.
 
-`test-mechanics.mjs` and `test-rankings.mjs` are the most important ones: mechanics tests pin isolated engine rules independent of roster content;
-ranking tests pin score floors/orderings/ladders for real units and are the ones that need new
-entries when a unit or boss ships. `test-plan.mjs` covers the Deadly Assault custom plan (pins,
-fixed teams, share links), which mostly lives outside the core engine scope; `test-bucketing.mjs` covers allocation optimization across multiple bosses. `test-cohesion.mjs` verifies fit-for-purpose checks. 
+`test-mechanics.mjs` and `test-rankings.mjs` are the most important ones. A **ranking** test checks the
+relative strength of teams or units; a test that checks whether a specific rule or part of a kit
+fired is a **mechanics** test. Their suites are in `tests/`, and `-RP03` or `--suite partners` runs
+part of one. `test-bucketing.mjs` covers allocation across multiple bosses. `test-plan.mjs` covers
+the custom plan selection flow; run it only when that flow changes. Where a new test goes:
+[verification loop](documentation/tooling/verification-loop.md#test-conventions).
 
 
 ### How to REPORT a suite run
@@ -67,7 +71,7 @@ map has entries — the exit code only means *the failures are the ones we alrea
 
 State both halves, every time, in this order:
 
-> No new failures. 2 known red still pending (TESTs 9, 90).
+> No new failures. 2 known red still pending (RP07, RP29).
 
 If the maps are genuinely empty, say so explicitly — "no failures, `KNOWN_RED` is empty" — so the
 two cases never read the same. And if a run is clean *and* a map entry went stale, that is a
@@ -78,13 +82,8 @@ Those exit 0 only when the failing set is *exactly* their map, and exit 1 both w
 unexpected fails and when a listed test starts passing. Either way: **check the exit code, not
 the word "failed".** All three maps are currently empty.
 
-**Then regenerate and re-certify calibration.** The suites all assert against raw scores, so a
-stale `calibration.json` fails silently and only shows up as wrong-looking ladders:
-
-```bash
-node generate-calibration.mjs        # rewrites app/public/data/calibration.json (add -p for preview)
-node calibration-check.mjs           # must report 0 within-archetype rank inversions
-```
+**Calibration is regenerated before the tests,** because the ranking helpers compare calibrated
+scores, and `calibration-check.mjs` must report 0 within-archetype rank inversions.
 
 `node generate-calibration.mjs --check` exits 1 when the committed file is stale, so it is the
 cheap guard if you only want to know *whether* regeneration is needed.

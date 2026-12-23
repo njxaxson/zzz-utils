@@ -68,7 +68,7 @@ percentage simply bit a bigger L3 on Aberrant.
 
 * *Exempting the flat base as well:* a catastrophic team keeps all 175 base points and roughly
   1,700 teams become newly viable. The engine must retain the ability to crush bad compositions.
-* *Exempting L3 for everyone:* breaks a rankings TEST 82 rung. The weight-2 version leaves the
+* *Exempting L3 for everyone:* breaks a rankings RP27 rung. The weight-2 version leaves the
   Miyabi ladder untouched, because `disorders: 3` is severe in both views.
 
 Structural charges (no reaction, wasted vortex) count as **severe**: they are failures, not
@@ -143,7 +143,7 @@ treatment.
 with `GATING_NEED_FLOOR` = 0.93. Meeting the need costs nothing; Lucia's 1 of 2 costs half; none
 costs the whole 7%. `interrupt-resistance` is latent: Banyue supplies his own. 0.93 places
 Dialyn/YSG/Astra (0 of 2) between Ju Fufu/YSG/Sunna and YSG/Astra/Sunna on Nightmare, the owner's
-ladder (rankings TEST 4).
+ladder (rankings RP02).
 
 **Rejected — do not re-open.**
 

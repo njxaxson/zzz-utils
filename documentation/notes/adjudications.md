@@ -70,12 +70,12 @@ on Qingyi's side, and a stunless team's freed slot is already priced elsewhere.
 
 Forcing the full ladder on every boss was proved impossible with any uniform lever. Ruling: the
 ladder is definitive on Butcher and Marionettes and may switch on Girtablullu and Neutral, "as
-long as [the top two] are the top 2 in all cases". So TEST 82 asserts the full ladder on the
+long as [the top two] are the top 2 in all cases". So RP27 asserts the full ladder on the
 favourable bosses and the top two across every boss.
 
 ### Miyabi/Astra/Yuzuha on Bringer is at least Good; a variant match beats a plain one
 
-* The team is "at the very least Good" (rankings TEST 96).
+* The team is "at the very least Good" (rankings RU09).
 * A full variant match (frost on `ice:frost`) pays more than a plain element match, because it's
   "deep Miyabi shill": a flat L3 premium on top of the plain match ([WEAK-01]).
 * Nangong/Miyabi/Yuzuha at 650 on Butcher is a legitimate ceiling. Leave it alone.
@@ -116,7 +116,7 @@ shut the gap on the rosters that need it open. **Do not re-propose either.**
 Owner: Sunbringer "is stacked with huge damage bonuses… There is no way Claret can compete with
 that." On Kusarikku: Roxy/Sunbringer/Robin > Claret/Sunbringer/Robin > Roxy/Claret/Sunbringer,
 even with Kusarikku favouring Claret. The ruling covers fire-weak bosses and Neutral. On
-electric-weak bosses, a Claret-led double-armorer team may still win (rankings TEST 103;
+electric-weak bosses, a Claret-led double-armorer team may still win (rankings RU11;
 [ARM-04..06]).
 
 **Rejected:** weighting stunners above armorers as Gash builders ("definitively incorrect"). An
@@ -142,12 +142,12 @@ in Good, under on-element Pyrois (Great) and Aria (Excellent).
 ### Hugo in a vacuum loses to Miyabi; a Hugo team carried by an on-weakness sub-DPS may not
 
 **Complaint:** Norma/Roxy/Hugo beats Miyabi's best team on Infernal Revenant, which breaks the rule
-that every ice DPS except Ellen beats Hugo (rankings TEST 101).
+that every ice DPS except Ellen beats Hugo (rankings RC05).
 
 **Ruling (owner):** a Hugo team
 with an on-weakness sub-DPS beside him is not Hugo himself competing. On Revenant, Roxy (wind) is
 on-weakness, and Norma is a high-tier sub-DPS too. Any such team may beat Miyabi. The principle that
-holds is narrower: Hugo in a vacuum loses to Miyabi. TEST 101 excludes those teams from Hugo's best
+holds is narrower: Hugo in a vacuum loses to Miyabi. RC05 excludes those teams from Hugo's best
 on every boss.
 
 ### No Miyabi team is Excellent on Infernal Revenant
@@ -157,7 +157,7 @@ became a −1 rating there [SHILL-02].
 
 **Ruling (owner):** that is the correct result, and the old Excellent was "always a bit of
 a bug". NMY in Great is within expectation, and no Miyabi team should be Excellent there. It is still
-the best anomaly team by a clear margin. Pinned by rankings TEST 100 (a).
+the best anomaly team by a clear margin. Pinned by rankings RB14 (a).
 
 ### 3.3 second-banner tier moves
 
@@ -221,7 +221,7 @@ resizing a payment is different from deciding it isn't owed. **Do not widen `RAN
 
 The vortex physics (tier × Proficiency × proc rate × proc-damage buff) were **not re-litigated**,
 only the scalar. 12 is the lowest value that keeps ice beating frost on Scorched Horizon by more
-than one rank band (rankings TESTs 34/44). It inverts at 9. See [VTX-04] and [VTX-05].
+than one rank band (rankings RB03/RB11). It inverts at 9. See [VTX-04] and [VTX-05].
 
 ### The L4 soft cap is gone; the supportless rule is a structure factor
 
@@ -234,7 +234,7 @@ and a cap scoped to supportless teams (wrong mechanism, not wrong scope). See [P
 
 ### Phoenix tops the anomaly ladder, by an ordering rather than a magnitude
 
-TEST 90 asserts Phoenix > Aria > Promeia > Alice > Burnice > Jane Doe > Yanagi > Piper > Miyabi
+RP29 asserts Phoenix > Aria > Promeia > Alice > Burnice > Jane Doe > Yanagi > Piper > Miyabi
 > Vivian behind Remielle + Velina, with Grace on a boss-conditional rung. Phoenix's margin is
 deliberately thin (inside one rank band). Her beta magnitude is unknown, so only the order is
 claimed. Alice over Burnice is a strict ordering, no longer a tossup band.

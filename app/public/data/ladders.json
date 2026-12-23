@@ -20,7 +20,7 @@
     { "id": "dps-physical", "tab": "Physical DPS", "desc": "Relative strength against a physical-weak boss.",  "refs": ["Ye Shunguang"], "ladder": "Ye Shunguang > Starlight Billy > [Alice, Nekomata] > Jane Doe > Piper >> Corin > Billy" },
     { "id": "dps-ether",    "tab": "Ether DPS",    "desc": "Relative strength against an ether-weak boss.",    "refs": [], "ladder": "[Yixuan, Aria] > Pyrois >> Zhu Yuan" },
     
-    { "id": "attack-carries",  "tab": "Attack DPS",  "desc": "Relative strength of attack agents.", "refs": [], "ladder": "Ye Shunguang > [Severian, Sigrid] >> Pyrois > [Seed, Cissia, Evelyn] > Nekomata >> [Hugo, Zhu Yuan, Ellen] >> [Anton, Corin, Billy]" },
+    { "id": "attack-carries",  "tab": "Attack DPS",  "desc": "Relative strength of attack agents.", "refs": [], "ladder": "[Ye Shunguang, Severian, Sigrid] >> Pyrois > [Seed, Cissia, Evelyn] > Nekomata >> [Hugo, Zhu Yuan, Ellen] >> [Anton, Corin, Billy]" },
     { "id": "rupture-carries", "tab": "Rupture DPS", "desc": "Relative strength of rupture agents.", "refs": [], "ladder": "(Yixuan ~ Starlight Billy) > ([Hugie, Yidhari] ~ Banyue) >> Komano" },
     { "id": "armorer-carries", "tab": "Armorer DPS", "desc": "Relative strength of armorer agents.", "refs": [], "ladder": "Sunbringer > Claret" },
 

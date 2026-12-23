@@ -45,7 +45,7 @@ nobody and every supplier's bonus scales down proportionally. Dialyn earns about
 hypothetical `4`, against 28.8 from a `3`.
 
 That is fraction-of-need semantics working as designed, not the old cliff, and it stays a bonus
-in every case. Mechanics TEST 14 pins it.
+in every case. Mechanics MU06 pins it.
 
 ## The two calibration dials
 
@@ -98,7 +98,7 @@ wrong at once:
    from Ju Fufu, purely because the fabricated floor of 1 happened to match Ju Fufu's
    `utility.ultimates: 1` exactly.
 
-Mechanics TEST 9 pins the rule directly.
+Mechanics MU01 pins the rule directly.
 
 ## A trap to avoid
 
@@ -113,7 +113,7 @@ an allocation the wrong way. The cap is gone, so that second effect no longer ap
 *Annotated* ultimate scaling is the literal `mechanics.scaling.ultimates` value in `units.json`
 — YSG (3), Yixuan (2), Miyabi (1), and nobody else. The effective-scaling lookup now returns
 exactly that value, or nothing at all. The two used to differ, and conflating them was an active
-defect. They are the same number now, and mechanics TEST 9 keeps them that way.
+defect. They are the same number now, and mechanics MU01 keeps them that way.
 
 ## Code notes
 
@@ -145,7 +145,7 @@ one normal one, but Dialyn supplies a single ultimate. A possibly-conditional `u
 overrides `ultimate:weak`, which is how Pyrois's wind condition lifts it.
 
 Do not set it to 0: Dialyn's `replaces: {chains: ultimates}` replace-cost (separate, deliberate
-Dialyn modelling) would then leave a weak-ultimate carry *worse off* beside her. Mechanics TEST 12
+Dialyn modelling) would then leave a weak-ultimate carry *worse off* beside her. Mechanics MU04
 pins the fraction with synthetic clones.
 
 ### [ULT-03] A greedy ultimate-scaler doubles the value of a free ultimate
@@ -161,4 +161,4 @@ ultimates but is not greedy, so she is untouched. No legal team pairs Miyabi wit
 so in practice it reaches Yixuan only.
 
 2 rather than 1.5: at 1.5 Ju Fufu falls behind Roxy beside Yixuan. At 2, Dialyn leads Norma and Ju
-Fufu leads Roxy on Priest (rankings TEST 107), with [COMP-04] in place.
+Fufu leads Roxy on Priest (rankings RP35), with [COMP-04] in place.

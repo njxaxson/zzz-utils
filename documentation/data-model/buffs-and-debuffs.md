@@ -163,7 +163,7 @@ instead of 1.75×.
 
 Owner rulings: Ju Fufu beats Koleda for Evelyn on Pompey and the neutral boss. Koleda > Trigger for
 Evelyn holds on Pompey, where Trigger is resisted, and may flip on the neutral boss. Pinned by
-mechanics TEST 59 and rankings TEST 7.
+mechanics MU07 and rankings RP05.
 
 ### [BUFF-11] A chain buff reaches a sub-DPS stunner at the sub-DPS share
 
@@ -174,7 +174,7 @@ Norma's `damage.chain: 3` made Koleda pay more into her than into any carry, and
 
 Owner: Koleda + Norma squeezes extra damage out of Norma, but not 35 points of it. Rejected: zero,
 because it erases a real interaction to fix someone else's ranking. `MULT.CHAINS_BUFF` is settled
-separately (see [known pitfalls](../notes/known-pitfalls.md)). Pinned by mechanics TEST 48.
+separately (see [known pitfalls](../notes/known-pitfalls.md)). Pinned by mechanics MF07.
 
 ### [BUFF-04] BUFF_IMPACT is one table, sourced from MULT
 
@@ -232,7 +232,7 @@ is **kept out of** `MULT.BUILDUP_BUFF`, which is shared with `BUFF_IMPACT` (`[BU
 in made a whiffed buildup buff twice as expensive.
 
 **Lumen never receives a buildup buff.** Remielle fills no gauge and procs nothing, though
-anomaly-*tagged*. Same ruling as `[LUM-02]`. Pinned by mechanics TEST 31.
+anomaly-*tagged*. Same ruling as `[LUM-02]`. Pinned by mechanics MD08.
 
 **Buildup does NOT scale by the consumer's damage** — settled, do not re-open. `atk` *is*
 damage-scaled, so the asymmetry looks like an oversight and is not. Owner: buildup defines proc
@@ -270,10 +270,10 @@ the pull engine would read his wind case as a team need and push Roxy or Velina.
 supplies it. The self term lands in the owner's incoming L4 total, before codependency, diametric
 and the boss-element modifier, so it scales exactly as Roxy's damage buff.
 
-Roxy over Norma on wind-weak bosses holds (rankings TEST 95); Roxy comparable to Norma on neutral
+Roxy over Norma on wind-weak bosses holds (rankings RP32); Roxy comparable to Norma on neutral
 does not, and by owner decision that is not tracked.
 
-Pinned by mechanics TEST 36 (Roxy's damage buff +3 pays Severian exactly what his self term does)
+Pinned by mechanics MP07 (Roxy's damage buff +3 pays Severian exactly what his self term does)
 and recommendations TEST 47 (pull-engine half).
 
 ### [BUFF-10] Anomaly crit is a property of anomaly damage, not a proc-damage buff
@@ -296,7 +296,7 @@ families go through `parseAnomalyBuffKey`, which owns the bare-key trap of `[BUF
   charged. A wind teammate counts when the team keeps a covered proc standing — the Jane/Velina
   synergy.
 
-On Girtablullu Jane's crit reaches only Velina, and she sits 0.4 above Yanagi in rankings TEST 90
+On Girtablullu Jane's crit reaches only Velina, and she sits 0.4 above Yanagi in rankings RP29
 — that rung is fragile.
 
 Rejected: a `buffs.luminize` key, because it would render as a Luminize buff the kit lacks and pose
@@ -309,7 +309,7 @@ place of a disorder. The `[BUFF-07]` payment gate already knows that; this makes
 a disorder buff landing on nobody beside Velina is charged.
 
 **Lumen is excluded the same way.** Remielle procs nothing (`[LUM-02]`); her `anomaly` tag would
-otherwise read relevance 1 and hold up `Kafka/Remielle/Velina`. Pinned by mechanics TEST 56.
+otherwise read relevance 1 and hold up `Kafka/Remielle/Velina`. Pinned by mechanics MD10.
 
 The check reads the **native** `wind` tag, not `getElement`, because a lumen unit reports its morph
 target as its element during morph scoring.
@@ -320,8 +320,8 @@ still happens under a vortex (owner ruling). A consumer declaring `damage.polari
 
 It only bites where cohesion charges a whiff — a supplier with `scaling.buffs`: Kafka, and Yanagi
 at 1 (`[COH-05]`). Kafka/Velina/Yuzuha still leads Kafka/Vivian/Yuzuha on wind-favourable and
-neutral bosses via the vortex payout; on the disorder-weak Butcher the Vivian line leads. The
-cohesion fixture `kafka-disorder-buff-whiffs-beside-velina` pins that margin.
+neutral bosses via the vortex payout; on the disorder-weak Butcher the Vivian line leads. Rankings
+RP41 pins that margin.
 
 ### [BUFF-13] Ultimate-damage buff (`buffs.ultimates`), priced by frequency and role
 
@@ -343,14 +343,14 @@ supply. Do not reintroduce a `rupture` synergy tag on Ju Fufu; these buffs repla
   with a declared `stats.atk` or basic damage (Lucia, Robin, Soukaku, Sunna, Yuzuha, Zhao) · 0
   otherwise. The same share is its cohesion relevance.
 * **`MULT.ULTIMATES_BUFF` = 1**. Ju Fufu's weight is 4 (+65% at P6). The binding ladder is rankings
-  TEST 4 on Nightmare: Ju Fufu/YSG/Sunna under YSG/Astra/Sunna, Ju Fufu/YSG/Zhao under
+  RP02 on Nightmare: Ju Fufu/YSG/Sunna under YSG/Astra/Sunna, Ju Fufu/YSG/Zhao under
   YSG/Zhao/Astra, with [PIPE-05](../engine/layers.md#pipe-05-a-stunner-beside-a-stunless-carry-holds-a-second-supports-slot)
   in place. At 1.5 Ju Fufu/YSG/Zhao ties YSG/Zhao/Astra.
-* **Owner ruling:** TEST 3 does not compare Dialyn with Ju Fufu on SAnby/Orphie (too little
+* **Owner ruling:** RP01 does not compare Dialyn with Ju Fufu on SAnby/Orphie (too little
   playtest data); only Trigger above Ju Fufu is pinned.
 
 Like `chains`, it has no `BUFF_IMPACT` entry, so cohesion prices it at `IMPACT_UNIT`. Pinned by
-mechanics TEST 59; rankings TEST 105 (YSG position across YSG bosses) and TESTs 107–110 (rupture
+mechanics MU07; rankings RP34 (YSG position across YSG bosses) and RP35, RP36, RP37, RP38 (rupture
 ladders). Roxy beside rupture is working as intended.
 
 ### [BUFF-14] A weight-1 damage tag is a third of a recipient
@@ -364,8 +364,8 @@ under `FLAGSHIP_LAND_THRESHOLD`, so it does not count as landed (owner: Trigger/
 the OK band on UCC is where it belongs). A token `aftershock: true` (Ju Fufu) barely lifts SAnby's
 utilization. `abloom` has its own branch (any abloom damage is a full recipient).
 
-Rankings TEST 3 (Dialyn over Ju Fufu on SAnby/Orphie, UCC) holds by 0.6. Pinned by mechanics TEST
-56 (d).
+Rankings RP01 (Dialyn over Ju Fufu on SAnby/Orphie, UCC) holds by 0.6. Pinned by mechanics 
+MD10 (d).
 
 ### [BUFF-15] A stun multiplier is priced by its percentage, not its weight
 
@@ -383,7 +383,7 @@ only ranks a supplier's own offerings against each other.
 `MULT.ATK_BUFF` is **1.4**. Flat ATK multiplies everything a carry does: +1000–1200 on a typical
 carry (around 3,400 ATK) is roughly +35% damage. At half this price a weight-3 ATK buff earned less
 than a +20% general damage buff and half a +30–35% crit damage buff, inverting the real order.
-Rejected: 2.1, because it broke rankings TESTs 18, 74 and 95.
+Rejected: 2.1, because it broke rankings RP12, MP15 and 95.
 
 **Open: crit damage looks overpriced.** Per weight, crit damage pays 0.7 × relevance 2 = 1.4 into
 an attacker, against 1.5 for general damage. But +30% crit damage at around 70–75% crit rate and
@@ -396,8 +396,8 @@ Owner ruling: on a stunless team (Ye Shunguang) stuns rarely happen; the stunner
 buffs and ultimate provision, and the carry has the stun multiplier anyway. Natural chains follow a
 stun, so a chain-damage buff (`buffs.chains`: Ju Fufu, Koleda) lands on less.
 `STUNLESS_CHAIN_BUFF_SHARE` is **0.7**, the smallest share that keeps the Nightmare ladder
-(rankings TEST 4: Dialyn/YSG/Zhao > … > Ju Fufu/YSG/Sunna > Dialyn/YSG/Astra) while Ju
-Fufu/YSG/Sunna stays under YSG/Zhao/Sunna on every YSG boss (TEST 105).
+(rankings RP02: Dialyn/YSG/Zhao > … > Ju Fufu/YSG/Sunna > Dialyn/YSG/Astra) while Ju
+Fufu/YSG/Sunna stays under YSG/Zhao/Sunna on every YSG boss (RP34).
 
 Provisioned chains (Astra's ultimate, Norma's quick-assist upgrade) are independent of stun and
 not cut. A stunner on a stunless team (Dialyn for ultimates, Ju Fufu for ultimate buffs, Trigger
@@ -412,11 +412,10 @@ chains. `scaling.chains` declares that centrality (owner ruling), so the buff is
 Sigrid keep the full buff; Severian, Soldier 11 and Hugo get 0.7. `MULT.CHAINS_BUFF` stays at 10.
 
 **Rejected: a flat cut** to `CHAINS_BUFF`, because it fixes Severian (where Ju Fufu's buff
-outpaid Norma's two whole free chains) but breaks Ju Fufu beside Evelyn (rankings TEST 7, the
-cohesion fixture), the chain-centric carry her P6 is meant to revive.
+outpaid Norma's two whole free chains) but breaks Ju Fufu beside Evelyn (rankings RP05), the chain-centric carry her P6 is meant to revive.
 
 **Why 0.7 at the bottom.** It is the highest base that still drops Ju Fufu to a minority of
-Severian's and Soldier 11's matchups while rankings TESTs 4 and 71 hold. Mechanics TEST 27 pins
+Severian's and Soldier 11's matchups while rankings RP02 and RP23 hold. Mechanics MF05 pins
 magnitude × centrality.
 
 ### [BUFF-19] Trigger's kit is modeled with two stand-ins: an always-on damage buff and `damage.basic: 2.5`

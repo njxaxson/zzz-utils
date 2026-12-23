@@ -105,7 +105,7 @@ The payout uses the tier compressed at the square root, anchored at 2. See `[VTX
 The cohesion charge asks whether a carry's *own* element makes vortex worth building around — a
 property of the carry, not the diluted pool. Point it at the pooled value and Miyabi in
 `Nangong/Miyabi/Velina` reads 1.4, clears `VORTEX_PRIMARY_MIN`, and the charge silently stops
-firing (about +70 to the team it exists to punish). Mechanics TEST 28 pins both halves.
+firing (about +70 to the team it exists to punish). Mechanics MD06 pins both halves.
 
 **Neither AP nor compression touches the stored tier either.** Compressing it would lift frost to
 1.26 and clear the threshold; folding AP in would let a high-AP agent clear it on a bad element.
@@ -208,7 +208,7 @@ proc-damage channel — for a buff covering **her** procs (the bare `anomaly` ke
 
 **Below `VORTEX_PRIMARY_MIN` the neutral reading is dropped**: the wind agent reads what the pool
 is worth (frost's 0.8 beside Miyabi alone), because her cyclones really produce nothing. Otherwise
-`Miyabi/Velina/Yuzuha`, the worst pairing in the game, is over-rewarded. Pinned by TEST 62.
+`Miyabi/Velina/Yuzuha`, the worst pairing in the game, is over-rewarded. Pinned by RS15.
 
 **Nothing here writes back to the stored tier** (`[VTX-02]`, `[VTX-03]`).
 
@@ -228,7 +228,7 @@ vortex or disorder, and a mono-element pair makes no disorder **by construction*
 
 **`ABLOOM_BONUS` is capped by the Miyabi ladder, not by principle.** The anchored value would be
 7.5; it sits at **4** because at 4.2 Vivian's `abloom: 3` lifts `Miyabi/Remielle/Vivian` past
-`Nangong/Miyabi/Yuzuha` (a rung TESTs 79/82 pin, holding by 0.3). Rejected: scaling abloom by proc
+`Nangong/Miyabi/Yuzuha` (a rung RP24/RP27 pin, holding by 0.3). Rejected: scaling abloom by proc
 rate too, because it breaks the same rungs plus `yanagi-over-burnice-yuzuha-third`.
 
 Weights encode magnitude **times** frequency (owner): Promeia, Phoenix and Vivian at 3, Aria at 2,
@@ -242,4 +242,4 @@ team buffs.disorders)`, with the owner's own buff at the self share — the same
 
 Why: paid only as flat pair payments (`[BUFF-07]`), a team built to stack disorder damage could not
 out-earn a mixed vortex team (owner: `Kafka/Vivian/Yuzuha` must beat `Kafka/Velina/Yuzuha` on a
-neutral boss). Velina keeps the wind-weak bosses. Pinned by mechanics TEST 56.
+neutral boss). Velina keeps the wind-weak bosses. Pinned by mechanics MD10.

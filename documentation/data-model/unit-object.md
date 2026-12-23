@@ -94,9 +94,9 @@ Kafka/Vivian/Yuzuha on Sanguine Sweeper, Aria/Remielle/Velina on Discordant Solo
 favored schedule [SHILL-05] does the rest.
 
 **35 is the floor.** At 32, AoD falls more than 1.5 bands under Miyabi on Butcher and Marionettes,
-both equal-footing bosses (rankings TEST 94 b).
+both equal-footing bosses (rankings RC03 b).
 
-Rankings TEST 94 guards the sizing from both sides, per boss, against three references defined by
+Rankings RC03 guards the sizing from both sides, per boss, against three references defined by
 who is on the team (owner ruling):
 
 * **Alice** (best team with Alice, no Remielle, no Miyabi): on every boss where both are viable,
@@ -109,7 +109,7 @@ who is on the team (owner ruling):
 
 Per-boss, not a median: matchup swings single bosses by 15 bands either way, and no single value
 could satisfy median bounds once the Remielle and Miyabi lines sat under a band apart. The
-synthetic neutral boss is excluded because it is not a fight. Mechanics TEST 32 pins the *gating*
+synthetic neutral boss is excluded because it is not a fight. Mechanics MF06 pins the *gating*
 and deliberately knows nothing about the amount.
 
 ### The other two

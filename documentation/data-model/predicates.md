@@ -86,7 +86,7 @@ Waives the team-scoped under-activation charge. Right to charge Remielle, whose 
 looks at it. Otherwise the unmet buff becomes her largest offering, misses, and craters buff
 utilisation — costing L2 tier and rank *and* the teamwork multiplier.
 
-Per-buff, not per-unit. Pinned by mechanics TEST 29, which also asserts a unit without the flag
+Per-buff, not per-unit. Pinned by mechanics MP04, which also asserts a unit without the flag
 still takes the full charge.
 
 ### [PRED-03] `hasRole`, one shared evaluator, and the no-team defaults
@@ -140,7 +140,7 @@ Cissia *produces* `support`/`subdps`, *consumes* `attack:electric`, and is never
 predicate reading `anomaly:<element>` would break Soukaku's answer. If that day comes: **refuse the
 data, do not add a third pass.**
 
-Pinned by mechanics TEST 30, on whether she appears in the team's disorders, not on a score.
+Pinned by mechanics MD07, on whether she appears in the team's disorders, not on a score.
 
 ### [PRED-04] `minRank` and `othersReact`
 
@@ -157,7 +157,7 @@ to a wind-tagged unit. Revisit if a non-wind unit ships with `utility["anomaly:w
 
 Neither key moves a score: only `scaling.codependent` uses them, and the scorer never resolves
 that ([CODEP-04](../recommendations/codependency-gating.md#codep-04-a-codependent-value-is-a-priority-ceiling)).
-Pinned by mechanics TEST 53.
+Pinned by mechanics MP09.
 
 ### [PRED-05] `tag` — the recipient's native class, not its effective role
 
@@ -166,4 +166,4 @@ Pinned by mechanics TEST 53.
 
 Robin's Additional Ability (3.4) gives +800 ATK to "[Stun] Characters", meaning the native class:
 Caesar must not receive it, Nangong must. `{ "tag": "stun" }` checks the consumer's `tags`. Like
-`role`, it is false with no consumer. Pinned by mechanics TEST 55.
+`role`, it is false with no consumer. Pinned by mechanics MP10.

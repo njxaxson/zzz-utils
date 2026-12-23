@@ -27,21 +27,21 @@ That is about the same as general damage (`MULT.DMG_BUFF` **1.5**) and flat ATK 
 
 Crit damage is the main buff of Ju Fufu (`cd: 5`, 7.0 into an attacker), Roxy, Cissia, Lucia,
 Seed and Astra. An overprice inflates them against general-damage and ATK suppliers. That may be
-behind some razor margins, for example Ju Fufu beside YSG in rankings TEST 4.
+behind some razor margins, for example Ju Fufu beside YSG in rankings RP02.
 
 ## Measured, not applied
 
 Tried with `CD_BUFF` 0.25 (about the formula estimate) and the
 [PIPE-05] factor at 0.969:
 
-* It opened the then-closed TEST 4 window and passed the Thrall band check (then bucketing TEST 5, now rankings TEST 106).
-* It broke rankings **TEST 95**: Roxy/Severian/Sunna 436.5 vs Norma/Severian/Sunna 438.3 on
+* It opened the then-closed RP02 window and passed the Thrall band check (then bucketing TEST 5, now rankings RB15).
+* It broke rankings **RP32**: Roxy/Severian/Sunna 436.5 vs Norma/Severian/Sunna 438.3 on
   Thrall. The owner holds that Roxy should still win there, because she is a strong sub-DPS and a
   wind-weak boss amplifies her own damage. So a crit-damage reprice must come with whatever credits
   Roxy's sub-DPS damage on a wind-weak boss. Today she is priced only as a stunner, and her own
   damage reaches the score through her tier alone.
 
-TEST 4 was later fixed without it, by re-sizing [PIPE-05] to 0.959.
+RP02 was later fixed without it, by re-sizing [PIPE-05] to 0.959.
 
 ## Diagnosis
 

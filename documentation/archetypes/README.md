@@ -125,8 +125,8 @@ element: beside Nangong she is on-element on every ether-weak boss.
 
 **A pseudo-DPS is never the carry in the team element factor.** Nangong moves it by a quarter
 rate, a native sub-DPS by half, the carry by the full rate, in any team order [ELEM-01]. Pinned by
-mechanics TEST 57.
+mechanics MF08.
 
 **No cut for a second on-element DPS** (owner ruling). Do not discount each on-element DPS after
 the first: it is an anomaly holdover that hits every archetype and depends on team order. Rankings
-TEST 82 holds Miyabi/Vivian/Nicole and Nangong/Miyabi/Vivian as one rung.
+RP27 holds Miyabi/Vivian/Nicole and Nangong/Miyabi/Vivian as one rung.

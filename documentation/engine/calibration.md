@@ -205,15 +205,15 @@ is then applied to the host's anchor, so pooling stays one-way [CAL-04]. It is a
 but the *reason* they differ is power level. `--check` reports a changed map as stale
 (`targetsDiffer`), as for the pools map [CAL-02].
 
-* **Anomaly: 420.** Phoenix must clear Evelyn on Pompey (rankings TEST 116), which needs about
+* **Anomaly: 420.** Phoenix must clear Evelyn on Pompey (rankings RC08), which needs about
   417; Starlight Billy over Aria on Priest would need at most about 415. The window is empty; owner
   ruling: Aria about 4 ahead of Starlight Billy, in the same band, is acceptable.
 * **Armorer: 405, on attack's anchor.** Lifts Claret to Excellent on UCC and The Defiler
-  (rankings TEST 115); owner ruling: the shortfall below it is "a rounding error on calibration".
+  (rankings RU13); owner ruling: the shortfall below it is "a rounding error on calibration".
 * **Rupture: 394**, with the no-fuss credit [COMP-05]. Yixuan sets rupture's anchor, so cutting
   her raw credit comes straight back through the factor; the target is the lever. The factor must
   stay at or above 0.663 to keep Yixuan Excellent on Butcher, and under 0.666 to keep Banyue under
-  Phoenix on Pompey (rankings TEST 116). 394 gives 0.665.
+  Phoenix on Pompey (rankings RC08). 394 gives 0.665.
 
 **Not done with it:**
 

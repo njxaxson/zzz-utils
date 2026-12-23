@@ -34,7 +34,7 @@ The `ultimate:strong` rungs track the in-game multiplier. Which unit sits on whi
 
 The small step between unannotated and `1` **must not be collapsed**: it is the only thing that
 makes `ultimate:strong: 1` mean anything, and makes Evelyn a slightly better recipient of a free
-ultimate than Ellen. Mechanics TEST 11 pins it.
+ultimate than Ellen. Mechanics MU03 pins it.
 
 ### Frequency
 
@@ -65,7 +65,7 @@ neither should: neither gets anything *beyond* the ultimate's own damage.
 
 `ultimate:weak` marks a weak DPS ultimate, under 2500% effective ([burst weights](burst-weights.md)):
 Pyrois, Orphie. A free ultimate is worth **0.4** of a normal one to such a unit, not zero [ULT-02].
-An `ultimate:strong` overrides it, which is how Pyrois's wind conditional works. Mechanics TEST 12
+An `ultimate:strong` overrides it, which is how Pyrois's wind conditional works. Mechanics MU04
 pins it.
 
 ### Two things not to "fix"

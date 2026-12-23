@@ -79,14 +79,14 @@ out. A narrow dial: one step either way breaks a required ordering.
 
 ### Reduced enemy recovery (i.e. longer stun duration) is worth more to a greedy carry
 
-Gated at greed 2 and above: a greedy carry is the one running out of window. Mechanics TEST 25 pins it on Yixuan (greedy 3, no chains need) beside Dialyn's recovery debuff. Not
+Gated at greed 2 and above: a greedy carry is the one running out of window. Mechanics MS02 pins it on Yixuan (greedy 3, no chains need) beside Dialyn's recovery debuff. Not
 Evelyn: her chains need outranks her greed (see below), so for her the greedy extra is moot.
 
 ### What this does not reach
 
 It fires on two units annotated greedy above 1 — a *window* collision. Two attack carries who
 will not share a team are a **role** collision, charged by `scaling.dominant` (below). Mechanics
-TEST 24 pins the scaling: Sunbringer (2) beside Evelyn (3) costs 2, two greedy-3 carries cost 3.
+MS01 pins the scaling: Sunbringer (2) beside Evelyn (3) costs 2, two greedy-3 carries cost 3.
 
 ## `scaling.dominant` — a carry the team is built around
 
@@ -186,7 +186,7 @@ consumer itself. Supply is the summed abloom quantity; the payment is supply × 
 abloom is paid (owner).
 
 Aria's `stats.ap` (4.5) and Phoenix's (3) are fitted to hold Phoenix > Aria > Promeia beside
-Velina/Remielle (rankings TEST 90); `stats.ap` exists for this kind of fitting.
+Velina/Remielle (rankings RP29); `stats.ap` exists for this kind of fitting.
 
 ### [SCAL-02] needSeverity is convex, and reads the coerced weight
 
@@ -223,11 +223,11 @@ want the same window, so only the stronger counts. `scaling.recovery` is a need 
 itself, so it stays outside the max.
 
 **The greedy extra is 0.67 of the carry's greed** (`GREED_RECOVERY_SHARE`); the full greed
-over-credits greedy-3 carries beside recovery stunners. **Not below 0.58**, which breaks owner-stated ladders: Nangong/Miyabi/Yuzuha as Miyabi's best team (rankings TESTs 79 and
-82; Girtablullu is the tightest), Nangong as Miyabi's best partner (TEST 81), and the two-greedy
-contention case (mechanics TEST 24). 0.67 leaves a margin. The greedy free-ultimate doubling
-[ULT-03] stays at ×2: any cut flips Dialyn under Norma as Yixuan's stunner (rankings TESTs 61 and
-107).
+over-credits greedy-3 carries beside recovery stunners. **Not below 0.58**, which breaks owner-stated ladders: Nangong/Miyabi/Yuzuha as Miyabi's best team (rankings RP24 and
+RP27; Girtablullu is the tightest), Nangong as Miyabi's best partner (RP26), and the two-greedy
+contention case (mechanics MS01). 0.67 leaves a margin. The greedy free-ultimate doubling
+[ULT-03] stays at ×2: any cut flips Dialyn under Norma as Yixuan's stunner (rankings RP22 and
+RP35).
 
 ### [SCAL-04] A need of 1 is an appetite, not a dependency
 
@@ -252,7 +252,7 @@ per-teammate head-count bonus.
 
 `CHAIN_NEED_RATE_BY_WEIGHT` multiplies the need rate for `scaling.chains`: **0.4** at weight 1, **0.7**
 at 2, **1.0** at 3 (owner ruling). A weight-1 chain need ("this feeds me, I don't depend on it")
-should not be paid per point like Sigrid's or Evelyn's 3. Rankings TEST 61 pins Norma leading
+should not be paid per point like Sigrid's or Evelyn's 3. Rankings RP22 pins Norma leading
 Dialyn inside one band beside Starlight Billy/Lucia on Thrall; bucketing TEST 8 pins the routing.
 
 ### [SCAL-08] An attacker whose kit an element's anomaly switches on: a flat kit switch
@@ -273,8 +273,8 @@ carries (Grace's electric), self-counting pseudo-anomaly stunners (Roxy) and the
 Rejected: a rate on supply, because Roxy's `utility["anomaly:wind"]: 1` is only 0.325 of a source.
 40 is fitted with Sigrid's
 `scaling.chains: 2` (players): Roxy edges Norma on wind-weak bosses and ties her elsewhere (rankings
-TEST 113), and Sigrid sits within two bands of Severian on Thrall (TEST 112, owner) and level on
-Revenant (TEST 100).
+RP40), and Sigrid sits within two bands of Severian on Thrall (RC06, owner) and level on
+Revenant (RB14).
 
 **Known gap.** Players also say Ju Fufu is "not so far down" from Norma beside Sigrid; she is still
 about four bands under. Norma's chain credit is deliberately left alone ([SCORE-156]).
@@ -289,7 +289,7 @@ points charge, so it bites the same however strong the pair is.
 
 **Isolated from the rest of the score.** The flag is skipped by every loop that reads `scaling` as
 needs (`declaredNeedLoad`, `ruptureNeedLoad`, and the pull engine's `CODEPENDENT_SKIP_KEYS`).
-Pinned by mechanics TEST 63.
+Pinned by mechanics MS11.
 
 ### [SCAL-10] The attacker need is fed only by a non-dominant attacker
 
@@ -300,4 +300,4 @@ unmet need, since nothing supplies `attacker` ([SCAL-04]).
 **The gate.** Paid only by attack-role teammates that are not `scaling.dominant`. Owner: dominant
 exists to tell Seed who is a suitable partner, so it decides this too, not a named list. Cissia and
 Orphie pay it through their effective roles (pseudo-roles keep `attack`). Two non-dominant partners
-pay twice. Pinned by mechanics TEST 66 and rankings TEST 117.
+pay twice. Pinned by mechanics MS12 and rankings RC09.

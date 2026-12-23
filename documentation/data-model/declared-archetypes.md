@@ -122,7 +122,7 @@ between two supports. Those still have to be emergent, or declared separately th
 first time it is read rather than quietly matching nothing. Negating the element and then naming
 a variant (`rupture:!ice:frost`) is rejected because it can never mean anything. The variant name
 is not checked against a fixed list — variants are whatever `mechanics.elementalVariant` holds —
-so mechanics TEST 43 checks that every variant named in the data is declared by some unit.
+so mechanics MP08 checks that every variant named in the data is declared by some unit.
 
 `archetypeFitDetail` parses every declaration before matching any, so a malformed entry after a
 matching one still throws.

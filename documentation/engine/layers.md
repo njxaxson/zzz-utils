@@ -79,7 +79,7 @@ archetype's *support* slot, not its stunner.
 A `stunless` carry never reaches these: it gets its stun multiplier anyway. **The exemption is
 role-agnostic** (attack, rupture *and* armorer carry lists); anomaly is excluded, having no
 no-stun tier. Ye Shunguang (`attack`) is the only stunless unit, so the rupture and armorer
-halves are latent; mechanics TEST 26 synthesises the rupture case.
+halves are latent; mechanics MS03 synthesises the rupture case.
 
 A lone armorer with two supports is the armorer wheelchair and keeps its own classification; the
 armorer row applies only to two armorers.
@@ -118,7 +118,7 @@ would sit below a supportless one), and the no-support gate (waiving the 0.75 de
 reaches `CONVENTIONAL`: it waives a charge, it does not grant a tier.
 
 Reads **raw** tags and `join`, never effective roles, because `join` legality matches raw tags.
-Seed is the only unit that qualifies; mechanics TEST 34 asserts that, so a future unit with the
+Seed is the only unit that qualifies; mechanics MS04 asserts that, so a future unit with the
 same join shape trips a test rather than quietly moving the corpus.
 
 ## Related
@@ -140,10 +140,10 @@ optimising field time is worth, not what wasting it costs.
 
 Two orderings lean on mechanics beside this bonus, and are priced there, not here: a stunless
 team collects it **by construction**, so its level is dialled by `STUNLESS_SHILL_CREDIT`
-([ARCH-01](../archetypes/README.md#arch-01-stunless-shill-credit-sizing), rankings TEST 106); and
+([ARCH-01](../archetypes/README.md#arch-01-stunless-shill-credit-sizing), rankings RB15); and
 Trigger over Roxy behind Claret on UCC rests on defense shred
 ([ARM-01](../concepts/armorer-laceration-gash-maim.md#arm-01-defense-shred-is-a-full-value-armorer-lever),
-rankings TEST 71).
+rankings RP23).
 
 **Do not widen `RANK_BAND_RATIO` to absorb a gap here.** It governs real allocation for every
 boss ([BUCK-01](../bucketing/deadly-assault.md)).
@@ -159,7 +159,7 @@ fixture's `burnice-over-yanagi-neutral-third` entry.
 team never beats its supported counterpart" (`Nangong/Miyabi/Vivian` against
 `Miyabi/Vivian/Nicole`). 0.75 is the mildest value that fixes it; that team has cohesion exactly
 1.0, so its structure factor *is* its multiplier. Below **0.70** the wasted-vortex anti-pattern
-(rankings TEST 62) breaks.
+(rankings RS15) breaks.
 
 Owner ruling: do not soften the factor to protect one odd composition — `Lighter/Promeia/Burnice`'s
 floor asserts viability, not a number. A SAnby, Seed or Cissia team must not size this constant;
@@ -187,7 +187,7 @@ per-team resolution (Burnice is off-field without Velina, on-field beside her).
 whose damage is stun time. Pyrois (1) does not qualify, and is on-field by default anyway.
 
 Runs after classification and before the no-support gate, so a supportless team still takes the
-harsher 0.75. Only ever demotes, only from CONVENTIONAL. Pinned by mechanics TEST 42 and rankings TEST 97 (the Vesper ordering).
+harsher 0.75. Only ever demotes, only from CONVENTIONAL. Pinned by mechanics MS06 and rankings RS23 (the Vesper ordering).
 
 ### [PIPE-05] A stunner beside a stunless carry holds a second support's slot
 
@@ -200,18 +200,18 @@ the stun window gives her nothing and the slot could hold a second support.
 the composition is marked down; her L2 tier and rank credit are not cut. Teams already demoted by
 the mismatched-support override (e.g. `Trigger/YSG/Lucia`) keep the harsher factor.
 
-**Sizing.** The TEST 4 Nightmare ladder bounds it to about 0.948–0.964 (Trigger/YSG/Sunna above
-YSG/Zhao/Astra above Ju Fufu/YSG/Zhao). Rankings TEST 106 needs Dialyn/YSG/Sunna and
+**Sizing.** The RP02 Nightmare ladder bounds it to about 0.948–0.964 (Trigger/YSG/Sunna above
+YSG/Zhao/Astra above Ju Fufu/YSG/Zhao). Rankings RB15 needs Dialyn/YSG/Sunna and
 YSG/Zhao/Sunna within one band on Thrall, which needs at least about 0.957. The value assumes
 `MULT.ULTIMATES_BUFF` 1 ([BUFF-13](../data-model/buffs-and-debuffs.md#buff-13-ultimate-damage-buff-buffsultimates-priced-by-frequency-and-role))
-and ATK at 1.4 [BUFF-16]. Pinned by mechanics TEST 60 and rankings TEST 4.
+and ATK at 1.4 [BUFF-16]. Pinned by mechanics MS09 and rankings RP02.
 
 ### [PIPE-06] The title is paid once
 
 A titled DPS (the `title` tag: void hunters and grandmasters) gets +15 in the L2 tier block and
 nothing in the DPS rank block. Paying it in both counts one fact twice, and puts
 Miyabi/Remielle/Vivian on top of Stagnant Aberrant above every Remielle/Velina line, against the
-owner's playtest (rankings TEST 90).
+owner's playtest (rankings RP29).
 
 ### [PIPE-07] L2 tier credit is a table
 
@@ -263,4 +263,4 @@ that team's rating. **A T0.5 → T0 shift is small by design**: the carry table 
 Banyue's is worth 35 against 18. Phoenix's gap to Sunbringer on Pompey is Sunbringer
 over-credit, not tier.
 
-Pinned by mechanics TEST 65.
+Pinned by mechanics MP11.

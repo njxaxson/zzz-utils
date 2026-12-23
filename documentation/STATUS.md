@@ -4,24 +4,23 @@ Current state only, measured not remembered: if you change the engine, re-run th
 update the numbers. Past changes go in [CHANGELOG.md](CHANGELOG.md); rulings in
 [adjudications](notes/adjudications.md).
 
-**Last verified:** 2026-12-17, after pseudorupture was built.
+**Last verified:** 2026-12-23, after the test reorganization.
 
 ## Test status
 
 | Suite | State |
 |----|----|
-| mechanics | **68 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| rankings | **119 pass, 0 fail**, exits 0. `KNOWN_RED` empty. TESTs 112 and 115 encode owner acceptances |
+| mechanics | **84 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
+| rankings | **106 pass, 0 fail**, exits 0. `KNOWN_RED` empty. RC06 and RU13 encode owner acceptances |
 | recommendations | **69 pass, 0 fail**, exits 0. `KNOWN_RED` empty |
-| plan | **8 pass, 0 fail** |
+| plan | **8 pass, 0 fail**. Run only when the plan flow changes |
 | bucketing | **10 pass, 0 fail**, exits 0 |
-| cohesion fixture | **12/12** owner judgements hold |
 | calibration freshness | both files match the current engine/data fingerprint **and** the current `pools` map |
 | calibration certification | **CERTIFIED**: 0 within-archetype rank inversions |
 
 ```bash
-node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-plan.mjs && node test-bucketing.mjs && node test-cohesion.mjs
-node generate-calibration.mjs --check && node generate-calibration.mjs --check --preview
+node generate-calibration.mjs && node generate-calibration.mjs --preview
+node test-mechanics.mjs && node test-rankings.mjs && node test-recommendations.mjs && node test-bucketing.mjs
 node calibration-check.mjs
 node documentation/doc-lint.mjs
 ```
