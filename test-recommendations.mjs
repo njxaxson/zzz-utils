@@ -2044,9 +2044,9 @@ await runTest(70, 'Scenario table: what a player with this roster should and sho
               const n = c?.units.map(u => u.name).join(', ');
               return c && n === 'Sunbringer, Cecilia' && !c.ladder ? null : `banner card: ${n} | ladder: ${c?.ladder}`; }] },
         // Team completion is dynamic: any owned codependent carry, case-based or plain. [CODEP-07]
-        { name: 'Dialyn + Ye Shunguang: Sunna or Zhao completes her team, first and High; no mate named', roster: ['Dialyn', 'Ye Shunguang'],
-          expect: [firstCard('Sunna'), atLeast('Sunna', 'High'), onCard(/^Completes your Ye Shunguang team$/, ['Sunna', 'Zhao']),
-              saysWith('Sunna', /Sunna or Zhao completes your Ye Shunguang team —/), neverSays(/Ye Shunguang and \w+ team/)] },
+        { name: 'Dialyn + Ye Shunguang: Cecilia, Sunna or Zhao completes her team, first and High; no mate named', roster: ['Dialyn', 'Ye Shunguang'],
+          expect: [firstCard('Sunna'), atLeast('Sunna', 'High'), onCard(/^Completes your Ye Shunguang team$/, ['Cecilia', 'Sunna', 'Zhao']),
+              saysWith('Sunna', /One more pull completes your Ye Shunguang team —/), neverSays(/Ye Shunguang and \w+ team/)] },
         { name: 'Deep roster with Phoenix, Remielle and Ye Shunguang: one completion card per team, each its own ladder',
           roster: ['Aria', 'Astra', 'Caesar', 'Cissia', 'Lucia', 'Miyabi', 'Nangong', 'Phoenix', 'Qingyi', 'Remielle', 'Robin', 'Roxy', 'Sigrid', 'Ye Shunguang',
               'Koleda', 'Lycaon', 'Nekomata', 'Pyrois', 'Rina', 'Soldier 11', 'Anton', 'Ben', 'Corin', 'Komano', 'Lucy', 'Pan Yinhu', 'Piper', 'Pulchra', 'Seth', 'Soukaku'],

@@ -20,7 +20,7 @@ earlier pick placed; an unfilled stunner or support slot counts. Pinned by TESTs
 
 A case spec no owned pair tops opens one `team-completion` card per team for a pull that tops it
 beside one owned unit (Velina for Phoenix + Remielle); a plain spec opens it for its unmet need's
-providers (Sunna or Zhao for Ye Shunguang). Candidates `serve` the carry below T1.5, or are
+providers (Cecilia, Sunna or Zhao for Ye Shunguang). Candidates `serve` the carry below T1.5, or are
 `free` (Zhao). Scored 90 for a lift of two or more, else 70; never folds, ranks first. A met
 declared ceiling isn't capped by deduced providers ([CODEP-04](codependency-gating.md#codep-04-a-codependent-value-is-a-priority-ceiling)). Pinned by TEST 70.
 

@@ -4,7 +4,7 @@ import { getBossResistances, getBossWeaknesses, getPrimaryCarry, scoreTeamForBos
 import { rankBandEpsilon } from '../../app/public/lib/common/team-builder.js';
 import { getStrengthRating } from '../../app/public/lib/common/strength-rating.js';
 import { calibrate } from '../../lib/calibration.js';
-import { NEUTRAL_BOSS, assert, filterIncludeOneOf, getTopViableTeams, scoreForTeamString, scoreMapForBoss, withBosses } from '../../lib/scoring-test-utils.js';
+import { NEUTRAL_BOSS, assert, filterIncludeOneOf, getTopViableTeams, scoreForTeamString, scoreMapForBoss, withBosses, isReleased } from '../../lib/scoring-test-utils.js';
 
 export default function partners(context) {
     const { run, allUnits, bosses, allTeamEntries, calibration, scoreSpec, LADDER_BOSSES, STRICT_LADDER_BOSSES, score, clearlyAbove, farBelowBest } = context;
@@ -1265,7 +1265,7 @@ export default function partners(context) {
     // asserted there. No neutral boss: it says little about a real fight. (Owner, 2026-11-16.)
     run('RP34: Ju Fufu beside YSG — under the normative YSG lines on YSG bosses; above Astra/Sunna on Pompey', () => {
         const YSG = 'Ye Shunguang';
-        const jfSpecs = allUnits.filter(u => u.name !== 'Ju Fufu' && u.name !== YSG).map(u => `Ju Fufu/${YSG}/${u.name}`).join(',');
+        const jfSpecs = allUnits.filter(u => isReleased(u) && u.name !== 'Ju Fufu' && u.name !== YSG).map(u => `Ju Fufu/${YSG}/${u.name}`).join(',');
         const normative = [`${YSG}/Zhao/Sunna`, `Dialyn/${YSG}/Sunna`, `Dialyn/${YSG}/Zhao`];
         const scoreAll = (specs, boss) => scoreForTeamString(specs, allUnits)
             .map(({ label, team }) => ({ label, score: scoreTeamForBoss(team, boss, {}) }))

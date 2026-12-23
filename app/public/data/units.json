@@ -263,7 +263,7 @@
             },
             "utility": {
                 "quick-assists": true,
-                "veils": 1,
+                "veils": 3,
                 "ultimates": {
                     "cases": [
                         { "when": { "countTag": "attack", "minCount": 2 }, "value": 1 },
