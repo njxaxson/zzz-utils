@@ -1,7 +1,8 @@
 # FEATURE: Release readiness check
 
 **Status:** accepted (owner). Maintenance tooling only: no engine, data or UI change. Nothing is
-built.
+built. Build after the [test reorganization](intent-sized-ranking-tests.md), whose suite layout and
+verification loop this relies on.
 
 ## The problem
 
@@ -19,7 +20,7 @@ loop; it is run once, before the release commit.
 
 ```bash
 node release-check.mjs            # data checks + calibration freshness, fast
-node release-check.mjs --full     # also runs the six suites, calibration-check and doc-lint
+node release-check.mjs --full     # also runs the four suites, calibration-check and doc-lint
 node release-check.mjs --preview  # judge as if preview agents ship (for the beta window)
 ```
 
@@ -43,6 +44,7 @@ isn't DOM-free already.
 |----|----|----|
 | `units.json` | Every agent has an image, `gender`, `tier` and `displayText` | error |
 | | A shipping agent's `displayText` is short or matches a placeholder list (e.g. "That's all I got") | warning |
+| | Any agent's `displayText` uses absolute language (see below): double-check it is still true | warning |
 | | `available: false` on an agent whose debut is at or before `release` (from `checkRelease`) | error |
 | `tier-notes.json` | Every agent on the grid has a block with a `summary` (`checkNotes`, plus this) | error |
 | | Newest `history` tier differs from `units.json` `tier` | error |
@@ -52,9 +54,16 @@ isn't DOM-free already.
 | `banners.json` | Every id exists; every `active` agent is available; no `upcoming` agent is already available and also absent from `active` | error |
 | `bosses.json` | Every available boss has a non-placeholder image and a `weaknesses` array | error |
 | Character Summary | Every buff and debuff key found in `units.json` is one the page renders (see below) | warning |
-| Rankings coverage | A shipping agent's name never appears in `test-rankings.mjs` | warning |
+| Rankings coverage | A shipping agent's name never appears in any file under `tests/rankings/` | warning |
 | Calibration | `generate-calibration.mjs --check` and `--check --preview` | error |
-| `--full` | The six suites, `calibration-check.mjs`, `doc-lint.mjs` | error on non-zero exit |
+| `--full` | The mechanics, rankings, recommendations and bucketing suites, `calibration-check.mjs`, `doc-lint.mjs` | error on non-zero exit |
+
+**The absolute-language check** matches a list kept in the script: "best", "best-in-slot",
+"strongest", "top-tier", "supreme" and the like. It prints one grouped warning naming each agent,
+tier and matched phrase. A match is a prompt to reread, not a claim that the text is wrong.
+
+The suites run after the calibration check, so they are never judged against stale anchors.
+`test-plan.mjs` is not run: it covers the plan selection flow, not agent interactions.
 
 **The Character Summary check** needs the page to declare what it renders. Have
 `character-summary.js` export its label maps (`BUFF_LABELS`, `DEBUFF_LABELS`, the per-element
@@ -68,18 +77,15 @@ Things only the owner can judge:
 
 1. Boss walk done and approved for every new or changed boss.
 2. Tier moves have `history` notes, and agents who held get a hold note where the meta shifted.
-3. Reread `displayText` for every agent whose tier moved, plus the shipping agents.
+3. Reread `displayText` for every agent whose tier moved, plus the shipping agents and any the
+   absolute-language warning names.
 4. `banners.json` matches the live banners.
 5. STATUS.md test table re-measured.
-6. Commit, deploy, then the Reddit and HoYoLAB post.
+6. `test-plan.mjs` run, if plan selection changed.
+7. Commit, deploy, then the Reddit and HoYoLAB post.
 
 ## Non-goals
 
 * No CI, no git hooks. The owner runs it.
-* No checks on prose quality or tier judgement beyond the placeholder list.
+* No checks on prose quality or tier judgement beyond the two word lists.
 * No changes to the verification loop.
-
-## Open questions
-
-* Should a stale-looking `displayText` (one that names "the best" or "strongest" for an agent who
-  is no longer T0) be a warning? Cheap to detect, possibly noisy.
