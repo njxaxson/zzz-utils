@@ -407,4 +407,24 @@ export default function bosses(context) {
         assert(sigridBand === kklBand,
             `(f) Trigger/Sigrid/Nicole (${sigrid.toFixed(1)}, ${sigridBand}) must rate level with Koleda/Komano/Lucia (${kkl.toFixed(1)}, ${kklBand})`);
     });
+
+    // RB17: Discordant Solo — Aria/Velina/Sunna may lead Aria/Remielle/Velina only from inside one rank
+    // band (owner: Remielle's team is the better one, so Sunna must stay free to go elsewhere).
+    run('RB17: Solo — Aria/Velina/Sunna within one band of Aria/Remielle/Velina', () => {
+        const boss = bosses.find(b => b.id === 'vesper');
+        assert(boss, 'Discordant Solo not found');
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const cal = (...names) => {
+            const entry = allTeamEntries.find(({ team }) => names.every(n => team.some(u => u.name === n)));
+            assert(entry, `fixture: no legal team ${names.join('/')}`);
+            const trace = {};
+            const raw = scoreTeamForBoss(entry.team, boss, { trace });
+            assert(raw > 0 && trace.carryArchetype != null, `${names.join('/')} must qualify on Solo`);
+            return calibrate(raw, trace.carryArchetype, calibration);
+        };
+        const sunna = cal('Aria', 'Velina', 'Sunna');
+        const remielle = cal('Aria', 'Remielle', 'Velina');
+        const band = rankBandEpsilon(Math.max(sunna, remielle));
+        assert(sunna - remielle < band, `Aria/Velina/Sunna (${sunna.toFixed(1)}) must not lead Aria/Remielle/Velina (${remielle.toFixed(1)}) by a full band (${band.toFixed(1)})`);
+    });
 }

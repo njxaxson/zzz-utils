@@ -3,10 +3,8 @@ id: SCORE-179
 title: Nangong/Miyabi/Yuzuha is Excellent on Fiend and edges Nangong/Alice/Yuzuha
 priority: high
 area: scoring
-status: deferred
+status: open
 opened: 2026-11-30
-deferred: 2026-11-30
-deferred-reason: Owner, 2026-11-30 walk: Fiend approved otherwise; needs fixing, but deferred.
 tags: [SHILL-03, SHILL-05, AOD-01]
 related: [../resolved/SCORE-168-MEDIUM-full-aod-too-high-on-horizon.md]
 ---

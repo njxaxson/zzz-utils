@@ -51,5 +51,5 @@ them, but that is a much larger project and not part of this spec.
 
 ## Related
 
-* [Intent-sized tests](intent-sized-ranking-tests.md): band-sized assertions make open item 2's
-  measurements easier to judge, and its `partners` suite is the one that item moves.
+* [Test conventions](../tooling/verification-loop.md#test-conventions): open item 2 moves the
+  `partners` ranking suite.

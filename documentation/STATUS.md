@@ -31,12 +31,17 @@ for why an empty map still matters.
 ## Release review
 
 Boss walks for 3.4 are done and approved (log: `matchups/top-teams-review.md`, gitignored).
-Nothing open blocks the release.
+The 3.4.2 (Kafka) walk covered all 21 boards. **SCORE-184 and SCORE-185 block the release.**
 
 ## Open
 
+* **SAnby/Trigger/Orphie above Seed teams** ([SCORE-184](issues/open/SCORE-184-HIGH-sanby-trigger-orphie-above-seed-teams.md)): blocks the release.
+* **Phoenix/Remielle/Vivian above Phoenix/Velina/Yuzuha** ([SCORE-185](issues/open/SCORE-185-HIGH-phoenix-remielle-vivian-above-phoenix-velina-yuzuha.md)): blocks the release.
+* **Three Remielle teams wrongly Excellent on Horizon** ([SCORE-186](issues/open/SCORE-186-LOW-three-remielle-teams-excellent-on-horizon.md)): low.
 * **Five cards is too few for thin rosters** ([PULL-028](issues/open/PULL-028-MEDIUM-five-cards-too-few-for-thin-rosters.md)):
   the card count should follow roster depth. Not started.
+* **Miyabi edges Alice on Fiend** ([SCORE-179](issues/open/SCORE-179-HIGH-miyabi-excellent-on-fiend-over-alice.md)):
+  Nangong/Miyabi/Yuzuha is Excellent and should sit under Nangong/Alice/Yuzuha. Not started.
 
 ## Deferred
 
@@ -45,7 +50,6 @@ Known, understood, and deliberately not being chased.
 | Issue | Priority | Why it is parked |
 |----|----|----|
 | [Sub-DPS tier halved beside a same-type carry](issues/deferred/SCORE-016-HIGH-sub-dps-tier-is-halved-beside-a-same-type-carry.md) | high | Wide blast radius; post-release |
-| [Nangong/Miyabi/Yuzuha Excellent on Fiend, over Nangong/Alice/Yuzuha (SCORE-179)](issues/deferred/SCORE-179-HIGH-miyabi-excellent-on-fiend-over-alice.md) | high | Owner: needs fixing, deferred. Miyabi sits just over the Excellent line, a hair above Alice |
 | [Aria out-vortexes Promeia on Horizon (SCORE-176)](issues/deferred/SCORE-176-MEDIUM-aria-out-vortexes-promeia-on-horizon.md) | medium | Owner: a problem for another time |
 | [Sigrid, Yixuan, YSG, Severian inherit `scaling.cd` 2, not 3 (SCORE-183)](issues/deferred/SCORE-183-MEDIUM-sigrid-yixuan-ysg-inherit-crit-scaling-2-not-3.md) | medium | Owner: filed as deferred |
 | [Crit damage buffs look overpriced](issues/deferred/SCORE-150-MEDIUM-crit-damage-buff-looks-overpriced.md) | medium | Owner: not now; a candidate reprice |

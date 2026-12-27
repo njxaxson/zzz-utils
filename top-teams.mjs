@@ -27,6 +27,10 @@ const { threeCharTeams, teamLabels } = buildTeams([...units], ['Nicole']);
 function profileOf(team) {
     const names = team.map(u => u.name);
     if (team.every(u => u.faction === 'Angels of Delusion')) return { profile: 'FULL AoD (Aria/Nangong/Sunna)', fill: '—' };
+    // Pyrois stays the main DPS beside two stunners, so this comes before the Norma + Roxy rule. [WALK-01]
+    if (names.includes('Pyrois') && team.filter(u => u.tags.includes('stun')).length === 2) {
+        return { profile: 'Pyrois + double stun', fill: names.filter(n => n !== 'Pyrois').join('/') };
+    }
     // Norma and Roxy together carry the team, so the third unit is their filler, not the profile. [WALK-01]
     if (names.includes('Norma') && names.includes('Roxy')) {
         return { profile: 'Norma + Roxy', fill: names.filter(n => n !== 'Norma' && n !== 'Roxy').join('/') || '—' };

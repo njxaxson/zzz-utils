@@ -45,9 +45,11 @@ compares strategies, so the board collapses each strategy to its best team.
   a profile.
 * **Full AoD is its own profile.** Aria/Nangong/Sunna, all three from the Angels of Delusion faction,
   has whole-team synergies. Don't fold it into other Aria or Nangong teams.
+* **Pyrois + double stun is its own profile**, whichever two stunners are used. It takes precedence over
+  Norma + Roxy, because Pyrois is still the main DPS.
 * **Norma + Roxy is its own profile.** A team with both is a Norma/Roxy result: the two Season 3
-  sub-DPS stunners carry it. The third unit is shown as their filler, so Pyrois or Hugo beside them
-  doesn't read as a Pyrois or Hugo result. The carry's own row shows its best line without the pair.
+  sub-DPS stunners carry it. The third unit is shown as their filler, so Hugo beside them doesn't
+  read as a Hugo result. The carry's own row shows its best line without the pair.
 * **Some cores have named partners plus an "others" bucket.** A named partner makes a distinct
   strategy. Every other partner is the same strategy, collapsed into one row:
   * **Seed**: `Seed + Cissia`, `Seed + Orphie`, and `Seed + others` (Harumasa, Nekomata, Severian,
@@ -159,7 +161,8 @@ the general rule grouped the wrong teams:
 
 * **Orphie** is tagged attack but plays as a support.
 * **Full AoD** earns synergies that no other Aria or Nangong team gets.
-* **Norma + Roxy** (owner ruling): Pyrois and Hugo reach Excellent on Revenant only beside both of
+* **Pyrois + double stun** (owner ruling): Pyrois is the main DPS of a double-stun team, Norma/Roxy included.
+* **Norma + Roxy** (owner ruling): Hugo reaches Excellent on Revenant mostly on the strength of
   them, the same concept as "Hugo in a vacuum" in the adjudications. Profiling by the carry alone
   reads that as the carry's result.
 * **Named partners plus "others".** Seed (Cissia, Orphie, others) and the Remielle/Velina core

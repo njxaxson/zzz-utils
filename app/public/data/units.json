@@ -1347,7 +1347,7 @@
             "utility": { "veils": 3, "daze": 2, "quick-assists" : true, "heal:team": true }
         },
         "faction": "Angels of Delusion",
-        "displayText": "Ether veil spammer that is a best-in-slot teammate for Angels of Delusion faction mates Nangong and Aria, as well as Ye Shunguang. Although Astra has stronger buffs, Sunna provides more personal damage and significant daze buildup for a support agent, letting her edge out Astra in modern endgame for attack teams.",
+        "displayText": "This ether veil spammer that is currently a key teammate for Ye Shunguang, Angels of Delusion, and many other attackers.",
         "gender": "female",
         "species": "human"
     },
@@ -1473,7 +1473,7 @@
             "scaling": { "dominant": true, "ultimates": 3, "veils": 2, "codependent": 3 }
         },
         "faction": "Yunkui Summit",
-        "displayText": "Void Hunter Ye Shunguang is among the strongest DPS agents in the game. Wants lots of ether veils to help push her into her enlightened state, though - you will need either Sunna or Zhao to fully leverage her damage output.",
+        "displayText": "Void Hunter Ye Shunguang is among the strongest DPS agents in the game. Needs lots of ether veil generation (for example, from Sunna or Zhao) to help push her into her enlightened state, otherwise she is hamstrung.",
         "gender": "female",
         "species": "thiren:horse:half"
     },
@@ -1514,7 +1514,7 @@
             "scaling": { "ultimates": 2, "greedy": 3 }
         },
         "faction": "Yunkui Summit",
-        "displayText": "Grandmaster Yixuan is one of the strongest DPS agents in the game and can even brute force nearly every boss in endgame content.",
+        "displayText": "Grandmaster Yixuan is one of the strongest DPS agents in the game and can even brute force a majority bosses in endgame content.",
         "gender": "female",
         "species": "human"
     },
