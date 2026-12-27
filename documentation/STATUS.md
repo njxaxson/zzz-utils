@@ -35,7 +35,6 @@ The 3.4.2 (Kafka) walk covered all 21 boards. Nothing open blocks the release.
 
 ## Open
 
-* **Three Remielle teams wrongly Excellent on Horizon** ([SCORE-186](issues/open/SCORE-186-LOW-three-remielle-teams-excellent-on-horizon.md)): low.
 * **Five cards is too few for thin rosters** ([PULL-028](issues/open/PULL-028-MEDIUM-five-cards-too-few-for-thin-rosters.md)):
   the card count should follow roster depth. Not started.
 
@@ -52,6 +51,7 @@ Known, understood, and deliberately not being chased.
 | [Neutral and avoided verdicts use different mechanisms](issues/deferred/SCORE-144-MEDIUM-intended-neutral-avoided-use-different-mechanisms.md) | medium | Explained in [TWM-03] but not yet justified |
 | [Velina and Vivian unnamed beside a T1 partner off banner](issues/deferred/PULL-014-LOW-velina-and-vivian-hidden-beside-a-t1-partner-off-banner.md) | low | The [GAP-06] threshold touches every anomaly roster |
 | [Velina listed only as a Wind fallback](issues/deferred/PULL-011-LOW-velina-listed-only-as-a-wind-fallback.md) | low | No verdict depends on it now |
+| [Three Remielle teams wrongly Excellent on Horizon (SCORE-186)](issues/deferred/SCORE-186-LOW-three-remielle-teams-excellent-on-horizon.md) | low | Proposal recorded, not approved by the owner |
 | [Starlight Billy edges Severian on Thrall (SCORE-177)](issues/deferred/SCORE-177-LOW-starlight-billy-edges-severian-on-thrall.md) | low | Owner: same band, not a priority |
 | [Burnice/Remielle/Velina Good on Pompey under preview calibration (SCORE-182)](issues/deferred/SCORE-182-LOW-burnice-remielle-velina-good-on-pompey-in-preview.md) | low | Owner: deserves Great; the cutoff can't move without promoting Trigger/Orphie/SAnby on Sweeper |
 | [Walk notes: Pyrois, YSG on Solo, Sunbringer on Thrall, Seed on Nightmare (SCORE-181)](issues/deferred/SCORE-181-LOW-walk-notes-pyrois-ysg-sunbringer-seed.md) | low | Observations on approved boards, not issues |

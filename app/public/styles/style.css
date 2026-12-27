@@ -4874,6 +4874,25 @@ button.tier-label {
     color: var(--accent-secondary);
 }
 
+.tier-list-jump {
+    display: flex;
+    justify-content: flex-end;
+    /* Pulls in main's 2rem flex gap so the link sits on the grid. */
+    margin: -1.25rem 0 -1.5rem;
+}
+
+.tier-list-jump a {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+
+.tier-list-jump a:hover,
+.tier-list-jump a:focus-visible {
+    color: var(--accent-primary);
+}
+
 .recent-changes h3 {
     margin: 0.75rem 0 0.35rem;
     font-size: 0.95rem;
