@@ -1,7 +1,7 @@
 {
   "ladders": [
     { "id": "velina-remielle-carries", "tab": "Velina/Remielle Teammate", "desc": "The primary anomaly on a Velina/Remielle team.", "refs": ["Velina", "Remielle"], "ladder": "(Phoenix > Aria > Promeia) > (Alice > Burnice) > (Jane Doe > Grace > Yanagi) >> Piper" },
-    { "id": "nangong-yuzuha-carries",  "tab": "Nangong/Yuzuha Teammate",  "desc": "The primary anomaly on a Nangong/Yuzuha team.",  "refs": ["Nangong", "Yuzuha"],  "ladder": "Miyabi > (Aria > Promeia > Alice) > [Jane Doe, Yanagi] > Piper" },
+    { "id": "nangong-yuzuha-carries",  "tab": "Nangong/Yuzuha Teammate",  "desc": "The primary anomaly on a Nangong/Yuzuha team.",  "refs": ["Nangong", "Yuzuha"],  "ladder": "[Kafka, Miyabi] > (Aria > Promeia > Alice) > [Jane Doe, Yanagi] > Piper" },
     { "id": "vivian-remielle-carries", "tab": "Vivian/Remielle Teammate", "desc": "The primary anomaly on a Vivian/Remielle team.", "refs": ["Vivian", "Remielle"], "ladder": "Kafka > [Miyabi, Promeia] > Alice > Yanagi >> [Jane Doe, Aria, Grace] > Piper" },
     { "id": "miyabi-anomaly-partners", "tab": "Miyabi Anomaly Partner",   "desc": "The anomaly partner on a Miyabi/Yuzuha team.",   "refs": ["Miyabi", "Yuzuha"],   "ladder": "Nangong > Vivian > Yanagi >> Burnice >> Grace" },
     

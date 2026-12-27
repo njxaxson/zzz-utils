@@ -7,7 +7,7 @@ rem Stops at the first non-zero exit code. Suites run only if calibration regene
 rem A zero exit from the KNOWN_RED suites means "no NEW failures", not "nothing red" - see CLAUDE.md.
 
 for %%F in ("" "--preview") do (
-    node generate-calibration.mjs %%~F
+    node generate-calibration.mjs --check %%~F
     if errorlevel 1 (
         echo.
         echo FAILED: generate-calibration.mjs %%~F
