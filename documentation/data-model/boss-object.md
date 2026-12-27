@@ -338,7 +338,7 @@ it is not excluded the way `favored` is.
 ### [SHILL-03] On its own +2 boss, a carry pays part of its off-element penalty
 
 `OFF_ELEMENT_SHILL_WAIVER` (0.2): in `teamElementFactor`, an off-element primary carry whose
-archetype the boss rates +2 pays 80% of the off-element share. Its rating's factor applies as usual.
+archetype the boss rates +2 pays 80% of the off-element share (anomaly carries 90%).
 Sub-DPS, other ratings and on-element carries are untouched.
 
 **Why (owner ruling).** In ZZZ, being on-archetype matters more than being on-weakness. On Miasma
@@ -346,10 +346,12 @@ Priest (weak to ether, rupture +2), off-element rupture carries sat under on-ele
 (Pyrois, Aria) because element outweighed archetype about 4:1. Fitted together with [ELEM-01]
 (0.08) and +2 at 10%.
 
+**Why anomaly gets less (owner).** Anomaly kits have the broadest mechanics, so they earn the most points and
+can make up the gap. Fitted between RC01 (Miyabi Great on Fiend) and RP14 (Excellent on Sweeper).
+
 **Why not more.** The owner's principle is archetype over element *across* archetypes. A large
-waiver stops element separating two carries of the shilled archetype (Miyabi lines rise against
-on-element anomaly on Fiend and Girtablullu, Alice on Solo: rankings RC01, RC02, RP28, RP29), and
-keeps off-element carries Excellent where the owner disagrees (Evelyn on Revenant, Yixuan on
+waiver stops element separating two carries of the shilled archetype (rankings RC01, RC02,
+RP28, RP29), and keeps off-element carries Excellent where the owner disagrees (Evelyn on Revenant, Yixuan on
 Wandering Hunter, Miyabi on Fiend). Rejected: 0, because it drops Starlight Billy out of Excellent
 on Priest.
 

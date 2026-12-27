@@ -157,7 +157,9 @@ defined by slot count rather than by carry:
 ### `features/` — accepted future features
 
 One spec per feature. Turned-down ideas and why: [rejected](features/rejected.md).
-[every curve in the scorer earns its place](features/scorer-math-every-curve-earns-its-place.md).
+[every curve in the scorer earns its place](features/scorer-math-every-curve-earns-its-place.md) ·
+[pull or save](features/pull-or-save.md).
+Proposed, not yet assessed: [who to build](features/proposed/who-to-build.md).
 Low priority: [accessibility pass](features/low-priority/accessibility.md) ·
 [first-visit roster setup](features/low-priority/first-visit-roster-setup.md) ·
 [nav by player goal](features/low-priority/nav-by-player-goal.md).

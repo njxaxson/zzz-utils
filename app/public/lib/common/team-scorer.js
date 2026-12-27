@@ -731,12 +731,13 @@ export function teamElementFactor(team, boss, lenient = false) {
 }
 
 // On-archetype outweighs on-weakness: a carry whose archetype the boss rates +2 has this share of
-// its off-element penalty waived. [SHILL-03]
+// its off-element penalty waived, anomaly carries less. [SHILL-03]
 const OFF_ELEMENT_SHILL_WAIVER = 0.2;
+const OFF_ELEMENT_SHILL_WAIVER_ANOMALY = 0.1;
 function offElementShillWaiver(boss, unit) {
-    if (OFF_ELEMENT_SHILL_WAIVER === 0) return 0;
     const ratings = getBossShillRatings(boss);
-    return carryArchetypes(unit).some(a => ratings[a] === 2) ? OFF_ELEMENT_SHILL_WAIVER : 0;
+    if (!carryArchetypes(unit).some(a => ratings[a] === 2)) return 0;
+    return isAnomaly(unit) ? OFF_ELEMENT_SHILL_WAIVER_ANOMALY : OFF_ELEMENT_SHILL_WAIVER;
 }
 
 export function bossWeaknessFactor(weaknesses, unit) {

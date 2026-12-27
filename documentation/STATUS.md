@@ -38,8 +38,6 @@ The 3.4.2 (Kafka) walk covered all 21 boards. Nothing open blocks the release.
 * **Three Remielle teams wrongly Excellent on Horizon** ([SCORE-186](issues/open/SCORE-186-LOW-three-remielle-teams-excellent-on-horizon.md)): low.
 * **Five cards is too few for thin rosters** ([PULL-028](issues/open/PULL-028-MEDIUM-five-cards-too-few-for-thin-rosters.md)):
   the card count should follow roster depth. Not started.
-* **Miyabi edges Alice on Fiend** ([SCORE-179](issues/open/SCORE-179-HIGH-miyabi-excellent-on-fiend-over-alice.md)):
-  Nangong/Miyabi/Yuzuha is Excellent and should sit under Nangong/Alice/Yuzuha. Not started.
 
 ## Deferred
 

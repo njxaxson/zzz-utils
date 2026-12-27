@@ -21,6 +21,20 @@ export default function carries(context) {
             nay >= mvy - 15,
             `Fiend: NAY (${nay}) should be >= MVY (${mvy}) or within 15 points`
         );
+
+        // (b) Alice is favored and on-element, Miyabi neither, so beside Nangong and Yuzuha Alice leads
+        // and Miyabi's team is Great, not Excellent (owner). [SHILL-03]
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const rate = (...names) => {
+            const { team } = allTeamEntries.find(({ team }) => names.every(n => team.some(u => u.name === n)));
+            const trace = {};
+            const cal = calibrate(scoreTeamForBoss(team, b, { trace }), trace.carryArchetype, calibration);
+            return { cal, label: getStrengthRating(cal, team).label };
+        };
+        const alice = rate('Nangong', 'Alice', 'Yuzuha');
+        const miyabi = rate('Nangong', 'Miyabi', 'Yuzuha');
+        assert(alice.cal > miyabi.cal, `Fiend: Nangong/Alice/Yuzuha (${alice.cal.toFixed(1)}) must lead Nangong/Miyabi/Yuzuha (${miyabi.cal.toFixed(1)})`);
+        assert(miyabi.label === 'Great', `Fiend: Nangong/Miyabi/Yuzuha (${miyabi.cal.toFixed(1)}) must rate Great, got ${miyabi.label}`);
     });
 
     // RC02: Vesper — Alice should not be overranking Aria teams

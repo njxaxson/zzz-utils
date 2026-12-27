@@ -3,6 +3,9 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**Off-element anomaly carries pay more on anomaly bosses**, 2026-12-27 (SCORE-179). Alice leads Miyabi beside
+Nangong/Yuzuha on Fiend [SHILL-03].
+
 **Phoenix's anomaly crit reaches less on disorder teams; supports count half**, 2026-12-27 (SCORE-185).
 Phoenix/Velina/Yuzuha leads Phoenix/Remielle/Vivian outside ether-weak and abloom-weak bosses [COH-05].
 
