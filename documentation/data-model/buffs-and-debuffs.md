@@ -300,7 +300,7 @@ families go through `parseAnomalyBuffKey`, which owns the bare-key trap of `[BUF
 * **Self, outside a vortex**, at `SELF_PROC_BUFF_SHARE` (`[BUFF-08]`), with the disorder cut.
 * **Cohesion.** Both declare `scaling.buffs` (Phoenix 3, Jane 1), so a crit landing on nobody is
   charged. A wind teammate counts when the team keeps a covered proc standing — the Jane/Velina
-  synergy.
+  synergy. Phoenix's reach is cut on disorder teams ([COH-05]).
 
 On Girtablullu Jane's crit reaches only Velina, and she sits 0.4 above Yanagi in rankings RP29
 — that rung is fragile.

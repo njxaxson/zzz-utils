@@ -182,12 +182,15 @@ from a support's, and how relevance is combined follows `scaling.buffs` (owner r
 Why not one rule: averaging for everyone makes a buff that fully lands on the carry read
 half-wasted whenever the third slot is a support (Yanagi's disorder buff on Miyabi beside Yuzuha
 read 0.5). A max for everyone loses what SAnby (`scaling.buffs: 3`) genuinely says — she wants her
-support slot to be Orphie, and a non-aftershock support should drag her down. Supports are judged
-on their own path, which already uses a max ("Relevance is combined across the team as a MAX,
-never an average" in [buffs and debuffs](../data-model/buffs-and-debuffs.md)).
+support slot to be Orphie, and a non-aftershock support should drag her down. Supports have
+their own path, which uses a max ([buffs and debuffs](../data-model/buffs-and-debuffs.md)).
 
-This is what lets Yanagi carry `scaling.buffs: 1` while `yanagi-over-burnice-yuzuha-third` holds.
-Pinned by mechanics MD10.
+**A weight-3 anomaly crit (Phoenix) is averaged by `anomalyCritReach`.** A support counts at half weight.
+A dealer on a disorder team uses about a third of it, because disorders clear the procs it lands on
+(vortexes and lumen aren't cut). Owner: Phoenix/Velina/Yuzuha leads Phoenix/Remielle/Vivian unless the boss
+is weak to ether or abloom, or favors Remielle (RB19). Rejected: ignoring supports; it takes Remielle from Phoenix.
+
+Yanagi needs this to carry `scaling.buffs: 1`. Pinned by mechanics MD10.
 
 **Two owner ladders it touches are settled.** It lifts every Nangong team (native stun, default
 weight 2):

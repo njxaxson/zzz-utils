@@ -462,4 +462,17 @@ export default function bosses(context) {
         const band = rankBandEpsilon(Math.max(sanby, severian));
         assert(sanby - severian < band, `(b) Kusarikku: SAnby (${sanby.toFixed(1)}) must not lead Severian (${severian.toFixed(1)}) by a full band (${band.toFixed(1)})`);
     });
+
+    // RB19: Phoenix without Velina is worse than Phoenix without Remielle (owner), unless the boss is weak
+    // to ether or abloom, or favors Remielle. Her crit lands on vortexes, not on disorders. [COH-05]
+    run('RB19: Phoenix/Velina/Yuzuha over Phoenix/Remielle/Vivian', () => {
+        for (const bossId of ['truvia', 'pompey', 'bringer', 'girta']) {
+            const boss = bosses.find(b => b.id === bossId);
+            assert(boss, `${bossId} not found`);
+            const m = scoreMapForBoss(scoreForTeamString('Phoenix/Velina/Yuzuha,Phoenix/Remielle/Vivian', allUnits), boss);
+            const velina = m.get('Phoenix / Velina / Yuzuha');
+            const vivian = m.get('Phoenix / Remielle / Vivian');
+            assert(velina > vivian, `${boss.name}: Phoenix/Velina/Yuzuha (${velina}) must lead Phoenix/Remielle/Vivian (${vivian})`);
+        }
+    });
 }

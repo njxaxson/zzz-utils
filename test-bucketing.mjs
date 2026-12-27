@@ -260,8 +260,9 @@ await runTest(3, 'Sunna stays with Ye Shunguang over Nangong/Miyabi unless Dialy
 // on Blasphemer and Aria on Discordant Solo. Each carry's best team there is Carry/Remielle/Velina.
 // Remielle always goes to Phoenix; the contention is Velina, between Phoenix and Aria. Nangong
 // keeps the duo together on Phoenix (she goes to Aria instead). Without her, Velina goes to Aria
-// whenever Phoenix has another partner for Remielle: Burnice or Alice in Velina's place, or
-// Vivian once Lycaon gives Promeia a stunner. Vivian is in the core so Promeia always has a legal
+// whenever Phoenix has another partner for Remielle: Burnice in Velina's place, or Vivian once
+// Lycaon gives Promeia a stunner. Alice is no such partner: she goes to Aria, and Phoenix keeps
+// her ideal team on Blasphemer (owner). Vivian is in the core so Promeia always has a legal
 // anomaly partner; without her thin rosters test join legality, not contention.
 await runTest(4, 'Remielle goes to Phoenix; Velina joins her unless Phoenix has a substitute and Aria lacks Nangong', () => {
     assertContention({
@@ -298,11 +299,11 @@ await runTest(4, 'Remielle goes to Phoenix; Velina joins her unless Phoenix has 
                   + 'Horizon: Promeia / Vivian / Astra; '
                   + 'Blasphemer: Burnice / Phoenix / Remielle; '
                   + 'Discordant: Aria / Velina / Yuzuha' },
-            { add: ['Alice', 'Yuzuha'], joins: { Velina: 'Aria', Remielle: 'Phoenix' },
-              why: 'Alice replaces Velina on Phoenix — '
+            { add: ['Alice', 'Yuzuha'], joins: { Velina: 'Phoenix', Remielle: 'Phoenix' },
+              why: 'Alice goes to Aria — '
                   + 'Horizon: Promeia / Vivian / Nicole; '
-                  + 'Blasphemer: Alice / Phoenix / Remielle; ' //This has less to do with Phoenix and more to do with Alice's free assaults for Remielle
-                  + 'Discordant: Aria / Velina / Yuzuha' },
+                  + 'Blasphemer: Phoenix / Remielle / Velina; '
+                  + 'Discordant: Alice / Aria / Yuzuha' },
             { add: ['Lycaon', 'Yuzuha', 'Astra'], joins: { Velina: 'Aria', Remielle: 'Phoenix' },
               why: 'Lycaon frees Vivian for Phoenix — '
                   + 'Horizon: Lycaon / Promeia / Astra; '

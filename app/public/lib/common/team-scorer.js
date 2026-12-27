@@ -2380,6 +2380,9 @@ function floored(x, floor, span = 1 - floor) {
 // A buff-carrying DPS's own buff utilization never reads below 65%.
 const DPS_BUFF_UTIL_FLOOR = 0.65;
 const DPS_BUFF_UTIL_SPAN = 0.35;
+// A defining anomaly crit: a support's say in the average, and its reach on a dealer whose procs disorders clear. [COH-05]
+const CRIT_SUPPORT_SHARE = 0.5;
+const CRIT_DISORDER_REACH = 0.35;
 // Cohesion's unmet-needs term: reception floors at 70% of met, weighted 0.25 per need, at most 0.5.
 const NEED_RECEPTION_FLOOR = 0.7;
 const NEED_RECEPTION_SPAN = 0.3;
@@ -2751,6 +2754,21 @@ export function cohesionBreakdown(supplier, team) {
     return out;
 }
 
+// How much of a defining anomaly crit the team uses, 0 to 1. [COH-05] [BUFF-10]
+function anomalyCritReach(key, consumers, team) {
+    const procsCleared = computeProcPersistence(team, null) < 1;
+    let reached = 0;
+    let total = 0;
+    for (const consumer of consumers) {
+        const dealer = isDPS(consumer) || hasSubDPSRole(consumer);
+        const share = dealer ? 1 : CRIT_SUPPORT_SHARE;
+        const cut = dealer && procsCleared && !isNativeLumen(consumer) ? CRIT_DISORDER_REACH : 1;
+        reached += share * cut * getBuffRelevance(key, consumer, team);
+        total += share;
+    }
+    return total > 0 ? reached / total : 0;
+}
+
 function computeBuffUtilization(supplier, team, out = null) {
     const scalingBuffs = getScalingBuffs(supplier, team);
     if (scalingBuffs === 0) return 1.0;
@@ -2783,7 +2801,9 @@ function computeBuffUtilization(supplier, team, out = null) {
             totalWeight += bw;
             // Defining (3): every teammate must use it, support slot included. Below that: did any damage dealer? [COH-05]
             let relevance = 0;
-            if (scalingBuffs >= 3) {
+            if (scalingBuffs >= 3 && parseAnomalyBuffKey(key)?.crit) {
+                relevance = anomalyCritReach(key, consumers, team);
+            } else if (scalingBuffs >= 3) {
                 for (const consumer of consumers) relevance += getBuffRelevance(key, consumer, team);
                 relevance = nConsumers > 0 ? relevance / nConsumers : 0;
             } else {

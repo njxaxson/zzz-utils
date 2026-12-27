@@ -502,6 +502,12 @@ export default function disorders(context) {
         // (b) At weight 3 every teammate counts: SAnby still wants an aftershock support.
         assert(util('SAnby/Trigger/Astra', 'SAnby') < util('SAnby/Trigger/Orphie', 'SAnby'),
             'SAnby (weight 3): a non-aftershock support still drags her utilisation');
+        // (b2) Phoenix's crit: a support that can't use it costs half a teammate, and Vivian's disorders
+        // clear the procs it lands on. Vortexes keep them, and lumen is never cut. [BUFF-10]
+        assert(util('Phoenix/Remielle/Velina', 'Phoenix') === 1, 'Phoenix: Velina and Remielle both use her crit in full');
+        assert(util('Phoenix/Remielle/Vivian', 'Phoenix') < 1, "Phoenix: Vivian's disorders must cut her crit's reach");
+        assert(util('Phoenix/Velina/Yuzuha', 'Phoenix') > util('Phoenix/Vivian/Yuzuha', 'Phoenix'),
+            "Phoenix beside Yuzuha: Velina's vortexes must use her crit better than Vivian's disorders");
         // (c) A disorder-damage buff on the team scales a disorder participant's bonus.
         assert(scale('Kafka/Vivian/Yuzuha', 'Vivian') > scale('Kafka/Vivian/Astra', 'Vivian'),
             "Yuzuha's disorder buff raises Vivian's implicit disorder over Astra's none");

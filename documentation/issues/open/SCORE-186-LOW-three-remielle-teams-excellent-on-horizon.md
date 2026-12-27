@@ -15,8 +15,8 @@ Phoenix outside Velina + Remielle is hard to see as Excellent. Excellent starts 
 | Team on Horizon | Calibrated |
 |----|----|
 | Burnice/Promeia/Remielle | 387.1 |
-| Phoenix/Remielle/Vivian | 385.0 |
-| Phoenix/Promeia/Remielle | 376.6 |
+| Phoenix/Remielle/Vivian | 368.6 |
+| Phoenix/Promeia/Remielle | 360.8 |
 
 ## Reproduction
 

@@ -3,6 +3,9 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**Phoenix's anomaly crit reaches less on disorder teams; supports count half**, 2026-12-27 (SCORE-185).
+Phoenix/Velina/Yuzuha leads Phoenix/Remielle/Vivian outside ether-weak and abloom-weak bosses [COH-05].
+
 **Aftershock buffs priced below Dialyn's free ultimate**, 2026-12-27 (SCORE-184). SAnby/Orphie teams drop;
 `aftershock` has its own rate [BUFF-06].
 
