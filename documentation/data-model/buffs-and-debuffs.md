@@ -208,9 +208,15 @@ the vortex payout already amplifies itself by this buff.
 
 ### [BUFF-06] A damage-type buff is rated by how central the type is to its kit
 
-`DAMAGE_TYPE_BUFF_RATE` overrides the flat `MULT.DAMAGE_TYPE_BUFF` per type, and `abloom` sits
-below the default. SAnby's aftershock buff is what her teams are **built around**; Promeia's abloom
+`DAMAGE_TYPE_BUFF_RATE` overrides the flat `MULT.DAMAGE_TYPE_BUFF` per type. `aftershock` (2) sits
+above `abloom` (1.5): SAnby's aftershock buff is what her teams are **built around**; Promeia's abloom
 buff is a perk alongside Vivian and Burnice, not a mechanic anyone builds around.
+
+**The ceiling is Dialyn's free ultimate** (owner): the strongest team effect in the game, so a whole
+team's aftershock buffs must total less than her gift pays Ye Shunguang. SAnby and Orphie buff each other
+and Trigger, so the rate is paid four times over. Pinned by rankings RB18.
+Rejected: the flat rate, which breaks that ceiling. Rejected: a team-wide cap, which patches over a
+wrong price and misses SAnby/Ju Fufu/Orphie.
 
 > **A measurement trap.** Never measure a unit's only buff by deleting it — vary its weight.
 > Promeia declares no other buff, so deleting it also trips the "expected to supply something,

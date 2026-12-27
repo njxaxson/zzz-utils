@@ -31,11 +31,10 @@ for why an empty map still matters.
 ## Release review
 
 Boss walks for 3.4 are done and approved (log: `matchups/top-teams-review.md`, gitignored).
-The 3.4.2 (Kafka) walk covered all 21 boards. **SCORE-184 and SCORE-185 block the release.**
+The 3.4.2 (Kafka) walk covered all 21 boards. **SCORE-185 blocks the release.**
 
 ## Open
 
-* **SAnby/Trigger/Orphie above Seed teams** ([SCORE-184](issues/open/SCORE-184-HIGH-sanby-trigger-orphie-above-seed-teams.md)): blocks the release.
 * **Phoenix/Remielle/Vivian above Phoenix/Velina/Yuzuha** ([SCORE-185](issues/open/SCORE-185-HIGH-phoenix-remielle-vivian-above-phoenix-velina-yuzuha.md)): blocks the release.
 * **Three Remielle teams wrongly Excellent on Horizon** ([SCORE-186](issues/open/SCORE-186-LOW-three-remielle-teams-excellent-on-horizon.md)): low.
 * **Five cards is too few for thin rosters** ([PULL-028](issues/open/PULL-028-MEDIUM-five-cards-too-few-for-thin-rosters.md)):

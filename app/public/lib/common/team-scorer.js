@@ -193,9 +193,8 @@ const DISORDER_CYCLE_SUPPLY = 2;
 // despite generating no polarity disorders at all.
 const DISORDER_PARALLEL_MULT = 2;
 
-// Per-damage-type override on MULT.DAMAGE_TYPE_BUFF. Only list a type whose buff is genuinely a
-// perk rather than a team's reason for existing; everything unlisted takes the flat rate.
-const DAMAGE_TYPE_BUFF_RATE = { abloom: 1.5 };
+// Per-damage-type override on MULT.DAMAGE_TYPE_BUFF; everything unlisted takes the flat rate. [BUFF-06]
+const DAMAGE_TYPE_BUFF_RATE = { abloom: 1.5, aftershock: 2 };
 
 const BOSS_WEAK = {
     DISORDER_PER_UNIT: 4,

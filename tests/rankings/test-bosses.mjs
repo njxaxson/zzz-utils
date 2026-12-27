@@ -427,4 +427,39 @@ export default function bosses(context) {
         const band = rankBandEpsilon(Math.max(sunna, remielle));
         assert(sunna - remielle < band, `Aria/Velina/Sunna (${sunna.toFixed(1)}) must not lead Aria/Remielle/Velina (${remielle.toFixed(1)}) by a full band (${band.toFixed(1)})`);
     });
+
+    // RB18: SAnby's aftershock teams are cohesive but don't out-damage modern carries (owner). [BUFF-06]
+    // Part (b): on Kusarikku she may edge out Severian, but only from inside one rank band.
+    run('RB18: SAnby/Orphie sits under Seed teams and modern carries', () => {
+        assert(calibration, 'calibration.json not found — run node generate-calibration.mjs');
+        const cal = (bossId, label) => {
+            const boss = bosses.find(b => b.id === bossId);
+            assert(boss, `${bossId} not found`);
+            const names = label.split('/');
+            const entry = allTeamEntries.find(({ team }) => names.every(n => team.some(u => u.name === n)));
+            assert(entry, `fixture: no legal team ${label}`);
+            const trace = {};
+            const raw = scoreTeamForBoss(entry.team, boss, { trace });
+            assert(raw > 0 && trace.carryArchetype != null, `${label} must qualify on ${bossId}`);
+            return calibrate(raw, trace.carryArchetype, calibration);
+        };
+        const team = 'SAnby/Trigger/Orphie';
+        for (const [bossId, above] of [
+            ['ucc', 'Ju Fufu/Seed/Cissia'],
+            ['defiler', 'Ju Fufu/Seed/Cissia'],
+            ['defiler', 'Dialyn/Seed/Orphie'],
+            ['defiler', 'Roxy/Claret/Robin'],
+            ['nightmare', 'Dialyn/Seed/Orphie'],
+            ['nightmare', 'Dialyn/Seed/Cissia'],
+            ['revenant', 'Norma/Evelyn/Sunna'],
+            ['revenant', 'Norma/Seed/Orphie'],
+        ]) {
+            const s = cal(bossId, team), a = cal(bossId, above);
+            assert(s < a, `(a) ${bossId}: ${team} (${s.toFixed(1)}) must sit under ${above} (${a.toFixed(1)})`);
+        }
+        const sanby = cal('kusa', 'SAnby/Ju Fufu/Orphie');
+        const severian = cal('kusa', 'Severian/Ju Fufu/Orphie');
+        const band = rankBandEpsilon(Math.max(sanby, severian));
+        assert(sanby - severian < band, `(b) Kusarikku: SAnby (${sanby.toFixed(1)}) must not lead Severian (${severian.toFixed(1)}) by a full band (${band.toFixed(1)})`);
+    });
 }

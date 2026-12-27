@@ -3,6 +3,9 @@
 What shipped, newest first. For the current state see [STATUS.md](STATUS.md). Rules (30-day
 window, entry size): CLAUDE.md "Writing documentation". Older history: `git log`.
 
+**Aftershock buffs priced below Dialyn's free ultimate**, 2026-12-27 (SCORE-184). SAnby/Orphie teams drop;
+`aftershock` has its own rate [BUFF-06].
+
 **Tests split into suites; release check added**, 2026-12-23.
 
 * Ranking and mechanics tests live in `tests/` with per-suite IDs (`-RP03`, `--suite`); the cohesion file is now ranking tests.
@@ -46,13 +49,3 @@ low attack stat caps her aftershock.
 
 * AoD synergy per member cut [AOD-01]; favored units on one team earn diminishing credit [SHILL-05]. Rupture no-fuss credit and target raised [COMP-05] [CAL-05].
 * Kafka's own disorder buff implies a disorder need [DISO-02]. Off-element waiver, −1 rating and Excellent cutoff re-fit [SHILL-02] [SHILL-03] [CAL-06].
-
-**Recovery stacking; tier shift; Blasphemer escape hatch retired**, 2026-11-26 (SCORE-169, SCORE-171, SCORE-174).
-
-* Chains and greed are rival reasons for one recovery window; only the stronger counts [SCAL-03]. A wind-state boss rates a non-vortexing anomaly carry −1 [SHILL-04].
-* `mechanics.tiershift` sets the scoring tier [PIPE-09]: Phoenix and Severian T0, Banyue T0.5. Revenant rates armorer −1; Blasphemer's `shillIntensity` is gone.
-
-**Shill ratings scored; per-archetype calibration targets; element re-fit**, 2026-11-25 (SCORE-163, SCORE-165, SCORE-170).
-
-* `mechanics.shill` is a −2…+2 rating object priced by one factor [SHILL-01] [SHILL-02]; on-archetype beats on-weakness [ELEM-01] [SHILL-03]; per-archetype calibration targets [CAL-05].
-* `scaling.dominant` clash [SCAL-09]; L2 tier credit per role [PIPE-07] [PIPE-08]. New [boss walk guide](tooling/boss-walk.md) [WALK-01].
