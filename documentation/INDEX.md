@@ -159,12 +159,13 @@ defined by slot count rather than by carry:
 One spec per feature. Turned-down ideas and why: [rejected](features/rejected.md).
 [every curve in the scorer earns its place](features/scorer-math-every-curve-earns-its-place.md) ·
 [pull or save](features/pull-or-save.md).
-Proposed, not yet assessed: [who to build](features/proposed/who-to-build.md).
+Proposed, undecided: [precomputed ratings](features/proposed/precomputed-ratings.md).
 Low priority: [accessibility pass](features/low-priority/accessibility.md) ·
 [first-visit roster setup](features/low-priority/first-visit-roster-setup.md) ·
 [nav by player goal](features/low-priority/nav-by-player-goal.md).
 Deferred: [W-Engine priorities](features/deferred/w-engines.md).
-Questionable: [classification baseline](features/questionable/classification-baseline.md).
+Questionable: [classification baseline](features/questionable/classification-baseline.md) ·
+[who to build](features/questionable/who-to-build.md).
 
 ### `reference/`
 

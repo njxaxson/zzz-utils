@@ -1,7 +1,7 @@
 # PROPOSAL: Who to build
 
-**Status:** proposed, awaiting the owner's assessment. Nothing is decided or built. If accepted it
-becomes a feature spec; if not, it becomes a row in [rejected](../rejected.md).
+**Status:** questionable (owner). Nothing is built. It also depends on
+[precomputed ratings](../proposed/precomputed-ratings.md), which is itself undecided.
 
 ## The idea in one example
 
@@ -32,8 +32,9 @@ materials?" It asks for nothing beyond the roster the site already stores.
 
 ## How it would work
 
-1. Build every legal team from the roster and score it against every released boss, as the Deadly
-   Assault page does for three.
+1. Take every legal team from the roster with its result on every released boss. These must be
+   computed at release time, never in the browser: see
+   [precomputed ratings](../proposed/precomputed-ratings.md).
 2. Pick the team that raises the roster's overall result the most **per agent built**. The overall
    result is the average best three-team total, no agent shared, over every possible boss trio.
 3. Repeat, counting agents already picked as free, until further building adds almost nothing.
@@ -95,9 +96,10 @@ Reasons 1 and 4 are the serious ones.
 ## Recommendation
 
 Don't build a page yet. **Size A is the only one worth pursuing now:** it describes the roster
-rather than telling the player how to spend, so reasons 1 and 4 mostly fall away. It also shares its
-calculation with [pull or save](../pull-or-save.md), where it could be one line under Roster Health
-instead of a page of its own.
+rather than telling the player how to spend, so reasons 1 and 4 mostly fall away. It could be one
+line under Roster Health in [pull or save](../pull-or-save.md) instead of a page of its own. The
+precomputed file would hold ratings, not scores, and whether ratings are enough to pick core teams
+is untested.
 
 Trial it first, like a boss walk: print the three core teams for the sample rosters and have the
 owner judge each. If results like Deep 1's look wrong and can't be explained, reject the idea.
